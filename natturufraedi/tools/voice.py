@@ -3,10 +3,16 @@
 
 Usage: voice.py <folder> narration              write <folder>/narration.txt from handrit/kafli-NN.md (no API call)
        voice.py <folder> <n>                    narration.txt, then take-<n>.mp3 + take-<n>.align.json (costs quota)
-       voice.py <folder> pick <n> <words.json>  take n -> voice.wav (atempo, 48 kHz mono), voice.mp3 and words.json
+       voice.py <folder> pick <n> <words.json> [--pause-after <word>#<nth> <seconds>]...
+                                                take n -> voice.wav (atempo, 48 kHz mono), voice.mp3 and words.json
+       voice.py <folder> pick                   the same again from <folder>/pick.json
 
 narration.txt is always rewritten from the script's Raddtexti (handrit_check.raddtexti) and never edited by hand.
 A take is never overwritten: each one costs about 1.5k characters of the month's quota.
+
+--pause-after splices digital silence into voice.wav after a word (addressed as wordAt does: normalised text and
+nth occurrence), at the quietest point between the word's last letter and the next word, and moves every later
+time in words.json by exactly the inserted samples. pick writes the pauses and splices to <folder>/pick.json.
 """
 import base64
 import json
@@ -17,11 +23,14 @@ import subprocess
 import sys
 import urllib.error
 import urllib.request
+import wave
+
+import numpy as np
 
 TOOLS = pathlib.Path(__file__).resolve().parent
 ROOT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
-from align_to_words import write_words  # noqa: E402
+from align_to_words import dump_words, speech_ends, words_from_alignment  # noqa: E402
 from handrit_check import check, raddtexti  # noqa: E402
 
 VOICE_ID = "vuKNwSXHmXUQ2BKzoJCH"  # "Íslensk kennslurödd (kona)", the user's teacher voice
@@ -31,6 +40,9 @@ TEMPO = 1.12  # generated at speed 1.0, then ffmpeg atempo; word times are divid
 SETTINGS = {"stability": 0.5, "similarity_boost": 0.75, "speed": 1.0}  # as the Geysir takes
 FPS = 30
 TAIL = 18  # frames after the last word, as Task 7's TOTAL = frameOf(last word end) + 18
+TOTAL_RANGE = (1800, 2700)  # 60–90 s
+SR = 48000
+FADE = 0.004  # seconds of fade on each side of a splice
 URL = f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE_ID}/with-timestamps?output_format=mp3_44100_128"
 
 
@@ -93,29 +105,161 @@ def duration(path: str | os.PathLike) -> float:
     return float(out)
 
 
-def pick(folder: str | os.PathLike, n: int, words_path: str | os.PathLike) -> None:
+def norm(w: str) -> str:
+    """As src/shared/timing.ts: lowercase, keeping only a-z, Icelandic letters and digits."""
+    return re.sub(r"[^a-záéíóúýþæöð0-9]", "", w.lower())
+
+
+def word_at(words: list[dict], ref: str) -> dict:
+    """`<text>#<nth>` (nth defaults to 0) -> the nth word whose normalised text equals the normalised text."""
+    text, _, nth = ref.partition("#")
+    nth = int(nth or 0)
+    hits = [w for w in words if norm(w["word"]) == norm(text)]
+    if nth >= len(hits):
+        raise ValueError(f"word not found: {text}#{nth}")
+    return hits[nth]
+
+
+def _frame_rms(x: np.ndarray, sr: int, frame: float = 0.01) -> tuple[np.ndarray, int]:
+    m = max(1, int(sr * frame))
+    k = len(x) // m
+    f = x[:k * m].astype(np.float64).reshape(k, m)
+    return np.sqrt((f ** 2).mean(axis=1)), m
+
+
+def quietest_point(x: np.ndarray, sr: int, a: float, b: float, win: float = 0.02) -> int:
+    """Sample index between a and b (seconds) where the energy over `win` is lowest; on a tie (true digital
+    silence) the middle of the longest tied stretch."""
+    h = max(1, int(win * sr / 2))
+    i0, i1 = max(int(round(a * sr)), h), min(int(round(b * sr)), len(x) - h)
+    if i1 <= i0:
+        return min(max(int(round(a * sr)), 0), len(x))
+    e = np.convolve(x[i0 - h:i1 + h].astype(np.float64) ** 2, np.ones(2 * h + 1), mode="valid")[:i1 - i0]
+    low = np.flatnonzero(e <= e.min() + 1e-9)
+    runs = np.split(low, np.flatnonzero(np.diff(low) > 1) + 1)
+    best = max(runs, key=len)
+    return i0 + int(best[len(best) // 2])
+
+
+def insert_silence(x: np.ndarray, at: int, n: int, fade: int) -> np.ndarray:
+    """x with n zero samples inserted before index `at`; the `fade` samples on each side ramp to and from zero."""
+    before, after = x[:at].copy(), x[at:].copy()
+    f = min(fade, len(before), len(after))
+    if f:
+        before[-f:] = np.round(before[-f:] * np.linspace(1.0, 0.0, f, endpoint=False)).astype(x.dtype)
+        after[:f] = np.round(after[:f] * np.linspace(0.0, 1.0, f, endpoint=False)).astype(x.dtype)
+    return np.concatenate([before, np.zeros(n, dtype=x.dtype), after])
+
+
+def shift_words(words: list[dict], at: float, seconds: float) -> list[dict]:
+    """Every word time at or after `at` (seconds) moves by `seconds`; earlier times stay. Returns new dicts."""
+    keys = ("start", "end", "speech_end")
+    return [{k: (v + seconds if k in keys and v >= at else v) for k, v in w.items()} for w in words]
+
+
+def quiet_run(x: np.ndarray, sr: int, at: int, db: float = -40.0) -> tuple[float, float]:
+    """The silence (10 ms frames under `db` dBFS RMS) around sample `at`, as (start, end) seconds."""
+    rms, m = _frame_rms(x, sr)
+    quiet = rms < 32768 * 10 ** (db / 20)
+    k = min(at // m, len(quiet) - 1)
+    a = b = k
+    while a > 0 and quiet[a - 1]:
+        a -= 1
+    while b < len(quiet) and quiet[b]:
+        b += 1
+    return a * m / sr, b * m / sr
+
+
+def pause_after(x: np.ndarray, sr: int, words: list[dict], ref: str, seconds: float):
+    """Splices `seconds` of digital silence after the word `ref`. Returns (samples, words, splice record)."""
+    w = word_at(words, ref)
+    a = w.get("speech_end", w["end"])
+    b = words[w["i"] + 1]["start"] if w["i"] + 1 < len(words) else len(x) / sr
+    at = quietest_point(x, sr, a, b)
+    n, fade = round(seconds * sr), round(FADE * sr)
+    splice = {"after": ref, "at_sample": at, "samples": n, "sample_rate": sr, "fade": fade}
+    return insert_silence(x, at, n, fade), shift_words(words, at / sr, n / sr), splice
+
+
+def read_wav(path: str | os.PathLike) -> tuple[np.ndarray, int]:
+    with wave.open(str(path)) as w:
+        if w.getnchannels() != 1 or w.getsampwidth() != 2:
+            raise ValueError(f"{path}: expected 16-bit mono")
+        return np.frombuffer(w.readframes(w.getnframes()), dtype="<i2").copy(), w.getframerate()
+
+
+def write_wav(path: str | os.PathLike, x: np.ndarray, sr: int) -> None:
+    with wave.open(str(path), "wb") as w:
+        w.setnchannels(1)
+        w.setsampwidth(2)
+        w.setframerate(sr)
+        w.writeframes(x.astype("<i2").tobytes())
+
+
+def pick(folder: str | os.PathLike, n: int, words_path: str | os.PathLike,
+         pauses: list[tuple[str, float]] = ()) -> None:
     folder = pathlib.Path(folder)
     mp3, wav, out = folder / f"take-{n}.mp3", folder / "voice.wav", folder / "voice.mp3"
     ff = ["ffmpeg", "-y", "-v", "error"]
-    subprocess.run(ff + ["-i", str(mp3), "-af", f"atempo={TEMPO}", "-ar", "48000", "-ac", "1", str(wav)], check=True)
+    subprocess.run(ff + ["-i", str(mp3), "-af", f"atempo={TEMPO}", "-ar", str(SR), "-ac", "1", str(wav)], check=True)
+    alignment = json.loads((folder / f"take-{n}.align.json").read_text(encoding="utf-8"))["alignment"]
+    words = [{**w, "speech_end": e}
+             for w, e in zip(words_from_alignment(alignment, TEMPO), speech_ends(alignment, TEMPO))]
+    splices = []
+    if pauses:
+        x, sr = read_wav(wav)
+        for ref, seconds in pauses:
+            y, words, splice = pause_after(x, sr, words, ref, seconds)
+            before, after = quiet_run(x, sr, splice["at_sample"]), quiet_run(y, sr, splice["at_sample"])
+            x = y
+            splices.append(splice)
+            print(f"pause after {ref}: splice at {splice['at_sample'] / sr:.3f} s, +{splice['samples']} samples; "
+                  f"silence {before[1] - before[0]:.2f} s -> {after[1] - after[0]:.2f} s")
+        write_wav(wav, x, sr)
     subprocess.run(ff + ["-i", str(wav), "-b:a", "192k", str(out)], check=True)
     pathlib.Path(words_path).parent.mkdir(parents=True, exist_ok=True)
-    words = write_words(str(folder / f"take-{n}.align.json"), str(words_path), TEMPO)
+    words = dump_words(words, str(words_path))
+    rel = pathlib.Path(words_path).resolve().relative_to(ROOT)
+    record = {"take": n, "words": str(rel), "pause_after": [[r, s] for r, s in pauses], "splices": splices}
+    (folder / "pick.json").write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     dur = duration(wav)
     last = round(words[-1]["end"] * FPS)
+    total = last + TAIL
     print(f"{wav}: {dur:.3f} s = {round(dur * FPS)} frames; {len(words)} words, last word ends at frame {last}, "
-          f"TOTAL = {last} + {TAIL} = {last + TAIL}")
+          f"TOTAL = {last} + {TAIL} = {total}")
+    if not TOTAL_RANGE[0] <= total <= TOTAL_RANGE[1]:
+        raise SystemExit(f"TOTAL {total} is outside {TOTAL_RANGE[0]}–{TOTAL_RANGE[1]} frames (60–90 s)")
+
+
+def _pick_args(folder: str, args: list[str]) -> tuple[int, str, list[tuple[str, float]]]:
+    if not args:
+        rec = json.loads((pathlib.Path(folder) / "pick.json").read_text(encoding="utf-8"))
+        return rec["take"], str(ROOT / rec["words"]), [(r, float(s)) for r, s in rec["pause_after"]]
+    if len(args) < 2 or not args[0].isdigit():
+        raise ValueError("pick <n> <words.json>")
+    pauses, rest = [], args[2:]
+    while rest:
+        if len(rest) < 3 or rest[0] != "--pause-after":
+            raise ValueError("--pause-after <word>#<nth> <seconds>")
+        pauses.append((rest[1], float(rest[2])))
+        rest = rest[3:]
+    return int(args[0]), args[1], pauses
 
 
 def main(argv: list[str]) -> int:
-    usage = "\n".join(__doc__.strip().splitlines()[2:5])
+    usage = "\n".join(__doc__.strip().splitlines()[2:7])
     if len(argv) == 2 and argv[1] == "narration":
         text = write_narration(argv[0])
         print(f"{argv[0]}/narration.txt: {len(text)} characters")
     elif len(argv) == 2 and argv[1].isdigit():
         take(argv[0], int(argv[1]))
-    elif len(argv) == 4 and argv[1] == "pick" and argv[2].isdigit():
-        pick(argv[0], int(argv[2]), argv[3])
+    elif len(argv) >= 2 and argv[1] == "pick":
+        try:
+            n, words_path, pauses = _pick_args(argv[0], argv[2:])
+        except (ValueError, FileNotFoundError) as e:
+            print(f"{e}\n{usage}")
+            return 2
+        pick(argv[0], n, words_path, pauses)
     else:
         print(usage)
         return 2

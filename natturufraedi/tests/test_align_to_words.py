@@ -139,19 +139,45 @@ def test_words_json_is_the_script_word_for_word():
     assert 1800 <= total <= 2700
 
 
-def test_words_json_comes_from_a_take_of_the_current_narration():
-    """A re-take after a respelling must also rewrite words.json: it must match a take made from narration.txt."""
+PICK = FOLDER / "pick.json"
+
+
+def test_words_json_is_the_picked_take_with_its_pauses():
+    """words.json = the picked take's words with pick.json's pauses applied (Ruling 21). The take must be made from
+    the current narration.txt, so a re-take after a respelling must also re-pick."""
     import json
 
     from align_to_words import words_from_alignment
+    from voice import shift_words
 
-    words = json.loads(WORDS.read_text(encoding="utf-8"))
-    narration = (FOLDER / "narration.txt").read_text(encoding="utf-8").strip()
-    sources = []
-    for f in sorted(FOLDER.glob("take-*.align.json")):
-        d = json.loads(f.read_text(encoding="utf-8"))
-        ws = [{**w, "start": round(w["start"], 3), "end": round(w["end"], 3)}
-              for w in words_from_alignment(d["alignment"], TEMPO)]
-        if ws == words:
-            sources.append((f.name, d["request"]["text"] == narration))
-    assert sources and all(same_text for _, same_text in sources), sources
+    pick = json.loads(PICK.read_text(encoding="utf-8"))
+    take = json.loads((FOLDER / f"take-{pick['take']}.align.json").read_text(encoding="utf-8"))
+    assert take["request"]["text"] == (FOLDER / "narration.txt").read_text(encoding="utf-8").strip()
+    assert ROOT / pick["words"] == WORDS
+    ws = words_from_alignment(take["alignment"], TEMPO)
+    for s in pick["splices"]:
+        ws = shift_words(ws, s["at_sample"] / s["sample_rate"], s["samples"] / s["sample_rate"])
+    ws = [{**w, "start": round(w["start"], 3), "end": round(w["end"], 3)} for w in ws]
+    assert json.loads(WORDS.read_text(encoding="utf-8")) == ws
+
+
+def test_voice_wav_holds_the_prediction_pause():
+    """Ruling 21: about a second of silence after "kólnar?", spliced in as digital silence."""
+    import json
+    import wave
+
+    import numpy as np
+
+    from voice import quiet_run
+
+    pick = json.loads(PICK.read_text(encoding="utf-8"))
+    assert pick["pause_after"] == [["kólnar#0", 0.62]]
+    with wave.open(str(FOLDER / "voice.wav")) as w:
+        sr = w.getframerate()
+        x = np.frombuffer(w.readframes(w.getnframes()), dtype="<i2")
+    assert [s["after"] for s in pick["splices"]] == ["kólnar#0"]
+    s = pick["splices"][0]
+    assert s["sample_rate"] == sr and s["samples"] == round(0.62 * sr)
+    assert not x[s["at_sample"]:s["at_sample"] + s["samples"]].any()
+    a, b = quiet_run(x, sr, s["at_sample"])
+    assert 0.9 <= b - a <= 1.2

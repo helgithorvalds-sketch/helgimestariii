@@ -125,3 +125,8 @@ def test_cli_exit_codes(tmp_path):
     r = run(bad)
     assert r.returncode == 1
     assert "Bakhlaup" in r.stdout
+
+
+def test_cli_estimates_seconds_at_the_measured_rate():
+    """Ruling 22: Chapter 1's voice measured 2.48 words/s (218 words in 87.9 s after tempo)."""
+    assert "OK – 168 orð, um 68 s" in run(str(FIX)).stdout

@@ -19,8 +19,8 @@ BEATS = ["Krókur", "Sögusvið", "Stigmögnun", "Spurningin", "Vendipunktur", "
 ABBREVIATIONS = ["t.d.", "o.s.frv.", "þ.e.", "km", "m.", "°C", "%", "ca.", "u.þ.b.",
                  "kl.", "o.fl.", "skv.", "nr.", "ppm", "℃"]
 SKOTLISTI_COLS = ["#", "Á skjá", "Persóna – tilfinning", "Yfirlag"]
-MIN_WORDS, MAX_WORDS = 150, 230  # 60–90 s at the measured 2.56 words/s
-WORDS_PER_S = 2.56
+MIN_WORDS, MAX_WORDS = 150, 230  # the cap stays; near it a chapter is trimmed at its own voice step
+WORDS_PER_S = 2.48  # measured: Chapter 1's voice, 218 words in 87.9 s after tempo (230 words is about 93 s)
 
 TITLE = re.compile(r"^# Kafli \d{2} – \S.*$")
 TAG = re.compile(r"\[[^\]]*\]")

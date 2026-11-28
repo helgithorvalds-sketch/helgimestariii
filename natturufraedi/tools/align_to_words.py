@@ -24,18 +24,15 @@ def display(word: str) -> str:
     return RESPELL.sub("", word)
 
 
-def words_from_alignment(alignment: dict, tempo: float) -> list[dict]:
+def _tokens(alignment: dict):
+    """(token, first char index, one past the last char index) for each whitespace-separated run outside tags."""
     chars = alignment["characters"]
-    starts = alignment["character_start_times_seconds"]
-    ends = alignment["character_end_times_seconds"]
     text = "".join(chars)
     if len(text) != len(chars):
         raise ValueError("alignment characters must be single characters")
     skip = [c.isspace() for c in chars]
     for m in TAG.finditer(text):
         skip[m.start():m.end()] = [True] * (m.end() - m.start())
-
-    words: list[dict] = []
     k = 0
     while k < len(chars):
         if skip[k]:
@@ -44,22 +41,42 @@ def words_from_alignment(alignment: dict, tempo: float) -> list[dict]:
         a = k
         while k < len(chars) and not skip[k]:
             k += 1
-        tok = text[a:k]
-        if re.search(r"\w", tok):
-            words.append({"i": len(words), "word": display(tok), "start": starts[a] / tempo, "end": ends[k - 1] / tempo})
-    return words
+        if re.search(r"\w", text[a:k]):
+            yield text[a:k], a, k
+
+
+def words_from_alignment(alignment: dict, tempo: float) -> list[dict]:
+    starts = alignment["character_start_times_seconds"]
+    ends = alignment["character_end_times_seconds"]
+    return [{"i": i, "word": display(tok), "start": starts[a] / tempo, "end": ends[k - 1] / tempo}
+            for i, (tok, a, k) in enumerate(_tokens(alignment))]
+
+
+def speech_ends(alignment: dict, tempo: float) -> list[float]:
+    """Per word, the end of its last letter or digit ÷ tempo. A word's `end` also covers trailing punctuation,
+    which is where ElevenLabs puts the pause after it."""
+    ends = alignment["character_end_times_seconds"]
+    out = []
+    for tok, a, k in _tokens(alignment):
+        last = max(j for j, c in enumerate(tok) if re.match(r"\w", c))
+        out.append(ends[a + last] / tempo)
+    return out
+
+
+def dump_words(words: list[dict], dst: str) -> list[dict]:
+    """Writes words.json as Geysir's: only i, word, start, end, with times rounded to the millisecond."""
+    out = [{"i": w["i"], "word": w["word"], "start": round(w["start"], 3), "end": round(w["end"], 3)} for w in words]
+    with open(dst, "w", encoding="utf-8") as f:
+        json.dump(out, f, ensure_ascii=False, indent=0)
+        f.write("\n")
+    return out
 
 
 def write_words(align_json: str, dst: str, tempo: float) -> list[dict]:
-    """Reads a take's .align.json and writes words.json (times rounded to the millisecond, as Geysir's)."""
+    """Reads a take's .align.json and writes words.json."""
     with open(align_json, encoding="utf-8") as f:
         alignment = json.load(f)["alignment"]
-    words = [{**w, "start": round(w["start"], 3), "end": round(w["end"], 3)}
-             for w in words_from_alignment(alignment, tempo)]
-    with open(dst, "w", encoding="utf-8") as f:
-        json.dump(words, f, ensure_ascii=False, indent=0)
-        f.write("\n")
-    return words
+    return dump_words(words_from_alignment(alignment, tempo), dst)
 
 
 def main(argv: list[str]) -> int:
