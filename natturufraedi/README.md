@@ -51,3 +51,13 @@ python3 -m pytest tests -q
   plain `angle` fails with "A WebGL context could not be created".
 - `REMOTION_BROWSER` points at Playwright's Chromium (otherwise Remotion tries to download one).
 - A cold run (bundle + 3 stills) takes about 13 s here.
+
+Chapter narration (`hljod/kafliNN/`, words for `src/kaflar/kafliNN/words.json`). A take costs about 1.3k ElevenLabs
+characters and the Scribe check about 1.5 min, so run each once:
+
+```
+python3 tools/voice.py hljod/kafli01 narration                             # narration.txt = Raddtexti (no API call)
+python3 tools/voice.py hljod/kafli01 2                                     # take-2.mp3 + take-2.align.json
+python3 tools/voice.py hljod/kafli01 pick 2 src/kaflar/kafli01/words.json  # voice.wav (atempo 1.12), voice.mp3, words.json
+python3 tools/stt_check.py hljod/kafli01/voice.wav --out hljod/kafli01/take-2.stt.json
+```

@@ -116,13 +116,13 @@ orð eru talin upp. Allt yfirlag lendir 0–3 römmum á undan orðinu sínu.
 
 ## Raddtexti
 
-[excited] Einu sinni fór heill bær í stríð við eldfjall. Vopnin? Brunaslöngur!
+[excited] Einu sinni fór heill bær í stríð við eldfjall. Vopnin? Bruna-slöngur!
 Heimaey, nítján hundruð sjötíu og þrjú. Amma Sóleyjar er tólf ára, eins og þú.
 Um miðja nótt rifnar jörðin rétt við bæinn.
 Nær allur bærinn flýr á fiskibátum. Amma húkir sjóveik í lestinni. Dauðhrædd.
 En hraunið mjakast að höfninni. Engin höfn, enginn fiskur... enginn bær.
 [curious] „Bíddu... af hverju rifnar jörðin bara si svona?“
-Málið er nefnilega að Ísland er að rifna. Það liggur á flekaskilum: tveir risaflekar færast í sundur.
+Málið er nefnilega að Ísland er að rifna. Það liggur á flekaskilum: tveir risa-flekar færast í sundur.
 Um tvo sentímetra á ári... jafnhratt og táneglurnar á þér vaxa!
 Upp í rifuna rís kvika: bráðið grjót. Hún er léttari en bergið í kring, eins og heita vaxið í hraunlampa.
 „Af hverju slökktuð þið ekki bara í hrauninu?“ Hraun er ekki eldur, Kári. Það er kvika sem komst upp, yfir þúsund stiga heit.
