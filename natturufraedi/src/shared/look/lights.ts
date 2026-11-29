@@ -5,8 +5,9 @@
 type C3 = [number, number, number];
 /** every light a shot can ask for (Geysir uses day / golden; Heimaey adds night and the eruption; Kafli 2 adds the
  *  overcast winter day and the daylight inside a car; Kafli 3 adds the evening in Sóley's room; the daylight pack
- *  (Task 0.3) adds the clear day, the warm day (Kafli 3's August on Ok) and the mist: DAYLIGHT) */
-export type Light = "day" | "golden" | "night" | "eruption" | "overcast" | "cabin" | "evening" | "clearday" | "warmday" | "mist";
+ *  (Task 0.3) adds the clear day, the warm day (Kafli 3's August on Ok) and the mist: DAYLIGHT; Kafli 4 adds 1930,
+ *  "fortid": a daylight preset whose grade is a warm sepia, for Reykjavík in 1930) */
+export type Light = "day" | "golden" | "night" | "eruption" | "overcast" | "cabin" | "evening" | "clearday" | "warmday" | "mist" | "fortid";
 /** the daylight pack's presets (Task 0.3, the plan's Daylight look rules), for every daylight world to opt into:
  *  - a near-neutral key (|r - b| <= 0.08: the warmth goes in the grade's highlights, never in the albedo multiply);
  *  - the shade lifted to >= [0.40, 0.40, 0.48], so a shadow on warm ground reads as shadow, not navy paint;
@@ -15,7 +16,7 @@ export type Light = "day" | "golden" | "night" | "eruption" | "overcast" | "cabi
  *  - albedo saturation ~1 (no boost that turns warm grey to brown).
  *  A world gives them a fog far at its horizon (full fog only there), depth of field on every outdoor shot (rig.ts
  *  daylightDof) and a low key (el 14-18) on aerials over flat land. Kafli 1 and Geysir never use them. */
-export const DAYLIGHT: readonly Light[] = ["clearday", "warmday", "mist"];
+export const DAYLIGHT: readonly Light[] = ["clearday", "warmday", "mist", "fortid"];
 export type LightPreset = {
   az: number; el: number;
   lit: C3; shade: C3; lift: C3; lambert: number; sideK: number; term: number;      // world two-tone (shade.ts)
@@ -139,6 +140,17 @@ export const LIGHTS: Record<Light, LightPreset> = {
     sunCol: "#eef2f8", sunI: 1.2, sky: "#dfe5ee", ground: "#9a9a98", hemiI: 0.8,
     bias: -0.0004, normalBias: 0.02, charGain: 0.98, inkFog: 1.0,
   },
+  // 1930 (Kafli 4: Reykjavík, Þvottalaugar, Austurbæjarskóli on 9 November 1930): a daylight preset by the pack's rules
+  // (a near-neutral key, the shade lifted, the fog the horizon's haze blue); the past's warm sepia is its grade's
+  fortid: {
+    az: 115, el: 24,
+    lit: [1.5, 1.47, 1.44], shade: [0.45, 0.44, 0.52], lift: [0.05, 0.05, 0.09], lambert: 0.35, sideK: 0.86, term: 0.2,
+    charTint: [1.0, 0.96, 0.92], charShade: 0.88, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.92, 0.92, 0.98],
+    blob: [0.6, 0.58, 0.64], actorShadow: false,
+    top: "#5579b4", hor: "#a7b5c8", skyCurve: [0.0, 0.5, 0.6], fog: "#a7b5c8", fogNear: 600, fogFar: 30000, sunDisc: "#000000",
+    sunCol: "#fff4e6", sunI: 2.8, sky: "#dde6f2", ground: "#8c8a86", hemiI: 0.55,
+    bias: -0.00025, normalBias: 0.015, inkFog: 0.85,
+  },
 };
 
 /** world-only look per light (sky stops by elevation in degrees, river colours, cloud palette). All colours are
@@ -233,5 +245,14 @@ export const LOOK: Record<Light, WorldLook> = {
     cloud: { lit: "#dde2ea", mid: "#c8cfda", shade: "#b0b9c8" },
     bounce: [0, 0, 0],
     sat: 0.95,
+  },
+  fortid: {
+    // 1930: a haze-blue horizon (= the fog) to a soft blue overhead (the sepia grade warms it); cream clouds; the
+    // stream's and the sea's water a little grey
+    sky: { c: ["#a7b5c8", "#97acc9", "#7e9bc6", "#6a8cc0", "#5579b4"], e: [0, 3, 9, 18, 42] },
+    water: { near: "#3f7f9a", mid: "#36698a", far: "#8aa0b4", crest: "#d4e6ee", trough: "#24506e", glint: "#fff1d6", shade: [0.5, 0.54, 0.7] },
+    cloud: { lit: "#fff6e8", mid: "#ebe2d6", shade: "#bdb8cc" },
+    bounce: [0.02, 0.012, 0.0],
+    sat: 1.0,
   },
 };

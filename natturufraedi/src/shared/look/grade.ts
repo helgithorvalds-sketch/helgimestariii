@@ -229,13 +229,21 @@ export const GRADE_MIST: GradeParams = {
   tintS: [0.014, -0.004], tintM: [0.004, -0.002], tintH: [0, 0],
   vig: [0.16, 0.42],
 };
+// Kafli 4 (2026-11-29): 1930: a warm sepia over the daylight pack's neutral key: a print's lifted blacks and soft
+// whites, a third of the colour gone, brown-warm shadows, mids and highlights, a heavy vignette (an old photograph).
+export const GRADE_FORTID: GradeParams = {
+  ky: [0.035, 0.12, 0.29, 0.58, 0.82, 0.93, 0.985],
+  sat: [0.7, 0.72, 0.68],
+  tintS: [-0.02, 0.016], tintM: [-0.035, 0.022], tintH: [-0.03, 0.014],
+  vig: [0.3, 0.38],
+};
 export const GRADES: Record<Light, GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, night: GRADE_NIGHT, eruption: GRADE_ERUPTION, overcast: GRADE_OVERCAST, cabin: GRADE_CABIN,
-  evening: GRADE_EVENING, clearday: GRADE_CLEARDAY, warmday: GRADE_WARMDAY, mist: GRADE_MIST };
+  evening: GRADE_EVENING, clearday: GRADE_CLEARDAY, warmday: GRADE_WARMDAY, mist: GRADE_MIST, fortid: GRADE_FORTID };
 /** One strength (0..1, the effect's `amount`) per preset, set against the NEW world (bridge_world, 2026-10-31): full-strength
  *  presets overshot (day median Y' .59-.67 vs target .571, golden .58 vs .52); day 0.65 / golden 0.45 land at
  *  .54-.62 / ~.52. Re-fit the presets (grade.md 5.C) after the merge and raise these again. */
 export const GRADE_STRENGTH: Record<Light, number> = { day: 1, golden: 1, night: 1, eruption: 1, overcast: 1, cabin: 1, evening: 1,
-  clearday: 1, warmday: 1, mist: 1 };
+  clearday: 1, warmday: 1, mist: 1, fortid: 1 };
 /** Apply the preset of a light to the effect (only touches uniforms when the light changes). */
 export function gradeFor(fx: GradeEffect, light: Light) {
   const tag = fx as unknown as { _light?: string };

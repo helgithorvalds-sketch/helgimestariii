@@ -3,8 +3,8 @@
 import { describe, it, expect } from "vitest";
 import { createHash } from "node:crypto";
 import * as THREE from "three";
-import { LIGHTS, LOOK, type Light } from "../src/shared/look/lights";
-import { GRADES, GRADE_STRENGTH } from "../src/shared/look/grade";
+import { LIGHTS, LOOK, DAYLIGHT, type Light } from "../src/shared/look/lights";
+import { GRADES, GRADE_STRENGTH, tintRGB } from "../src/shared/look/grade";
 
 /** sha256 of the day / golden / night / eruption presets, world looks, grades and grade strengths before Task 2.1 */
 const FINISHED = "2e4f5c66951470e2d673dcf87c6cfd1411298183746bd2eeb93ab3b150f443af";
@@ -54,5 +54,14 @@ describe("light presets", () => {
     expect(E.sunI).toBeLessThan(D.sunI);
     expect(E.actorShadow).toBe(true);                        // the kids throw shadows on the wall
     expect((GRADES as Record<string, unknown>).evening).toBeDefined();
+  });
+  it("1930 (Kafli 4, fortid): a daylight preset whose grade is a warm sepia: less colour than the clear day, warm mids and highlights, lifted blacks, a heavier vignette", () => {
+    expect(DAYLIGHT).toContain("fortid");
+    const G = GRADES.fortid, C = GRADES.clearday;
+    expect(G.sat[1]).toBeLessThan(C.sat[1] - 0.15);
+    for (const t of [G.tintM, G.tintH]) { const v = tintRGB(...t); expect(v.x - v.z, "warm").toBeGreaterThan(0.03); }
+    expect(G.ky[0]).toBeGreaterThan(0.02);
+    expect(G.vig[0]).toBeGreaterThan(C.vig[0]);
+    expect(GRADE_STRENGTH.fortid).toBeGreaterThan(0);
   });
 });
