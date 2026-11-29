@@ -10,3 +10,7 @@ export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
 export const smooth = (x: number) => { const u = clamp01(x); return u * u * (3 - 2 * u); };
 /** smoothstep of x from a to b */
 export const sm = (a: number, b: number, x: number) => smooth((x - a) / (b - a));
+/** a smooth noise of (x, z) in about -1.75..1.75; s scales its features (moved from shared/kit/terrain.ts, which
+ *  re-exports it) */
+export const noise = (x: number, z: number, s = 1) =>
+  Math.sin(x * 0.031 * s + 1.3) * Math.sin(z * 0.027 * s + 0.7) + 0.5 * Math.sin(x * 0.083 * s + z * 0.061 * s + 2.1) + 0.25 * Math.sin(x * 0.19 * s - z * 0.17 * s);

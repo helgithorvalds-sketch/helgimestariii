@@ -1,11 +1,10 @@
 // Terrain helpers shared by every chapter's world (moved from Kafli 1's build.ts on their first reuse, Kafli 2): a
-// smooth noise of a ground position, a heightfield over a grid and a hill on a polar grid, both vertex-coloured by a
-// function of the position, the height and the slope.
+// smooth noise of a ground position (now in shared/math.ts, re-exported here), a heightfield over a grid and a hill on
+// a polar grid, both vertex-coloured by a function of the position, the height and the slope.
 import * as THREE from "three";
 
-/** a smooth noise of (x, z) in about -1.75..1.75; s scales its features */
-export const noise = (x: number, z: number, s = 1) =>
-  Math.sin(x * 0.031 * s + 1.3) * Math.sin(z * 0.027 * s + 0.7) + 0.5 * Math.sin(x * 0.083 * s + z * 0.061 * s + 2.1) + 0.25 * Math.sin(x * 0.19 * s - z * 0.17 * s);
+// (noise moved to shared/math.ts on its first reuse by a pure contract, Kafli 3's geo.ts)
+export { noise } from "../math";
 
 /** heightfield over a grid; h(x, z) in metres, vertex colours from col(x, z, y, slope 0 flat .. 1 vertical) */
 export const heightfield = (x0: number, x1: number, z0: number, z1: number, nx: number, nz: number, h: (x: number, z: number) => number,

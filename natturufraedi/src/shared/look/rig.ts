@@ -5,12 +5,15 @@
 // stops by elevation. A world blends its own presets first (Kafli 1's storm).
 // The lights themselves (moved from Kafli 1's world.ts on their first reuse, Kafli 2): shotSun freezes the key per shot
 // relative to the camera's heading, lightRig puts a preset on the hemisphere and the sun, aimSun points the sun and its
-// shadow camera at the shot's focus; skyDome and cloudCard are the sky's dome and its painted cloud cards.
+// shadow camera at the shot's focus; skyDome and cloudCard are the sky's dome and its painted cloud cards, and
+// placeClouds sets the cards out in frame along a shot's heading (moved from Kafli 2's world.ts on its first reuse,
+// Kafli 3).
 import * as THREE from "three";
 import type { LightPreset, WorldLook } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
 import { CARD_K, CARD_GAIN } from "./cardshade";
 import { NOINK } from "./ink";
+import { cloudHD } from "./paint";
 
 const SKY_VERT = "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
 const SKY_FRAG = `uniform vec3 c0, c1, c2, c3, c4; uniform vec4 e; varying vec3 vP;
@@ -96,4 +99,24 @@ export function aimSun(sun: THREE.DirectionalLight, L: LightPreset, focus: THREE
   const sc = sun.shadow.camera;
   sc.left = -R; sc.right = R; sc.top = R; sc.bottom = -R; sc.near = 400; sc.far = 1500; sc.updateProjectionMatrix();
   sun.shadow.bias = L.bias; sun.shadow.normalBias = L.normalBias * (R / 12);
+}
+
+/** a cloud's place in frame: [bearing from the shot's heading (degrees), distance (m), height above the horizon seen
+ *  from the lens (degrees)] */
+export type CloudSpot = readonly [number, number, number];
+/** cloud cards set out in frame along the shot's mean heading (unit, horizontal; shotSun with az 0, el 0): card i at
+ *  spots[i], its distance x k.dist and its height x k.elev (an aerial sees them further off and lower), sized by its
+ *  distance, turned to the lens about y, painted in the light's cloud palette (moved from Kafli 2's world.ts) */
+export function placeClouds(clouds: THREE.Mesh[], spots: readonly CloudSpot[], camPos: THREE.Vector3, hd: THREE.Vector3,
+  pal: { lit: string; mid: string; shade: string }, k = { dist: 1, elev: 1 }) {
+  clouds.forEach((m, i) => {
+    const [off, d0, el] = spots[i], a = Math.atan2(hd.z, hd.x) + THREE.MathUtils.degToRad(off), d = d0 * k.dist;
+    const up = Math.tan(THREE.MathUtils.degToRad(el * k.elev)) * d, sz = d * (0.13 + 0.03 * (i % 2)), mat = m.material as THREE.MeshBasicMaterial;
+    m.position.set(camPos.x + Math.cos(a) * d, camPos.y + up, camPos.z + Math.sin(a) * d);
+    m.scale.set(sz, sz / 2, 1);
+    m.lookAt(camPos.x, m.position.y, camPos.z);
+    const map = cloudHD(i % 4, pal);
+    if (mat.map !== map) { mat.map = map; mat.needsUpdate = true; }
+    m.visible = true;
+  });
 }

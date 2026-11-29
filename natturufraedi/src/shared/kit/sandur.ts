@@ -9,6 +9,7 @@ import { ctex } from "../look/paint";
 import { kmat, rp, C } from "./batch";
 import { hh, sm } from "../math";
 import { noise } from "./terrain";
+import { withMacro } from "../look/macro";
 
 /** a braided river: its centre x, the width its threads wander over, how many; pinch = where a bridge funnels the
  *  threads together (they close in to within `half` of the centre at z, over `reach` m either side) */
@@ -119,18 +120,7 @@ export const sandMat = (() => {
   let m: THREE.MeshLambertMaterial | null = null;
   return () => {
     if (m) return m;
-    m = kmat("kit:sandur2", () => ({ vertexColors: true, map: rp(blackSandTex()) }));
-    const macro = { value: rp(macroTex()) }, prev = m.onBeforeCompile;
-    m.onBeforeCompile = (sh, rr) => {
-      prev(sh, rr);
-      sh.uniforms.sandMacro = macro;
-      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vSandW;")
-        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvSandW = (modelMatrix * vec4(transformed, 1.0)).xz;");
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vSandW; uniform sampler2D sandMacro;")
-        .replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb *= texture2D(sandMacro, vSandW / 300.0).rgb * (0.7 + 0.8 * texture2D(sandMacro, vSandW.yx / 83.0 + 0.37).rgb);");
-    };
-    const k0 = m.customProgramCacheKey.bind(m); // on top of twoTone's key, whatever it is
-    m.customProgramCacheKey = () => k0() + "|sandMacro2";
+    m = withMacro(kmat("kit:sandur2", () => ({ vertexColors: true, map: rp(blackSandTex()) })), rp(macroTex()), "sandMacro2"); // (shared/look/macro.ts)
     return m;
   };
 })();

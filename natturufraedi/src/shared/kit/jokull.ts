@@ -65,7 +65,7 @@ export function jokullShape(o: JokullOpts) {
 
 /** crevasses (1024 x 1024, a 250 m tile, white where the vertex colour shows): scattered fields of short blue cracks,
  *  each field bowed and fanned its own way, with open snow between (no rows, no stripes, so no grid from afar) */
-const crevasseTex = () => ctex("kit:crevasse2", 1024, 1024, (g, r) => {
+export const crevasseTex = () => ctex("kit:crevasse2", 1024, 1024, (g, r) => {
   g.fillStyle = "#ffffff"; g.fillRect(0, 0, 1024, 1024);
   g.lineCap = "round";
   for (let f = 0; f < 9; f++) {

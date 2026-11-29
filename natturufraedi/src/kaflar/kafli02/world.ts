@@ -8,10 +8,9 @@
 import * as THREE from "three";
 import { V } from "../../shared/kit/batch";
 import { setWindowGlow } from "../../shared/kit/houses";
-import { cloudHD } from "../../shared/look/paint";
 import { LIGHTS, LOOK } from "../../shared/look/lights";
 import { untone } from "../../shared/look/shade";
-import { applyLook, skyDome, cloudCard, shotSun, lightRig, aimSun } from "../../shared/look/rig";
+import { applyLook, skyDome, cloudCard, shotSun, lightRig, aimSun, placeClouds } from "../../shared/look/rig";
 import { NOINK } from "../../shared/look/ink";
 import { Cards, CamInfo } from "../../shared/cast/cards";
 import { FPS, SHOTS, ShotDef, camAt, stateAt, SEED, BRIDGE, spanPose, pierTilt, carOf, keyOf, FLAKE, flakeAt } from "./story";
@@ -133,17 +132,7 @@ export class World {
     untone(s.light === "overcast" ? "#7d8f9c" : "#5b7d96", (this.sea.material as THREE.MeshBasicMaterial).color);
     // clouds: in frame, set out along the shot's heading, 1.7-2.8 km off and 9-16 degrees up (the aerial's low over
     // the ice cap, a little above the horizon)
-    const hd = this.heading(id, s);
-    this.clouds.forEach((m, i) => {
-      const [off, d0, el] = CLOUDS[i], a = Math.atan2(hd.z, hd.x) + THREE.MathUtils.degToRad(off), d = w === "air" ? d0 * 2.2 : d0;
-      const up = Math.tan(THREE.MathUtils.degToRad(w === "air" ? el * 0.3 : el)) * d, sz = d * (0.13 + 0.03 * (i % 2)), mat = m.material as THREE.MeshBasicMaterial;
-      m.position.set(cam.position.x + Math.cos(a) * d, cam.position.y + up, cam.position.z + Math.sin(a) * d);
-      m.scale.set(sz, sz / 2, 1);
-      m.lookAt(cam.position.x, m.position.y, cam.position.z);
-      const map = cloudHD(i % 4, K.cloud);
-      if (mat.map !== map) { mat.map = map; mat.needsUpdate = true; }
-      m.visible = true;
-    });
+    placeClouds(this.clouds, CLOUDS, cam.position, this.heading(id, s), K.cloud, w === "air" ? { dist: 2.2, elev: 0.3 } : { dist: 1, elev: 1 });
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0), up = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 1);
     const info: CamInfo = { pos: cam.position, right, sun: sunDir };
