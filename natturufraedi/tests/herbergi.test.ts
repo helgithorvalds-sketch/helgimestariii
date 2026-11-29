@@ -1,0 +1,71 @@
+// The shared set `herbergi` (src/shared/sets/herbergi.ts, Task 3.1): Sóley's room in Akureyri, built from an option
+// object so chapters 3, 5 and 10 each ask for their own (autumn or winter outside, the lamp, the radiator, the torch)
+// without editing the set. The options are opt-in: a part is there exactly when asked for, the defaults never move,
+// and the same options always give the same room. The layout constants the chapters stage on agree with the room.
+import { describe, it, expect, beforeAll } from "vitest";
+import * as THREE from "three";
+import { fakeCanvas, digest } from "./helpers/canvas";
+
+type Mod = typeof import("../src/shared/sets/herbergi");
+let H: Mod;
+const base = { seed: 3, season: "haust", city: "akureyri", lamp: false, radiator: false, torch: false } as const;
+const names = (g: THREE.Object3D) => { const s = new Set<string>(); g.traverse((o) => o.name && s.add(o.name)); return s; };
+
+beforeAll(async () => { fakeCanvas(); H = await import("../src/shared/sets/herbergi"); });
+
+describe("herbergi options", () => {
+  it("the same options give the same room", () => {
+    expect(digest(H.buildHerbergi({ ...base, lamp: true }))).toEqual(digest(H.buildHerbergi({ ...base, lamp: true })));
+  });
+  it("the lamp, the radiator and the torch are there exactly when asked for", () => {
+    for (const part of ["lamp", "radiator", "torch"] as const) {
+      expect(names(H.buildHerbergi(base)).has(part), `${part} off`).toBe(false);
+      expect(names(H.buildHerbergi({ ...base, [part]: true })).has(part), `${part} on`).toBe(true);
+    }
+  });
+  it("every room has the bed and its duvet, the window and its view, the door with its metal handle, the light switch and the ceiling lamp", () => {
+    const n = names(H.buildHerbergi(base));
+    for (const part of ["bed", "duvet", "window", "view", "door", "handle", "switch", "ceilingLamp", "fairy"]) expect(n.has(part), part).toBe(true);
+  });
+  it("an option only adds its own part: the rest of the room is untouched", () => {
+    const strip = (g: THREE.Object3D, part: string) => { const o = g.getObjectByName(part); o?.parent?.remove(o); return digest(g); };
+    expect(strip(H.buildHerbergi({ ...base, radiator: true }), "radiator")).toEqual(digest(H.buildHerbergi(base)));
+    expect(strip(H.buildHerbergi({ ...base, torch: true }), "torch")).toEqual(digest(H.buildHerbergi(base)));
+  });
+  it("the season changes only the view through the window (autumn dusk or winter snow), never the room", () => {
+    const a = H.buildHerbergi(base), w = H.buildHerbergi({ ...base, season: "vetur" });
+    const viewMap = (g: THREE.Object3D) => ((g.getObjectByName("view") as THREE.Mesh).material as THREE.MeshBasicMaterial).map;
+    expect(viewMap(a)).not.toBe(viewMap(w));
+    const strip = (g: THREE.Object3D) => { const o = g.getObjectByName("view")!; o.parent!.remove(o); return digest(g); };
+    expect(strip(w)).toEqual(strip(a));
+  });
+});
+
+describe("herbergi layout", () => {
+  it("the bed stands against the back wall inside the room; its mattress top is a sitting height", () => {
+    const { ROOM, BED } = H;
+    expect(BED.z0).toBeCloseTo(ROOM.z0, 6);
+    expect(BED.x0).toBeGreaterThanOrEqual(ROOM.x0); expect(BED.x1).toBeLessThanOrEqual(ROOM.x1);
+    expect(BED.top).toBeGreaterThan(0.4); expect(BED.top).toBeLessThan(0.65);
+  });
+  it("the radiator sits under the window, the floor in front of it clear of the bed (chapter 10 sits there)", () => {
+    const { WINDOW, RADIATOR, BED } = H;
+    expect(RADIATOR.x0).toBeGreaterThanOrEqual(WINDOW.x0 - 0.1); expect(RADIATOR.x1).toBeLessThanOrEqual(WINDOW.x1 + 0.1);
+    expect(RADIATOR.y1).toBeLessThan(WINDOW.y0);
+    expect(WINDOW.x0).toBeGreaterThan(BED.x1);
+  });
+  it("the door's handle is on the door, the switch on the wall beside it at hand height", () => {
+    const { DOOR, HANDLE, SWITCH, ROOM } = H;
+    expect(HANDLE[0]).toBeCloseTo(ROOM.x0, 0);
+    expect(HANDLE[2]).toBeGreaterThan(DOOR.z0); expect(HANDLE[2]).toBeLessThan(DOOR.z1);
+    expect(HANDLE[1]).toBeGreaterThan(0.85); expect(HANDLE[1]).toBeLessThan(1.15);
+    expect(SWITCH[2] < DOOR.z0 || SWITCH[2] > DOOR.z1).toBe(true);
+    expect(SWITCH[1]).toBeGreaterThan(1.0); expect(SWITCH[1]).toBeLessThan(1.4);
+  });
+  it("setHerbergi turns the lights on and off per room (two rooms on a page keep their own)", () => {
+    const a = H.buildHerbergi({ ...base, lamp: true }), b = H.buildHerbergi({ ...base, lamp: true });
+    H.setHerbergi(a, { lamp: 1, ceiling: 0, fairy: 1 }); H.setHerbergi(b, { lamp: 0, ceiling: 1, fairy: 0 });
+    expect(a.userData.glow).toMatchObject({ lamp: 1, ceiling: 0, fairy: 1 });
+    expect(b.userData.glow).toMatchObject({ lamp: 0, ceiling: 1, fairy: 0 });
+  });
+});

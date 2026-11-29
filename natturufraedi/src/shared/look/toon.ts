@@ -567,7 +567,8 @@ const faceExtras = (p: Pen, o: Outfit, cx: number, cy: number, W: number, facing
 export type Arms = [P2[], P2[]];
 /** held prop; for the hammer the number is the strike 0 (raised) .. 1 (struck) */
 /** camera held at the chest; soap box (0 carried .. 1 tipped, pouring); soda bottle (shake offset -1..1, 2 = cap off) */
-export type Prop = null | "icecream" | "shako" | "camera" | "photo" | ["hammer", number] | ["soap", number] | ["bottle", number];
+/** tablet (opt-in, Kafli 3): a tablet held up in both hands at the chest, its screen painted by FrontOpts.screen */
+export type Prop = null | "icecream" | "shako" | "camera" | "photo" | "tablet" | ["hammer", number] | ["soap", number] | ["bottle", number];
 
 const BUILD: Record<Build, { a: number; torso: number; legs: number; tw: number }> = {
   adult: { a: 118, torso: 1.1, legs: 1.4, tw: 0.8 },
@@ -586,6 +587,8 @@ export type FrontOpts = {
   /** opt-in (Kafli 2, in the car): a seat belt in this colour over the torso: the shoulder strap from above the
    *  shoulder on `side` (-1 canvas left, 1 right) down across the chest to the buckle at the other hip, and a lap belt */
   seatbelt?: { col: string; side: -1 | 1 };
+  /** opt-in (Kafli 3): paints the held tablet's screen (prop "tablet") into the box [x0, y0, x1, y1] (design units) */
+  screen?: (p: Pen, box: [number, number, number, number]) => void;
   /** canvas angle the key light comes FROM (painted crescent + thick outline side) */
   light?: number; facing?: -1 | 0 | 1; seed?: number;
 };
@@ -597,7 +600,7 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
 
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave,
-    light = DEF_LIGHT, facing = 0, seed = 1, lookY = 0, hug, nod = 0, seatbelt } = opts;
+    light = DEF_LIGHT, facing = 0, seed = 1, lookY = 0, hug, nod = 0, seatbelt, screen } = opts;
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
@@ -668,11 +671,11 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   } else if (mode === "sit" && Array.isArray(prop) && prop[0] === "bottle") { // pouring into the other hand (opt-in)
     const P = seatPour(tcx, T.a, chin, HH, u, prop[1]);
     arms.push({ pts: [sh(-1), P.elbowL, P.palm], front: true }, { pts: [sh(1), P.elbowR, P.handR], front: true });
-  } else if (mode === "sit" && prop === "photo") for (const side of [-1, 1]) { const S = sh(side); arms.push({ pts: [S, [tcx + side * (1.0 * T.a + 2 * u), S[1] + 0.42 * HH], [tcx + side * 0.28 * T.a, S[1] + 0.31 * HH]], front: true }); }
+  } else if (mode === "sit" && (prop === "photo" || prop === "tablet")) for (const side of [-1, 1]) { const S = sh(side); arms.push({ pts: [S, [tcx + side * (1.0 * T.a + 2 * u), S[1] + 0.42 * HH], [tcx + side * 0.28 * T.a, S[1] + 0.31 * HH]], front: true }); }
   else if (mode === "sit") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
   else if (mode === "fall") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
   else {
-    if (prop === "camera" || prop === "photo") { const S = sh(-1); arms.push({ pts: [S, [tcx - 1.0 * T.a - 2 * u, S[1] + 0.42 * HH], [tcx - 0.28 * T.a, S[1] + 0.32 * HH]], front: true }); }
+    if (prop === "camera" || prop === "photo" || prop === "tablet") { const S = sh(-1); arms.push({ pts: [S, [tcx - 1.0 * T.a - 2 * u, S[1] + 0.42 * HH], [tcx - 0.28 * T.a, S[1] + 0.32 * HH]], front: true }); }
     else if (Array.isArray(prop) && prop[0] === "soap") { const S = sh(-1), k = clamp(prop[1], 0, 1); arms.push({ pts: [S, [tcx - 0.9 * T.a, S[1] + 0.4 * HH - 0.08 * HH * k], [tcx + 0.2 * T.a, S[1] + 0.34 * HH - 0.2 * HH * k]], front: true }); }
     else arms.push({ pts: prop === "shako" ? hang(-1, 0) : hang(-1, -sw), front: false });
     if (rifle) {
@@ -684,7 +687,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     } else if (prop === "icecream") {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.05 * T.a + 4 * u, S[1] + 0.45 * HH], [tcx + 0.5 * T.a, S[1] + 0.4 * HH]], front: true });
-    } else if (prop === "camera" || prop === "photo") {
+    } else if (prop === "camera" || prop === "photo" || prop === "tablet") {
       const S = sh(1);
       arms.push({ pts: [S, [tcx + 1.0 * T.a + 2 * u, S[1] + 0.42 * HH], [tcx + 0.28 * T.a, S[1] + 0.3 * HH]], front: true });
     } else if (Array.isArray(prop) && prop[0] === "soap") {
@@ -793,6 +796,16 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         p.poly([[cx2 - 14 * u, cy2 + 8 * u], [cx2 - 14 * u, cy2 - 1 * u], [cx2 - 8 * u, cy2 - 7 * u], [cx2 - 2 * u, cy2 - 1 * u], [cx2 - 2 * u, cy2 + 8 * u]], "#e3cfa6", 1.2 * u);
         p.dot(cx2 - 8 * u, cy2 + 2 * u, 1.6 * u, "#6e5238");
       });
+      p.dot(hx, hy, 5.5 * u); p.dot(arms[0].pts[2][0], arms[0].pts[2][1], 5.5 * u);
+    } else if (prop === "tablet" && a === arms[arms.length - 1]) {
+      // a tablet held up at the chest in both hands, tipped a little toward the lens: dark bezel, the screen inside
+      const cx2 = (arms[0].pts[2][0] + hx) / 2, cy2 = hy - 16 * u, w2 = 36 * u, h2 = 27 * u;
+      p.poly(rrect(cx2 - w2, cy2 - h2, cx2 + w2, cy2 + h2, 5 * u), "#2a2c34", 2.6 * u);
+      const box: [number, number, number, number] = [cx2 - w2 + 5 * u, cy2 - h2 + 5 * u, cx2 + w2 - 5 * u, cy2 + h2 - 5 * u];
+      const scr = rrect(box[0], box[1], box[2], box[3], 1.5 * u);
+      p.poly(scr, "#bfe3f5", 0);
+      if (screen) p.clip(scr, () => screen(p, box));
+      p.stroke([[box[0] + 4 * u, box[1] + 3 * u], [box[0] + 16 * u, box[1] + 3 * u]], 1.4 * u, "rgba(255,255,255,0.55)");
       p.dot(hx, hy, 5.5 * u); p.dot(arms[0].pts[2][0], arms[0].pts[2][1], 5.5 * u);
     } else if (Array.isArray(prop) && prop[0] === "soap" && a === arms[arms.length - 1]) {
       const k = clamp(prop[1], 0, 1), ang = rad(-95 * k), bx = (arms[0].pts[2][0] + hx) / 2 + 6 * u, by = hy - 18 * u;

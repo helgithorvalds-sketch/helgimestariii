@@ -4,8 +4,9 @@
 // Field names follow lighting.md 9.1 exactly (the CHAR and POST agents read them); values are tuned on renders.
 type C3 = [number, number, number];
 /** every light a shot can ask for (Geysir uses day / golden; Heimaey adds night and the eruption; Kafli 2 adds the
- *  overcast winter day and the daylight inside a car) */
-export type Light = "day" | "golden" | "night" | "eruption" | "overcast" | "cabin";
+ *  overcast winter day and the daylight inside a car; Kafli 3 adds the golden August afternoon on Ok and the evening
+ *  in Sóley's room) */
+export type Light = "day" | "golden" | "night" | "eruption" | "overcast" | "cabin" | "goldenday" | "evening";
 export type LightPreset = {
   az: number; el: number;
   lit: C3; shade: C3; lift: C3; lambert: number; sideK: number; term: number;      // world two-tone (shade.ts)
@@ -81,6 +82,28 @@ export const LIGHTS: Record<Light, LightPreset> = {
     sunCol: "#fff3e0", sunI: 2.0, sky: "#e8e0d4", ground: "#8a7a68", hemiI: 0.7,
     bias: -0.0004, normalBias: 0.02, charGain: 1.0,
   },
+  // an August afternoon in the highlands (Kafli 3, Ok): the sun still well up (20-30 deg) but warm, between the day and
+  // the sunset presets; lit faces cream-gold, shade a clean blue so forms split warm / cool; a warm haze on the horizon
+  goldenday: {
+    az: 115, el: 26,
+    lit: [1.62, 1.38, 1.06], shade: [0.27, 0.28, 0.43], lift: [0.05, 0.05, 0.12], lambert: 0.35, sideK: 0.84, term: 0.16,
+    charTint: [1.0, 0.9, 0.8], charShade: 0.86, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.86, 0.85, 0.98],
+    blob: [0.62, 0.56, 0.6], actorShadow: false,
+    top: "#3f78c8", hor: "#e6d8c4", skyCurve: [0.0, 0.5, 0.6], fog: "#a9b7c8", fogNear: 40, fogFar: 400, sunDisc: "#000000",
+    sunCol: "#ffdcae", sunI: 3.0, sky: "#d8e2f0", ground: "#a08a72", hemiI: 0.5,
+    bias: -0.00025, normalBias: 0.015,
+  },
+  // evening in a room (Kafli 3, Sóley's room; Kafli 5 and 10 reuse it): the key is the warm lamp, the shade the cool
+  // blue dusk through the window, so faces and furniture split warm / cool; the cast throw shadows on the walls
+  evening: {
+    az: 110, el: 32,
+    lit: [1.46, 1.12, 0.74], shade: [0.32, 0.32, 0.56], lift: [0.04, 0.04, 0.1], lambert: 0.4, sideK: 0.84, term: 0.2,
+    charTint: [1.0, 0.86, 0.72], charShade: 0.84, charGrad: 0.09, bodyGrad: 0.24, sideTint: [0.78, 0.8, 1.0],
+    blob: [0.55, 0.5, 0.6], actorShadow: true,
+    top: "#1d2a5a", hor: "#3e4f86", skyCurve: [0.0, 0.5, 0.6], fog: "#2c3156", fogNear: 40, fogFar: 200, sunDisc: "#000000",
+    sunCol: "#ffcf96", sunI: 2.2, sky: "#5a6aa0", ground: "#6a4a3a", hemiI: 0.45,
+    bias: -0.0004, normalBias: 0.02, charGain: 0.97,
+  },
 };
 
 /** world-only look per light (sky stops by elevation in degrees, river colours, cloud palette). All colours are
@@ -142,5 +165,23 @@ export const LOOK: Record<Light, WorldLook> = {
     cloud: { lit: "#fbf8f1", mid: "#e1e5f3", shade: "#c3cbe9" },
     bounce: [0.06, 0.04, 0.02],
     sat: 1.0,
+  },
+  goldenday: {
+    // a clear August sky: a warm haze on the horizon (the highlands' dust and the low sun), clean blue from ~10 deg up;
+    // cream-gold clouds with lavender undersides
+    sky: { c: ["#e2d6c6", "#c6cfdc", "#97b6de", "#6497d6", "#3f78c8"], e: [0, 3, 9, 18, 42] },
+    water: { near: "#2a7fa8", mid: "#22689a", far: "#7a94b0", crest: "#bfe2ee", trough: "#164a78", glint: "#fff1d6", shade: [0.48, 0.52, 0.72] },
+    cloud: { lit: "#fff2dc", mid: "#f0d6c6", shade: "#b4b0d6" },
+    bounce: [0.03, 0.015, 0.0],
+    sat: 1.14,
+  },
+  evening: {
+    // indoors: the sky only shows through the window as its painted view; a warm bounce off the floor and the bed on
+    // shaded faces turned to the lens, so the shade stays cool but never dead
+    sky: { c: ["#3e4f86", "#33447a", "#28386c", "#1f2d5e", "#1d2a5a"], e: [0, 4, 10, 22, 45] },
+    water: { near: "#1a3060", mid: "#152852", far: "#22386a", crest: "#5d78b8", trough: "#0b1736", glint: "#c8d8ff", shade: [0.4, 0.46, 0.7] },
+    cloud: { lit: "#566ea6", mid: "#3a4e84", shade: "#22305e" },
+    bounce: [0.07, 0.04, 0.02],
+    sat: 1.05,
   },
 };

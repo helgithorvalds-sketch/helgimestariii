@@ -109,3 +109,20 @@ export class Batch {
     return out;
   }
 }
+
+/** a soft box (cushions, mattresses, duvets): size (sx, sy, sz) centred at the origin, its edges and corners rounded
+ *  with radius r (a box of `seg` segments a side, each vertex pulled onto the rounded shell); `puff` (m) bulges the top
+ *  and bottom faces outward in their middles, like a filled cushion. Uv 0..1 across each face */
+export const roundBox = (sx: number, sy: number, sz: number, r: number, seg = 8, puff = 0) => {
+  const g = new THREE.BoxGeometry(sx, sy, sz, seg, seg, seg), p = g.attributes.position as THREE.BufferAttribute, nm = g.attributes.normal as THREE.BufferAttribute;
+  const hx = sx / 2 - r, hy = sy / 2 - r, hz = sz / 2 - r, v = new THREE.Vector3(), c = new THREE.Vector3();
+  for (let i = 0; i < p.count; i++) {
+    v.fromBufferAttribute(p, i);
+    c.set(Math.max(-hx, Math.min(hx, v.x)), Math.max(-hy, Math.min(hy, v.y)), Math.max(-hz, Math.min(hz, v.z)));
+    const d = v.clone().sub(c), n = d.length();
+    if (n > 1e-9) { v.copy(c).addScaledVector(d, r / n); d.divideScalar(n); nm.setXYZ(i, d.x, d.y, d.z); } // the shell's own normal: no seams
+    if (puff) v.y += Math.sign(v.y) * puff * Math.max(0, 1 - (v.x / (sx / 2)) ** 2) * Math.max(0, 1 - (v.z / (sz / 2)) ** 2);
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  return g;
+};

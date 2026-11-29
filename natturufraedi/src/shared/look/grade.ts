@@ -198,11 +198,28 @@ export const GRADE_CABIN: GradeParams = {
   tintS: [0.004, -0.004], tintM: [-0.006, 0.006], tintH: [-0.004, 0.002],
   vig: [0.16, 0.42],
 };
-export const GRADES: Record<Light, GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, night: GRADE_NIGHT, eruption: GRADE_ERUPTION, overcast: GRADE_OVERCAST, cabin: GRADE_CABIN };
+// Kafli 3 (2026-11-29): an August afternoon on Ok: the day curve with a little more S, a warm highlight tint and a
+// touch of violet in the shadows (warm light, cool shade), a soft vignette.
+export const GRADE_GOLDENDAY: GradeParams = {
+  ky: [0, 0.095, 0.265, 0.58, 0.83, 0.945, 1],
+  sat: [1.0, 1.08, 1.06],
+  tintS: [0.016, 0.0], tintM: [-0.004, 0.004], tintH: [-0.01, 0.006],
+  vig: [0.16, 0.42],
+};
+// Kafli 3 (2026-11-29): evening indoors: deep but never crushed blacks, warm mids from the lamp, blue shadows from the
+// dusk, a heavier vignette that pools the light on the cast.
+export const GRADE_EVENING: GradeParams = {
+  ky: [0.012, 0.1, 0.27, 0.58, 0.83, 0.94, 1],
+  sat: [1.0, 1.08, 1.04],
+  tintS: [0.03, -0.01], tintM: [-0.008, 0.008], tintH: [-0.012, 0.006],
+  vig: [0.26, 0.38],
+};
+export const GRADES: Record<Light, GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, night: GRADE_NIGHT, eruption: GRADE_ERUPTION, overcast: GRADE_OVERCAST, cabin: GRADE_CABIN,
+  goldenday: GRADE_GOLDENDAY, evening: GRADE_EVENING };
 /** One strength (0..1, the effect's `amount`) per preset, set against the NEW world (bridge_world, 2026-10-31): full-strength
  *  presets overshot (day median Y' .59-.67 vs target .571, golden .58 vs .52); day 0.65 / golden 0.45 land at
  *  .54-.62 / ~.52. Re-fit the presets (grade.md 5.C) after the merge and raise these again. */
-export const GRADE_STRENGTH: Record<Light, number> = { day: 1, golden: 1, night: 1, eruption: 1, overcast: 1, cabin: 1 };
+export const GRADE_STRENGTH: Record<Light, number> = { day: 1, golden: 1, night: 1, eruption: 1, overcast: 1, cabin: 1, goldenday: 1, evening: 1 };
 /** Apply the preset of a light to the effect (only touches uniforms when the light changes). */
 export function gradeFor(fx: GradeEffect, light: Light) {
   const tag = fx as unknown as { _light?: string };

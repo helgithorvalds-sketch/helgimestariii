@@ -1,0 +1,156 @@
+// Kafli 3's world as one three.js scene: sky and clouds; Ok's top (rubble, the crater's lake, boulders), its ice cap
+// (thick in the old days, a few patches in 2019), the stone with the copper plaque, the melting edge close up, the far
+// highland with Langjökull; and Sóley's room (the shared set herbergi, autumn evening in Akureyri) with the cocoon of
+// duvets and Kári's bundle. update(id, f, cam, scene) poses everything for shot `id` at frame f (the pilot's World
+// contract): which set is on stage, the ice cap's size, where the plaque is and which of its words are lit, the
+// room's lamps, the duvets; the light rig (shared/look/rig.ts: the key frozen per shot, the preset on the hemisphere
+// and the sun, applyLook's two-tone, cards, sky and fog; the thermal camera's cold blue over it in row 22); then the
+// cast and effect cards (cast.ts).
+import * as THREE from "three";
+import { V } from "../../shared/kit/batch";
+import { LIGHTS, LOOK } from "../../shared/look/lights";
+import { applyLook, skyDome, cloudCard, shotSun, lightRig, aimSun, placeClouds, type CloudSpot } from "../../shared/look/rig";
+import { NOINK } from "../../shared/look/ink";
+import { Cards, CamInfo } from "../../shared/cast/cards";
+import { buildHerbergi, setHerbergi } from "../../shared/sets/herbergi";
+import { SHOTS, ShotDef, camAt, stateAt, SEED, keyOf, kidsAt, HERB_AT, FACES } from "./story";
+import { buildOk, buildIceCap, setIceCap, buildStone, buildEdge, buildFar, mat } from "./build";
+import { buildCocoon, buildBundle } from "./props";
+import { plaqueFaceTex, plaqueLitTex } from "./paint";
+import { stage, SPOTS, KID_SCALE } from "./cast";
+
+/** which set a shot is on */
+type Where = "ok" | "air" | "mist" | "skjoldur" | "jadar" | "herbergi";
+const where = (s: ShotDef): Where => (s.scene === "herbergi" ? "herbergi" : s.set === "jadar" ? "jadar" : s.scene === "skjoldur" ? "skjoldur"
+  : (s.mist ?? 0) > 0 ? "mist" : s.row === 7 || s.row === 9 || s.row === 3 ? "air" : "ok");
+/** fog distances (m) per set: close, so the far rubble and the ridges haze toward the warm horizon; the mist thick */
+const FOG: Record<Where, [number, number]> = { ok: [120, 4200], air: [900, 9000], mist: [10, 150], skjoldur: [90, 3600], jadar: [30, 1500], herbergi: [60, 300] };
+/** the lens's near / far planes per set */
+const CLIP: Record<Where, [number, number]> = { ok: [0.2, 45000], air: [4, 60000], mist: [0.2, 5000], skjoldur: [0.05, 45000], jadar: [0.05, 20000], herbergi: [0.05, 60] };
+/** the clouds in frame: bearings from the shot's heading (degrees), distances (m), heights above the horizon (degrees) */
+const CLOUDS: CloudSpot[] = [[-14, 2300, 13], [-5, 3000, 17], [6, 1900, 10], [16, 2700, 15]];
+/** contact blob colour (linear multiply) per light */
+const CONTACT: Record<string, [number, number, number]> = { goldenday: [0.24, 0.22, 0.36], evening: [0.3, 0.28, 0.4] };
+/** the ice cap in 2019 (rows with no ice of their own): the last patches */
+const REMNANT = 0.05;
+/** the thermal camera (row 22): everything cold is a dim blue-violet, grey-scale albedo; the warm things glow over it */
+const THERMAL = { lit: [0.34, 0.24, 0.78] as [number, number, number], shade: [0.16, 0.1, 0.46] as [number, number, number], view: "#3a2a7a" };
+
+export class World {
+  root = new THREE.Group();
+  private hemi = new THREE.HemisphereLight("#cfe6ff", "#6c5c8c", 0.5);
+  private sun = new THREE.DirectionalLight("#fff0d6", 2.6);
+  private sky: THREE.Mesh; private skyMat: THREE.ShaderMaterial;
+  private fog = new THREE.Fog("#bccbec", 150, 2000);
+  private clouds: THREE.Mesh[] = [];
+  private sunCache = new Map<number, THREE.Vector3>(); private headCache = new Map<number, THREE.Vector3>();
+  private ok: THREE.Group; private far: THREE.Group; private ice: THREE.Mesh; private stone: THREE.Group; private plaque: THREE.Object3D; private plaqueFace: THREE.Mesh;
+  private edge: THREE.Group; private room: THREE.Group; private herb: THREE.Group; private cocoons: THREE.Group[] = []; private bundle: THREE.Group;
+  private cards: Cards;
+  /** the mist's far wall (row 1): a fog-coloured plane across the view ~70 m out, so the land far down the slope is
+   *  gone into the mist (and keeps no ink lines there; it writes depth, which the ink pass respects) */
+  private mistWall = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ fog: false, transparent: true, opacity: 0.94 }));
+
+  constructor() {
+    const R = this.root;
+    ({ mesh: this.sky, mat: this.skyMat } = skyDome());
+    R.add(this.sky);
+    this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096);
+    R.add(this.hemi, this.sun, this.sun.target);
+    for (let i = 0; i < CLOUDS.length; i++) { const m = cloudCard(); this.clouds.push(m); R.add(m); }
+    this.ok = buildOk({ seed: SEED }); R.add(this.ok);
+    this.far = buildFar({ seed: SEED }); R.add(this.far);
+    this.ice = buildIceCap({ seed: SEED }); R.add(this.ice);
+    this.stone = buildStone({ seed: SEED }); R.add(this.stone);
+    this.plaque = this.stone.getObjectByName("plaque")!;
+    this.plaqueFace = this.stone.getObjectByName("plaqueFace") as THREE.Mesh;
+    // the plaque's face: the engraved copper, and the lit words as an HDR emissive (the bloom catches it); set per draw
+    // from its own state, so two layers of a crossfade keep theirs
+    this.plaqueFace.material = mat("plaqueFace", () => ({ map: plaqueFaceTex(), emissive: new THREE.Color(1.0, 0.72, 0.36), emissiveMap: plaqueLitTex(0, 0), emissiveIntensity: 0 }));
+    this.plaqueFace.onBeforeRender = () => {
+      const m = this.plaqueFace.material as THREE.MeshLambertMaterial, u = this.plaqueFace.userData as { lit: number; words: number };
+      m.emissiveMap = plaqueLitTex(u.lit, u.words); // (always a map, black when nothing is lit: no recompile)
+      m.emissiveIntensity = u.lit > 0 || u.words > 0 ? 2.6 : 0;
+    };
+    this.plaqueFace.userData = { lit: 0, words: 0 };
+    this.edge = buildEdge({ seed: SEED }); R.add(this.edge);
+    // Sóley's room: autumn dusk outside, the bedside lamp on; the cocoons (1..5 duvets) and Kári's bundle in it
+    this.herb = new THREE.Group(); this.herb.position.set(...HERB_AT); R.add(this.herb);
+    this.room = buildHerbergi({ seed: SEED, season: "haust", city: "akureyri", lamp: true, radiator: false, torch: false });
+    this.herb.add(this.room);
+    for (let n = 1; n <= 5; n++) { const c = buildCocoon({ seed: SEED, n }); c.position.set(...SPOTS.cocoon); c.visible = false; this.herb.add(c); this.cocoons.push(c); }
+    this.bundle = buildBundle({ seed: SEED }); this.bundle.visible = false; this.herb.add(this.bundle);
+    this.mistWall.layers.set(NOINK); this.mistWall.visible = false; R.add(this.mistWall);
+    this.cards = new Cards(R);
+  }
+
+  private shotSun(id: number, s: ShotDef) {
+    let v = this.sunCache.get(id);
+    if (!v) { const k = keyOf(s); v = shotSun((f) => camAt(id, f), s.a, s.b, k.az, k.el); this.sunCache.set(id, v); }
+    return v;
+  }
+  /** the shot's mean heading (unit, horizontal): the clouds are set out along it */
+  private heading(id: number, s: ShotDef) {
+    let v = this.headCache.get(id);
+    if (!v) { v = shotSun((f) => camAt(id, f), s.a, s.b, 0, 0); this.headCache.set(id, v); }
+    return v;
+  }
+
+  update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene) {
+    const s = SHOTS[id - 1], L = LIGHTS[s.light], K = LOOK[s.light], st = stateAt(id, f), w = where(s);
+    const c = camAt(id, f);
+    cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll);
+    [cam.near, cam.far] = CLIP[w]; cam.fov = c.fov; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    cam.layers.enable(NOINK);
+    const focus = V(...c.look), dist = cam.position.distanceTo(focus), inside = w === "herbergi";
+    // ---- what is on stage ----
+    const outdoors = !inside, past = st.ice >= 0.1;
+    this.ok.visible = outdoors; this.far.visible = outdoors; this.edge.visible = w === "jadar";
+    this.ice.visible = outdoors && w !== "jadar"; // (the close-up's lip is its own: the patch round it would swallow the lens)
+    if (outdoors) setIceCap(this.ice, past ? st.ice : REMNANT);
+    this.stone.visible = outdoors && !past;
+    const k = kidsAt(s.scene === "ok" && s.walk ? st.walk : 1, s.scene === "ok" && s.walk ? st.press : 1);
+    this.plaque.position.set(...k.plaque); this.plaque.lookAt(k.plaque[0] + k.face[0], k.plaque[1], k.plaque[2] + k.face[1]);
+    (this.plaqueFace.userData as { lit: number; words: number }).lit = Math.round(st.lit * 10) / 10;
+    (this.plaqueFace.userData as { lit: number; words: number }).words = Math.round(st.words * 4) / 4;
+    this.herb.visible = inside;
+    if (inside) {
+      const row = s.row ?? 12, fc = FACES(row, st.k), n = row >= 21 ? Math.max(1, Math.min(5, st.duvets)) : 0;
+      this.cocoons.forEach((cc, i) => (cc.visible = i + 1 === n));
+      this.room.getObjectByName("duvet")!.visible = n === 0; // her duvet is round her
+      this.bundle.visible = !!fc.carry;
+      if (fc.carry) { const [x, , z] = SPOTS.kariPile; this.bundle.position.set(x - 0.18, 0.78 * KID_SCALE, z + 0.24); this.bundle.rotation.set(0, 0.3, 0.1); }
+      setHerbergi(this.room, { lamp: st.thermal ? 1.6 : 1, fairy: 1, ceiling: 0.55 });
+    }
+    // ---- light rig ----
+    const sunDir = this.shotSun(id, s);
+    lightRig(L, this.hemi, this.sun);
+    const Rr = inside ? 3.6 : w === "air" ? 320 : w === "jadar" ? 4 : THREE.MathUtils.clamp(dist * 1.1 + 8, 6, 320);
+    aimSun(this.sun, L, focus, sunDir, Rr);
+    const fog = FOG[w], clear = s.clear ?? 1, th = st.thermal;
+    applyLook(th ? { ...L, lit: THERMAL.lit, shade: THERMAL.shade } : L, th ? { ...K, sat: 0, bounce: [0, 0, 0] } : K,
+      { sky: this.skyMat, fog: this.fog, fogRange: [fog[0] * clear, fog[1] * clear] });
+    if (w === "mist") { // the mist: paler than the haze, and the sky is the mist too
+      this.fog.color.lerp(new THREE.Color(0.8, 0.78, 0.74), 0.6);
+      const su = this.skyMat.uniforms; for (let i = 0; i < 5; i++) su["c" + i].value.copy(this.fog.color).multiplyScalar(1 + 0.04 * i);
+    }
+    this.mistWall.visible = w === "mist";
+    if (w === "mist") {
+      const fwd = V(0, 0, -1).applyQuaternion(cam.quaternion);
+      this.mistWall.position.copy(cam.position).addScaledVector(fwd, 72); this.mistWall.quaternion.copy(cam.quaternion); this.mistWall.scale.set(260, 200, 1);
+      (this.mistWall.material as THREE.MeshBasicMaterial).color.copy(this.fog.color);
+    }
+    const view = this.room.getObjectByName("view") as THREE.Mesh;
+    (view.material as THREE.MeshBasicMaterial).color.set(th ? THERMAL.view : "#ffffff");
+    this.sky.position.copy(cam.position); this.sky.visible = outdoors;
+    scene.fog = this.fog; scene.background = null;
+    // clouds in frame along the heading (the aerials see them further off and lower)
+    if (outdoors && w !== "mist") placeClouds(this.clouds, CLOUDS, cam.position, this.heading(id, s), K.cloud, w === "air" ? { dist: 2.2, elev: 0.45 } : { dist: 1, elev: 1 });
+    else this.clouds.forEach((m) => (m.visible = false));
+    // ---- cast + effects ----
+    const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0), up = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 1);
+    const info: CamInfo = { pos: cam.position, right, sun: sunDir };
+    this.cards.render(stage(s, id, f, info, up, CONTACT[s.light] ?? CONTACT.goldenday), cam, L.actorShadow);
+    return focus;
+  }
+}
