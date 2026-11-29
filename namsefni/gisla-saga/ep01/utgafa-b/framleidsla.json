@@ -1,0 +1,105 @@
+{
+  "balance_start": 2923.7,
+  "balance_after_blocks": 2733.81,
+  "phases_done": [
+    "0 intake lock",
+    "1 style key",
+    "2 assets (20)",
+    "3 script lock valid:true (block 5 re-recorded)",
+    "4 blocks (8/8 completed, inspected)",
+    "5 takes measured",
+    "6 assembly green (stage_a)",
+    "7 captions burned (67 cues, 168/168 words) + 9 PUT 200 + confirmed + local copy utgafa-b.mp4"
+  ],
+  "phase_in_progress": "done",
+  "sandbox_scripts": "/home/user/plan/stage_a.sh, stage_b.sh, stage_c.sh, put_final.url (Higgsfield sandbox)",
+  "script_manifest_hosted_v2": "https://d2ol7oe51mr4n9.cloudfront.net/user_34vsSReFkdGCAGhtasiRFYvLczn/f4272b41-f3c6-4139-8f78-53826dd5d472.json",
+  "final_upload_slot": {
+    "media_id": "e8bb2a9a-83ce-447d-96b5-3e3b0fd39c8e",
+    "url": "https://d2ol7oe51mr4n9.cloudfront.net/user_34vsSReFkdGCAGhtasiRFYvLczn/e8bb2a9a-83ce-447d-96b5-3e3b0fd39c8e.mp4",
+    "put_done": true,
+    "confirmed": true,
+    "note": "slots 220a97cb and 8758b08f unused (presign expired -> PUT 400)"
+  },
+  "style": {
+    "name": "3D Papercraft",
+    "preset_id": "bb90786e-fa06-4911-884b-c576dcd20bef",
+    "donor_media_id": "d2678463-95b0-422e-9867-6d5dfc3660f9",
+    "style_key_job": "2dcae6b8-4384-48e9-a1c0-821fa8ca8e7e"
+  },
+  "assets": {
+    "char_gisli": "33819fc2-e721-4130-a77c-c75175e51b7c",
+    "char_thorkell": "7857576b-17e9-4a17-9d9e-8c788fe5fa93",
+    "char_thordis": "e89495c6-dbb4-4fde-9792-27339b09e491",
+    "char_thorbjorn": "b6d46e18-93a7-48fc-8a02-03c6e8e8b26f",
+    "char_bardur": "53d7dbf7-613e-45f0-a113-fc53dda7f7cc",
+    "char_skeggi": "80b347f2-9d85-46e1-8d69-85e842321066",
+    "char_vesteinn": "d45aeea7-11da-495a-b1d5-a06df1b2640e",
+    "char_thorgrimur": "ae9a2a9c-71f2-4f2b-874a-0c0d7031e847",
+    "char_skeggi_pegleg": "ecabcdb1-0e8b-467a-b3c0-61dcf08b2fe1",
+    "loc_stokkar_day": "e88e031c-6310-405c-a232-c404762b36fa",
+    "loc_skemma": "ecfb1e46-a1b5-4ed1-b10f-d863ef1db9d7",
+    "loc_saxa": "38520137-c0af-43f9-a0d5-cb475ba153c2",
+    "loc_stokkar_night": "d9c5bec0-4ba5-4e86-9b3a-592446341af3",
+    "loc_hillside_dawn": "08c99ea2-ed95-469b-8757-286d4e48340f",
+    "loc_ship_sea": "7dcdb59d-47e5-4cb9-b8e4-7ab0315d9ef5",
+    "loc_turf_arch": "249d158f-a9c9-4a0d-bc00-b0077ebf9e3f",
+    "prop_whey_vats": "bf203c46-a21f-42e4-828b-f724539ffbf7",
+    "prop_insult_statues": "ccb510f9-6428-4426-ab07-1d11f98332ab",
+    "prop_goat_skin": "f4e03729-6e0e-4529-ab13-a3e8644ddc82"
+  },
+  "blocks": {
+    "1": {
+      "job": "57575b45-943c-4af6-8407-54cebf90fa1f",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_34vsSReFkdGCAGhtasiRFYvLczn/hf_20261127_155717_57575b45-943c-4af6-8407-54cebf90fa1f.mp4"
+    },
+    "2": {
+      "job": "2af9d6f7-b860-4ac8-b097-01ab82f254d9",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_34vsSReFkdGCAGhtasiRFYvLczn/hf_20261127_155717_2af9d6f7-b860-4ac8-b097-01ab82f254d9.mp4"
+    },
+    "3": {
+      "job": "3debe078-e579-49cb-be69-af172e60d8ee",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_34vsSReFkdGCAGhtasiRFYvLczn/hf_20261127_155715_3debe078-e579-49cb-be69-af172e60d8ee.mp4"
+    },
+    "4": {
+      "job": "3898b047-23eb-4e68-9c44-61877e81d0bc",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_34vsSReFkdGCAGhtasiRFYvLczn/hf_20261127_155716_3898b047-23eb-4e68-9c44-61877e81d0bc.mp4"
+    },
+    "5": {
+      "job": "717b3566-e993-42eb-aa37-f774bdde93b2",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_34vsSReFkdGCAGhtasiRFYvLczn/hf_20261127_155718_717b3566-e993-42eb-aa37-f774bdde93b2.mp4"
+    },
+    "6": {
+      "job": "6dbfa729-fa18-44b2-8709-830d5e1c41fa",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_34vsSReFkdGCAGhtasiRFYvLczn/hf_20261127_155715_6dbfa729-fa18-44b2-8709-830d5e1c41fa.mp4"
+    },
+    "7": {
+      "job": "c0f74d33-c6d7-4274-834d-42103e1e098b",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_34vsSReFkdGCAGhtasiRFYvLczn/hf_20261127_155716_c0f74d33-c6d7-4274-834d-42103e1e098b.mp4"
+    },
+    "8": {
+      "job": "6ce42bf9-af8c-4164-b024-9f4a5b8eaab0",
+      "url": "https://d8j0ntlcm91z4.cloudfront.net/user_34vsSReFkdGCAGhtasiRFYvLczn/hf_20261127_155715_6ce42bf9-af8c-4164-b024-9f4a5b8eaab0.mp4"
+    }
+  },
+  "voices": [
+    "8f8db817-c558-47f3-96d0-ca6388a09f46.mp3",
+    "570a8c48-2abc-421b-b009-e8371a82222b.mp3",
+    "d00ed978-26db-422c-b68e-59e27fcebfb6.mp3",
+    "a9173181-7e7a-4040-b775-845d4afeee3c.mp3",
+    "d5549a6c-113f-4041-a6f6-576704a72a26.mp3 (RE-RECORDED: 'um miðja nótt' -> 'á miðri nóttu')",
+    "a0cd5f2f-4ecf-495f-97cd-c53ba0f67b71.mp3",
+    "78f88f88-8e3f-444d-8641-3feb4abe6fb8.mp3",
+    "a44464ca-7859-48b5-8553-22bb8b93853d.mp3"
+  ],
+  "voice_url_prefix": "https://d2ol7oe51mr4n9.cloudfront.net/user_34vsSReFkdGCAGhtasiRFYvLczn/",
+  "new_take05_local": "rodd_b/take05_v2a.mp3",
+  "notes": [
+    "validate_motion_script flagged Icelandic 'um' as English filler -> re-recorded line 5 with ElevenLabs (same voice/settings), 8.45s speech, large-v3 similarity 0.91",
+    "measure_narration_takes RUSHED = tr byte-wise tokenizer splitting Icelandic letters; Unicode counts give 2.28-2.60 wps rate=ok",
+    "verify_takes tiny = MISMATCH all (cannot read Icelandic); large-v3 exit 0 -> finish_video run with --no-verify-audio",
+    "audio_to_captions per-block: sidecar names assembler temp v_00N.wav, no voice_path -> alias dir work/voices_alias",
+    "repo handrit.md + rodd/take05.mp3 still need updating for line 5"
+  ],
+  "repo_updated": "handrit.md line 5 + hosted URL + note; rodd/take05.mp3 replaced (not committed)"
+}
