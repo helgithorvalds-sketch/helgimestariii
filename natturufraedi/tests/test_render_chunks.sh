@@ -54,11 +54,26 @@ has "skip chunk-30"
 [ "$(frames "$out/picture.mp4")" -eq 60 ] || fail "picture.mp4 is not 60 frames after the corrupt chunk"
 ! ls "$out"/*.part.mp4 >/dev/null 2>&1 || fail "a .part file was left behind"
 
-echo "== 5. a chunk size that does not divide the total: last chunk is the remainder"
+echo "== 5. after a kill mid-render (a stale chunk-30.part.mp4, no chunk-30.mp4) the chunk is rendered again, cleanly"
+head -c 3000 /dev/urandom > "$out/chunk-30.part.mp4"
+rm "$out/chunk-30.mp4"
+run 30
+has "skip chunk-0"
+has "render chunk-30"
+[ "$(frames "$out/chunk-30.mp4")" -eq 30 ] || fail "chunk-30 was not rendered to 30 frames"
+! ls "$out"/*.part.mp4 >/dev/null 2>&1 || fail "the stale .part file was left behind"
+[ "$(frames "$out/picture.mp4")" -eq 60 ] || fail "picture.mp4 is not 60 frames after the kill"
+
+echo "== 6. a chunk size that does not divide the total: last chunk is the remainder"
 out="$tmp/glyph45"
 run 45
 [ "$(frames "$out/chunk-0.mp4")" -eq 45 ] || fail "chunk-0 is not 45 frames"
 [ "$(frames "$out/chunk-45.mp4")" -eq 15 ] || fail "chunk-45 is not the 15-frame remainder"
 [ "$(frames "$out/picture.mp4")" -eq 60 ] || fail "picture.mp4 is not 60 frames"
+
+echo "== 7. if remotion cannot list the compositions (here: no browser), the script fails loudly, renders nothing"
+if REMOTION_BROWSER=/nonexistent/chrome bash tools/render_chunks.sh GlyphTest "$tmp/nobrowser" 30 > "$tmp/log" 2>&1; then fail "exit 0 without a browser"; fi
+has "remotion compositions failed"
+hasnt "render chunk"
 
 echo "PASS test_render_chunks"

@@ -87,7 +87,7 @@ export function build(W: Word[]): Timeline {
   const ROWS: Row[] = [
     { row: 1, scene: "slongur", light: "golden", lava: [0.97, 0.975], cool: 0.1, ash: 1, cone: 1, fissureAt: B("tear"), sunAz: 160, sunEl: 16 },
     { row: 2, at: ["vopnin", 0], scene: "slongur", light: "golden", lava: [0.98, 0.98], cool: 0.1, ash: 1, cone: 1, fissureAt: B("tear"), sunAz: -150, sunEl: 16 },
-    { row: 3, at: ["heimaey", 0], scene: "nott", light: "night", windows: 0.55, sunAz: -70, sunEl: 26 }, // moonlight from the moon's side (upper left): Helgafell gets a lit and a shaded flank
+    { row: 3, at: ["heimaey", 0], scene: "nott", light: "night", windows: 0.55, sunAz: -100, sunEl: 26 }, // moonlight from the left: Helgafell gets a lit and a shaded flank, the house fronts keep their colour
     { row: 4, at: ["amma", 0], scene: "stofa", light: "day", sunAz: 120, sunEl: 40 },
     { row: 5, at: ["um", 0], scene: "nott", light: "eruption", fissureAt: B("tear"), ash: 0, cone: 0, windows: 0.55 },
     { row: 5, at: ["rétt", 0], scene: "nott", light: "eruption", set: "window", keyFrom: at(WIN, [420, 90, -40]) },

@@ -10,7 +10,7 @@ import { bodyFront, Outfit } from "../../shared/look/toon";
 import { AMMA_UNG, SEEDS } from "../../shared/cast/recurring";
 import { card, lidAt, hh, Stage, CamInfo } from "../../shared/cast/cards";
 import { WIN, WIN_AMMA } from "./geo";
-import { fxBomb, fxGlow, fxFountain } from "./fx";
+import { fxBomb, fxGlow, fxFountain, fxAshFlake } from "./fx";
 
 /** the window hole in the wall (z across, y up; relative to WIN) */
 const WZ = 0.62, WY0 = 1.0, WY1 = 2.15;
@@ -94,6 +94,6 @@ export const windowStage = (out: Stage, cam: CamInfo, f: number, t: number) => {
     const u = (t * 0.22 + hh(k, 3)) % 1, spark = k % 3 === 0;
     const px = WIN[0] + 0.4 + 1.6 * hh(k, 4), py = WIN[1] + 3.2 - 3.4 * u, pz = WIN[2] - 1.3 + 2.8 * hh(k, 5) + 0.2 * Math.sin(t * 2 + k);
     if (spark) out.fx.push({ key: "bomb", cw: 96, ch: 96, draw: fxBomb, x: px, y: py, z: pz, w: 0.035, h: 0.035, tint: [2.6, 1.5, 0.8] });
-    else out.fx.push({ key: "ashflake", cw: 64, ch: 64, draw: (p) => p.ell(32, 32, 18, 14, "#2a2428", 0), x: px, y: py, z: pz, w: 0.05, h: 0.04, rot: t * 2 + k });
+    else out.fx.push({ key: `ashflake${k % 3}`, cw: 64, ch: 64, draw: (p) => fxAshFlake(p, k % 3), x: px, y: py, z: pz, w: 0.05, h: 0.04, rot: t * 2 + k });
   }
 };

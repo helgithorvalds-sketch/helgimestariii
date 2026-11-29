@@ -38,7 +38,15 @@ frames() {
     2>/dev/null || true
 }
 
-total=$(npx remotion compositions src/index.ts "${flags[@]}" 2>/dev/null | awk -v c="$comp" '$1 == c { print $4 }')
+# remotion's warnings go to stderr: keep them out of the log unless the call fails, then show them and stop
+err=$(mktemp)
+trap 'rm -f "$err"' EXIT
+if ! comps=$(npx remotion compositions src/index.ts "${flags[@]}" 2>"$err"); then
+  tail -n 20 "$err" >&2
+  echo "remotion compositions failed: cannot read the frame count of '$comp'" >&2
+  exit 1
+fi
+total=$(awk -v c="$comp" '$1 == c { print $4 }' <<< "$comps")
 [[ $total =~ ^[0-9]+$ ]] || { echo "no frame count for composition '$comp'" >&2; exit 1; }
 echo "$comp: $total frames, chunks of $chunk -> $outdir"
 

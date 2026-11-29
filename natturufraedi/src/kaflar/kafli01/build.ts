@@ -383,9 +383,10 @@ export const buildMountains = (root: THREE.Object3D) => {
     return sl > 0.62 ? mixC("#6b6058", "#544a46", 0.5 + 0.5 * noise(z, x, 3)) : sl > 0.45 ? g.lerp(C("#7d7a52"), 0.45) : g;
   });
   b.add(hk, vcolMat("hk"));
-  // Helgafell: an old grassy cone with a shallow crater
+  // Helgafell: an old grassy cone with a shallow crater, its foot a darker green (it sits in the land, not on it)
   const hf = polarHill(230, 30, 64, (r) => { const u = r / 230; return -2 + 140 * Math.max(0, 1 - u) ** 1.25 - 12 * Math.max(0, 1 - u / 0.14) ** 2; },
-    (x, z, y) => (y > 115 ? mixC("#8a7a52", "#7a9a4a", noise(x, z, 3)) : mixC("#7fa84a", "#6b9442", 0.5 + 0.5 * noise(x, z, 2))));
+    (x, z, y) => (y > 115 ? mixC("#8a7a52", "#7a9a4a", noise(x, z, 3))
+      : mixC("#7fa84a", "#6b9442", 0.5 + 0.5 * noise(x, z, 2)).lerp(C("#3f5a2c"), 0.45 * Math.max(0, 1 - Math.max(0, y) / 45))));
   hf.translate(HELGAFELL[0], LAND_Y, HELGAFELL[2]);
   b.add(hf, vcolMat("hf"));
   b.build(root);

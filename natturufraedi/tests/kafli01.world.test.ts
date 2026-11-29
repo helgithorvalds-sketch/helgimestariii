@@ -4,7 +4,7 @@ import { describe, it, expect } from "vitest";
 import { lavaFront, fissure, LAVA_STOP, LAVA_FAR, lavaLobe, HARBOUR_MOUTH, stateOf, FPS, ShotDef, SHOTS, CALM_BASIN, MOLE_W, MOLE_E } from "../src/kaflar/kafli01/story";
 import { newLandOutline, areaOf } from "../src/kaflar/kafli01/newland";
 import { coastDist, townPlan, STREETS_X, STREETS_Z } from "../src/kaflar/kafli01/build";
-import { steamBillows, wispLayers, fountainShape } from "../src/kaflar/kafli01/fx";
+import { steamBillows, wispLayers, fountainShape, lavaBomb } from "../src/kaflar/kafli01/fx";
 
 describe("kafli01 world contract", () => {
   it("lavaFront creeps toward the harbour mouth and stops 100 m short", () => {
@@ -96,6 +96,21 @@ describe("kafli01 Task 9 look guards", () => {
       const { outline, spatter } = fountainShape(ph);
       for (const [x, y] of spatter) expect(inside([x, y], outline), `ph ${ph.toFixed(2)} blob at ${x.toFixed(0)},${y.toFixed(0)}`).toBe(false);
     }
+  });
+  it("a lava bomb is only drawn off the jet's body (a pale bomb on it reads as an eye), wherever it flies", () => {
+    // the fountain card (cast.ts): 0.3 H + 6 wide, H + 4 tall, bottom 4 m below the vent, the drawing 300 x 1000
+    const toCanvas = (off: number, dy: number, H: number): [number, number] => [150 + (off / (0.3 * H + 6)) * 300, (1000 * (H - dy)) / (H + 4)];
+    let shown = 0;
+    for (const H of [6, 20, 45, 90, 150]) for (const ph of [0, 1 / 3, 2 / 3]) {
+      const { outline } = fountainShape(ph);
+      for (let u = 0; u < 1; u += 0.01) for (let a = -1; a <= 1; a += 0.05) {
+        const b = lavaBomb(u, a, H);
+        if (!b.show) continue;
+        shown++;
+        expect(inside(toCanvas(b.off, b.dy, H), outline), `H ${H} ph ${ph.toFixed(2)} u ${u.toFixed(2)} a ${a.toFixed(2)}`).toBe(false);
+      }
+    }
+    expect(shown).toBeGreaterThan(1000); // the rule still shows plenty of bombs
   });
   it("steam wisps stay two blur radii inside their 128 x 320 canvas (no strand is cut by the card's edge)", () => {
     // the film draws seeds 0-3; sixteen seeds also exercise the side clamp (unclamped, seed 8's haze leaves the canvas)

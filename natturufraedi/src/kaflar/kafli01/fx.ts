@@ -31,6 +31,15 @@ export const fountainShape = (ph: number) => {
   }
   return { outline, spatter };
 };
+/** a lava bomb thrown from a fountain H m tall: u 0..1 through its flight, a -1..1 its side and spread. off = metres
+ *  across the fountain card (along the lens's right), dy = metres above the vent; show = drawn at all. A bomb leaves
+ *  from the crown's top and is drawn only above the crown or clear of the jet's sides: a pale bomb on the jet's body
+ *  reads as an eye (two side by side as a face). */
+export const lavaBomb = (u: number, a: number, H: number) => {
+  const off = a * 0.35 * H * u, dy = H * (0.95 + 0.6 * u - 1.1 * u * u);
+  // clear of the sides = past the jet's widest half-width anywhere: 145 / 300 of the card's 0.3 H + 6 m
+  return { off, dy, show: dy > 0 && (dy > 0.97 * H || Math.abs(off) > 0.15 * H + 3) };
+};
 /** a fire fountain (300 x 1000): a jet of kvika widening upward, ragged top breaking into spatter; ph = flicker phase */
 export const fxFountain = (p: Pen, ph: number) => {
   const W = 300, H = 1000, { outline, spatter } = fountainShape(ph);

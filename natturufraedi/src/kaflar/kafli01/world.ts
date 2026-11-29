@@ -210,7 +210,7 @@ export class World {
         this.hoseKey = key;
         for (const m of this.hoses.children) (m as THREE.Mesh).geometry.dispose();
         this.hoses.clear();
-        const mat = kmat("k1:hoseTube", () => ({ color: "#8f9394" })); // grey canvas, as the hoses in rows 1, 2 and 23
+        const mat = kmat("k1:hoseTube2", () => ({ color: "#6f7a80" })); // cool grey canvas: still grey (not tan) under the golden key
         for (const pts of hosePaths(boats[0], crewFor(22, st.D), st.D)) {
           const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 120, 0.24, 8, false), mat);
           tube.castShadow = true; tube.receiveShadow = true;

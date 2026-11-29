@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { bodyFront, bodySide, Expr, sideHoseTip } from "../../shared/look/toon";
 import { Stage, CamInfo, card, blob, lidAt, hh, q, SU } from "../../shared/cast/cards";
 import { EYJAMADUR, FLOTTAFOLK } from "./folk";
-import { fxFountain, fxBomb, fxGlow, fxWake, fxMoon, fxPuff, fxHose, fxImpact, fxGlints, fxBreaker, fxRain, fxWhitecap, fxJet, fxSteamCol, fxSteamWisp, fxLobe, fxBubbleSoft, fxAshFlake } from "./fx";
+import { fxFountain, fxBomb, fxGlow, fxWake, fxMoon, fxPuff, fxHose, fxImpact, fxGlints, fxBreaker, fxRain, fxWhitecap, fxJet, fxSteamCol, fxSteamWisp, fxLobe, fxBubbleSoft, fxAshFlake, lavaBomb } from "./fx";
 import { FPS, LAND_Y, ELDFELL, ELDFELL_H, FISSURE, ShotDef, stateAt, hoseCrew, hookCrew, hoseLine, lobeEdge, lavaLobe, BoatPose, BEATS } from "./story";
 export { boatsAt, N_BOATS } from "./story";
 import { fissureX, groundAt, coastDist, lavaTopAt, MOLE_W, MOLE_CREST, onMole } from "./build";
@@ -35,12 +35,12 @@ const fountain = (c: Ctx, x: number, y: number, z: number, H: number, seed: numb
   if (H < 1) return;
   const ph = q(((c.t * 2.3 + seed * 0.37) % 1), 3), w = 0.3 * H + 6;
   c.out.fx.push({ key: `fount${ph}`, cw: 300, ch: 1000, draw: (p) => fxFountain(p, ph), x, y: y + H * 0.5 - 2, z, w, h: H + 4, upright: true, tint: T3(1.3, 1.7, 1.1) });
-  for (let k = 0; k < 4; k++) { // lava bombs arcing out of the crown
-    // they leave from the crown's top and are drawn only above it or clear of the jet's sides: a pale bomb on the jet's
-    // body reads as an eye (two side by side as a face)
-    const u = (c.t * 0.7 + hh(k, seed)) % 1, a = (hh(k, seed + 1) - 0.5) * 2, sp = 0.35 * H, off = a * sp * u;
-    const bx = x + c.cam.right.x * off, bz = z + c.cam.right.z * off, by = y + H * (0.95 + 0.6 * u - 1.1 * u * u);
-    if (by > y && (by > y + 0.97 * H || Math.abs(off) > 0.12 * H + 2.5)) c.out.fx.push({ key: "bomb", cw: 96, ch: 96, draw: fxBomb, x: bx, y: by, z: bz, w: 0.04 * H + 1.2, h: 0.04 * H + 1.2, tint: T3(2.6, 1.6, 0.9) });
+  for (let k = 0; k < 4; k++) { // lava bombs arcing out of the crown, never drawn on the jet's body (fx.ts lavaBomb)
+    const { off, dy, show } = lavaBomb((c.t * 0.7 + hh(k, seed)) % 1, (hh(k, seed + 1) - 0.5) * 2, H);
+    // tinted at most ~1 so the tone map leaves them saturated orange (brighter ones turned pale pink rings), each its own
+    // size so two in flight never pair up like eyes
+    const sz = (0.04 * H + 1.2) * (0.7 + 0.6 * hh(k, seed + 2));
+    if (show) c.out.fx.push({ key: "bomb", cw: 96, ch: 96, draw: fxBomb, x: x + c.cam.right.x * off, y: y + dy, z: z + c.cam.right.z * off, w: sz, h: sz, tint: T3(1.0, 1.1, 0.8) });
   }
 };
 /** additive glow halo (tint linear, kept < 1 at the core so it does not bloom by itself) */
@@ -141,8 +141,9 @@ const hofn = (c: Ctx, boats: BoatPose[]) => {
     // wheelhouse roof; all ride the boat's roll and pitch (deck.ts)
     for (const ps of passengers(b, i, t)) {
       const k = ps.k, sit = ps.on !== "deck", o = FLOTTAFOLK[(i + k) % FLOTTAFOLK.length], seed = 3 + ((i + k) % 7);
-      // worried, not comic: no spiral (dazed) or grimacing (pained) faces among the fleeing; one adult stays calm
-      const e: Expr = (["nervous", "shock", "nervous", "neutral", "nervous"] as Expr[])[(i + k) % 5], lid = lidAt(f, i * 17 + k);
+      // worried, not comic or unbothered: no spiral (dazed), grimacing (pained) or half-lidded (neutral) faces among the
+      // fleeing (Skotlisti: "órólegt")
+      const e: Expr = (["nervous", "shock", "nervous", "shock", "nervous"] as Expr[])[(i + k) % 5], lid = lidAt(f, i * 17 + k);
       // the card key names everything the drawing depends on (outfit, head seed, pose)
       out.places.push(card(cam, `deck${(i + k) % FLOTTAFOLK.length}|${seed}|${sit ? "s" : "t"}`, { e, b: lid }, (p, light) => bodyFront(p, o, { mode: sit ? "sit" : "stand", expr: e, light, blink: lid, seed, facing: SPOTS[k].lz > 0 ? -1 : 1 }),
         ps.seat[0], ps.seat[1] - (sit ? 0.095 : 0), ps.seat[2], 1));
@@ -275,7 +276,7 @@ const hraun = (c: Ctx, D: number, row: number, front: number, cool: number) => {
     const { ax, az, len, half } = lavaLobe(D), px = -az, pz = ax, u = 1 - front;
     for (let k = 0; k < 7; k++) {
       const w = (k / 6) * 0.24 - 0.12 + 0.034 * (hh(k, 46) - 0.5), s0 = len - 45 * w * w + 0.5 + 4 * hh(k, 47);
-      const sw = (1.8 + 0.9 * hh(k, 48)) * (1 + 2.4 * u), sh = (6 + 9 * hh(k, 45)) * (1 + 1.1 * u);
+      const sw = (1.8 + 0.9 * hh(k, 48)) * (1 + 1.1 * u), sh = (6 + 9 * hh(k, 45)) * (1 + 1.1 * u);
       steamCol(c, ELDFELL[0] + ax * s0 + px * w * half, 0.2, ELDFELL[2] + az * s0 + pz * w * half, sw, sh, 60 + k, 0.45 + 0.2 * hh(k, 49) + 0.4 * u, true);
     }
   }
