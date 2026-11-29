@@ -14,10 +14,10 @@ import { TONE, CHAR, untone } from "../../shared/look/shade";
 import { CARD_K } from "../../shared/look/cardshade";
 import { NOINK } from "../../shared/look/ink";
 import { Cards, CamInfo } from "../../shared/cast/cards";
-import { FPS, SHOTS, ShotDef, camAt, stateAt, LAND_Y, ELDFELL, FISSURE, LAVA_STOP, Scene, V3, lavaLobe, clamp01 } from "./story";
+import { FPS, SHOTS, ShotDef, camAt, stateAt, LAND_Y, ELDFELL, FISSURE, LAVA_STOP, V3, lavaLobe, clamp01, boatsFor } from "./story";
 import { buildIsland, buildTown, buildHarbour, buildMountains, buildEldfell1973, buildEldfellToday, buildFissure, buildStofa, buildSea,
-  LavaLobe, lavaMat, lavaTodayMat, GROUND_MAPS, COOL_SPOTS } from "./build";
-import { stage, poseFleet, boatsAt, N_BOATS, crewFor } from "./cast";
+  LavaLobe, lavaMat, lavaTodayMat, GROUND_MAPS, COOL_SPOTS, WALL_GLOW, MOLE_E, QUAY_Z } from "./build";
+import { stage, poseFleet, N_BOATS, crewFor } from "./cast";
 import { buildWindow } from "./window";
 import { buildHold, setHold, HoldSet } from "./hold";
 import { NewLand, GapRuler } from "./newland";
@@ -39,7 +39,7 @@ export class World {
   private era1973 = new THREE.Group();
   private ash = new THREE.Group();
   private stofa: THREE.Group; private win: THREE.Group; private hold: HoldSet;
-  private newLand: NewLand; private gapRuler: GapRuler; private stormClouds: THREE.Texture[] | null = null;
+  private newLand: NewLand; private gapRuler: GapRuler; private stormClouds: THREE.Texture[] | null = null; private calm: THREE.Mesh;
   private ground: THREE.Mesh;
   private sea: THREE.Mesh;
   private eld73: THREE.Group; private eldNow: THREE.Mesh; private fissureG: THREE.Group;
@@ -107,6 +107,13 @@ export class World {
     this.island.add(this.era1973, this.ash, this.fleet.group);
     R.add(this.island);
     this.newLand = new NewLand(this.island);
+    // the storm's calm harbour: smooth, lighter water inside the basin, between the quay, the west breakwater and the
+    // lava tongue (row 29)
+    const basin = new THREE.Shape(([[-330, QUAY_Z], [430, QUAY_Z + 4], [400, -110], MOLE_E[MOLE_E.length - 1], MOLE_E[0], [-330, MOLE_E[0][1]]] as [number, number][])
+      .map(([x, z]) => new THREE.Vector2(x, z)));
+    const bg = new THREE.ShapeGeometry(basin); bg.rotateX(Math.PI / 2); bg.translate(0, 0.05, 0);
+    this.calm = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ color: "#8fa6b2", side: THREE.DoubleSide }));
+    this.calm.visible = false; this.island.add(this.calm);
     this.gapRuler = new GapRuler(this.island);
     this.stofa = buildStofa(R);
     this.win = buildWindow(R);
@@ -169,7 +176,7 @@ export class World {
     setWindowGlow(lit ? s.windows ?? 1.6 : 0);
     if (st.D !== null) {
       this.lava.set(st.D); this.lava.mesh.visible = true; this.lava.mesh.material = lavaMat();
-      lavaMat().emissiveIntensity = 1 - 0.8 * st.cool;
+      lavaMat().emissiveIntensity = 1 - 0.8 * st.cool; WALL_GLOW.value = s.wallGlow ?? 0.7;
       // where the hoses hit, the crust cools to grey-black (storknun): the hose crew's impact points, ~5 m across.
       // Rows 24-26: the hosed front itself has cooled into a dark wall, a band ~40 m deep along the front arc
       if (st.front > 0) {
@@ -182,7 +189,8 @@ export class World {
     } else if (s.scene === "idag") {
       this.lava.set(LAVA_STOP); this.lava.mesh.visible = true; this.lava.mesh.material = lavaTodayMat();
     } else this.lava.mesh.visible = false;
-    poseFleet(this.fleet, s.scene, t, s.boats, s.a / FPS);
+    const boats = boatsFor(s, f); // one pose per frame for the hulls, their crews and their wakes
+    poseFleet(this.fleet, boats, t);
     // ---- light rig ----
     const sunDir = s.light === "eruption" ? this.fireDir(focus, st.cone, Math.max(st.fis, 40), s.keyFrom) : this.shotSun(id, s, L);
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
@@ -211,6 +219,8 @@ export class World {
     this.stars.visible = lit && !indoors;
     untone(L.fog, this.fog.color); [this.fog.near, this.fog.far] = FOG[s.light];
     if (st.storm) { this.fog.color.lerp(untone(STORM.fog, new THREE.Color()), st.storm); this.fog.near = STORM.fogNear; this.fog.far = STORM.fogFar; }
+    this.fog.near *= s.clear ?? 1; this.fog.far *= s.clear ?? 1;
+    this.calm.visible = st.storm > 0; if (st.storm) untone("#93a9b4", (this.calm.material as THREE.MeshBasicMaterial).color);
     scene.fog = this.fog; scene.background = null;
     untone(st.storm ? STORM.sea : SEA[s.light], (this.sea.material as THREE.MeshBasicMaterial).color);
     const cm = st.storm ? (this.stormClouds ??= [0, 1, 2, 3].map((k) => cloudHD(k + 4, STORM.cloud))) : this.cloudsFor(s.light);
@@ -224,7 +234,7 @@ export class World {
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0), up = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 1);
     const info: CamInfo = { pos: cam.position, right, sun: sunDir };
-    const st2 = stage(s, id, f, info, up, CONTACT[s.light], boatsAt(s.scene as Scene, t), cam.fov);
+    const st2 = stage(s, id, f, info, up, CONTACT[s.light], boats, cam.fov);
     this.cards.render(st2, cam, L.actorShadow);
     return focus;
   }

@@ -43,8 +43,24 @@ export const WIN_AMMA: V3 = [WIN[0] - 0.5, WIN[1] + 1.38, WIN[2]];
 /** the fishing boat's hold (row 7), a small set off the island: floor centre */
 export const HOLD: V3 = [4000, 0, 0];
 /** young Amma's face, sitting wrapped in a blanket on a crate near the lens */
-export const HOLD_AMMA: V3 = [HOLD[0], HOLD[1] + 1.09, HOLD[2] + 1.1];
+export const HOLD_AMMA: V3 = [HOLD[0], HOLD[1] + 1.11, HOLD[2] + 1.1];
+/** the hold's oil lamp (its glass), hanging just off Amma's right shoulder: her warm key light */
+export const HOLD_LAMP: V3 = [HOLD[0] + 0.85, HOLD[1] + 1.62, HOLD[2] + 0.95];
 
+/** the two breakwaters' centre lines (x, z), from the root to the head; the crest is 4.5 m up, 6 m wide */
+export const MOLE_W: [number, number][] = [[245, QUAY.z], [268, -80], [292, -122], [300, -142]];
+export const MOLE_E: [number, number][] = [[372, -262], [352, -222], [330, -194]];
+export const MOLE_CREST = 4.5;
+export const QUAY_Z = QUAY.z;
+/** a point on a breakwater's crest: u 0..1 along its centre line from the root, v metres across (+ = to the left of the
+ *  direction of travel) */
+export const onMole = (pts: [number, number][], u: number, v = 0): [number, number] => {
+  const segs = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1])), L = segs.reduce((a, b) => a + b, 0);
+  let k = Math.max(0, Math.min(1, u)) * L, i = 0;
+  while (i < segs.length - 1 && k > segs[i]) { k -= segs[i]; i++; }
+  const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], t = k / segs[i], dx = (x1 - x0) / segs[i], dz = (z1 - z0) / segs[i];
+  return [x0 + (x1 - x0) * t + dz * v, z0 + (z1 - z0) * t - dx * v];
+};
 // ---------------- the eruption ----------------
 /** where the lava front stopped: 100 m short of the harbour mouth */
 export const LAVA_STOP = 100;
@@ -112,13 +128,23 @@ export const hoseCam = (D: number): { pos: V3; look: V3 } => {
   return { pos: W(-6.8, 19.0, LAND_Y + 1.15), look: W(10, 2, LAND_Y + 7.3) };
 };
 
+/** the hook's crew (row 1): six men in a line receding along the wall's foot toward Eldfell, each spraying the face a
+ *  little further on (same shape as hoseCrew, laid out from flankAt(D, CREW_K)) */
+export const hookCrew = (D: number) => {
+  const f = flankAt(D, CREW_K);
+  const W = (u: number, v: number): [number, number] => [f.x + f.ax * u + f.ox * v, f.z + f.az * u + f.oz * v];
+  return ([[2.0, 13.9, 4.0, -8], [-2.4, 10.8, 6.8, -13], [-6.0, 8.6, 3.8, -18.5], [-9.8, 7.4, 7.2, -24], [-14.5, 6.6, 5.2, -29], [-19.5, 6.2, 6.4, -34]] as const).map(([u, v, hy, hu]) => {
+    const [x, z] = W(u, v), [hx, hz] = W(hu, -lavaInset(LAND_Y + hy));
+    return { x, z, face: [-f.ox, -f.oz] as [number, number], hit: [hx, LAND_Y + hy, hz] as V3 };
+  });
+};
 /** a long hose line for the wide shots: n men along the west flank between fractions k0 and k1 of the lobe's length,
  *  6-16 m out from the wall's foot, each jet landing 3-8 m up the wall a little ahead of him (same shape as hoseCrew) */
-export const hoseLine = (D: number, n: number, k0: number, k1: number, seed = 1) => {
+export const hoseLine = (D: number, n: number, k0: number, k1: number, seed = 1, dir: 1 | -1 = 1) => {
   const out: ReturnType<typeof hoseCrew> = [];
   for (let i = 0; i < n; i++) {
     const r = (j: number) => { const v = Math.sin((i + 1) * 127.1 + (seed + j) * 311.7) * 43758.5453; return v - Math.floor(v); };
-    const f = flankAt(D, k0 + ((k1 - k0) * (i + 0.5)) / n), v = 6 + 10 * r(1), hy = 3 + 5 * r(2), ahead = 4 + 6 * r(3);
+    const f = flankAt(D, k0 + ((k1 - k0) * (i + 0.5)) / n), v = 6 + 10 * r(1), hy = 3 + 5 * r(2), ahead = dir * (4 + 6 * r(3));
     const inset = lavaInset(LAND_Y + hy);
     out.push({ x: f.x + f.ox * v, z: f.z + f.oz * v, face: [-f.ox, -f.oz], hit: [f.x + f.ax * ahead - f.ox * inset, LAND_Y + hy, f.z + f.az * ahead - f.oz * inset] });
   }
@@ -145,6 +171,11 @@ export const boatMotion = (b: BoatPose, i: number, t: number) => ({
  *  anchor in the basin (hraun), "home" = boat 0 sails in through the mouth at dawn (row 26), "pump" = boat 0 lies at the
  *  front of the lava as the pump ship (row 22); every other boat is moored along the quay */
 export type BoatMode = "flee" | "anchor" | "home" | "pump" | "moor";
+/** the pump ship (row 22): moored broadside to the stopped front, 14 m off its edge beside the tip, hoses up the face */
+export const PUMP_SHIP = (() => {
+  const { ax, az, tip } = lavaLobe(LAVA_STOP), px = -az, pz = ax;
+  return { x: tip[0] + ax * 14 - px * 14, z: tip[1] + az * 14 - pz * 14, yaw: Math.atan2(-pz, px) };
+})();
 /** the way home: from the open sea in through the harbour mouth toward the quay */
 const HOME: [number, number][] = [[470, -250], [HARBOUR_MOUTH[0] + 20, HARBOUR_MOUTH[2] - 8], [230, -128], [120, -96]];
 const homeAt = (s: number): [number, number, number] => {
@@ -173,7 +204,7 @@ export const boatsAt = (scene: Scene, t: number, mode?: BoatMode, t0 = 0): BoatP
       const [x, z, yaw] = homeAt(138 + 3.6 * (t - t0));
       out.push({ x, z, yaw, moving: true });
     } else if (m === "pump" && i === 0) { // the pump ship, moored off the lava front inside the harbour
-      out.push({ x: 340, z: -122, yaw: -1.87, moving: false });
+      out.push({ ...PUMP_SHIP, moving: false });
     } else {
       const row = i % 3 === 2 ? 1 : 0, x = -250 + i * 46 + 6 * Math.sin(i * 1.3);
       out.push({ x, z: QUAY.z - 3.3 - row * 5.6, yaw: i % 2 ? Math.PI : 0, moving: false });
@@ -181,6 +212,9 @@ export const boatsAt = (scene: Scene, t: number, mode?: BoatMode, t0 = 0): BoatP
   }
   return out;
 };
+/** the boats of shot s at frame f: the one pose the hulls, their crews and their wakes all share (world.ts computes it
+ *  once per frame and hands it to the fleet and to the cast) */
+export const boatsFor = (s: ShotDef, f: number) => boatsAt(s.scene, f / FPS, s.boats, s.a / FPS);
 // ---------------- shots ----------------
 export type Scene = "stofa" | "nott" | "hofn" | "hraun" | "slongur" | "idag" | "bord";
 export type ShotDef = {
@@ -218,6 +252,10 @@ export type ShotDef = {
   outline?: [number, number];
   /** frame the 100 m gap between the lava front and the harbour mouth is measured from (row 25) */
   gap?: number;
+  /** the lava front wall's even glow (default 0.7): a close-up turns it down so the crust plates and cracks read */
+  wallGlow?: number;
+  /** fog distances x this (default 1): the aerials see further */
+  clear?: number;
 };
 
 /** story state of shot s at frame f */

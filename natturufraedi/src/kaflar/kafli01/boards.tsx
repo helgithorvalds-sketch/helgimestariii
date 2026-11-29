@@ -157,7 +157,9 @@ export const BoardMap: React.FC<{ f: number }> = ({ f }) => {
         {[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M 0 ${470 + i * 150} q 90 -16 180 0 t 180 0 t 180 0 t 180 0 t 180 0 t 180 0`} fill="none" stroke="#2c3f75" strokeWidth={5} />)}
         <path d={pathOf(coast.map(([x, y]) => [x + 10, y + 14]), true)} fill={INK} opacity={0.5} />
         <path d={pathOf(coast, true)} fill="#8fb35a" stroke={INK} strokeWidth={12} strokeLinejoin="round" />
-        <path d={pathOf(P2(coast), true)} fill="#a9c46c" opacity={0.6} />
+        <defs><clipPath id="coastClip"><path d={pathOf(coast, true)} /></clipPath></defs>
+        <path d={pathOf(P2(coast), true)} fill="#a9c46c" opacity={0.6} clipPath="url(#coastClip)" />
+        <path d={pathOf(coast, true)} fill="none" stroke={INK} strokeWidth={12} strokeLinejoin="round" />
         {/* glaciers, for a recognisable Iceland */}
         {[[-16.75, 64.42, 92, 44], [-19.0, 63.66, 30, 13]].map(([lon, lat, rx, ry], i) => {
           const [x, y] = P([lon, lat]), pts: [number, number][] = [];
@@ -265,8 +267,8 @@ export const BoardPlates: React.FC<{ f: number }> = ({ f }) => {
       {/* the plate names, low on their plates */}
       <Tag f={f} a={names} x={Math.min(250, L - 215)} y={top + depth * 0.72} text="NORÐUR-AMERÍKU-" size={40} rot={-2} />
       <Tag f={f} a={names} x={Math.min(250, L - 215)} y={top + depth * 0.72 + 64} text="FLEKINN" size={40} rot={-2} />
-      <Tag f={f} a={names + 4} x={Math.max(850, R + 190)} y={top + depth * 0.72} text="EVRASÍU-" size={40} rot={2} />
-      <Tag f={f} a={names + 4} x={Math.max(850, R + 190)} y={top + depth * 0.72 + 64} text="FLEKINN" size={40} rot={2} />
+      <Tag f={f} a={names} x={Math.max(850, R + 190)} y={top + depth * 0.72} text="EVRASÍU-" size={40} rot={2} />
+      <Tag f={f} a={names} x={Math.max(850, R + 190)} y={top + depth * 0.72 + 64} text="FLEKINN" size={40} rot={2} />
       {/* Kári, inset, laughing at his toes */}
       {f >= kari && (
         <div style={{ position: "absolute", left: 610, top: 1100, width: 400, height: 400, borderRadius: 999, overflow: "hidden", background: "#e9d7b8",
@@ -300,19 +302,32 @@ const Lamp: React.FC<{ f: number; x: number; y: number }> = ({ f, x, y }) => {
     </g>
   );
 };
+const RIFT = { gap: 150, depth: 300, bot: 1520 };
+/** the rising kvika's outline (rise 0..1): up the left edge from the bottom, a dome over the head from the left top
+ *  corner to the right one, down the right edge; one simple polygon (no edge crosses another) */
+export const kvikaColumn = (f: number, rise: number, top: number): [number, number][] => {
+  const { depth, bot } = RIFT, head = bot - (bot - top + 10) * rise, wob = (y: number) => 18 * Math.sin(y * 0.02 + f * 0.15);
+  const half = (y: number) => (y > top + depth ? 112 : 54) + 0.4 * wob(y + 40); // wide in the hot rock, narrow in the gap
+  const ys: number[] = [];
+  for (let y = bot; y > head + 40; y -= 20) ys.push(y);
+  ys.push(head + 40);
+  const left = ys.map((y) => [540 + wob(y) - half(y), y] as [number, number]);
+  const right = ys.map((y) => [540 + wob(y) + half(y), y] as [number, number]).reverse();
+  const [lx, ly] = left[left.length - 1], [rx, ry] = right[0], dome: [number, number][] = [];
+  for (let i = 1; i < 12; i++) { const t = i / 12, a = Math.PI * (1 - t); dome.push([(lx + rx) / 2 + ((rx - lx) / 2) * Math.cos(a), (ly + ry) / 2 - 58 * Math.sin(a)]); }
+  return [...left, ...dome, ...right];
+};
 /** the section under the rift: plates apart, hot rock below, kvika rising up the gap (rise 0..1) */
 const Rift: React.FC<{ f: number; rise: number; top: number }> = ({ f, rise, top }) => {
-  const gap = 150, L = 540 - gap / 2, R = 540 + gap / 2, depth = 300, bot = 1520;
-  const head = bot - (bot - top + 10) * rise, wob = (y: number) => 20 * Math.sin(y * 0.02 + f * 0.15);
-  const col: [number, number][] = [];
-  for (let y = bot; y >= head; y -= 20) col.push([540 - 60 - (y > top + depth ? 60 : 0) + wob(y), y]);
-  const colR = col.map(([x, y]) => [1080 - x + 2 * wob(y), y] as [number, number]).reverse();
+  const { gap, depth, bot } = RIFT, L = 540 - gap / 2, R = 540 + gap / 2;
+  const kv = kvikaColumn(f, rise, top), head = Math.min(...kv.map((p) => p[1]));
   return (
     <g>
+      <defs><linearGradient id="kvRise" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stopColor="#e8431f" /><stop offset="0.55" stopColor={KV} /><stop offset="1" stopColor="#ffe27a" /></linearGradient></defs>
       <rect x={-200} y={top} width={1480} height={bot - top + 400} fill={ROCK} />
       {Array.from({ length: 22 }, (_, i) => <ellipse key={i} cx={(i * 263) % 1080} cy={top + depth + 50 + ((i * 197) % (bot - top - depth))} rx={22} ry={12} fill={ROCK_D} />)}
-      {rise > 0 && <path d={`${pathOf([...col, ...colR])} Q 540 ${head - 70} ${col[0][0]} ${head} Z`} fill={KV} stroke={INK} strokeWidth={10} strokeLinejoin="round" />}
-      {rise > 0 && <path d={pathOf(col.map(([x, y]) => [x + 40, y]))} fill="none" stroke="#fff0a0" strokeWidth={16} strokeLinecap="round" opacity={0.7} />}
+      {rise > 0 && <path d={pathOf(kv, true)} fill="url(#kvRise)" stroke={INK} strokeWidth={10} strokeLinejoin="round" />}
+      {rise > 0 && <path d={pathOf(kv.slice(0, Math.floor(kv.length / 2)).map(([x, y]) => [x + 34, y + 10]))} fill="none" stroke="#fff3b0" strokeWidth={14} strokeLinecap="round" opacity={0.75} />}
       {rise > 0.2 && [0, 1, 2].map((i) => { const y = bot - ((f * 4 + i * 160) % (bot - head)); return <circle key={i} cx={540 + 18 * Math.sin(f * 0.1 + i)} cy={y} r={14} fill="#fff0a0" stroke="#c7621a" strokeWidth={4} />; })}
       <Slab side={-1} e={L} top={top} depth={depth} />
       <Slab side={1} e={R} top={top} depth={depth} />
@@ -324,7 +339,7 @@ export const BoardLavaLamp: React.FC<{ f: number }> = ({ f }) => {
   const tl = c("tag-lettari").a, tb = c("tag-berg").a, tv = c("tag-vax").a;
   const k = pop(f, a, 8), r = interpolate(f, [rise, rise + 40], [0.15, 1], { ...cl, easing: Easing.out(Easing.cubic) });
   const m = interpolate(f, [lampIn, lampIn + 12], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
-  const sc = 1 - 0.42 * m, top = 560, dx = -236 * m, dy = -150 * m;
+  const sc = 1 - 0.42 * m, top = 560, dx = -187 * m, dy = -100 * m; // the shrunken panel keeps 40 px inside the frame
   // a point of the full-size section, after the section shrinks to the left panel
   const S = (x: number, y: number): [number, number] => [540 + (x - 540) * sc + dx, top + (y - top) * sc + dy];
   const mix = (p: number, q: number) => p + (q - p) * m;
@@ -337,15 +352,18 @@ export const BoardLavaLamp: React.FC<{ f: number }> = ({ f }) => {
           <g clipPath="url(#riftPanel)"><Rift f={f} rise={f < rise ? 0.12 : r} top={top} /></g>
           {m > 0 && <rect x={0} y={top - 300} width={1080} height={1520 - top + 300} fill="none" stroke={INK} strokeWidth={16 / sc} opacity={m} />}
         </g>
-        {m > 0 && <g transform={`translate(${835 + 400 * (1 - m)} ${800}) scale(1.12)`}><Lamp f={f} x={0} y={0} /></g>}
+        {m > 0 && <g transform={`translate(${868 + 400 * (1 - m)} ${720}) scale(1.0)`}><Lamp f={f} x={0} y={0} /></g>}
         <Arrow f={f} a={tl} x0={ax} y0={ay0} x1={ax} y1={ay1} w={26} />
+        {/* the mapping, with arrows: the wax -> a wax blob, the liquid -> the lamp's liquid */}
+        <Arrow f={f} a={tv + 2} x0={520} y0={1268} x1={822} y1={1028} w={20} col={KV} />
+        <Arrow f={f} a={tb + 2} x0={812} y0={222} x1={916} y1={470} w={20} col="#ffffff" />
       </svg>
       {/* labels: only FLEKASKIL and KVIKA on the section (the Skotlisti), then the lamp mapping */}
       <Tag f={f} a={rift} x={S(540, 470)[0]} y={S(540, 470)[1]} text="FLEKASKIL" size={mix(56, 40)} bg={YEL} />
-      <Tag f={f} a={kv} x={mix(790, 150)} y={mix(1180, 1010)} text="KVIKA" size={mix(64, 50)} bg={KV} rot={-3} />
-      <Tag f={f} a={tl} x={300} y={1150} text="LÉTTARI → RÍS" size={50} />
-      <Tag f={f} a={tv} x={540} y={1400} text="VAX = KVIKA" size={58} bg={KV} />
-      <Tag f={f} a={tb} x={540} y={1510} text="VÖKVINN = BERGIÐ Í KRING" size={48} />
+      <Tag f={f} a={kv} x={mix(790, 170)} y={mix(1180, 1075)} text="KVIKA" size={mix(64, 50)} bg={KV} rot={-3} />
+      <Tag f={f} a={tl} x={350} y={1180} text="LÉTTARI → RÍS" size={50} />
+      <Tag f={f} a={tv} x={340} y={1300} text="VAX = KVIKA" size={58} bg={KV} />
+      <Tag f={f} a={tb} x={470} y={190} text="VÖKVINN = BERGIÐ Í KRING" size={46} />
     </AbsoluteFill>
   );
 };
@@ -393,7 +411,7 @@ export const BoardCooling: React.FC<{ f: number }> = ({ f }) => {
         <Thermo x={930} y={1180} val={f >= snap ? val : 0.96} label={f < snap + 3 ? "1000 °C" : ""} />
       </svg>
       {f >= hover && f < snap && <Tag f={f} a={hover} x={490} y={500} text="?" size={110} bg={YEL} rot={-6} />}
-      {f < rock && <Tag f={f} a={a + 4} x={490} y={1370} text="KVIKA" size={60} bg={KV} />}
+      {f < snap + 4 && <Tag f={f} a={a + 4} x={490} y={1370} text="KVIKA" size={60} bg={KV} />}
       {f >= rock && <Tag f={f} a={rock} x={490} y={1370} text="GRJÓT" size={60} bg="#d7d2cc" />}
     </AbsoluteFill>
   );

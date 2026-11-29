@@ -7,7 +7,8 @@ import { Batch, kmat, box, quad, V } from "../../shared/kit/batch";
 import { barujarnshus, WALLS, ROOFS, concreteMat } from "../../shared/kit/houses";
 import { ctex, rng } from "../../shared/look/paint";
 import { Pen } from "../../shared/look/toon";
-import { LAND_Y, QUAY, ELDFELL, ELDFELL_R, ELDFELL_H, FISSURE, HELGAFELL, HEIMAKLETTUR, STOFA, lavaLobe, lavaHeight } from "./geo";
+import { LAND_Y, QUAY, ELDFELL, ELDFELL_R, ELDFELL_H, FISSURE, HELGAFELL, HEIMAKLETTUR, STOFA, lavaLobe, lavaHeight, MOLE_W, MOLE_E } from "./geo";
+export { MOLE_W, MOLE_E, MOLE_CREST, QUAY_Z, onMole } from "./geo";
 import { fxWindowView } from "./fx";
 
 const rp = (t: THREE.Texture) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; return t; };
@@ -139,6 +140,9 @@ const vcolMat = (key: string, map?: THREE.Texture) => kmat("k1:vcol" + key, () =
 /** hose impacts on the lava (xyz + radius, w = 0: unused): around them the crust cools to grey-black and the cracks go
  *  dark (storknun). World sets them per frame. */
 export const COOL_SPOTS = { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, 0, 0)) };
+/** the even orange glow of the front wall (0.7 by default); a close-up turns it down so the crust plates and their
+ *  glowing cracks read */
+export const WALL_GLOW = { value: 0.7 };
 /** two-tone lava: the crust map, plus the crack mask as HDR emissive. A per-vertex `glow` (1 on the front wall and the
  *  lower flanks, ~0.05 on the top crust) keeps the bright orange at the edge: the top is charcoal with thin cracks.
  *  World sets emissiveIntensity per frame (cooling front, night vs golden). */
@@ -150,14 +154,14 @@ export const lavaMat = (() => {
     const prev = m.onBeforeCompile;
     m.onBeforeCompile = (sh, r) => {
       prev(sh, r);
-      sh.uniforms.coolSpots = COOL_SPOTS;
+      sh.uniforms.coolSpots = COOL_SPOTS; sh.uniforms.wallGlow = WALL_GLOW;
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float glow; varying float vGlow; varying vec3 vLavaW;")
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvGlow = glow; vLavaW = (modelMatrix * vec4(transformed, 1.0)).xyz;");
-      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vGlow; varying vec3 vLavaW; uniform vec4 coolSpots[6];")
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vGlow; varying vec3 vLavaW; uniform vec4 coolSpots[6]; uniform float wallGlow;")
         .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
 float cooled = 0.0;
 for (int i = 0; i < 6; i++) { float rr = coolSpots[i].w; if (rr > 0.0) cooled = max(cooled, 1.0 - smoothstep(0.5 * rr, rr, distance(vLavaW, coolSpots[i].xyz))); }
-totalEmissiveRadiance = (totalEmissiveRadiance * (0.35 + 0.65 * vGlow) + emissive * 0.7 * vGlow * vGlow * vGlow * vGlow) * (1.0 - 0.97 * cooled);
+totalEmissiveRadiance = (totalEmissiveRadiance * (0.35 + 0.65 * vGlow) + emissive * wallGlow * vGlow * vGlow * vGlow * vGlow) * (1.0 - 0.97 * cooled);
 diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.035, 0.034, 0.038), 0.88 * cooled);`);
     };
     m.customProgramCacheKey = () => "k1lava4";
@@ -341,8 +345,8 @@ const mole = (b: Batch, pts: [number, number][]) => {
 };
 export const buildHarbour = (root: THREE.Object3D) => {
   const b = new Batch();
-  mole(b, [[245, QUAY.z], [268, -80], [292, -122], [300, -142]]);
-  mole(b, [[372, -262], [352, -222], [330, -194]]);
+  mole(b, MOLE_W);
+  mole(b, MOLE_E);
   for (const [x, z, col] of [[300, -142, "#c8402f"], [330, -194, "#3f8a4f"]] as const) { // beacons (red / green), white bands
     const m = kmat("k1:beacon" + col, () => ({ color: col })), w = kmat("k1:beaconW", () => ({ color: "#f2eee4" }));
     b.add(new THREE.CylinderGeometry(1.3, 1.6, 7, 14).translate(x, 4.5 + 3.5, z), m);

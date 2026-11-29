@@ -3,9 +3,12 @@
 // shifted fixture proves it: move every word by +1.0 s and every word-anchored frame moves by exactly +30.
 import { describe, it, expect } from "vitest";
 import words from "../src/kaflar/kafli01/words.json";
-import { build as buildStory, SHOTS, TOTAL, is3D, FPS } from "../src/kaflar/kafli01/story";
+import { build as buildStory, SHOTS, TOTAL, is3D, FPS, TL, camAt, boatsFor, HARBOUR_MOUTH } from "../src/kaflar/kafli01/story";
 import { build as buildCues, CUES, captions, PAUSE_Q } from "../src/kaflar/kafli01/cues";
 import { captionTop } from "../src/kaflar/kafli01/Overlays";
+import { kvikaColumn } from "../src/kaflar/kafli01/boards";
+import { passengers, wakeSpots } from "../src/kaflar/kafli01/deck";
+import { Fleet } from "../src/shared/kit/boats";
 import { frameOf, wordAt, type Word } from "../src/shared/timing";
 
 const W = words as Word[];
@@ -51,6 +54,24 @@ describe("kafli01 timeline", () => {
       expect(s.a, `shot ${s.id} ${word}#${nth}`).toBe(at(W, word, nth) - lead);
     }
   });
+  it("every 3D shot has its own camera keys, and camAt refuses a shot without any", () => {
+    for (const s of SHOTS.filter((x) => is3D(x.id))) {
+      expect(TL.CAMS[s.id]?.length, `shot ${s.id}`).toBeGreaterThan(0);
+      expect(TL.CAMS[s.id][0].f, `shot ${s.id}`).toBe(s.a);
+    }
+    const board = SHOTS.find((s) => !is3D(s.id))!;
+    expect(() => camAt(board.id, board.a)).toThrow();
+  });
+  it("row 26: the boat sailing home carries its crew and its wake (one pose for hull, crew and wake)", () => {
+    const s = SHOTS.find((x) => x.row === 26)!;
+    for (const f of [s.a, Math.floor((s.a + s.b) / 2), s.b - 1]) {
+      const b = boatsFor(s, f)[0], t = f / FPS;
+      expect(b.moving).toBe(true);
+      expect(Math.hypot(b.x - HARBOUR_MOUTH[0], b.z - HARBOUR_MOUTH[2]), "in through the mouth").toBeLessThan(70);
+      for (const p of passengers(b, 0, t)) expect(Math.hypot(p.seat[0] - b.x, p.seat[2] - b.z)).toBeLessThan(Fleet.LENGTH / 2 + 0.5);
+      for (const w of wakeSpots(b)) expect(Math.hypot(w.x - b.x, w.z - b.z)).toBeLessThan(Fleet.LENGTH);
+    }
+  });
   it("every story beat lands 0-3 frames before its word", () => {
     const { BEATS } = buildStory(W);
     expect(Object.keys(BEATS).length).toBeGreaterThan(5);
@@ -89,17 +110,40 @@ describe("kafli01 cues", () => {
     });
   });
   it("the prediction pause holds the question for the full second, and nothing reveals before 'Það storknar'", () => {
-    const kolnar = wordAt(W, "kólnar", 0), thad = at(W, "það", 3), storknar = at(W, "storknar", 0);
-    const q0 = Math.round((kolnar.end - 1.0) * FPS), q1 = thad - 2;
+    const thad = at(W, "það", 3), storknar = at(W, "storknar", 0), q1 = thad - 2;
     const held = captions(W).filter((c) => c.text === PAUSE_Q);
     expect(held.length).toBe(1);
-    expect(held[0].a).toBeLessThanOrEqual(q0);
+    expect(held[0].a).toBe(q1 - FPS); // the full second before "Það"
     expect(held[0].b).toBe(q1);
-    expect(q1 - q0).toBeGreaterThanOrEqual(FPS - 2);
+    // a re-aligned take that puts the silence in the gap after "kólnar" (not inside its "?") still holds the full second
+    const k = W.findIndex((w) => w.i === wordAt(W, "kólnar", 0).i), gap = W.map((w, i) => (i === k ? { ...w, end: w.start + 0.45 } : w));
+    const held2 = captions(gap).filter((c) => c.text === PAUSE_Q);
+    expect([held2[0].a, held2[0].b]).toEqual([q1 - FPS, q1]);
     // every cue that starts inside the question shot is the question itself; the reveal waits for "storknar"
     for (const c of CUES) if (c.a > at(W, "hvað", 0) && c.a < thad) expect(c.id, c.id).toMatch(/^cool-(hover|q)/);
     const reveal = CUES.find((c) => c.id === "cool-snap")!;
     expect(reveal.a).toBeGreaterThanOrEqual(storknar - 3);
+  });
+  it("no caption shows the answer before it is spoken: STORKNAR appears on its own word", () => {
+    const sk = captions(W).filter((c) => /storknar/i.test(c.text));
+    expect(sk.length).toBe(2);
+    sk.forEach((c, nth) => expect(c.a, c.text).toBeGreaterThanOrEqual(at(W, "storknar", nth) - 3));
+  });
+  it("the rift's kvika is one solid column: its outline never crosses itself, and the dome joins the two top corners", () => {
+    const cross = (p: number[], q: number[], r: number[], s: number[]) => {
+      const d = (a: number[], b: number[], c: number[]) => (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+      return d(p, q, r) * d(p, q, s) < 0 && d(r, s, p) * d(r, s, q) < 0;
+    };
+    for (const [f, rise] of [[1240, 0.12], [1260, 0.5], [1300, 0.9], [1400, 1]] as const) {
+      const pts = kvikaColumn(f, rise, 560), n = pts.length;
+      expect(n).toBeGreaterThan(8);
+      for (let i = 0; i < n; i++) for (let j = i + 2; j < n; j++) {
+        if (i === 0 && j === n - 1) continue;
+        expect(cross(pts[i], pts[(i + 1) % n], pts[j], pts[(j + 1) % n]), `f ${f}: edges ${i} and ${j}`).toBe(false);
+      }
+      const top = Math.min(...pts.map((p) => p[1]));
+      expect(pts.filter((p) => p[1] < top + 90).every((p) => p[0] > 400 && p[0] < 680), "the dome sits over the column").toBe(true);
+    }
   });
 });
 
@@ -116,6 +160,14 @@ describe("kafli01 shifted fixture (+1.0 s)", () => {
     expect(B.TOTAL).toBe(A.TOTAL + 30);
     expect(B.FLASHES).toEqual(A.FLASHES.map((f) => f + 30));
     for (const k of Object.keys(A.BEATS)) expect(B.BEATS[k].f, k).toBe(A.BEATS[k].f + 30);
+    for (const id of Object.keys(A.CAMS)) expect(B.CAMS[+id].map((k) => k.f), `cams ${id}`).toEqual(A.CAMS[+id].map((k) => (k.f ? k.f + 30 : 0)));
+    expect(B.DOF.map((d) => d.f)).toEqual(A.DOF.map((d) => (d.f ? d.f + 30 : 0)));
+    expect(B.KICKS).toEqual(A.KICKS.map(([f, g]) => [f + 30, g]));
+    A.SHOTS.forEach((s, i) => {
+      if (s.frontCool) expect(B.SHOTS[i].frontCool, `shot ${s.id} frontCool`).toEqual(s.frontCool.map((f) => f + 30));
+      if (s.outline) expect(B.SHOTS[i].outline, `shot ${s.id} outline`).toEqual(s.outline.map((f) => f + 30));
+      if (s.gap !== undefined) expect(B.SHOTS[i].gap, `shot ${s.id} gap`).toBe(s.gap + 30);
+    });
   });
   it("every cue's a and b move by exactly +30 frames", () => {
     const A = buildCues(W), B = buildCues(S);

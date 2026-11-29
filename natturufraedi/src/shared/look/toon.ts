@@ -567,6 +567,8 @@ export type FrontOpts = {
   prop?: Prop; tilt?: number; headTilt?: number; wave?: number;
   /** opt-in (Heimaey cast): vertical gaze, + = looking down (pupils lower); both arms hugging toward side -1 / 1 */
   lookY?: number; hug?: -1 | 1;
+  /** opt-in: the head bows toward the floor (0..1): the face slides down the head, the crown shows more */
+  nod?: number;
   /** canvas angle the key light comes FROM (painted crescent + thick outline side) */
   light?: number; facing?: -1 | 0 | 1; seed?: number;
 };
@@ -578,7 +580,7 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
 
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave,
-    light = DEF_LIGHT, facing = 0, seed = 1, lookY = 0, hug } = opts;
+    light = DEF_LIGHT, facing = 0, seed = 1, lookY = 0, hug, nod = 0 } = opts;
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
@@ -811,7 +813,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   p.inkRing(hp, ow, thick);
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false, thick);
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap" && o.hat !== "bun"; // a beanie sits low like a brim: brows 3u lower, clear of its band
-  faceFront(p, 300, hc, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", lookY);
+  faceFront(p, 300, hc + nod * 14 * u, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", lookY);
   faceExtras(p, o, 300, hc, W, facing, false);
   p.rot = null;
 };
@@ -894,7 +896,8 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     }
   } else {
     legs.push({ ank: [300 - 4 * u, ankY], pitch: 0, near: false }, { ank: [300 + 4 * u, ankY], pitch: 0, near: true });
-    if (opts.prop === "hose" || opts.prop === "mime") lean = HOSE_LEAN;
+    if (opts.prop === "hose") lean = HOSE_LEAN;
+    if (opts.prop === "mime") lean = -7; // braced against the recoil of a hose that is not there
   }
   const hose = opts.prop === "hose" && mode === "stand", mime = opts.prop === "mime" && mode === "stand";
   const torsoBot = hipY + 0.12 * HH, chin = torsoBot - Bd.torso * HH, hc = chin - H.b, crown = hc - H.b, hip: P2 = [300, hipY];
@@ -970,6 +973,7 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
     if (far) p.dot(far[2][0], far[2][1], 5.5 * u);
   }
   p.stroke(curve(near[0], near[1], near[2]), 5.2 * u, armCol); p.dot(near[2][0], near[2][1], 5.5 * u);
+  if (mime && far) { p.stroke(curve(far[0], far[1], far[2]), 5.2 * u, farArm); p.dot(far[2][0], far[2][1], 5.5 * u); p.dot(near[2][0], near[2][1], 5.5 * u); } // both fists on the grip
   // ---- head ----
   const hx = 300 + 4 * u;
   braidsBehind(p, o, H, hx, hc, light, thick, ow, true);

@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { NOINK } from "../../shared/look/ink";
 import { lavaLobe, ELDFELL, HARBOUR_MOUTH, LAVA_STOP } from "./geo";
-import { coastDist, lavaTopAt } from "./build";
+import { coastDist, lavaTopAt, COAST } from "./build";
 
 type P2 = [number, number];
 /** the lobe's outline at front distance D, counter-clockwise seen from above: left flank, the front arc, right flank */
@@ -41,7 +41,7 @@ export const newLandOutline = (D = LAVA_STOP): P2[] => {
   }
   return out;
 };
-/** polygon area (m²), for the report and the test of the outline */
+/** polygon area (m²) (tests/kafli01.world.test.ts checks the outline has a real one) */
 export const areaOf = (pts: P2[]) => Math.abs(pts.reduce((s, [x, z], i) => { const [x2, z2] = pts[(i + 1) % pts.length]; return s + x * z2 - x2 * z; }, 0)) / 2;
 
 const yAt = (x: number, z: number) => Math.max(0.8, (lavaTopAt(LAVA_STOP, x, z) ?? 0) + 0.8);
@@ -63,11 +63,30 @@ const ribbon = (pts: P2[], w: number, closed: boolean) => {
   return g;
 };
 
+/** the old coastline (before 1973) from x0 to x1 along the north-east shore, resampled every `step` m */
+const oldCoast = (x0: number, x1: number, step = 4): P2[] => {
+  const out: P2[] = [];
+  for (let i = 0; i < COAST.length - 1; i++) {
+    const [ax, az] = COAST[i], [bx, bz] = COAST[i + 1], n = Math.ceil(Math.hypot(bx - ax, bz - az) / step);
+    for (let k = 0; k < n; k++) { const x = ax + ((bx - ax) * k) / n, z = az + ((bz - az) * k) / n; if (x >= x0 && x <= x1 && z < 0) out.push([x, z]); }
+  }
+  return out;
+};
 export class NewLand {
   group = new THREE.Group();
-  private ink: THREE.Mesh; private line: THREE.Mesh; private fill: THREE.Mesh; private tris: number;
+  private ink: THREE.Mesh; private line: THREE.Mesh; private fill: THREE.Mesh; private tris: number; private coast: THREE.Group;
   constructor(root: THREE.Object3D) {
     const pts = newLandOutline();
+    // the old coastline: white dashes (with an ink edge) across the new land and 60 m beyond it either side
+    this.coast = new THREE.Group();
+    const xs = pts.map((p) => p[0]), oc = oldCoast(Math.min(...xs) - 60, Math.max(...xs) + 60);
+    for (let i = 0; i + 2 < oc.length; i += 3) {
+      const seg = oc.slice(i, i + 3);
+      const a = new THREE.Mesh(ribbon(seg, 6, false), onTop("#241726")), b = new THREE.Mesh(ribbon(seg, 3.2, false), onTop("#ffffff"));
+      a.renderOrder = 12; b.renderOrder = 13;
+      for (const m of [a, b]) { m.layers.set(NOINK); m.frustumCulled = false; this.coast.add(m); }
+    }
+    this.group.add(this.coast);
     this.ink = new THREE.Mesh(ribbon(pts, 9, true), onTop("#241726"));
     this.line = new THREE.Mesh(ribbon(pts, 5, true), onTop("#ffd23f"));
     const shape = new THREE.Shape(pts.map(([x, z]) => new THREE.Vector2(x, z)));
@@ -87,6 +106,7 @@ export class NewLand {
     const n = Math.floor((this.tris / 6) * Math.min(1, k / 0.8)) * 6;
     this.line.geometry.setDrawRange(0, n); this.ink.geometry.setDrawRange(0, n);
     (this.fill.material as THREE.MeshBasicMaterial).opacity = 0.32 * Math.max(0, (k - 0.75) / 0.25);
+    this.coast.visible = k > 0;
   }
 }
 

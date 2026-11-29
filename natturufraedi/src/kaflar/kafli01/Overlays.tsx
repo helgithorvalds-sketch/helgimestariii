@@ -32,13 +32,12 @@ const FieldCaption: React.FC<{ f: number; c: K1Chunk; top: number }> = ({ f, c, 
   );
 };
 
-const at = (id: string) => cue(id);
 
 export const Overlays: React.FC = () => {
   const f = useCurrentFrame();
   const s = shotAt(f), top = captionTop(f);
   const field = CAPTIONS.find((c) => c.field && f >= c.a && f < c.b);
-  const months = at("badge-months");
+  const months = cue("badge-months");
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       {s.row === 9 && <BoardStakes f={f} />}
@@ -46,18 +45,18 @@ export const Overlays: React.FC = () => {
       {s.row !== undefined && s.row >= 12 && s.row <= 14 && <BoardPlates f={f} />}
       {(s.row === 15 || s.row === 16) && <BoardLavaLamp f={f} />}
       {(s.row === 20 || s.row === 21) && <BoardCooling f={f} />}
-      <Slam f={f} a={at("slam-hose").a} b={at("slam-hose").b} text="BRUNASLÖNGUR?!" top={170} size={106} rot={-5} />
-      <Badge f={f} a={at("badge-jan").a} b={at("badge-jan").b} text="JANÚAR 1973" icon="calendar" digit="23" />
-      <Badge f={f} a={at("badge-clock").a} b={at("badge-clock").b} text="01:55" icon="clock" />
-      <Burst f={f} a={at("burst-bumm").a} text="BÚMM!" />
-      <Slam f={f} a={at("slam-2cm").a} b={at("slam-2cm").b} text="2 cm Á ÁRI" top={200} size={190} rot={-4} />
-      <Slam f={f} a={at("slam-1000").a} b={at("slam-1000").b} text="1000 °C" top={190} size={240} rot={4} col="#ff6a2a" sub="SJÓÐANDI VATN: 100 °C" />
-      <Burst f={f} a={at("cool-snap").a} text="STORKNAR!" size={150} col="#e4e0da" />
+      <Slam f={f} a={cue("slam-hose").a} b={cue("slam-hose").b} text="BRUNASLÖNGUR?!" top={170} size={106} rot={-5} />
+      <Badge f={f} a={cue("badge-jan").a} b={cue("badge-jan").b} text="JANÚAR 1973" icon="calendar" digit="23" />
+      <Badge f={f} a={cue("badge-clock").a} b={cue("badge-clock").b} text="01:55" icon="clock" />
+      <Burst f={f} a={cue("burst-bumm").a} text="BÚMM!" />
+      <Slam f={f} a={cue("slam-2cm").a} b={cue("slam-2cm").b} text="2 cm Á ÁRI" top={200} size={190} rot={-4} />
+      <Slam f={f} a={cue("slam-1000").a} b={cue("slam-1000").b} text="1000 °C" top={190} size={240} rot={4} col="#ff6a2a" sub="SJÓÐANDI VATN: 100 °C" />
+      <Burst f={f} a={cue("cool-snap").a} text="STORKNAR!" size={150} col="#e4e0da" />
       <Badge f={f} a={months.a} b={months.b} text="FEB → JÚLÍ" icon="calendar" digit="" />
-      <Slam f={f} a={at("slam-6m").a} b={at("slam-6m").b} text="6 MILLJÓNIR TONNA" top={190} size={118} rot={-4} col="#ffffff" sub="≈ 2400 ÓLYMPÍULAUGAR" />
-      <Slam f={f} a={at("slam-100m").a} b={at("slam-100m").b} text="100 m" top={230} size={250} rot={5} />
-      <Stamp f={f} a={at("stamp-saved").a} b={at("stamp-saved").b} text="BJARGAÐ!" />
-      <Slam f={f} a={at("slam-area").a} b={at("slam-area").b} text="+2,2 km²" top={200} size={210} rot={-4} sub="≈ 300 FÓTBOLTAVELLIR" />
+      <Slam f={f} a={cue("slam-6m").a} b={cue("slam-6m").b} text="6 MILLJÓNIR TONNA" top={190} size={118} rot={-4} col="#ffffff" sub="≈ 2400 ÓLYMPÍULAUGAR" />
+      <Slam f={f} a={cue("slam-100m").a} b={cue("slam-100m").b} text="100 m" top={230} size={250} rot={5} />
+      <Stamp f={f} a={cue("stamp-saved").a} b={cue("stamp-saved").b} text="BJARGAÐ!" />
+      <Slam f={f} a={cue("slam-area").a} b={cue("slam-area").b} text="+2,2 km²" top={200} size={210} rot={-4} sub="≈ 300 FÓTBOLTAVELLIR" />
       {field ? <FieldCaption f={f} c={field} top={top} /> : <Captions f={f} chunks={CAPTIONS} top={top} />}
     </AbsoluteFill>
   );

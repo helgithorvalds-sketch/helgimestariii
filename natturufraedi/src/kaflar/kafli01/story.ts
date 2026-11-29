@@ -9,7 +9,7 @@ import words from "./words.json";
 import { frameOf, wordAt, type Word } from "../../shared/timing";
 import {
   FPS, V3, clamp01, LAND_Y, ELDFELL, STOFA, FISSURE, lavaFront, lavaLobe, flankAt, hoseCrew,
-  boatsAt, ShotDef, stateOf, WIN, WIN_AMMA, HOLD, HOLD_AMMA, PHOTO, SOLEY_SPOT, KARI_SPOT, AMMA_SOFA,
+  boatsAt, ShotDef, stateOf, WIN, WIN_AMMA, HOLD_LAMP, HOLD_AMMA, PHOTO, SOLEY_SPOT, KARI_SPOT, AMMA_SOFA, MOLE_W, MOLE_CREST, onMole,
 } from "./geo";
 export * from "./geo";
 
@@ -83,16 +83,16 @@ export function build(W: Word[]): Timeline {
   const TOTAL = lastEnd + TAIL;
 
   // ---- the Skotlisti, row by row (row 5 takes two shots: the street, then Amma at her window) ----
-  const D1 = lavaFront(0.975), D22 = lavaFront(0.985), Dstop = lavaFront(1);
+  const D1 = lavaFront(0.975), Dstop = lavaFront(1);
   const ROWS: Row[] = [
-    { row: 1, scene: "slongur", light: "golden", lava: [0.97, 0.975], cool: 0.1, ash: 1, cone: 1, fissureAt: B("tear"), sunAz: -95, sunEl: 16 },
+    { row: 1, scene: "slongur", light: "golden", lava: [0.97, 0.975], cool: 0.1, ash: 1, cone: 1, fissureAt: B("tear"), sunAz: 160, sunEl: 16 },
     { row: 2, at: ["vopnin", 0], scene: "slongur", light: "golden", lava: [0.98, 0.98], cool: 0.1, ash: 1, cone: 1, fissureAt: B("tear"), sunAz: -150, sunEl: 16 },
     { row: 3, at: ["heimaey", 0], scene: "nott", light: "night", windows: 0.55, sunAz: -150, sunEl: 30 },
     { row: 4, at: ["amma", 0], scene: "stofa", light: "day", sunAz: 120, sunEl: 40 },
     { row: 5, at: ["um", 0], scene: "nott", light: "eruption", fissureAt: B("tear"), ash: 0, cone: 0, windows: 0.55 },
     { row: 5, at: ["rétt", 0], scene: "nott", light: "eruption", set: "window", keyFrom: at(WIN, [420, 90, -40]) },
     { row: 6, at: ["nær", 0], scene: "hofn", light: "eruption", fissureAt: B("tear"), ash: 0.6, cone: 0, keyFrom: [FISSURE.x, LAND_Y + 60, FISSURE.z0 + 20] },
-    { row: 7, at: ["amma", 1], scene: "hofn", light: "eruption", set: "hold", keyFrom: at(HOLD, [0.5, 2.15, -0.6]) },
+    { row: 7, at: ["amma", 1], scene: "hofn", light: "eruption", set: "hold", keyFrom: HOLD_LAMP },
     { row: 8, at: ["en", 0], scene: "hraun", light: "night", fissureAt: B("tear"), lava: [0.7, 0.78], ash: 1, cone: 1, sunAz: -140, sunEl: 34 },
     { row: 9, at: ["engin", 0], scene: "bord", light: "day" },
     { row: 10, at: ["bíddu", 0], scene: "stofa", light: "day", sunAz: 120, sunEl: 40 },
@@ -104,19 +104,19 @@ export function build(W: Word[]): Timeline {
     { row: 16, at: ["hún", 0], scene: "bord", light: "day" },
     { row: 17, at: ["af", 1], scene: "stofa", light: "day", sunAz: 120, sunEl: 40 },
     { row: 18, at: ["hraun", 0], scene: "stofa", light: "day", sunAz: 120, sunEl: 40 },
-    { row: 19, at: ["það", 1], scene: "hraun", light: "night", fissureAt: B("tear"), lava: [0.9, 0.91], ash: 1, cone: 1, sunAz: -120, sunEl: 30 },
+    { row: 19, at: ["það", 1], scene: "hraun", light: "night", fissureAt: B("tear"), lava: [0.9, 0.91], ash: 1, cone: 1, sunAz: -120, sunEl: 30, wallGlow: 0.16 },
     { row: 20, at: ["hvað", 0], scene: "bord", light: "day" },
     { row: 21, at: ["það", 3], scene: "bord", light: "day" },
     { row: 22, at: ["þannig", 0], scene: "slongur", light: "golden", boats: "pump", lava: [0.985, 0.99], cool: 0.2, ash: 1, cone: 1, fissureAt: B("tear"), sunAz: 150, sunEl: 16 },
     { row: 23, at: ["sex", 0], scene: "slongur", light: "golden", lava: [0.995, 1], cool: 0.25, ash: 1, cone: 1, fissureAt: B("tear"), sunAz: 100, sunEl: 14 },
     { row: 24, at: ["fremsta", 0], scene: "hraun", light: "night", lava: [1, 1], ash: 1, cone: 1, fissureAt: B("tear"), frontCool: [B("front0"), B("front1")], sunAz: -150, sunEl: 30 },
-    { row: 25, at: ["það", 4], scene: "hraun", light: "golden", lava: [1, 1], cool: 0.6, ash: 0.3, cone: 1, frontCool: [B("front0"), B("front1")], gap: B("gap"), sunAz: 130, sunEl: 22 },
+    { row: 25, at: ["það", 4], scene: "hraun", light: "golden", lava: [1, 1], cool: 0.35, ash: 0.3, cone: 1, gap: B("gap"), sunAz: 130, sunEl: 22, wallGlow: 0.35, clear: 2 },
     { row: 26, at: ["en", 2], scene: "hofn", light: "golden", boats: "home", lava: [1, 1], cool: 0.9, ash: 0.3, cone: 1, frontCool: [B("front0"), B("front1")], sunAz: 170, sunEl: 9 },
-    { row: 27, at: ["eyjan", 0], scene: "idag", light: "day", outline: [B("grow"), B("grown")], sunAz: 110, sunEl: 40 },
+    { row: 27, at: ["eyjan", 0], scene: "idag", light: "day", outline: [B("grow"), B("grown")], sunAz: 110, sunEl: 40, clear: 2.4 },
     { row: 28, at: ["og", 6], scene: "stofa", light: "day", sunAz: 120, sunEl: 40 },
     { row: 29, at: ["hraunið", 3], scene: "idag", light: "day", storm: 1, sunAz: 60, sunEl: 25 },
     { row: 30, at: ["við", 2], scene: "stofa", light: "day", sunAz: 120, sunEl: 40 },
-    { row: 31, at: ["og", 7], scene: "idag", light: "day", sunAz: 100, sunEl: 32 },
+    { row: 31, at: ["og", 7], scene: "idag", light: "day", sunAz: 100, sunEl: 32, clear: 1.6 },
   ];
   const SHOTS: ShotDef[] = ROWS.map(({ at: an, ...r }, i) => {
     const a = an ? A(an[0], an[1]) : 0;
@@ -138,19 +138,21 @@ export function build(W: Word[]): Timeline {
   const s10 = sh(10), s17 = sh(17), s18 = sh(18), s19 = sh(19), s22 = sh(22), s23 = sh(23), s24 = sh(24), s25 = sh(25);
   const s26 = sh(26), s27 = sh(27), s28 = sh(28), s29 = sh(29), s30 = sh(30), s31 = sh(31);
   // 1: the hook, wide: tiny men with hoses before a huge glowing wall, Eldfell erupting behind it
-  const P1 = flankPt(D1, 0.48);
-  const C1 = (f: number) => zoom(P1(-58, 22, LAND_Y + 1.1), P1(10, -9, LAND_Y + 11), 50, pushK(f, s1.a, 0.0016, 0.005, 30));
-  const C1b = (f: number) => zoom(P1(-58, 22, LAND_Y + 1.1), P1(8, -8, LAND_Y + 10), 50, pushK(f, B("war") - 20, 0.0016) * 0.82, { roll: -0.035 });
+  // low on the town side, the six men in the lower-middle, the wall rising into the top third, Eldfell's crater on top
+  const P1 = flankPt(D1, 0.56);
+  const C1 = (f: number) => zoom(P1(13, 25, LAND_Y + 1.3), P1(-30, -9, LAND_Y + 6), 44, pushK(f, s1.a, 0.0012, 0.004, 30));
+  const C1b = (f: number) => zoom(P1(13, 25, LAND_Y + 1.3), P1(-30, -9, LAND_Y + 6.5), 44, pushK(f, B("war") - 20, 0.0012) * 0.92, { roll: -0.035 });
   // 2: close on the nozzle: the nearest hose man grins, his jet slams into the wall and boils off
   // behind his shoulder, down the line of his jet: him big on the left, the jet arcing into the wall, steam
-  const man = hoseCrew(D22)[0], jl = Math.hypot(man.hit[0] - man.x, man.hit[2] - man.z), jx = (man.hit[0] - man.x) / jl, jz = (man.hit[2] - man.z) / jl;
-  const C2 = (f: number) => zoom([man.x - jx * 3.2 + jz * 0.62, LAND_Y + 2.05, man.z - jz * 3.2 - jx * 0.62], [man.x + jx * 5, LAND_Y + 0.9, man.z + jz * 5], 54, pushK(f, s2.a, 0.002, 0.007, 24), { roll: 0.03 });
+  // over his shoulder: the nozzle and his fists in the lower third, the jet running into the wall mid-frame
+  const man = hoseCrew(stateOf(s2, s2.a).D!)[0], jl = Math.hypot(man.hit[0] - man.x, man.hit[2] - man.z), jx = (man.hit[0] - man.x) / jl, jz = (man.hit[2] - man.z) / jl;
+  const C2 = (f: number) => zoom([man.x - jx * 3.4 + jz * 0.6, LAND_Y + 2.3, man.z - jz * 3.4 - jx * 0.6], [man.hit[0], LAND_Y - 0.5, man.hit[2]], 54, pushK(f, s2.a, 0.001), { roll: 0.03 });
   const C2b = rolled(C2, -0.075);
   // 3: the sleeping town under Helgafell, from over the harbour
   const C3 = (f: number) => zoom([70, 18, -118], [135, 26, 300], 40, pushK(f, s3.a, 0.0014));
   // 4: Amma with her photo, the kids either side; then close on the photo, which comes alive
   const C4 = (f: number) => dolly(at(STOFA, [0, 1.0, 5.05]), at(STOFA, [0, 0.98, 0.6]), pushK(f, s4.a, 0.003), { fov: 40 });
-  const C4b = (f: number) => dolly(at(PHOTO, [0.02, 0.0, 0.95]), at(PHOTO, [0, -0.1, 0]), pushK(f, B("photo"), 0.0035), { fov: 38, roll: 0.02 });
+  const C4b = (f: number) => dolly(at(PHOTO, [0.02, 0.13, 0.98]), at(PHOTO, [0, 0.1, 0]), pushK(f, B("photo"), 0.003), { fov: 38, roll: 0.02 });
   // 5: down the dark street to the east; the ground tears at its end; then young Amma at her window, lit by the fire
   const C5 = (f: number) => zoom([22, LAND_Y + 2.0, 50.4], [420, LAND_Y + 34, 52], 46, pushK(f, s5.a, 0.0018));
   const C5t = (f: number) => zoom([22, LAND_Y + 2.0, 50.4], [420, LAND_Y + 44, 52], 46, pushK(f, B("tear"), 0.004) * 0.9, { roll: 0.075 });
@@ -159,7 +161,7 @@ export function build(W: Word[]): Timeline {
   const boatCam = (f: number, back: number, fov: number, rate: number) => {
     const b = boatsAt("hofn", (s6.a + 10) / FPS)[3], cs = Math.cos(b.yaw), sn = Math.sin(b.yaw);
     const cx = b.x + 3.6 * cs, cz = b.z - 3.6 * sn, dx = FISSURE.x - cx, dz = ELDFELL[2] + 120 - cz, l = Math.hypot(dx, dz);
-    return zoom([cx - (dx / l) * back, 3.5 + back * 0.05, cz - (dz / l) * back], [cx + (dx / l) * 30, 5.4, cz + (dz / l) * 30], fov, pushK(f, s6.a, rate), { roll: -0.02 });
+    return zoom([cx - (dx / l) * back, 4.55 + back * 0.05, cz - (dz / l) * back], [cx + (dx / l) * 30, 1.5, cz + (dz / l) * 30], fov, pushK(f, s6.a, rate), { roll: -0.02 });
   };
   const C6 = (f: number) => boatCam(f, 15, 34, 0.0026);
   // 7: in the hold: Amma seasick in her blanket; the lens rocks with the boat
@@ -173,28 +175,34 @@ export function build(W: Word[]): Timeline {
   // 10: Sóley, head on one side: "Bíddu…"
   const C10 = (f: number) => dolly(at(SOLEY_SPOT, [0.32, 1.22, 2.7]), at(SOLEY_SPOT, [0.04, 1.08, 0]), pushK(f, s10.a, 0.0025), { fov: 38, roll: 0.035 });
   // 17: Kári sprays an imaginary hose; 18: Amma puts him right, he gapes
-  const C17 = (f: number) => dolly(at(KARI_SPOT, [-0.25, 1.15, 2.55]), at(KARI_SPOT, [0.05, 1.0, 0]), pushK(f, s17.a, 0.0028), { fov: 40 });
+  const C17 = (f: number) => dolly(at(KARI_SPOT, [0.05, 0.95, 3.4]), at(KARI_SPOT, [0.32, 0.86, 0]), pushK(f, s17.a, 0.0022), { fov: 40 });
   const C18 = (f: number) => dolly(at(STOFA, [0.55, 1.05, 3.75]), at(STOFA, [0.32, 0.95, 1.05]), pushK(f, s18.a, 0.0022), { fov: 40, roll: -0.03 });
   // 19: close on the glowing front, bubbling
   const D19 = lavaFront(0.9), T19 = tipAt(D19);
-  const C19 = (f: number) => zoom(at(T19, [AX[0] * 30 - AX[1] * 20, 3.2, AX[1] * 30 + AX[0] * 20]), at(T19, [-AX[0] * 6, 11, -AX[1] * 6]), 44, pushK(f, s19.a, 0.0022, 0.007, 30));
+  const C19 = (f: number) => zoom(at(T19, [AX[0] * 27 - AX[1] * 10, 6, AX[1] * 27 + AX[0] * 10]), at(T19, [-AX[0] * 6, 9, -AX[1] * 6]), 40, pushK(f, s19.a, 0.0022, 0.007, 30));
   // 22: the pump ship at the breakwater, men on the lava with hoses
-  const C22 = (f: number) => zoom([305, 11, -170], [362, 14, -104], 42, pushK(f, s22.a, 0.0016));
+  // beside the pump ship, a long lens up the front: the ship's hoses climb the face to the men near its crest
+  const T22 = tipAt(Dstop), Q = (s0: number, w: number, y: number): V3 => [T22[0] + AX[0] * s0 - AX[1] * w, y, T22[2] + AX[1] * s0 + AX[0] * w];
+  const C22 = (f: number) => zoom(Q(55, -20, 9), Q(-6, -6, 11), 22, pushK(f, s22.a, 0.0012));
   // 23: wide: dozens of hoses along the flank, a wall of steam
   const P23 = flankPt(Dstop, 0.55);
-  const C23 = (f: number) => zoom(P23(98, 52, LAND_Y + 46), P23(-60, 0, LAND_Y + 8), 42, pushK(f, s23.a, 0.002, 0.007, 30), { roll: 0.075 });
+  const C23 = (f: number) => zoom(P23(230, 60, LAND_Y + 70), P23(-40, -10, LAND_Y - 4), 36, pushK(f, s23.a, 0.002, 0.007, 30), { roll: 0.075 });
   // 24: the front cools into a dark wall, the lava behind it still glowing (from the harbour mouth)
-  const C24 = (f: number) => zoom([300, 42, -196], [400, 6, -80], 40, pushK(f, s24.a, 0.0015));
+  // 10 m above the water, 70 m off the front: the dark cooled face fills the middle third, kvika bulging over its top
+  const C24 = (f: number) => zoom(Q(70, 0, 10), Q(-20, 0, 12), 36, pushK(f, s24.a, 0.0015));
   // 25: aerial: the tongue all but closes the mouth; the 100 m gap is measured
-  const C25 = (f: number) => zoom([100, 430, 380], [320, 0, -120], 46, pushK(f, s25.a, 0.0014));
+  const C25 = (f: number) => zoom([160, 420, 330], [345, 0, -110], 42, pushK(f, s25.a, 0.0012));
   // 26: dawn; a boat sails in through the narrow mouth, men cheer on the breakwater
-  const C26 = (f: number) => zoom([281, 7.0, -108], [330, 4, -178], 50, pushK(f, s26.a, 0.0016));
+  // low on the breakwater crest behind the cheering men, the boat coming in through the mouth beyond them
+  const c26 = onMole(MOLE_W, 0.71, 0.6), m26 = onMole(MOLE_W, 1, 0);
+  const C26 = (f: number) => zoom([c26[0], MOLE_CREST + 1.3, c26[1]], [m26[0] + 36, 8.5, m26[1] - 38], 46, pushK(f, s26.a, 0.0016));
   // 27: today, from the air: the new land outlined in yellow
-  const C27 = (f: number) => zoom([780, 470, 260], [360, 0, -60], 44, pushK(f, s27.a, 0.0007));
+  const C27 = (f: number) => zoom([760, 520, 220], [420, 0, -70], 40, pushK(f, s27.a, 0.0007));
   // 28: "Og þú?": the kids look down at the floor under them
-  const C28 = (f: number) => dolly(at(STOFA, [0, 1.25, 5.3]), at(STOFA, [0, 0.82, 0.85]), pushK(f, s28.a, 0.0022), { fov: 40 });
+  const C28 = (f: number) => dolly(at(STOFA, [0, 1.45, 5.9]), at(STOFA, [0, 0.8, 0.85]), pushK(f, s28.a, 0.0018), { fov: 42 });
   // 29: storm: waves break on today's lava wall, the harbour lies calm behind it
-  const C29 = (f: number) => zoom([600, 46, -200], [370, 4, -110], 40, pushK(f, s29.a, 0.0016), { roll: -0.03 });
+  // from over the open sea, across the tongue's wall: breakers below, its crest mid-frame, the calm harbour beyond
+  const C29 = (f: number) => zoom([560, 58, -140], [330, -30, -100], 40, pushK(f, s29.a, 0.0014), { roll: -0.03 });
   // 30: Amma glows with pride, Sóley hugs her
   const C30 = (f: number) => dolly(at(AMMA_SOFA, [0.12, 0.82, 2.6]), at(AMMA_SOFA, [-0.24, 0.7, 0]), pushK(f, s30.a, 0.0028), { fov: 40 });
   // 31: Eldfell today, red-brown with green slopes, over the town and the harbour; ends on "lið"
@@ -230,7 +238,7 @@ export function build(W: Word[]): Timeline {
   const head = (p: V3, y: number) => (): V3 => [p[0], p[1] + y, p[2]];
   const DOF: Dof[] = [
     { f: s1.a, cInf: 0 },
-    { f: s2.a, cInf: 9, focus: () => [man.x, LAND_Y + 1.6, man.z] },
+    { f: s2.a, cInf: 3, focus: () => [man.x, LAND_Y + 1.3, man.z] }, // a light blur: the man sharp, the cracked face still reads
     { f: s3.a, cInf: 0 },
     { f: s4.a, cInf: 9, focus: head(AMMA_SOFA, 0.7) },
     { f: B("photo"), cInf: 10, focus: () => PHOTO },
@@ -278,7 +286,8 @@ export const kickAt = (f: number) => {
   return a;
 };
 export const camAt = (id: number, f: number): Cam => {
-  const keys = TL.CAMS[id] ?? TL.CAMS[1];
+  const keys = TL.CAMS[id];
+  if (!keys?.length) throw new Error(`shot ${id} has no camera (board shots are flat)`);
   const c = run(keys, f), a = kickAt(f);
   if (!a) return c;
   const d: V3 = [c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]];

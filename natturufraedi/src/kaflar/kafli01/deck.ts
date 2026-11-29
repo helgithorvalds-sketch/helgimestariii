@@ -3,7 +3,7 @@
 // the boat's roll and pitch. Standing people stand on deckAt(x) (the deck rises toward the bow); seated people sit on
 // the cargo hatch or the wheelhouse roof.
 import * as THREE from "three";
-import { deckAt, HATCH, ROOF_Y, ROOF_X } from "../../shared/kit/boats";
+import { deckAt, HATCH, ROOF_Y, ROOF_X, Fleet } from "../../shared/kit/boats";
 import { BoatPose, boatMotion } from "./geo";
 
 /** boat-local spots (x forward, z starboard): who stands where, who sits on the hatch / the wheelhouse roof */
@@ -25,6 +25,12 @@ const m = new THREE.Matrix4(), q = new THREE.Quaternion(), e = new THREE.Euler()
 export const boatMatrix = (b: BoatPose, i: number, t: number) => {
   const mo = boatMotion(b, i, t);
   return m.compose(p.set(b.x, mo.y, b.z), q.setFromEuler(e.set(mo.roll, b.yaw, mo.pitch, "YXZ")), one);
+};
+
+/** where a boat's white water goes: the bow wave and the churned stern, in world (x, z), with a size factor */
+export const wakeSpots = (b: BoatPose): { x: number; z: number; k: number }[] => {
+  const cs = Math.cos(b.yaw), sn = Math.sin(b.yaw);
+  return ([[Fleet.LENGTH * 0.47, 1], [-Fleet.LENGTH * 0.5 - 1, 1.4]] as const).map(([lx, k]) => ({ x: b.x + lx * cs, z: b.z - lx * sn, k }));
 };
 
 export type Passenger = { k: number; on: Spot["on"]; seat: [number, number, number] };

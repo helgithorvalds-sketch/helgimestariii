@@ -35,3 +35,17 @@ describe("kafli01 world contract", () => {
     expect(stateOf(quiet, 10)).toMatchObject({ open: false, fis: 0, D: null });
   });
 });
+
+// the new land outlined in row 27 (newland.ts): the part of the stopped lobe beyond the old coast
+import { newLandOutline, areaOf } from "../src/kaflar/kafli01/newland";
+import { coastDist } from "../src/kaflar/kafli01/build";
+describe("kafli01 new land", () => {
+  it("is a closed outline beyond the old coast, inside the stopped lobe, with a real area", () => {
+    const pts = newLandOutline(LAVA_STOP);
+    expect(pts.length).toBeGreaterThan(20);
+    for (const [x, z] of pts) expect(coastDist(x, z), `${x.toFixed(1)}, ${z.toFixed(1)}`).toBeLessThan(0.5);
+    const { tip } = lavaLobe(LAVA_STOP);
+    expect(Math.min(...pts.map(([x, z]) => Math.hypot(x - tip[0], z - tip[1])))).toBeLessThan(2); // it reaches the front's tip
+    expect(areaOf(pts)).toBeGreaterThan(5000);
+  });
+});

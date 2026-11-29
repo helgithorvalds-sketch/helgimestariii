@@ -158,3 +158,63 @@ export const fxBubble = (p: Pen, ph: number) => {
   p.ell(58, 62, r * 0.55, r * 0.45, "#ffd75a", 0);
   if (ph > 0.75) p.stroke([[64 - r * 0.4, 56], [64, 66], [64 + r * 0.35, 52]], 5, "#fff3b0");
 };
+
+/** a length of jet (160 x 64) with no end caps, so lengths laid end to end read as one continuous tapered stroke (the
+ *  card's height sets the taper); a white core and a few drops leaving it */
+export const fxJet = (p: Pen, seed: number) => {
+  const g = p.g;
+  g.fillStyle = "#bfe3f6"; g.fillRect(0, 17, 160, 30);
+  g.fillStyle = "#ffffff"; g.fillRect(0, 25, 160, 11);
+  for (let i = 0; i < 3; i++) p.dot(20 + 120 * r1(seed + i), 32 + (r1(seed + i + 9) > 0.5 ? 1 : -1) * (20 + 7 * r1(seed + i + 3)), 3 + 2 * r1(seed + i + 5), "#e6f5fc");
+};
+/** a soft steam column (128 x 320), see-through: dense and warm-lit at its foot, thinning to nothing at a lumpy top;
+ *  no ink, so neighbouring columns merge into one wall of steam */
+export const fxSteamCol = (p: Pen, seed: number) => {
+  const g = p.g;
+  for (let i = 0; i < 9; i++) { // billows stacked up the column: a bright core, a soft rim, a cool shaded side
+    const y = 296 - i * 33 - 8 * r1(seed + i), r = 30 + 12 * r1(seed + i + 4) + i * 2.2, x = 64 + 12 * Math.sin(i * 1.3 + seed);
+    const a = 0.92 * (1 - i / 11);
+    const gr = g.createRadialGradient(x - r * 0.25, y - r * 0.25, 0, x, y, r);
+    gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(0.55, `rgba(246,248,252,${a * 0.9})`); gr.addColorStop(0.82, `rgba(214,222,236,${a * 0.55})`); gr.addColorStop(1, "rgba(214,222,236,0)");
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+};
+/** a bulging lobe of kvika (256 x 192): hot orange-yellow, a darker skin cracking over it, inked thin */
+export const fxLobe = (p: Pen, seed: number) => {
+  const pts: P2[] = [];
+  for (let i = 0; i <= 16; i++) { const a = Math.PI * (i / 16), r = 1 + 0.12 * Math.sin(i * 2.1 + seed); pts.push([128 - Math.cos(a) * 118 * r, 182 - Math.sin(a) * 150 * r]); }
+  pts.push([246, 186], [10, 186]);
+  p.poly(pts, "#ff7a1e", 5);
+  p.poly(pts.map(([x, y]) => [128 + (x - 128) * 0.66, 186 + (y - 186) * 0.7] as P2), "#ffd75a", 0);
+  for (let i = 0; i < 6; i++) { // dark skin plates riding the bulge, with glowing seams between
+    const x = 40 + 176 * r1(seed + i), y = 70 + 90 * r1(seed + i + 7), w = 24 + 22 * r1(seed + i + 3);
+    p.poly([[x - w, y], [x - w * 0.3, y - 14], [x + w * 0.6, y - 10], [x + w, y + 6], [x, y + 16]], "#4a2a26", 2);
+  }
+};
+/** a kvika bubble swelling on the lava's face (128 x 128): no ink ring, a dark crust rim, a hot glowing dome, and a split
+ *  at the top as it bursts (ph 0..1) */
+export const fxBubbleSoft = (p: Pen, ph: number) => {
+  const g = p.g, r = 26 + 30 * ph, cx = 64, cy = 74;
+  const rim = g.createRadialGradient(cx, cy, r * 0.55, cx, cy, r * 1.08);
+  rim.addColorStop(0, "rgba(60,28,22,0.9)"); rim.addColorStop(0.75, "rgba(40,20,18,0.85)"); rim.addColorStop(1, "rgba(40,20,18,0)");
+  g.fillStyle = rim; g.beginPath(); g.ellipse(cx, cy, r * 1.08, r * 0.95, 0, 0, Math.PI * 2); g.fill();
+  const hot = g.createRadialGradient(cx - 4, cy - 6, 0, cx, cy, r * 0.8);
+  hot.addColorStop(0, "#fff3b0"); hot.addColorStop(0.45, "#ffb02e"); hot.addColorStop(1, "rgba(232,67,31,0)");
+  g.fillStyle = hot; g.beginPath(); g.ellipse(cx, cy, r * 0.82, r * 0.72, 0, 0, Math.PI * 2); g.fill();
+  // (no split line: on a round glowing dome any dark stroke reads as a face; the burst is the spatter cast.ts throws)
+};
+/** a length of fire hose rope (160 x 48) for hoses running up into the air or over the lava: khaki canvas, dark edges */
+export const fxRope = (p: Pen) => {
+  const g = p.g;
+  g.fillStyle = "#3b3226"; g.fillRect(0, 8, 160, 32);
+  g.fillStyle = "#b9a675"; g.fillRect(0, 13, 160, 22);
+  g.fillStyle = "rgba(255,245,215,0.4)"; g.fillRect(0, 16, 160, 5);
+};
+/** Kári's imaginary jet (320 x 200): a dashed arc out of his fists and "PSSSS!" in cartoon lettering */
+export const fxPsss = (p: Pen) => {
+  const g = p.g;
+  g.setLineDash([16, 14]); p.stroke([[18, 170], [80, 110], [160, 80], [250, 90], [305, 120]], 9, "#ffffff"); g.setLineDash([]);
+  g.font = "800 58px 'Plus Jakarta Sans', Inter, sans-serif"; g.textAlign = "center"; g.lineJoin = "round";
+  g.lineWidth = 12; g.strokeStyle = "#241726"; g.strokeText("PSSSS!", 190, 58);
+  g.fillStyle = "#7cc4ef"; g.fillText("PSSSS!", 190, 58);
+};

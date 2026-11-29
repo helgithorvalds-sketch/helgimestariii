@@ -101,11 +101,20 @@ export function captions(W: Word[]): K1Chunk[] {
   const inQ = (c: Chunk) => c.a >= q0 && c.a < q1;
   const i0 = ch.findIndex(inQ);
   const out: K1Chunk[] = [...ch.slice(0, i0), { text: FIELD_Q, a: q0, b: ch.filter(inQ).pop()!.b, hl: true, field: true }, ...ch.filter((c) => c.a >= q1)];
-  // row 20: the pause. The spoken "kólnar" ends a second before its word's end; the question holds until "Það"
-  const k = wordAt(W, "kólnar", 0), p0 = Math.round((k.end - 1.0) * FPS), p1 = frameOf(wordAt(W, "það", 3)) - 2;
+  // row 20: the pause. The question holds for the full second before "Það" (wherever the take put the silence: in
+  // the "?" of "kólnar", or in the gap after it)
+  const p1 = frameOf(wordAt(W, "það", 3)) - 2, p0 = p1 - FPS;
   const j = out.findIndex((c) => c.a >= p1);
-  out[j - 1].b = Math.min(out[j - 1].b, p0);
+  if (j <= 0) throw new Error("the prediction pause has no caption before it");
+  for (const c of out.slice(0, j)) if (c.b > p0) c.b = Math.max(c.a + 1, p0);
   out.splice(j, 0, { text: PAUSE_Q, a: p0, b: p1, hl: true });
+  // the reveal word is never shown before it is spoken: "Það storknar" splits so STORKNAR lands on its own word
+  for (let nth = 0; nth < 2; nth++) {
+    const at = frameOf(wordAt(W, "storknar", nth)) - 2, i = out.findIndex((c) => /storknar/i.test(c.text) && c.a < at - 1 && c.b > at);
+    if (i < 0) continue;
+    const c = out[i], [pre, post] = c.text.split(/(?=storknar)/i);
+    out.splice(i, 1, { ...c, text: pre.trim(), b: at, hl: false }, { ...c, text: post, a: at });
+  }
   return out;
 }
 export const CAPTIONS = captions(words as Word[]);
