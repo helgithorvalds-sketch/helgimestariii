@@ -495,7 +495,7 @@ Each chapter's four tasks follow the recipes above, with the parameters in its s
 - **Cast:** Sóley and Kári (`pained`, `whistle`, `grin`), plus adults and children at the ceremony (shared cards).
 
 ### Task 3.2: Kafli 03 timeline (Recipe T)
-- 32 shots and 13 boards: Earth and sun, heat arrows, the gas-duvet layer, the ppm counter, the thermometer.
+- 31 shots and 13 boards: Earth and sun, heat arrows, the gas-duvet layer, the ppm counter, the thermometer.
 - **Pause:** after "sæng?".
 
 ### Task 3.3: Kafli 03 sound (Recipe S)
@@ -622,7 +622,7 @@ Each chapter's four tasks follow the recipes above, with the parameters in its s
 - **Tone:** follow the Global Constraints line for chapter 9. The task reviewer checks every still for it.
 
 ### Task 9.2: Kafli 09 timeline (Recipe T)
-- 31 shots and 15 boards:
+- 29 shots and 15 boards:
   - a head in profile with the pituitary gland;
   - hormones in the blood;
   - the puberty timeline;
