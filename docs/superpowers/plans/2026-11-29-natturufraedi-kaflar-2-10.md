@@ -38,6 +38,13 @@ Everything in the pilot plan's Global Constraints still holds. These lines resta
   - Reference frames: `out/k1t5/sheet.jpg`, `out/baseline/g_*.jpg`, and the user's reference sheet
     `/tmp/claude-0/-home-user-helgimestariii/2dbc3185-b2f5-5cbe-b009-028c92dcd458/images/1.webp`.
   - At most 3 look rounds per task.
+  - **Daylight look rules (Task 0.3), for every daylight world:**
+    - opt into the daylight pack;
+    - simplify with DOF, not with fog;
+    - haze = horizon colour, never white, ≤ 10 % of the frame;
+    - texture budget: ground is 2–3 broad tones plus sparse accents; macro α ≤ 0.15; ink rims only on near-lens detail;
+    - the subject takes ≥ 25–30 % of the frame height in every non-aerial outdoor shot;
+    - the outdoor key is `sunAz` ±(100–130), `sunEl` 22–32, so lens-facing faces are lit; aerials over flat land use a low key.
 - **No silent regressions:**
   - Shared-kit and shared-set changes are opt-in.
   - `tools/regress.sh` (Task 0.1a; committed refs in `tests/fixtures/regress/`) must report every finished chapter,
@@ -404,6 +411,42 @@ This task and 0.1b are the pilot's final-review fix wave. The review is in
   - Render the `GlyphTest` and `CastSheet` stills and view them: every symbol is in the display face, and `stern`
     reads as stern.
 - [ ] **Step 5: Commit and push** ("Sameiginleg kvikmynd, tímalína, myndavél og spjöld").
+
+### Task 0.3: Daylight pack (shared, opt-in) — added after Kafli 02/03 world reviews
+
+The daylight worlds have no simplification layer (`.superpowers/sdd/2026-11-29-natturufraedi-kaflar-2-10/task-3.1-review-1.md`,
+"Daylight pattern"). The pilot simplifies with darkness; Geysir does it with DOF and smooth, saturated ground. Chapters
+2–10 are mostly daylight, so this is a shared fix. Everything is opt-in: Kafli01 and Geysir never opt in, and
+`tools/regress.sh` stays byte-identical.
+
+**Files:** `src/shared/look/macro.ts`, `ink.ts`, `lights.ts`, `grade.ts` and `rig.ts`; `src/kaflar/kafli02/*` and
+`kafli03/*` (opt in); `tests/daylight.test.ts`; this plan's Look rules.
+
+- [ ] **Step 1: Write the failing tests.**
+  - `withMacro({fade})` returns a material whose micro and macro contribution reaches the mean colour beyond `far`.
+  - `InkPass` reads `inkFog` per frame. The default 0.3 leaves the current output unchanged.
+  - For every daylight preset, fog colour equals the sky's horizon stop. Its luminance ≤ 0.8 and saturation ≥ 0.15.
+  - Kafli 02/03 outdoor sampler shots have `cInf` 6–10, and aerials about 6.
+  - The new daylight presets keep the key near-neutral (|r − b| ≤ 0.08), and shade is lifted to ≥ [0.40, 0.40, 0.48].
+- [ ] **Step 2: Run them.** Expected: FAIL.
+- [ ] **Step 3: Implement the pack.**
+  1. **Ground detail fade.** Add `fade?: { micro: [near, far]; macro: [near, far] }` (for example 25 → 60 m and 600 m → 2 km). Distant ground becomes smooth tone.
+  2. **Ink fog per light.** Add `LightPreset.inkFog?` (daylight about 0.85, mist 1.0), plus per-frame `fadeNear`/`fadeFar` via `scene.userData.ink`. The default stays 0.3.
+  3. **Haze rule.**
+     - Fog uses the horizon sky stop: a mid-saturated blue, never white.
+     - Full fog only at the horizon, except in mist shots.
+     - The haze band takes ≤ 10 % of the frame.
+  4. **DOF by default outdoors.** Every non-aerial outdoor shot gets `cInf` 6–10 focused on its subject; aerials get a tilt-shift look with `cInf` about 6.
+  5. **Daylight palette.**
+     - A near-neutral key, with the warmth in the grade highlights.
+     - Cool-grey and true-green albedos.
+     - Lifted shade.
+     - A per-shot low key (el 14–18) for aerials over flat land.
+  6. **Opt-in and cleanup.** Opt Kafli 02 and 03 in. Kafli 03's row-1 mist wall is replaced by ink fog.
+- [ ] **Step 4: Run the tests and regress.** Run all suites and `tools/regress.sh` (11 identical; keep the outputs).
+  Re-render every `out/k2w/` and `out/k3w/` still and its sheet. Expected: PASS, and Geysir and Kafli01 byte-identical.
+- [ ] **Step 5: Commit and push** ("Dagsbirtupakki: einföldun í dagsljósi (sameiginlegt, val)"). The task reviewer
+  re-scores the Kafli 02 and 03 stills.
 
 ### Task 0.2: Narration for chapters 2–10 → USER GATE (c2)
 
