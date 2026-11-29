@@ -4,14 +4,14 @@
  "pause_after": [
   [
    "sæng#1",
-   1.0
+   0.42
   ]
  ],
  "splices": [
   {
    "after": "sæng#1",
    "at_sample": 3467365,
-   "samples": 48000,
+   "samples": 20160,
    "sample_rate": 48000,
    "fade": 192
   }

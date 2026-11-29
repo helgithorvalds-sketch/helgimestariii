@@ -5,7 +5,7 @@ jörðina; þær búa ekki til varma heldur halda í hann. Án þeirra myndi jö
 og jöklarnir bráðna.
 
 Persónur: sögumaður (les allar línur), Sóley (12) og Kári (12) í herberginu hennar Sóleyjar, með myndir og frétt frá
-Oki á spjaldtölvu. Tilfinningabogi Sóleyjar: sorg (jarðarförin) → skilningur → ábyrgð („skrifuð til þín“).
+Oki á spjaldtölvu. Tilfinningabogi Sóleyjar: sorg (jarðarförin) → skilningur → ábyrgð („til þín“).
 
 Ný íðorð (3): **gróðurhúsaáhrif**, **gróðurhúsalofttegund**, **koltvíoxíð** (sama orð og bókin notar; líka kallað
 koltvísýringur). Ósonlagið fær aðeins eina skýringu („sólarvörn jarðarinnar“) til að hafna misskilningi Kára; það
