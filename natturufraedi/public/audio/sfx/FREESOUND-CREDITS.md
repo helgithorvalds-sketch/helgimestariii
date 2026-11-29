@@ -96,3 +96,59 @@ https://freesound.org/people/AudioPapkin/sounds/754564/
 CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
 Edits: None recorded; update if edited.
 ~~~
+
+~~~
+fs-184313.mp3 — Cinematic Deep Rumble by swiftoid
+https://freesound.org/people/swiftoid/sounds/184313/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~
+fs-222521.mp3 — Cracking Earthquake (cracking soil, cracking stone) by uagadugu
+https://freesound.org/people/uagadugu/sounds/222521/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~
+fs-365071.mp3 — Steam.wav by sniperous
+https://freesound.org/people/sniperous/sounds/365071/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~
+fs-675571.mp3 — S21-27 Fire hose.wav by craigsmith
+https://freesound.org/people/craigsmith/sounds/675571/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~
+fs-441223.mp3 — Boat Horn.aif by devy32
+https://freesound.org/people/devy32/sounds/441223/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~
+fs-384359.mp3 — Waves Crashing Against Wall/Breakwater.wav by Ali_6868
+https://freesound.org/people/Ali_6868/sounds/384359/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~
+fs-525292.mp3 — wind.wav by nithala
+https://freesound.org/people/nithala/sounds/525292/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~
+fs-333404.mp3 — Cheer 2.wav by jayfrosting
+https://freesound.org/people/jayfrosting/sounds/333404/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
