@@ -8,7 +8,7 @@
 # Usage: tools/regress.sh                  exit 0 when every still is byte-identical, 1 naming each one that is not
 #        tools/regress.sh --bless <Comp>   render <Comp>'s listed frames and make them its references (a newly
 #                                          finished chapter, Recipe R; or a change the user has approved)
-# Exit 2: bad arguments, or a render that failed.
+# Exit 2: bad arguments, a render that failed, or nothing to compare (no list, or no stills in it).
 # Env: the render env (REMOTION_BROWSER, REMOTION_TMP; REMOTION_GL defaults to swangle). REGRESS_LIST, REGRESS_REFS and
 # REGRESS_OUT replace tools/regress.txt, tests/fixtures/regress and out/regress (the test's seams).
 set -euo pipefail
@@ -26,6 +26,7 @@ case $# in
   *) echo "$usage" >&2; exit 2 ;;
 esac
 
+[[ -f $list ]] || { echo "regress: no list $list" >&2; exit 2; }
 mapfile -t lines < <(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$list")
 if [[ -n $bless ]] && ! printf '%s\n' "${lines[@]}" | grep -q "^$bless[[:space:]]"; then
   echo "regress: $bless is not in $list" >&2
@@ -68,6 +69,10 @@ for line in "${lines[@]}"; do
 done
 
 [[ -z $bless ]] || exit 0
+if ((total == 0)); then
+  echo "regress: no stills to compare in $list" >&2
+  exit 2
+fi
 if ((${#changed[@]})); then
   echo "regress: ${#changed[@]} of $total stills changed: ${changed[*]} (renders in $out, references in $refs)"
   exit 1

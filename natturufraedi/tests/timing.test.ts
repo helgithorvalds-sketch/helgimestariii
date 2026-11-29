@@ -3,10 +3,16 @@ import fixture from "./fixtures/geysir-chunks.json";
 import geysirWords from "../src/kaflar/geysir/words.json";
 import { GEYSIR_HL } from "../src/kaflar/geysir/Overlays";
 import { captionChunks, captionSize, norm, wordAt } from "../src/shared/timing";
+import PIPELINE from "../pipeline.json";
 
 describe("timing", () => {
   it("captionChunks reproduces the Geysir chunks", () => {
     expect(captionChunks(geysirWords, GEYSIR_HL)).toEqual(fixture);
+  });
+  it("the last caption holds through the picture's tail (pipeline.json), as TOTAL does", () => {
+    const ws = [0, 1].map((i) => ({ i, word: `orðið${i}.`, start: i * 0.5, end: i * 0.5 + 0.3 }));
+    const c = captionChunks(ws, new Set());
+    expect(c[c.length - 1].b).toBe(Math.round(0.8 * 30) + PIPELINE.tail);
   });
   it("chunks never overlap (words spaced at least a caption apart)", () => {
     const ws = [0, 1, 2, 3].map((i) => ({ i, word: `orðið${i}`, start: i * 0.5, end: i * 0.5 + 0.3 }));

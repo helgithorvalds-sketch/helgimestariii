@@ -10,9 +10,10 @@ Usage: voice.py <folder> narration              write <folder>/narration.txt fro
 
 narration.txt is always rewritten from the script's Raddtexti (handrit_check.raddtexti) and never edited by hand.
 A take is never overwritten: each one costs about 1.5k characters of the month's quota. Before paying, take runs the
-script through handrit_check --strict (estimated over 90 s: refused). The API's response is saved first, as
-take-<n>.response.json; take-<n>.mp3 and take-<n>.align.json are then written as .part files and renamed together,
-and the response is deleted. After a kill, the same take number finishes from the saved response without paying.
+script through handrit_check --strict (estimated over 90 s: refused), and it logs character_count before and after the
+call. The API's response is saved first, with the exact text sent, as take-<n>.response.json (git-ignored);
+take-<n>.mp3 and take-<n>.align.json are then written as .part files and renamed together, and the response is
+deleted. After a kill, the same take number finishes from the saved response and its text without paying.
 
 pick resolves every --pause-after and checks TOTAL (frameOf(last word end) + tail, at most maxTotal) before it writes
 voice.wav, voice.mp3, words.json or pick.json, so a typo or an over-long take leaves the last good pick untouched.
@@ -24,12 +25,12 @@ time in words.json by exactly the inserted samples. pick writes the pauses and s
 """
 import base64
 import json
+import math
 import os
 import pathlib
 import re
 import subprocess
 import sys
-import urllib.error
 import urllib.request
 import wave
 
@@ -39,6 +40,7 @@ TOOLS = pathlib.Path(__file__).resolve().parent
 ROOT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 from align_to_words import dump_words, speech_ends, words_from_alignment  # noqa: E402
+from elevenlabs import HEADERS, credits, credits_after, request  # noqa: E402
 from handrit_check import check, raddtexti  # noqa: E402
 
 PIPELINE = json.loads((ROOT / "pipeline.json").read_text(encoding="utf-8"))
@@ -78,12 +80,9 @@ def write_narration(folder: str | os.PathLike, strict: bool = False) -> str:
 
 def tts(text: str) -> dict:
     body = {"text": text, "model_id": MODEL, "language_code": LANG, "voice_settings": SETTINGS}
-    req = urllib.request.Request(URL, data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json", "xi-api-key": "proxy-injected"})
-    try:
-        return json.load(urllib.request.urlopen(req, timeout=300))
-    except urllib.error.HTTPError as e:
-        raise SystemExit(f"HTTP {e.code} {e.read()[:500].decode(errors='replace')}")
+    req = urllib.request.Request(URL, data=json.dumps(body).encode(), headers={**HEADERS, "Content-Type": "application/json"})
+    with request(req, 300) as r:
+        return json.load(r)
 
 
 def _part(path: pathlib.Path, data: bytes) -> pathlib.Path:
@@ -99,15 +98,20 @@ def take(folder: str | os.PathLike, n: int) -> None:
     raw = folder / f"take-{n}.response.json"
     if (mp3.exists() or align.exists()) and not raw.exists():
         raise SystemExit(f"{mp3} already exists; a new take needs a new number")
-    if raw.exists():  # paid for already: the text sent is the narration.txt written just before the call
-        text = (folder / "narration.txt").read_text(encoding="utf-8").strip()
+    if raw.exists():  # paid for already: finish from the response and the exact text it was made from
+        saved = json.loads(raw.read_text(encoding="utf-8"))
+        text, d = saved["text"], saved["response"]
         print(f"take {n}: finishing from {raw} (no API call)")
-        d = json.loads(raw.read_text(encoding="utf-8"))
     else:
         text = write_narration(folder, strict=True)
         print(f"take {n}: {len(text)} characters, voice {VOICE_ID}, {MODEL}, {LANG}")
+        before = credits()
+        print(f"character_count before: {before}")
         d = tts(text)
-        os.replace(_part(raw, json.dumps(d, ensure_ascii=False).encode()), raw)  # the paid response, before anything else
+        saved = {"text": text, "credits_before": before, "response": d}
+        os.replace(_part(raw, json.dumps(saved, ensure_ascii=False).encode()), raw)  # the paid response, before all else
+        after = credits_after(before, credits)
+        print(f"character_count after: {after} (cost {after - before})")
     meta = {k: d.get(k) for k in ("alignment", "normalized_alignment")}
     meta["request"] = {"voice_id": VOICE_ID, "model_id": MODEL, "language_code": LANG,
                        "voice_settings": SETTINGS, "text": text}
@@ -217,6 +221,11 @@ def write_wav(path: str | os.PathLike, x: np.ndarray, sr: int) -> None:
         w.writeframes(x.astype("<i2").tobytes())
 
 
+def total_frames(words: list[dict]) -> int:
+    """TOTAL as story.ts makes it: Math.round(last word end x fps) + TAIL, the end as words.json stores it (to the ms)"""
+    return math.floor(round(words[-1]["end"], 3) * FPS + 0.5) + TAIL
+
+
 def pick(folder: str | os.PathLike, n: int, words_path: str | os.PathLike,
          pauses: list[tuple[str, float]] = ()) -> None:
     """take n -> voice.wav, voice.mp3, words.json and pick.json: all of it worked out and checked first (every pause
@@ -244,8 +253,8 @@ def pick(folder: str | os.PathLike, n: int, words_path: str | os.PathLike,
                 print(f"pause after {ref}: splice at {splice['at_sample'] / sr:.3f} s, +{splice['samples']} samples; "
                       f"silence {before[1] - before[0]:.2f} s -> {after[1] - after[0]:.2f} s")
             write_wav(parts[0], x, sr)
-        last = round(round(words[-1]["end"], 3) * FPS)  # as words.json stores it (to the millisecond)
-        total = last + TAIL
+        total = total_frames(words)
+        last = total - TAIL
         dur = duration(parts[0])
         print(f"{wav}: {dur:.3f} s = {round(dur * FPS)} frames; {len(words)} words, last word ends at frame {last}, "
               f"TOTAL = {last} + {TAIL} = {total}")

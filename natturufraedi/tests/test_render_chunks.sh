@@ -2,8 +2,9 @@
 # Test for tools/render_chunks.sh: renders GlyphTest (60 frames) in 30-frame chunks, then re-runs it to prove the
 # resume path (valid chunks are skipped, nothing re-renders) and that a partial or corrupt chunk is re-rendered; that
 # chunks rendered from other sources (render.json's src_hash) are never reused unless KEEP names them; and that a
-# missing numpy stops the run before anything is rendered. Phases 11-12 edit src/dev/GlyphTest.tsx (a comment only)
-# and restore it on exit.
+# missing numpy stops the run before anything is rendered; that an edited remotion.config.ts or other render flags
+# count as other sources; and that a folder another render holds is refused. Phases 11-12 edit src/dev/GlyphTest.tsx
+# and phase 14 remotion.config.ts (comments only); both are restored on exit.
 # Run from natturufraedi/: bash tests/test_render_chunks.sh
 # Needs the render env of Ruling 5 (REMOTION_BROWSER, REMOTION_TMP); the script itself passes --gl=swangle.
 set -euo pipefail
@@ -12,7 +13,8 @@ cd "$(dirname "$0")/.."
 tmp=$(mktemp -d)
 glyph=src/dev/GlyphTest.tsx
 cp -p "$glyph" "$tmp/GlyphTest.tsx.orig"
-trap 'cp -p "$tmp/GlyphTest.tsx.orig" "$glyph"; rm -rf "$tmp"' EXIT
+cp -p remotion.config.ts "$tmp/remotion.config.ts.orig"
+trap 'cp -p "$tmp/GlyphTest.tsx.orig" "$glyph"; cp -p "$tmp/remotion.config.ts.orig" remotion.config.ts; rm -rf "$tmp"' EXIT
 out="$tmp/glyph"
 fail() { echo "FAIL: $*"; exit 1; }
 run() { bash tools/render_chunks.sh GlyphTest "$out" "$@" 2>&1 | tee "$tmp/log" || fail "render_chunks.sh exited non-zero"; }
@@ -42,11 +44,12 @@ run 30
 [ "$(frames "$out/picture.mp4")" -eq 60 ] || fail "picture.mp4 is not 60 frames"
 has "render chunk-0"
 has "render chunk-30"
-python3 - "$out/render.json" <<'PY' || fail "render.json is not {comp, total, chunk, src_hash} for this run"
+python3 - "$out/render.json" <<'PY' || fail "render.json is not {comp, total, chunk, src_hash, flags} for this run"
 import json, re, sys
 r = json.load(open(sys.argv[1]))
-assert set(r) == {"comp", "total", "chunk", "src_hash"} and (r["comp"], r["total"], r["chunk"]) == ("GlyphTest", 60, 30), r
+assert set(r) == {"comp", "total", "chunk", "src_hash", "flags"} and (r["comp"], r["total"], r["chunk"]) == ("GlyphTest", 60, 30), r
 assert re.fullmatch(r"[0-9a-f]{64}", r["src_hash"]), r
+assert r["flags"] == {"codec": "h264", "crf": 16, "gl": "swangle", "concurrency": 1, "timeout": 240000}, r
 PY
 
 echo "== 2. re-run: both chunks skipped, nothing rendered"
@@ -165,7 +168,38 @@ hasnt "render chunk"
 hasnt "frames, chunks of"
 [ ! -e "$out/chunk-0.mp4" ] && [ ! -e "$out/chunk-0.part.mp4" ] || fail "something was rendered without numpy"
 
-echo "== 14. if remotion cannot list the compositions (here: no browser), the script fails loudly, renders nothing"
+echo "== 14. an edited remotion.config.ts counts as other sources (KEEP=chunk-0: chunk-30 renders again)"
+out="$tmp/glyph"
+run 30  # chunk-0 again, after phase 13 removed it
+echo "// render_chunks test: a config edit" >> remotion.config.ts
+KEEP=chunk-0 run 30
+has "render.json does not match"
+has "skip chunk-0"
+has "render chunk-30"
+cp -p "$tmp/remotion.config.ts.orig" remotion.config.ts
+
+echo "== 15. chunks made with other render flags (here crf 20 in render.json) are other sources too"
+KEEP=chunk-0,chunk-30 run 30  # render.json for the restored config (the edit was a comment: same pixels)
+sed -i 's/"crf": 16/"crf": 20/' "$out/render.json"
+KEEP=chunk-0 run 30
+has "render.json does not match"
+has "render chunk-30"
+grep -q '"crf": 16' "$out/render.json" || fail "render.json does not record this run's flags"
+
+echo "== 16. a folder another render holds (its .render.lock) is refused at once, nothing touched"
+before=$(sums)
+flock -o "$out/.render.lock" sleep 30 &  # -o: only flock holds the lock, so killing it frees the folder
+holder=$!
+sleep 0.5
+if bash tools/render_chunks.sh GlyphTest "$out" 30 > "$tmp/log" 2>&1; then cat "$tmp/log"; fail "exit 0 into a locked folder"; fi
+cat "$tmp/log"
+kill "$holder"
+has "another render"
+hasnt "render chunk"
+hasnt "frames, chunks of"
+[ "$(sums)" = "$before" ] || fail "a chunk changed in a locked folder"
+
+echo "== 17. if remotion cannot list the compositions (here: no browser), the script fails loudly, renders nothing"
 if REMOTION_BROWSER=/nonexistent/chrome bash tools/render_chunks.sh GlyphTest "$tmp/nobrowser" 30 > "$tmp/log" 2>&1; then fail "exit 0 without a browser"; fi
 has "remotion compositions failed"
 hasnt "render chunk"

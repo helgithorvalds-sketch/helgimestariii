@@ -7,12 +7,16 @@
 # - Chunk a..b renders with --frames=a-b into <outdir>/chunk-<a>.mp4 (--muted --codec h264 --crf 16).
 #   It is written to chunk-<a>.part.mp4 and renamed only when the render succeeds, so a killed render never
 #   leaves a file under the final name.
-# - <outdir>/render.json records what the chunks there are rendered from: {comp, total, chunk, src_hash}, src_hash being
-#   the sha256 over every file under src/ and public/ (except public/audio/), package-lock.json and pipeline.json (path
-#   and content, sorted). When it does not match this run (a src edit, a re-voice, another composition or chunk size),
+# - <outdir>/render.json records what the chunks there are rendered from: {comp, total, chunk, src_hash, flags},
+#   src_hash being the sha256 over every file under src/ and public/ (except public/audio/), package-lock.json,
+#   pipeline.json and remotion.config.ts (path and content, sorted), and flags the render's codec, crf, gl, concurrency
+#   and timeout. When it does not match this run (a src edit, a re-voice, another composition, chunk size or flag),
 #   the chunks there are stale: they are deleted and rendered again, except those named in KEEP (KEEP=chunk-0,chunk-300
 #   re-uses those two, e.g. after a fix that cannot touch them). Then render.json is written for this run, so every
 #   chunk in <outdir> afterwards was rendered from these sources.
+# - One render per folder: the run holds <outdir>/.render.lock (flock) from start to end, and its children inherit
+#   it, so a second render into the folder, or one started while a stopped render's processes linger, is refused
+#   (exit 2) before it touches anything.
 # - A chunk is skipped when its file exists, decodes to exactly b-a+1 frames (ffprobe -count_frames) and has no frame
 #   that came out as a mosaic of one repeated tile (tools/tile_check.py). A missing, partial, corrupt or tiled chunk is
 #   rendered again. Safe to re-run after a restart: finished chunks stay.
@@ -45,13 +49,20 @@ fi
 
 mkdir -p "$outdir"
 outdir=$(cd "$outdir" && pwd)
+exec {lock}>> "$outdir/.render.lock"
+if ! flock -n "$lock"; then
+  echo "render_chunks: another render is writing into $outdir (it holds .render.lock there): stop it or wait for it" >&2
+  exit 2
+fi
 cd "$(dirname "$0")/.."
 
 if [[ -n ${REMOTION_TMP:-} ]]; then
   mkdir -p "$REMOTION_TMP"
   export TMPDIR=$REMOTION_TMP
 fi
-flags=(--gl="${REMOTION_GL:-swangle}")
+# every chunk is made with these (recorded in render.json)
+codec=h264 crf=16 gl=${REMOTION_GL:-swangle} concurrency=1 timeout=240000
+flags=(--gl="$gl")
 if [[ -n ${REMOTION_BROWSER:-} ]]; then flags+=(--browser-executable="$REMOTION_BROWSER"); fi
 
 frames() {
@@ -85,9 +96,10 @@ total=$(awk -v c="$comp" '$1 == c { print $4 }' <<< "$comps")
 echo "$comp: $total frames, chunks of $chunk -> $outdir"
 
 # what the chunks are rendered from; stale chunks (another render.json) go unless KEEP names them
-src_hash=$( { find src public -type f ! -path 'public/audio/*' -print0; printf '%s\0' package-lock.json pipeline.json; } \
-  | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
-want=$(printf '{"comp": "%s", "total": %d, "chunk": %d, "src_hash": "%s"}' "$comp" "$total" "$chunk" "$src_hash")
+src_hash=$( { find src public -type f ! -path 'public/audio/*' -print0
+  printf '%s\0' package-lock.json pipeline.json remotion.config.ts; } | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+want=$(printf '{"comp": "%s", "total": %d, "chunk": %d, "src_hash": "%s", "flags": {"codec": "%s", "crf": %d, "gl": "%s", "concurrency": %d, "timeout": %d}}' \
+  "$comp" "$total" "$chunk" "$src_hash" "$codec" "$crf" "$gl" "$concurrency" "$timeout")
 if [[ ! -f $outdir/render.json || $(< "$outdir/render.json") != "$want" ]]; then
   echo "render.json does not match this run ($want): chunks not in KEEP=${KEEP:-} are rendered again"
   for f in "$outdir"/chunk-*.mp4; do
@@ -115,8 +127,8 @@ for ((a = 0; a < total; a += chunk)); do
   rm -f "$part"
   # --timeout: on CPU (swangle) a full-res frame that builds a second world mid-crossfade can take well over Remotion's
   # 30 s default per frame (Kafli01 frame 315 did); the stills bridge allows 180 s
-  npx remotion render src/index.ts "$comp" "$part" --frames="$a-$b" --muted --codec h264 --crf 16 --overwrite \
-    --timeout=240000 --concurrency=1 "${flags[@]}"
+  npx remotion render src/index.ts "$comp" "$part" --frames="$a-$b" --muted --codec "$codec" --crf "$crf" --overwrite \
+    --timeout="$timeout" --concurrency="$concurrency" "${flags[@]}"
   got=$(frames "$part")
   [[ $got == "$want" ]] || { echo "chunk-$a rendered $got frames, expected $want" >&2; exit 1; }
   if ! tiles "$part" "$a"; then # (a checker failure has already stopped the run, keeping the .part)

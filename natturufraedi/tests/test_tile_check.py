@@ -4,16 +4,18 @@ import sys
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
 import tile_check  # noqa: E402
 
 
-def _video(tmp_path, frames):
-    """Write grey frames (1920 x 1080, uint8) as a lossless mp4."""
+def _video(tmp_path, frames, lossless=True):
+    """Write grey frames (1920 x 1080, uint8) as an h264 mp4: lossless, or with libx264's default settings."""
     out = tmp_path / "v.mp4"
+    quality = ["-qp", "0"] if lossless else []
     p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "gray", "-s", "1080x1920", "-r", "30",
-                          "-i", "-", "-c:v", "libx264", "-qp", "0", "-pix_fmt", "yuv420p", str(out)], stdin=subprocess.PIPE)
+                          "-i", "-", "-c:v", "libx264", *quality, "-pix_fmt", "yuv420p", str(out)], stdin=subprocess.PIPE)
     for f in frames:
         p.stdin.write(f.astype(np.uint8).tobytes())
     p.stdin.close()
@@ -55,10 +57,12 @@ def _starry_sky(seed):
     return sky
 
 
-def test_a_smooth_starry_sky_is_not_tiled_but_a_tiled_one_is(tmp_path):
+@pytest.mark.parametrize("lossless", [True, False], ids=["lossless", "h264-default"])
+def test_a_smooth_starry_sky_is_not_tiled_but_a_tiled_one_is(tmp_path, lossless):
+    """also through libx264's default (lossy) settings, as a chunk is encoded: its noise must not blur the guard"""
     sky = _starry_sky(7)
     sky_tiled = np.tile(sky[600:980, 100:880], (6, 2))[:1920, :1080]
-    s = tile_check.tile_scores(_video(tmp_path, [sky, sky_tiled]))
+    s = tile_check.tile_scores(_video(tmp_path, [sky, sky_tiled], lossless))
     assert s[0] >= tile_check.LIMIT  # no sharp minimum at any offset: not the capture fault
     assert s[1] < tile_check.LIMIT  # the same sky as a mosaic of one tile still is
 

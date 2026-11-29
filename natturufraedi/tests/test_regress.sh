@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Test for tools/regress.sh on GlyphTest (two stills, through its REGRESS_* seams, so tools/regress.txt and the
 # committed references are not touched): blessed references and an unchanged tree give exit 0; a changed reference
-# gives exit 1 and names that still only; --bless of a composition not in the list is refused.
+# gives exit 1 and names that still only; --bless of a composition not in the list is refused; and a list with
+# nothing to compare (empty, or not there) is a failure, never "all 0 stills byte-identical".
 # Run from natturufraedi/ with the render env (REMOTION_BROWSER, REMOTION_TMP): bash tests/test_regress.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -39,5 +40,12 @@ has "1 of 2 stills changed: GlyphTest/45.jpg"
 echo "== 4. --bless of a composition that is not listed: exit 2"
 [ "$(code --bless Nope)" -eq 2 ] || fail "bless of an unlisted composition did not exit 2"
 has "not in"
+
+echo "== 5. nothing to compare fails (exit 2): a list with no stills, a list that is not there"
+printf '# only a comment\n\n' > "$tmp/empty.txt"
+[ "$(export REGRESS_LIST=$tmp/empty.txt; code)" -eq 2 ] || fail "an empty list did not exit 2"
+has "no stills"
+[ "$(export REGRESS_LIST=$tmp/no-such-list.txt; code)" -eq 2 ] || fail "a missing list did not exit 2"
+has "no-such-list.txt"
 
 echo "PASS test_regress"

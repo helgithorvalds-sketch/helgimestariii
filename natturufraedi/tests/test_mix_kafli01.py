@@ -170,10 +170,11 @@ def test_the_music_sections_still_match_the_picture(ch, meta, words):
     """the music was generated with its sections on these shot and cue boundaries; a re-voice that moves them must
     fail loudly until the music is regenerated (or the boundaries are consciously updated)"""
     rec = json.loads((ROOT / "hljod/kafli01/music.json").read_text())
-    assert ch.music_sections == rec["sections"]
-    for sec in rec["sections"]:
+    take = next(t for t in rec["takes"] if t["take"] == rec["chosen"])  # take 2
+    assert ch.music_sections == take["sections"]
+    for sec in take["sections"]:
         assert mk.anchor_frame(sec["at"], meta, words) == sec["frame"], sec
-    assert rec["sections"][-1]["frame"] == meta["total"]
+    assert take["sections"][-1]["frame"] == meta["total"]
     mk.check_music(ch, meta, words)  # passes today
     m2, w2 = shifted(meta, words, 30)
     with pytest.raises(SystemExit) as e:

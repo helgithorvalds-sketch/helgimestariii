@@ -5,3 +5,5 @@ public/audio/*-mix.wav
 __pycache__/
 *.part
 *.part.*
+hljod/*/take-*.response.json
+.render.lock

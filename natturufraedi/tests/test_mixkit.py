@@ -88,6 +88,28 @@ def test_an_anchor_that_names_no_cue_raises_naming_it(k1, meta, words):
         mk.pause_window(ch, meta, np.zeros(mk.n_samples(meta["total"]), np.float32))
 
 
+def test_the_music_sections_are_the_chosen_takes(tmp_path):
+    """a chapter's music_sections are those of the take music.json says is chosen, never a pending one (a call that
+    may not have finished): each take keeps the sections and frames it was generated on"""
+    assert mk.chosen_take("01")["take"] == 2  # Kafli 1: take 2 is public/audio/music/kafli01.mp3
+    folder = tmp_path / "hljod/kafli99"
+    folder.mkdir(parents=True)
+    secs = [{"name": "all", "at": "shot:1", "frame": 0}, {"name": "end", "at": "shot:2/b", "frame": 90}]
+    rec = {"sections": [{"name": "all", "at": "shot:1"}, {"name": "end", "at": "shot:2/b"}],
+           "takes": [{"take": 1, "pending": True, "request": {}, "credits_before": 1, "sections": secs}]}
+
+    def chosen(**change):
+        (folder / "music.json").write_text(json.dumps({**rec, **change}))
+        return mk.chosen_take("99", str(tmp_path))
+
+    with pytest.raises(SystemExit, match="chosen"):
+        chosen()  # nothing chosen yet
+    with pytest.raises(SystemExit, match="pending"):
+        chosen(chosen=1)
+    take2 = {"take": 2, "file": "public/audio/music/kafli99.mp3", "sections": secs}
+    assert chosen(chosen=2, takes=rec["takes"] + [take2]) == take2
+
+
 # ---------------- a chapter with no prediction pause and no music loop ----------------
 
 def _tone(path, seconds, spans, freq, level=0.25):
@@ -148,3 +170,24 @@ def test_a_chapter_without_a_pause_or_a_loop_mixes(tmp_path):
         x = np.frombuffer(w.readframes(w.getnframes()), "<i2").reshape(-1, 2)[:, 0] / 32768
     assert np.abs(x).max() > 0.1  # voice, music and the effect are in it
     assert np.abs(x[-SR // 100:]).max() < 0.01  # the music fades out from the last word to the end
+
+
+def test_the_music_fades_out_from_the_last_word(tmp_path):
+    """the music track (before its gain, whose own fade is only the last 30 frames) is untouched until the last word's
+    first frame, then falls linearly to 0 at the end: 3 s here, the last word at 1.2 s, so half level at 2.1 s; with
+    the last word at 0.6 s instead, the fade is already under way at 1.1 s"""
+    ch = synthetic_chapter(tmp_path)
+    words = json.loads(pathlib.Path(ch.words_path).read_text())
+    n = 3 * SR
+
+    def level(y, t):  # RMS over 50 ms around t seconds
+        s = int(t * SR)
+        return float(np.sqrt(np.mean(y[s - SR // 40: s + SR // 40] ** 2)))
+
+    y = mk.music_track(ch, n, words)
+    full = level(y, 0.9)
+    assert full > 0.1
+    assert level(y, 1.1) == pytest.approx(full, rel=0.03)
+    assert level(y, 2.1) == pytest.approx(full * (1 - 0.9 / 1.8), rel=0.05)  # well before the last 30 frames (2.0 s)
+    early = [dict(w, start=w["start"] - 0.6, end=w["end"] - 0.6) for w in words]
+    assert level(mk.music_track(ch, n, early), 1.1) == pytest.approx(full * (1 - 0.5 / 2.4), rel=0.03)

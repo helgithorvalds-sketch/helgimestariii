@@ -1,7 +1,8 @@
 # Soundtrack for Kafli 1, "Heimaey 1973": Chapter 1's data (its effects, beds, music sections, pause pair and music
 # loop) on the shared engine audio/mixkit.py, which pins every effect to a cue, shot or word, ducks the music under
 # the voice, takes it out for the prediction pause and masters to -14 LUFS / -1 dBTP at 48 kHz, exactly the picture's
-# length. The music sections and the loop are the music's own record, hljod/kafli01/music.json.
+# length. The music sections (those of the chosen take) and the loop are the music's own record,
+# hljod/kafli01/music.json.
 # Usage: python3 audio/kafli01_mix.py [out.wav]   (default public/audio/kafli01-mix.wav)
 import os
 import sys
@@ -105,7 +106,7 @@ MUSIC = mixkit.music_record("01")
 CH = Chapter(
     nn="01",
     effects=EFFECTS,
-    music_sections=MUSIC["sections"],  # shot:1, shot:3, cue:burst-bumm, shot:11, shot:23, shot:28 and the end
+    music_sections=mixkit.chosen_take("01")["sections"],  # take 2's: shot:1, shot:3, cue:burst-bumm, shot:11, 23, 28, end
     beds=BEDS,
     pause=("cool-hover", "cool-snap"),  # silent from the end of "kólnar?" to the STORKNAR sting
     loop=MUSIC["callback_loop"],  # take 2's warm section, two bars looped under the callback

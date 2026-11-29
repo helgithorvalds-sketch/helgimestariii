@@ -36,7 +36,7 @@ class Chapter:
     """One chapter's sound, as data. Anchors are "cue:<id>", "shot:<id>" or "word:<text>#<nth>" ("/b": its end)."""
     nn: str  # "01": every path is built from it
     effects: list  # the hits, fx(...) rows: each keeps its attack, then tucks under the voice
-    music_sections: list  # [{"name", "at", "frame"}]: the boundaries the music was generated on (its music.json)
+    music_sections: list  # [{"name", "at", "frame"}]: the boundaries the music was generated on (chosen_take(nn))
     beds: list  # the ambiences under the words, fx(...) rows: ducked under the voice
     pause: tuple[str, str] | None  # (cue the question holds on, cue of the reveal): music and effects out between
     loop: dict | None  # {"from_s", "length_s", "xfade_s"}: that slice of the music, looped to the end
@@ -82,6 +82,18 @@ def music_record(nn: str, root: str = ROOT) -> dict:
     """hljod/kafliNN/music.json: the music's plan, its takes, its section frames and (when it has one) its loop"""
     with open(os.path.join(root, f"hljod/kafli{nn}/music.json")) as f:
         return json.load(f)
+
+
+def chosen_take(nn: str, root: str = ROOT) -> dict:
+    """the music take the chapter uses (music.json's "chosen"): its file, its request and the sections it was generated
+    on ({"name", "at", "frame"}, which check_music compares with the picture). Never a pending take (a call that may
+    not have finished)."""
+    rec = music_record(nn, root)
+    take = next((t for t in rec.get("takes", []) if t["take"] == rec.get("chosen")), None)
+    if take is None or take.get("pending"):
+        why = "is pending (its call never finished)" if take else "is not set, or names no take"
+        raise SystemExit(f"hljod/kafli{nn}/music.json: \"chosen\" {why}: choose a generated take (tools/music.py)")
+    return take
 
 
 def n_samples(total: int, fps: int = FPS, sr: int = SR) -> int:

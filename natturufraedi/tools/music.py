@@ -15,12 +15,14 @@ to the next one's, so the music's mood changes land on the picture's cuts. The f
 last anchor ("end") is TOTAL. The plan is refused, before anything is paid for, when a chunk is not instrumental,
 is outside the API's 3-120 s, or the anchors are out of order.
 
-generate refuses a 3rd take (at most 2 per chapter). It logs character_count (GET /v1/user/subscription) before
-the call and after it (the counter lags by about a minute, so it is read again until it moves), saves the take, and
-records it in music.json: file, sha256, song id, credits before and after, duration and the exact request. Each
-section gets the frame it was generated on, which audio/mixkit.py's check_music compares with the picture. A take
-costing over 10,000 credits stops with BLOCKED. To use a take: git mv it to public/audio/music/kafliNN.mp3 and set
-"chosen" and that take's "file" in music.json.
+generate refuses a 3rd take (at most 2 per chapter, pending ones included). Before the call it logs character_count
+(GET /v1/user/subscription) and records the take in music.json as pending (its request, credits before, and the
+sections with the frames it is made on), so a call that dies after it may have been charged still counts. After it,
+it saves the take, logs character_count again (the counter lags by about a minute, so it is read again until it
+moves) and completes the record: file, sha256, song id, credits after, duration. A take costing over 10,000 credits
+stops with BLOCKED. To use a take: git mv it to public/audio/music/kafliNN.mp3, then in music.json set that take's
+"file" and "chosen": <its number>. audio/mixkit.py's check_music compares the chosen take's section frames with the
+picture.
 """
 import datetime
 import hashlib
@@ -29,22 +31,19 @@ import os
 import pathlib
 import subprocess
 import sys
-import time
-import urllib.error
 import urllib.request
 
 TOOLS = pathlib.Path(__file__).resolve().parent
 ROOT = TOOLS.parent
+sys.path.insert(0, str(TOOLS))
 sys.path.insert(0, str(ROOT / "audio"))
 import mixkit  # noqa: E402
+from elevenlabs import API, HEADERS, credits, credits_after, request  # noqa: E402
 
-API = "https://api.elevenlabs.io/v1"
 OUTPUT_FORMAT = "mp3_48000_192"
-HEADERS = {"xi-api-key": "proxy-injected"}
 MAX_TAKES = 2  # Global Constraints: at most 2 music generations per chapter
 MAX_COST = 10_000  # credits: one call costing more stops the chapter (BLOCKED)
 CHUNK_MS = (3_000, 120_000)  # the API's limits on a chunk's duration_ms
-POLLS, POLL_S = 8, 15.0  # how long to wait for character_count to move after a call
 
 
 def plan(spec: dict, meta: dict, words: list) -> tuple[dict, list]:
@@ -87,42 +86,22 @@ def timing(nn: str, root: str) -> tuple[dict, list]:
         return meta, json.load(f)
 
 
-def _request(req: urllib.request.Request, timeout: float):
-    try:
-        return urllib.request.urlopen(req, timeout=timeout)
-    except urllib.error.HTTPError as e:
-        raise SystemExit(f"HTTP {e.code} {e.read()[:500].decode(errors='replace')}")
-
-
-def credits() -> int:
-    """this month's character_count (GET /v1/user/subscription)"""
-    with _request(urllib.request.Request(f"{API}/user/subscription", headers=HEADERS), 60) as r:
-        return int(json.load(r)["character_count"])
-
-
 def compose(body: dict) -> tuple[bytes, str | None]:
     """POST /v1/music: (the mp3, its song id)"""
     req = urllib.request.Request(f"{API}/music?output_format={OUTPUT_FORMAT}", data=json.dumps(body).encode(),
                                  headers={**HEADERS, "Content-Type": "application/json"})
-    with _request(req, 600) as r:
+    with request(req, 600) as r:
         return r.read(), r.headers.get("song-id")
-
-
-def credits_after(before: int) -> int:
-    """character_count once it has moved past `before` (it lags the call), or the last reading"""
-    now = before
-    for _ in range(POLLS):
-        time.sleep(POLL_S)
-        now = credits()
-        if now != before:
-            break
-    return now
 
 
 def _write(path: pathlib.Path, data: bytes) -> None:
     part = path.with_name(path.name + ".part")
     part.write_bytes(data)
     os.replace(part, path)
+
+
+def _save(path: pathlib.Path, rec: dict) -> None:
+    _write(path, (json.dumps(rec, ensure_ascii=False, indent=1) + "\n").encode())
 
 
 def _duration(path: pathlib.Path) -> float:
@@ -137,8 +116,9 @@ def generate(nn: str, root: str = str(ROOT)) -> pathlib.Path:
     rec = json.loads(rec_path.read_text(encoding="utf-8"))
     takes = rec.get("takes", [])
     if len(takes) >= MAX_TAKES:
-        raise SystemExit(f"Kafli {nn} already has {len(takes)} music takes: a 3rd generation is refused "
-                         f"(at most {MAX_TAKES} per chapter)")
+        pending = sum(1 for t in takes if t.get("pending"))
+        raise SystemExit(f"Kafli {nn} already has {len(takes)} music takes ({pending} pending: calls that may have been "
+                         f"charged): a 3rd generation is refused (at most {MAX_TAKES} per chapter)")
     body, frames = plan(rec, *timing(nn, root))
     k = len(takes) + 1
     out = folder / f"music-take-{k}.mp3"
@@ -149,19 +129,27 @@ def generate(nn: str, root: str = str(ROOT)) -> pathlib.Path:
     before = credits()
     print(f"character_count before: {before}")
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-    audio, song_id = compose(body)
+    sections = [{"name": s["name"], "at": s["at"], "frame": f} for s, f in zip(rec["sections"], frames)]
+    pending = {"take": k, "pending": True, "generated_at": stamp, "credits_before": before, "sections": sections,
+               "request": body}
+    rec["takes"] = takes + [pending]
+    _save(rec_path, rec)  # counts toward the 2 takes from here on, whatever happens to the call
+    try:
+        audio, song_id = compose(body)
+    except BaseException:
+        print(f"take {k} stays recorded as pending in {rec_path}: it may have been charged, and it counts toward "
+              f"the {MAX_TAKES} takes", file=sys.stderr)
+        raise
     _write(out, audio)  # the paid take is on disk before anything else is done with it
-    after = credits_after(before)
+    after = credits_after(before, credits)
     print(f"character_count after: {after} (cost {after - before})")
-    for sec, f in zip(rec["sections"], frames):
-        sec["frame"] = f
-    rec["takes"] = takes + [{
+    rec["takes"][-1] = {
         "take": k, "file": str(out.relative_to(root)), "sha256": hashlib.sha256(audio).hexdigest(), "song_id": song_id,
         "generated_at": stamp, "credits_before": before, "credits_after": after, "duration_seconds": _duration(out),
-        "request": body}]
-    _write(rec_path, (json.dumps(rec, ensure_ascii=False, indent=1) + "\n").encode())
+        "sections": sections, "request": body}
+    _save(rec_path, rec)
     print(f"{out}: {len(audio)} bytes; recorded in {rec_path}. To use it: git mv {out.relative_to(root)} "
-          f"public/audio/music/kafli{nn}.mp3, then set \"chosen\" and the take's \"file\" in music.json")
+          f"public/audio/music/kafli{nn}.mp3, then set the take's \"file\" and \"chosen\": {k} in music.json")
     if after - before > MAX_COST:
         raise SystemExit(f"BLOCKED: take {k} cost {after - before} credits, over the {MAX_COST} limit for one call")
     return out

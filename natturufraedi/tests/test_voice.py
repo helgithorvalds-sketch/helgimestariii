@@ -121,6 +121,7 @@ def test_take_runs_the_strict_check_before_it_pays(tmp_path, monkeypatch):
     """Kafli 4 as committed is estimated at 93 s: the take stops before the API is called and writes no take file"""
     import voice
     monkeypatch.setattr(voice, "tts", _no_paid_call)
+    monkeypatch.setattr(voice, "credits", _no_paid_call)
     folder = tmp_path / "kafli04"
     with pytest.raises(SystemExit, match="90 s"):
         voice.take(folder, 1)
@@ -134,12 +135,19 @@ FAKE = {"audio_base64": base64.b64encode(b"ID3 a paid take").decode(),
                                  "character_end_times_seconds": [0.1, 0.2]}}
 
 
-def test_a_kill_between_the_mp3_and_the_alignment_keeps_the_paid_response(tmp_path, monkeypatch):
-    """the raw API response is saved before anything else; the mp3 and align.json appear together or not at all; a
-    retry finishes from the saved response without paying again"""
+def test_a_kill_between_the_mp3_and_the_alignment_keeps_the_paid_response(tmp_path, monkeypatch, capsys):
+    """character_count is logged before and after the paid call; the raw API response is saved, with the exact text
+    sent, before anything else; the mp3 and align.json appear together or not at all; a retry finishes from the saved
+    response (and its text, whatever narration.txt says by then) without paying again"""
+    import time
+
     import voice
     folder = tmp_path / "kafli01"  # Kafli 1's script passes --strict
-    monkeypatch.setattr(voice, "tts", lambda text: FAKE)
+    sent = []
+    monkeypatch.setattr(voice, "tts", lambda text: sent.append(text) or FAKE)
+    counts = iter([24000, 24000, 25500])  # the counter lags the call: read again until it moves
+    monkeypatch.setattr(voice, "credits", lambda: next(counts))
+    monkeypatch.setattr(time, "sleep", lambda s: None)
     write_bytes = pathlib.Path.write_bytes
 
     def killed_at_the_alignment(self, data):
@@ -150,15 +158,20 @@ def test_a_kill_between_the_mp3_and_the_alignment_keeps_the_paid_response(tmp_pa
     monkeypatch.setattr(pathlib.Path, "write_bytes", killed_at_the_alignment)
     with pytest.raises(RuntimeError, match="killed"):
         voice.take(folder, 1)
+    out = capsys.readouterr().out
+    assert "character_count before: 24000" in out and "character_count after: 25500 (cost 1500)" in out
     assert not (folder / "take-1.mp3").exists() and not (folder / "take-1.align.json").exists()
-    assert json.loads((folder / "take-1.response.json").read_text()) == FAKE
+    saved = json.loads((folder / "take-1.response.json").read_text())
+    assert saved["response"] == FAKE and saved["text"] == sent[0] and saved["credits_before"] == 24000
 
+    (folder / "narration.txt").write_text("Textinn breyttist eftir töku.\n")  # edited after the paid call
     monkeypatch.setattr(pathlib.Path, "write_bytes", write_bytes)
     monkeypatch.setattr(voice, "tts", _no_paid_call)
+    monkeypatch.setattr(voice, "credits", _no_paid_call)
     voice.take(folder, 1)  # the retry: from the saved response
     assert (folder / "take-1.mp3").read_bytes() == b"ID3 a paid take"
     align = json.loads((folder / "take-1.align.json").read_text())
-    assert align["alignment"] == FAKE["alignment"] and align["request"]["text"] == (folder / "narration.txt").read_text().strip()
+    assert align["alignment"] == FAKE["alignment"] and align["request"]["text"] == sent[0]
     assert not (folder / "take-1.response.json").exists() and not list(folder.glob("*.part"))
     with pytest.raises(SystemExit, match="already exists"):
         voice.take(folder, 1)  # a finished take is never overwritten
@@ -189,6 +202,20 @@ def test_pick_checks_everything_before_it_writes_anything(k1_copy, pauses, error
         voice.pick(folder, 2, words, pauses)
     assert [f.read_bytes() for f in files] == before
     assert not list(folder.glob("*.part")) and not list(words.parent.glob("*.part"))
+
+
+def test_total_rounds_half_up_as_frameOf():
+    """TOTAL = Math.round(last end x fps) + tail, as story.ts: 88.55 s is frame 2656.5 -> 2657 (Python's round: 2656)"""
+    import voice
+    assert voice.total_frames([{"end": 88.55}]) == 2657 + 18
+    assert voice.total_frames([{"end": 1.0}, {"end": 88.549}]) == 2656 + 18
+
+
+def test_take_responses_are_not_committed():
+    """a take's raw response (about 2 MB, kept only until its mp3 and align.json are written) is git-ignored"""
+    import subprocess
+    r = subprocess.run(["git", "check-ignore", "-q", "hljod/kafli02/take-1.response.json"], cwd=ROOT)
+    assert r.returncode == 0
 
 
 def test_pick_still_makes_the_committed_kafli_1_voice(k1_copy):

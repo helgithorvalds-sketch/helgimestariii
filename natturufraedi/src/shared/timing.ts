@@ -1,4 +1,5 @@
 // Word-timing helpers shared by every chapter: caption chunking, caption sizing, and lookups into the word list.
+import PIPELINE from "../../pipeline.json";
 export type Word = { i: number; word: string; start: number; end: number }; // seconds
 export type Chunk = { text: string; a: number; b: number; hl: boolean }; // frames
 
@@ -23,7 +24,7 @@ export function captionChunks(words: Word[], highlight: ReadonlySet<string>, fps
     if (opts.hlIdx?.has(w.i)) cur.hi = true;
     const len = cur.ws.join(" ").length;
     if (!(short && len < 9 && nxt)) {
-      const end = nxt ? Math.min(Math.round(nxt.start * fps) - 2, Math.round(w.end * fps) + 10) : Math.round(w.end * fps) + 18;
+      const end = nxt ? Math.min(Math.round(nxt.start * fps) - 2, Math.round(w.end * fps) + 10) : Math.round(w.end * fps) + PIPELINE.tail;
       const text = cur.ws.join(" ").replace(/[.,:]+$/g, "").replace(/\.\.\.$/, "…");
       out.push({ text, a: cur.a, b: Math.max(end, cur.a + 6), hl: cur.hi || cur.ws.some((x) => highlight.has(norm(x))) });
       cur = null;

@@ -66,20 +66,26 @@ Commands run from `natturufraedi/`; `NN` is the chapter (`02`), `KafliNN` its co
    ```bash
    python3 tools/music.py NN plan                                 # the request, no API call
    python3 tools/music.py NN generate                             # hljod/kafliNN/music-take-<k>.mp3 (costs quota; at most 2)
-   git mv hljod/kafliNN/music-take-<k>.mp3 public/audio/music/kafliNN.mp3   # the chosen take; set "chosen" and its "file"
+   git mv hljod/kafliNN/music-take-<k>.mp3 public/audio/music/kafliNN.mp3   # the take you choose
+           # then in music.json: that take's "file" is the new path, and "chosen": <k>
    python3 audio/kafliNN_mix.py                                   # public/audio/kafliNN-mix.wav (git-ignored)
    ```
-   `audio/kafliNN_mix.py` is the chapter's data only: a `mixkit.Chapter(nn, effects, music_sections, beds, pause,
-   loop)` and `mixkit.run(CH)`. The mix stops, naming the section, when a re-voice has moved the music's boundaries.
+   Each take in `music.json` keeps the sections and frames it was made on; a call that failed stays there as
+   "pending" and still counts toward the 2. `audio/kafliNN_mix.py` is the chapter's data only: a
+   `mixkit.Chapter(nn, effects, music_sections=mixkit.chosen_take("NN")["sections"], beds, pause, loop)` and
+   `mixkit.run(CH)`. The mix stops, naming the section, when a re-voice has moved the chosen take's boundaries.
 6. **Final render** (Recipe R), from the committed tree only (a git worktree of HEAD), in the background:
    ```bash
    setsid nohup tools/render_frozen.sh KafliNN out/kafliNN > out/kafliNN/render.log 2>&1 &
    ```
-   Chunks of 300 frames, one browser tab, a tile check on each. `out/kafliNN/render.json` records the sources the
-   chunks came from; after a fix, chunks from other sources render again unless named in `KEEP`:
+   Chunks of 300 frames, one browser tab, a tile check on each. `out/kafliNN/render.json` records the sources and
+   render flags the chunks came from; after a fix (committed), chunks from other sources render again unless named
+   in `KEEP`, which passes through to `render_chunks.sh`:
    ```bash
-   KEEP=chunk-0,chunk-300 tools/render_chunks.sh KafliNN out/kafliNN   # only the other chunks render again
+   KEEP=chunk-0,chunk-300 setsid nohup tools/render_frozen.sh KafliNN out/kafliNN > out/kafliNN/render.log 2>&1 &
    ```
+   `kill <its pid>` (TERM) stops the whole render at once and removes its worktree. One render per folder: a second
+   one into `out/kafliNN`, or of the same commit, is refused.
 7. **Mux, QA and bless.**
    ```bash
    tools/mux_final.sh out/kafliNN/picture.mp4 public/audio/kafliNN-mix.wav final/kafli-NN.mp4   # wav = frames x 1600 samples
@@ -88,7 +94,7 @@ Commands run from `natturufraedi/`; `NN` is the chapter (`02`), `KafliNN` its co
    ```
 
 Tests: `npx vitest run && npx tsc --noEmit && python3 -m pytest -q`, and with the render env
-`bash tests/test_render_chunks.sh`, `bash tests/test_render_frozen.sh` (needs `src/` committed) and
+`bash tests/test_render_chunks.sh`, `bash tests/test_render_frozen.sh` (needs the render's sources committed) and
 `bash tests/test_regress.sh`.
 
 ## The Geysir short: the frozen reference
