@@ -7,7 +7,7 @@ import { Batch, kmat, box, quad, V } from "../../shared/kit/batch";
 import { barujarnshus, WALLS, ROOFS, concreteMat } from "../../shared/kit/houses";
 import { ctex, rng } from "../../shared/look/paint";
 import { Pen } from "../../shared/look/toon";
-import { LAND_Y, QUAY, ELDFELL, ELDFELL_R, ELDFELL_H, FISSURE, HELGAFELL, HEIMAKLETTUR, STOFA, lavaLobe, lavaHeight, MOLE_W, MOLE_E } from "./geo";
+import { LAND_Y, QUAY, ELDFELL, ELDFELL_R, ELDFELL_H, FISSURE, HELGAFELL, HEIMAKLETTUR, STOFA, lavaLobe, lavaHeight, lobeEdge, MOLE_W, MOLE_E } from "./geo";
 export { MOLE_W, MOLE_E, MOLE_CREST, QUAY_Z, onMole } from "./geo";
 import { fxWindowView } from "./fx";
 
@@ -232,6 +232,16 @@ export const coastDist = (x: number, z: number) => {
     d = Math.min(d, Math.hypot(x - xj - ex * k, z - zj - ez * k));
   }
   return inside ? d : -d;
+};
+/** the lava front's edge points in the sea for front distance D, each with one index for the whole shot: a point already
+ *  in the sea at the shot's first frame (front distance D0) keeps its number from that frame's list, one that reaches
+ *  the water later gets its own (1000 + its place on the edge). As a front advances (row 8) each wisp, glow and
+ *  reflection placed by index stays on its point; numbering each frame's list afresh re-shuffled them all whenever one
+ *  more point reached the water. A front that does not move numbers its points 0, 1, 2, ... */
+export const seaEdge = (D: number, D0 = D, n = 30): [[number, number], number][] => {
+  const inSea = ([x, z]: [number, number]) => coastDist(x, z) < -3;
+  const first = new Map(lobeEdge(D0, n).flatMap((p, k) => (inSea(p) ? [k] : [])).map((k, i) => [k, i] as const));
+  return lobeEdge(D, n).flatMap((p, k) => (inSea(p) ? [[p, first.get(k) ?? 1000 + k] as [[number, number], number]] : []));
 };
 /** the town, the quay and the ground out to the fissure stay dead flat; elsewhere the island rolls gently and rises
  *  a little toward the south */

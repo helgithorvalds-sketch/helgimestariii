@@ -64,14 +64,26 @@ has "render chunk-30"
 ! ls "$out"/*.part.mp4 >/dev/null 2>&1 || fail "the stale .part file was left behind"
 [ "$(frames "$out/picture.mp4")" -eq 60 ] || fail "picture.mp4 is not 60 frames after the kill"
 
-echo "== 6. a chunk size that does not divide the total: last chunk is the remainder"
+echo "== 6. a chunk whose frames came out as a mosaic of one repeated tile (Chrome capture fault) is rendered again"
+ffmpeg -v error -y -i "$out/chunk-0.mp4" -filter_complex "[0:v]crop=780:380:0:620,split=2[a][b];[a][b]hstack=2,\
+crop=1080:380:0:0,split=6[r1][r2][r3][r4][r5][r6];[r1][r2][r3][r4][r5][r6]vstack=6,crop=1080:1920:0:0" \
+  -c:v libx264 -crf 16 "$tmp/tiled.mp4"
+mv "$tmp/tiled.mp4" "$out/chunk-0.mp4"
+[ "$(frames "$out/chunk-0.mp4")" -eq 30 ] || fail "the tiled stand-in is not 30 frames"
+python3 tools/tile_check.py "$out/chunk-0.mp4" > /dev/null && fail "tile_check does not see the stand-in as tiled"
+run 30
+has "render chunk-0"
+has "skip chunk-30"
+python3 tools/tile_check.py "$out/chunk-0.mp4" > /dev/null || fail "chunk-0 is still tiled"
+
+echo "== 7. a chunk size that does not divide the total: last chunk is the remainder"
 out="$tmp/glyph45"
 run 45
 [ "$(frames "$out/chunk-0.mp4")" -eq 45 ] || fail "chunk-0 is not 45 frames"
 [ "$(frames "$out/chunk-45.mp4")" -eq 15 ] || fail "chunk-45 is not the 15-frame remainder"
 [ "$(frames "$out/picture.mp4")" -eq 60 ] || fail "picture.mp4 is not 60 frames"
 
-echo "== 7. if remotion cannot list the compositions (here: no browser), the script fails loudly, renders nothing"
+echo "== 8. if remotion cannot list the compositions (here: no browser), the script fails loudly, renders nothing"
 if REMOTION_BROWSER=/nonexistent/chrome bash tools/render_chunks.sh GlyphTest "$tmp/nobrowser" 30 > "$tmp/log" 2>&1; then fail "exit 0 without a browser"; fi
 has "remotion compositions failed"
 hasnt "render chunk"

@@ -1,9 +1,9 @@
 // The Heimaey world's lasting contract (story.ts): the lava front, the fissure, the lava lobe and the per-shot story
 // state. Task 7 replaces the sampler SHOTS; these functions stay, so they are tested here (Ruling 14 / M1).
 import { describe, it, expect } from "vitest";
-import { lavaFront, fissure, LAVA_STOP, LAVA_FAR, lavaLobe, HARBOUR_MOUTH, stateOf, FPS, ShotDef, SHOTS, CALM_BASIN, MOLE_W, MOLE_E } from "../src/kaflar/kafli01/story";
+import { lavaFront, fissure, LAVA_STOP, LAVA_FAR, lavaLobe, HARBOUR_MOUTH, stateOf, FPS, ShotDef, SHOTS, CALM_BASIN, MOLE_W, MOLE_E, stateAt, lobeEdge } from "../src/kaflar/kafli01/story";
 import { newLandOutline, areaOf } from "../src/kaflar/kafli01/newland";
-import { coastDist, townPlan, STREETS_X, STREETS_Z } from "../src/kaflar/kafli01/build";
+import { coastDist, townPlan, STREETS_X, STREETS_Z, seaEdge } from "../src/kaflar/kafli01/build";
 import { steamBillows, wispLayers, fountainShape, lavaBomb } from "../src/kaflar/kafli01/fx";
 
 describe("kafli01 world contract", () => {
@@ -136,6 +136,26 @@ describe("kafli01 Task 9 look guards", () => {
     for (const [i, b] of boxes.entries()) {
       for (const z of STREETS_Z) if (b.x1 > -200 && b.x0 < 200) expect(b.z1 <= z - 4 + 0.5 || b.z0 >= z + 4 - 0.5, `house ${i} in street z=${z}`).toBe(true);
       for (const x of STREETS_X) if (b.z1 > -39 && b.z0 < 172) expect(b.x1 <= x - 4 + 0.5 || b.x0 >= x + 4 - 0.5, `house ${i} in street x=${x}`).toBe(true);
+    }
+  });
+});
+
+describe("kafli01 Task 9b render guards", () => {
+  it("steam, glows and reflections at the lava's waterline keep their points through a shot (no jump as the front advances)", () => {
+    for (const s of SHOTS.filter((x) => x.scene === "hraun")) {
+      const D0 = stateAt(s.id, s.a).D!, seen = new Map<string, number>();
+      for (let f = s.a; f < s.b; f++) {
+        const D = stateAt(s.id, f).D!, pts = seaEdge(D, D0);
+        // the place on the edge (from lobeEdge) of every numbered point never changes its number
+        const edge = lobeEdge(D, 30);
+        for (const [[x, z], i] of pts) {
+          const k = String(edge.findIndex(([ex, ez]) => ex === x && ez === z));
+          if (seen.has(k)) expect(seen.get(k), `shot ${s.id} f${f} edge point ${k}`).toBe(i);
+          seen.set(k, i);
+        }
+        // a front that does not move numbers the points in the sea 0, 1, 2, ... as before
+        if (stateAt(s.id, s.a).D === stateAt(s.id, s.b - 1).D) expect(pts.map(([, i]) => i)).toEqual(pts.map((_, j) => j));
+      }
     }
   });
 });

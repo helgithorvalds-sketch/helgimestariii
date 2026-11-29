@@ -1,0 +1,43 @@
+"""tools/tile_check.py: a frame that is one tile repeated is caught; real, flat and low-contrast frames are not."""
+import subprocess
+import sys
+from pathlib import Path
+
+import numpy as np
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import tile_check  # noqa: E402
+
+
+def _video(tmp_path, frames):
+    """Write grey frames (1920 x 1080, uint8) as a lossless mp4."""
+    out = tmp_path / "v.mp4"
+    p = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "gray", "-s", "1080x1920", "-r", "30",
+                          "-i", "-", "-c:v", "libx264", "-qp", "0", "-pix_fmt", "yuv420p", str(out)], stdin=subprocess.PIPE)
+    for f in frames:
+        p.stdin.write(f.astype(np.uint8).tobytes())
+    p.stdin.close()
+    assert p.wait() == 0
+    return str(out)
+
+
+def test_tiled_frames_are_caught_and_others_are_not(tmp_path):
+    rng = np.random.default_rng(1)
+    y, x = np.mgrid[0:1920, 0:1080]
+    real = (128 + 60 * np.sin(x / 90.0) * np.cos(y / 140.0) + rng.normal(0, 8, (1920, 1080))).clip(0, 255)  # a busy picture
+    tile = real[600:980, 100:880]  # a 780 x 380 tile, as the capture fault repeats
+    tiled = np.tile(tile, (6, 2))[:1920, :1080]
+    flat = np.full((1920, 1080), 250.0)  # a white flash
+    lowc = np.full((1920, 1080), 60.0)  # dark, low-contrast lava: crust plates a little lighter or darker, std ~5
+    for _ in range(160):
+        cx, cy, w, h = rng.integers(0, 1080), rng.integers(0, 1920), rng.integers(40, 200), rng.integers(30, 160)
+        lowc[cy:cy + h, cx:cx + w] += rng.normal(0, 6)
+    lowc_tiled = np.tile(lowc[600:980, 100:880], (6, 2))[:1920, :1080]
+    across = np.broadcast_to(40 + 150 * (x / 1080.0) ** 2, (1920, 1080))  # varies only across: repeats down, not across
+    s = tile_check.tile_scores(_video(tmp_path, [real, tiled, flat, lowc, lowc_tiled, across]))
+    assert s[0] >= tile_check.LIMIT
+    assert s[1] < tile_check.LIMIT
+    assert s[2] >= tile_check.LIMIT  # uniform: skipped, not called tiled
+    assert s[3] >= tile_check.LIMIT
+    assert s[4] < tile_check.LIMIT  # a tiled low-contrast frame is still caught
+    assert s[5] >= tile_check.LIMIT  # repeating in one direction only is not the fault

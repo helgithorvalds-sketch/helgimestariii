@@ -11,7 +11,7 @@ import { EYJAMADUR, FLOTTAFOLK } from "./folk";
 import { fxFountain, fxBomb, fxGlow, fxWake, fxMoon, fxPuff, fxHose, fxImpact, fxGlints, fxBreaker, fxRain, fxWhitecap, fxJet, fxSteamCol, fxSteamWisp, fxLobe, fxBubbleSoft, fxAshFlake, lavaBomb } from "./fx";
 import { FPS, LAND_Y, ELDFELL, ELDFELL_H, FISSURE, ShotDef, stateAt, hoseCrew, hookCrew, hoseLine, lobeEdge, lavaLobe, BoatPose, BEATS } from "./story";
 export { boatsAt, N_BOATS } from "./story";
-import { fissureX, groundAt, coastDist, lavaTopAt, MOLE_W, MOLE_CREST, onMole } from "./build";
+import { fissureX, groundAt, coastDist, seaEdge, lavaTopAt, MOLE_W, MOLE_CREST, onMole } from "./build";
 import { windowStage } from "./window";
 import { holdStage } from "./hold";
 import { stofaStage } from "./stofa";
@@ -248,9 +248,10 @@ const deckHands = (c: Ctx, ship: BoatPose, D: number) => {
 /** where the lava front meets the sea: steam boiling off the waterline, fire-lit from below, and the front's glow on the
  *  water running toward the lens. Row 19 (close on the front): kvika bubbles swelling and bursting on the wall face.
  *  As the front cools (front 0..1, rows 24-26) the glow on the water dies and the steam thins to white wisps. */
-const hraun = (c: Ctx, D: number, row: number, front: number, cool: number) => {
-  const wet = lobeEdge(D, 30).filter(([x, z]) => coastDist(x, z) < -3), hot = 1 - Math.max(front * 0.85, cool);
-  wet.forEach(([x, z], i) => {
+const hraun = (c: Ctx, D: number, row: number, front: number, cool: number, D0 = D) => {
+  // the points in the sea keep their numbers through the shot (build.ts seaEdge): row 8's steam no longer jumps
+  const wet = seaEdge(D, D0), hot = 1 - Math.max(front * 0.85, cool);
+  wet.forEach(([[x, z], i]) => {
     if (Math.hypot(x - c.cam.pos.x, z - c.cam.pos.z) < 45) return; // never fill the lens with steam
     // (row 24 draws its own steam along the front, below)
     if (i % 4 === 0) {
@@ -357,7 +358,7 @@ export const stage = (s: ShotDef, id: number, f: number, cam: CamInfo, up: THREE
   }
   if (s.scene === "nott") nott(c, s);
   if (s.scene === "hofn") { if (s.boats === "home") homecoming(c, boats); else hofn(c, boats); }
-  if (s.scene === "hraun" && st.D !== null) hraun(c, st.D, row, st.front, st.cool);
+  if (s.scene === "hraun" && st.D !== null) hraun(c, st.D, row, st.front, st.cool, stateAt(id, s.a).D ?? st.D);
   if (s.scene === "slongur" && st.D !== null) { // the front's cooling (st.cool) dims the lava in world.ts
     const D = st.D;
     // the Skotlisti's faces: determined (stern) in the wide shots and at the pumps; the nozzle man grins (row 2)
