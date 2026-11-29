@@ -36,6 +36,9 @@ export type Outfit = {
   freckles?: boolean;
   /** no row of buttons down the front (jumpers, anoraks) */
   noButtons?: boolean;
+  /** hat "hair" cut low as a fringe (front view): its scallops lift at the centre instead of dipping, and the brows,
+   *  which land on the hair, are soft dark-hair strokes with the inner ends raised, so the face never reads cross */
+  fringe?: boolean;
 };
 type P2 = [number, number];
 
@@ -245,7 +248,7 @@ const DEF_LIGHT = rad(-120);
 
 // ---------------- faces ----------------
 export type Expr = "neutral" | "stern" | "grin" | "laugh" | "whistle" | "nervous" | "shock" | "relief" | "relief_open" | "dazed"
-  | "pained" | "smile" | "smile_closed" | "lick";
+  | "pained" | "smile" | "smile_closed" | "lick" | "curious";
 type EyeK = "dot" | "small" | "lid" | "slit" | "happy" | "dash" | "squeeze" | "shock" | "shockHalf" | "spiral";
 type MouthK = "dash" | "frown" | "smirk" | "smile" | "smileWide" | "grin" | "laugh" | "o" | "O" | "wave" | "teeth" | "lick";
 /** eyes [back, front], brows [inner, outer] offsets in u (+ = down), mouth kind */
@@ -264,6 +267,7 @@ const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: Mou
   smile: { eye: ["dot", "dot"], brow: [0, -1], mouth: "smirk" },
   smile_closed: { eye: ["happy", "happy"], brow: [0, -1], mouth: "smile" },
   lick: { eye: ["dot", "dot"], brow: [0, -1], mouth: "lick" },
+  curious: { eye: ["dot", "dot"], brow: [-4, -1], mouth: "o" }, // open eyes, inner brows up: a question, not a frown
 };
 const halfLid = (k: EyeK): EyeK => (k === "dot" || k === "small" ? "lid" : k === "lid" ? "slit" : k === "shock" ? "shockHalf" : k);
 const eyeKind = (k: EyeK, lid: number): EyeK =>
@@ -324,7 +328,7 @@ const mouth = (p: Pen, kind: MouthK, mx: number, my: number, u: number, k = 1) =
 /** face v2 (front / 3-4). u = 1 % of the head path width W. Eyes 26u apart on the centre line, brows 20u up, mouth 20u
  *  down, everything slid toward the facing side. No blush, no catchlights. */
 const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing: number, look: number, lid: number, brim: boolean,
-  skin: string, moustache?: string, stout = false, lookY = 0) => {
+  skin: string, moustache?: string, stout = false, lookY = 0, fringe?: string) => {
   const u = W / 100, F = FACE[expr], fx = cx + 7 * u * facing;
   const ex = (F.eye[0] === "shock" ? 12 : 13) * u, ey = cy;
   for (const side of [-1, 1]) {
@@ -333,6 +337,7 @@ const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing
     eye(p, kind, x, ey, u, side, look, skin, lookY);
     const [dI, dO] = F.brow, by = ey - (brim ? 17 : 20) * u;
     if (kind === "shock" || kind === "shockHalf") p.arc(x, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
+    else if (fringe) taper(p, [x - side * 8 * u, by + (Math.min(dI, dO) - 1.5) * u], [x + side * 8 * u, by + Math.max(dI, dO) * u], 3.6 * u, 2 * u, shade(fringe, 0.45));
     else taper(p, [x - side * 8.5 * u, by + dI * u], [x + side * 8.5 * u, by + dO * u], 5 * u, 2.5 * u);
   }
   const mx = cx + 8 * u * facing, my = cy + 20 * u;
@@ -404,9 +409,10 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     const arc = [...hp.slice(startIdx), ...hp.slice(0, startIdx)].filter(([x, y]) => keep(x, y))
       .map(([x, y]) => [cx + (x - cx) * 1.03, hc + (y - hc) * 1.03] as P2);
     if (arc.length < 3) return;
-    if (hairy) { // scalloped lower edge
-      const [x0, y0] = arc[arc.length - 1], [x1, y1] = arc[0];
-      for (let i = 1; i < 6; i++) arc.push([x0 + ((x1 - x0) * i) / 6, y0 + ((y1 - y0) * i) / 6 + (i % 2 ? 4 * u : 0)]);
+    if (hairy) { // scalloped lower edge (a fringe: the scallops dip either side and lift at the centre)
+      const [x0, y0] = arc[arc.length - 1], [x1, y1] = arc[0], fr = !!o.fringe && !side;
+      for (let i = 1; i < 6; i++) arc.push([x0 + ((x1 - x0) * i) / 6, y0 + ((y1 - y0) * i) / 6
+        + (fr ? (i % 2 ? 0 : 3 * u) - 4 * u * Math.sin((Math.PI * i) / 6) : i % 2 ? 4 * u : 0)]);
     }
     const col = o.hat === "cap" ? o.cap! : o.hair!;
     if (o.hat === "bun") { // knot on the crown, drawn first so the hair cap overlaps its foot
@@ -813,7 +819,8 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   p.inkRing(hp, ow, thick);
   hatOn(p, o, hp, H, 300, hc, light, seed, facing, false, thick);
   const brim = !!o.hat && o.hat !== "hair" && o.hat !== "bonnet" && o.hat !== "cap" && o.hat !== "bun"; // a beanie sits low like a brim: brows 3u lower, clear of its band
-  faceFront(p, 300, hc + nod * 14 * u, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", lookY);
+  faceFront(p, 300, hc + nod * 14 * u, W, expr, facing, look, lid, brim, skin, o.moustache, o.build === "stout", lookY,
+    o.fringe && o.hat === "hair" ? o.hair : undefined);
   faceExtras(p, o, 300, hc, W, facing, false);
   p.rot = null;
 };
@@ -957,15 +964,16 @@ export const bodySide = (p: Pen, o: Outfit, opts: SideOpts) => {
   }
   if (hose) { // brass nozzle in front of the body, held by both hands
     const { hF, tip } = hoseHands(S, HH);
-    // the hose (dull canvas khaki, never leg-coloured), in front of the body: it hangs almost straight down from the
-    // rear hand in front of the knees, bends onto the ground ahead of the toes and runs back flat under the feet (the
-    // world carries it on toward the pumps). Drawn upright (outside the lean) so the ground run stays level.
+    // the hose (cool grey canvas, never the colour of the legs or the oilskin trousers), in front of the body: it hangs
+    // almost straight down from the rear hand in front of the knees, bends onto the ground ahead of the toes and runs back
+    // flat under the feet (the world carries it on toward the pumps). Drawn upright (outside the lean) so the ground run
+    // stays level.
     const keep = p.rot, hA = rotAbout(hF, rad(lean), [300, hipY]), gx = Math.max(hA[0], 300 + 0.3 * HH), gy = 975 - 5 * u;
     p.rot = null;
     const drop: P2[] = curve(hA, [gx + 0.22 * HH, (hA[1] + gy) / 2 + 0.05 * HH], [gx + 0.02 * HH, gy - 0.08 * HH], 14); // a slack belly
     const bend = curve([gx + 0.02 * HH, gy - 0.08 * HH], [gx - 0.02 * HH, gy], [gx - 0.14 * HH, gy], 6);
-    p.line([...drop, ...bend.slice(1), [300 - 0.6 * HH, gy]], "#b9a675", 7 * u);
-    p.stroke([...drop, ...bend.slice(1), [300 - 0.6 * HH, gy]].map(([x, y]) => [x - 1.6 * u, y - 1.2 * u] as P2), 1.6 * u, "#e2d6ad"); // canvas sheen
+    p.line([...drop, ...bend.slice(1), [300 - 0.6 * HH, gy]], "#8f9394", 7 * u);
+    p.stroke([...drop, ...bend.slice(1), [300 - 0.6 * HH, gy]].map(([x, y]) => [x - 1.6 * u, y - 1.2 * u] as P2), 1.6 * u, "#cdd1d2"); // canvas sheen
     p.rot = keep;
     p.band([hF, lerp2(hF, tip, 0.12)], "#c9a24e", 9.5 * u, 1.6 * u, "butt"); // coupling at the hand
     p.band([hF, tip], "#c9a24e", 8.5 * u, 1.8 * u, "round");

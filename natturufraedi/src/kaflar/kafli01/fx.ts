@@ -6,8 +6,10 @@ import { Pen } from "../../shared/look/toon";
 type P2 = [number, number];
 const r1 = (s: number) => { const x = Math.sin(s * 127.1) * 43758.5453; return x - Math.floor(x); };
 
-/** a fire fountain (300 x 1000): a jet of kvika widening upward, ragged top breaking into spatter; ph = flicker phase */
-export const fxFountain = (p: Pen, ph: number) => {
+/** a fire fountain's shapes on its 300 x 1000 canvas for flicker phase ph: the jet's outline (widening upward, a ragged
+ *  crown) and its spatter [x, y, r]. Spatter bursts off the crown, never sits inside it: two blobs side by side on the
+ *  jet's body read as a pair of eyes. */
+export const fountainShape = (ph: number) => {
   const W = 300, H = 1000, n = 22, L: P2[] = [], R: P2[] = [];
   for (let i = 0; i <= n; i++) {
     const v = i / n, y = H - 20 - v * (H - 150);
@@ -16,16 +18,37 @@ export const fxFountain = (p: Pen, ph: number) => {
   }
   const top: P2[] = []; // ragged crown between the two sides
   for (let k = 1; k < 7; k++) top.push([L[n][0] + ((R[0][0] - L[n][0]) * k) / 7, 150 - 70 * r1(k + ph * 13) - (k % 2 ? 40 : 0)]);
-  const outline = [...L, ...top, ...R];
+  const outline = [...L, ...top, ...R], rim = [L[n], ...top, R[0]];
+  const crownY = (x: number) => {
+    for (let i = 1; i < rim.length; i++) if (x <= rim[i][0]) { const [x0, y0] = rim[i - 1], [x1, y1] = rim[i]; return y0 + ((y1 - y0) * (x - x0)) / Math.max(1e-6, x1 - x0); }
+    return rim[rim.length - 1][1];
+  };
+  const spatter: [number, number, number][] = [];
+  for (let k = 0; k < 9; k++) {
+    const x = 40 + 220 * r1(k * 3 + ph * 7), r = 9 + 10 * r1(k + 2), over = x > rim[0][0] - r && x < rim[rim.length - 1][0] + r;
+    const y = 30 + 160 * r1(k * 5 + ph * 11), lift = over ? crownY(Math.max(rim[0][0], Math.min(rim[rim.length - 1][0], x))) - r * 1.15 - 2 : H;
+    spatter.push([x, Math.max(r * 1.15 + 3, Math.min(y, lift)), r]);
+  }
+  return { outline, spatter };
+};
+/** a fire fountain (300 x 1000): a jet of kvika widening upward, ragged top breaking into spatter; ph = flicker phase */
+export const fxFountain = (p: Pen, ph: number) => {
+  const W = 300, H = 1000, { outline, spatter } = fountainShape(ph);
   p.poly(outline, "#e8431f", 7);
   const mid = outline.map(([x, y]) => [W / 2 + (x - W / 2) * 0.66, y + (H - y) * 0.06] as P2);
   p.poly(mid, "#ff8a1e", 0);
   const core = outline.map(([x, y]) => [W / 2 + (x - W / 2) * 0.32, y + (H - y) * 0.2] as P2);
   p.poly(core, "#fff0a0", 0);
-  for (let k = 0; k < 9; k++) { // spatter above and beside the crown
-    const x = 40 + 220 * r1(k * 3 + ph * 7), y = 30 + 160 * r1(k * 5 + ph * 11), r = 9 + 10 * r1(k + 2);
-    p.ell(x, y, r, r * 1.15, k % 3 ? "#ff8a1e" : "#fff0a0", 5);
-  }
+  spatter.forEach(([x, y, r], k) => p.ell(x, y, r, r * 1.15, k % 3 ? "#ff8a1e" : "#fff0a0", 5));
+};
+
+/** a flake of ash drifting past the lens (64 x 64): a torn, flat grey scrap, never a round dark dot (on a white splash a
+ *  dark dot reads as a pupil) */
+export const fxAshFlake = (p: Pen, seed: number) => {
+  const pts: P2[] = [];
+  for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2, r = 9 + 13 * r1(seed * 11 + i); pts.push([32 + Math.cos(a) * r * 1.25, 32 + Math.sin(a) * r * 0.7]); }
+  p.poly(pts, "#6b6468", 0);
+  p.poly(pts.map(([x, y]) => [32 + (x - 32) * 0.55 - 3, 32 + (y - 32) * 0.5 - 2] as P2), "#857e82", 0);
 };
 
 /** a glowing lava bomb (96 x 96) */
@@ -104,11 +127,12 @@ export const fxPuff = (p: Pen, tone: number, seed: number, ink = 8) => {
   for (const [x, y, r] of lobes.slice(0, 3)) p.arc(x, y, r * 0.62, r * 0.55, 200, 290, Math.max(3, ink * 0.8), top); // a light crescent on the upper lobes
 };
 
-/** a length of fire hose lying on the ground (256 x 32), seen from above: dull canvas khaki with dark edges */
+/** a length of fire hose lying on the ground (256 x 32), seen from above: grey canvas with dark edges (never the
+ *  mustard of the men's oilskin trousers) */
 export const fxHose = (p: Pen) => {
-  p.g.fillStyle = "#3b3226"; p.g.fillRect(0, 4, 256, 24);
-  p.g.fillStyle = "#b9a675"; p.g.fillRect(0, 8, 256, 16);
-  p.g.fillStyle = "rgba(255,245,215,0.35)"; p.g.fillRect(0, 10, 256, 4);
+  p.g.fillStyle = "#2b2d31"; p.g.fillRect(0, 4, 256, 24);
+  p.g.fillStyle = "#8f9394"; p.g.fillRect(0, 8, 256, 16);
+  p.g.fillStyle = "rgba(235,242,245,0.35)"; p.g.fillRect(0, 10, 256, 4);
 };
 
 /** where a jet hits the wall (200 x 200): a white splash crown with flying drops, inked thin */
@@ -190,6 +214,37 @@ export const fxSteamCol = (p: Pen, seed: number) => {
     gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(0.55, `rgba(246,248,252,${a * 0.9})`); gr.addColorStop(0.82, `rgba(214,222,236,${a * 0.55})`); gr.addColorStop(1, "rgba(214,222,236,0)");
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
   });
+};
+/** a steam wisp's layers on its 128 x 320 canvas: per strand (three, of different heights) a cool haze and a white strand,
+ *  each a filled outline with its blur (px), colour, peak alpha and the y range its alpha fades over (from nothing at the
+ *  foot, so a card dipping into the ground or a wall never shows its cut, to nothing at the top). Every point stays two
+ *  blur radii inside the canvas (half-widths are clamped near the sides), so no strand is ever cut by the card's edge. */
+export const wispLayers = (seed: number) => {
+  const out: { blur: number; pts: P2[]; rgb: string; a: number; y0: number; y1: number }[] = [];
+  [0, 1, 2].forEach((k) => {
+    const r = (n: number) => r1(seed * 7 + k + n);
+    const x0 = 64 + 14 * (k - 1) + 6 * (r(0) - 0.5), amp = 9 + 5 * r(3), ph = 6.3 * r(5), top = 9 + 5 * r(9), y1 = 24 + 110 * r(11);
+    for (const [blur, wk, a, rgb] of [[6, 1.7, 0.12, "222,230,242"], [2.5, 1, 0.34 - 0.05 * k, "255,255,255"]] as const) {
+      const L: P2[] = [], R: P2[] = [], y0 = 320 - 2 * blur - 1;
+      for (let y = y0; y >= y1; y -= 5) {
+        const v = (y0 - y) / (y0 - y1), x = x0 + amp * v * Math.sin(v * 5.5 + ph) + 3 * Math.sin(v * 13 + ph * 2);
+        const hw = Math.max(0.5, Math.min(wk * (1.5 + top * v ** 0.9), x - 2 * blur - 1, 128 - x - 2 * blur - 1));
+        L.push([x - hw, y]); R.unshift([x + hw, y]);
+      }
+      out.push({ blur, pts: [...L, ...R], rgb, a, y0, y1 });
+    }
+  });
+  return out;
+};
+/** a wisp of steam (128 x 320): thin, swaying, see-through strands that rise from nothing, widen and fade out up high */
+export const fxSteamWisp = (p: Pen, seed: number) => {
+  const g = p.g;
+  for (const { blur, pts, rgb, a, y0, y1 } of wispLayers(seed)) {
+    const gr = g.createLinearGradient(0, y0, 0, y1);
+    gr.addColorStop(0, `rgba(${rgb},0)`); gr.addColorStop(0.22, `rgba(${rgb},${a})`); gr.addColorStop(0.5, `rgba(${rgb},${a * 0.75})`); gr.addColorStop(1, `rgba(${rgb},0)`);
+    g.save(); g.filter = `blur(${blur}px)`; g.fillStyle = gr;
+    g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); g.restore();
+  }
 };
 /** a bulging lobe of kvika (256 x 192): hot orange-yellow, a darker skin cracking over it, inked thin */
 export const fxLobe = (p: Pen, seed: number) => {

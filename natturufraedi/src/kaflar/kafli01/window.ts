@@ -14,6 +14,14 @@ import { fxBomb, fxGlow, fxFountain } from "./fx";
 
 /** the window hole in the wall (z across, y up; relative to WIN) */
 const WZ = 0.62, WY0 = 1.0, WY1 = 2.15;
+/** the casement swings out on its north jamb by this angle (rad) */
+const CAS_ROT = 1.15;
+/** a world point on the casement's pane: zl across it (0..2 WZ), yl up it (0..WY1 - WY0), n off the glass toward the
+ *  street (and the lens) */
+const onPane = (zl: number, yl: number, n: number): [number, number, number] => {
+  const c = Math.cos(CAS_ROT), s = Math.sin(CAS_ROT);
+  return [WIN[0] + 0.04 + zl * s + n * c, WIN[1] + WY0 + yl, WIN[2] - WZ + zl * c - n * s];
+};
 const nightWallpaperTex = () => ctex("k1:wallpaperNight", 256, 256, (g) => {
   g.fillStyle = "#7a6a8e"; g.fillRect(0, 0, 256, 256);
   g.fillStyle = "rgba(240,220,190,0.22)";
@@ -38,7 +46,7 @@ export const buildWindow = (root: THREE.Object3D) => {
     cb.add(box(V(-0.03, y0, z0), V(0.03, y1, z1)), T);
   cb.add(quad(V(0, 0.06, w - 0.06), V(0, 0.06, 0.06), V(0, h - 0.06, 0.06), V(0, h - 0.06, w - 0.06)), kmat("k1:casGlass", () => ({ color: "#3c4775", transparent: true, opacity: 0.55 })));
   cb.build(cas);
-  cas.position.set(0.04, WY0, -WZ); cas.rotation.y = 1.15; // hinged at the north jamb, swung out (east)
+  cas.position.set(0.04, WY0, -WZ); cas.rotation.y = CAS_ROT; // hinged at the north jamb, swung out (east)
   g.add(cas);
   // eave and roof edge above
   b.add(box(V(-0.2, 3.4, -4), V(0.25, 3.55, 4)), T);
@@ -74,11 +82,11 @@ export const windowStage = (out: Stage, cam: CamInfo, f: number, t: number) => {
   const [x, y, z] = WIN_AMMA, lid = lidAt(f, 47);
   // her face is at WIN_AMMA: the standing teen card's eyes sit ~1.4 m above its soles
   out.places.push(card(cam, "amma-nott", { e: "shock", b: lid }, (p, light) => bodyFront(p, AMMA_NOTT, { mode: "stand", expr: "shock", seed: SEEDS.amma, light, blink: lid, look: 1, headTilt: -3 }), x, y - 1.29, z));
-  // the fire's light, reflected in the casement's glass: small fountains, additive
-  const cz = WIN[2] - 0.37, cx = WIN[0] + 0.62;
-  for (let k = 0; k < 3; k++) {
-    const ph = Math.round(((t * 2.3 + k * 0.31) % 1) * 3) / 3;
-    out.fx.push({ key: `fount${ph}`, cw: 300, ch: 1000, draw: (p) => fxFountain(p, ph), x: cx, y: WIN[1] + 1.5 + 0.05 * k, z: cz + 0.14 * (k - 1), w: 0.1, h: 0.3, mode: "add", tint: [0.9, 0.45, 0.15], opacity: 0.7 });
+  // the fire's light, reflected in the casement's glass: small fountains in its two lower panes (clear of the mullion
+  // and the transom), additive, just on the lens side of the pane
+  for (let k = 0; k < 4; k++) {
+    const ph = Math.round(((t * 2.3 + k * 0.31) % 1) * 3) / 3, [x, y, z] = onPane([0.22, 0.42, 0.82, 1.02][k], 0.2 + 0.06 * (k % 2), 0.02);
+    out.fx.push({ key: `fount${ph}`, cw: 300, ch: 1000, draw: (p) => fxFountain(p, ph), x, y, z, w: 0.12, h: 0.36 - 0.08 * (k % 2), mode: "add", tint: [0.9, 0.45, 0.15], opacity: 0.8 });
   }
   out.fx.push({ key: "glow", cw: 256, ch: 256, draw: fxGlow, x: WIN[0] + 0.3, y: WIN[1] + 1.5, z: WIN[2], w: 3.2, h: 2.6, mode: "add", tint: [0.45, 0.2, 0.06], opacity: 0.55 });
   // sparks and ash flakes drifting down past the window

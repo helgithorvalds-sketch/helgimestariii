@@ -2,7 +2,7 @@
 // (story BEATS, 0-3 frames before the word). Row 4 also has the close-up of Amma's old photo, which comes alive:
 // sepia young Amma turns to colour and waves on "ára".
 //   4  Amma (smile_closed) holds the photo, Sóley curious (smile), Kári grins; then the photo insert
-//   10 Sóley tilts her head (whistle): "Bíddu… af hverju…"
+//   10 Sóley tilts her head (curious: open eyes, inner brows up): "Bíddu… af hverju…"
 //   17 Kári sprays an imaginary hose (side view, grin)
 //   18 Amma, wry (smile), puts him right; Kári gapes (shock) on "ekki"
 //   28 the kids look down at the floor under them: Sóley shock -> smile on "enn", Kári peeks at his toes
@@ -45,7 +45,7 @@ const WHO = (row: number, f: number): Who => {
   const B = (k: string) => BEATS[k].f;
   switch (row) {
     case 4: return { amma: "smile_closed", soley: "smile", kari: "grin", photo: true };
-    case 10: return { amma: "smile_closed", soley: "whistle", kari: "neutral", soleyTilt: 12 };
+    case 10: return { amma: "smile_closed", soley: "curious", kari: "neutral", soleyTilt: 12 };
     case 17: return { amma: "smile_closed", soley: "smile", kari: "grin", mime: f >= B("mime") };
     case 18: return { amma: "smile", soley: "smile", kari: f >= B("kariShock") ? "shock" : "grin" };
     case 28: return { amma: "smile_closed", soley: f >= B("still") ? "smile" : "shock", kari: "smile", soleyLookY: 2, kariLookY: 2, soleyTilt: 16, kariTilt: -18, nod: 1 };

@@ -87,7 +87,7 @@ export function build(W: Word[]): Timeline {
   const ROWS: Row[] = [
     { row: 1, scene: "slongur", light: "golden", lava: [0.97, 0.975], cool: 0.1, ash: 1, cone: 1, fissureAt: B("tear"), sunAz: 160, sunEl: 16 },
     { row: 2, at: ["vopnin", 0], scene: "slongur", light: "golden", lava: [0.98, 0.98], cool: 0.1, ash: 1, cone: 1, fissureAt: B("tear"), sunAz: -150, sunEl: 16 },
-    { row: 3, at: ["heimaey", 0], scene: "nott", light: "night", windows: 0.55, sunAz: -150, sunEl: 30 },
+    { row: 3, at: ["heimaey", 0], scene: "nott", light: "night", windows: 0.55, sunAz: -70, sunEl: 26 }, // moonlight from the moon's side (upper left): Helgafell gets a lit and a shaded flank
     { row: 4, at: ["amma", 0], scene: "stofa", light: "day", sunAz: 120, sunEl: 40 },
     { row: 5, at: ["um", 0], scene: "nott", light: "eruption", fissureAt: B("tear"), ash: 0, cone: 0, windows: 0.55 },
     { row: 5, at: ["rétt", 0], scene: "nott", light: "eruption", set: "window", keyFrom: at(WIN, [420, 90, -40]) },
@@ -116,7 +116,7 @@ export function build(W: Word[]): Timeline {
     { row: 28, at: ["og", 6], scene: "stofa", light: "day", sunAz: 120, sunEl: 40 },
     { row: 29, at: ["hraunið", 3], scene: "idag", light: "day", storm: 1, sunAz: 60, sunEl: 25 },
     { row: 30, at: ["við", 2], scene: "stofa", light: "day", sunAz: 120, sunEl: 40 },
-    { row: 31, at: ["og", 7], scene: "idag", light: "day", sunAz: 100, sunEl: 32, clear: 1.6 },
+    { row: 31, at: ["og", 7], scene: "idag", light: "day", sunAz: 100, sunEl: 32, clear: 2.6 },
   ];
   const SHOTS: ShotDef[] = ROWS.map(({ at: an, ...r }, i) => {
     const a = an ? A(an[0], an[1]) : 0;
@@ -155,8 +155,10 @@ export function build(W: Word[]): Timeline {
   const C4b = (f: number) => dolly(at(PHOTO, [0.02, 0.13, 0.98]), at(PHOTO, [0, 0.1, 0]), pushK(f, B("photo"), 0.003), { fov: 38, roll: 0.02 });
   // 5: down the dark street to the east; the ground tears at its end; then young Amma at her window, lit by the fire
   const C5 = (f: number) => zoom([22, LAND_Y + 2.0, 50.4], [420, LAND_Y + 34, 52], 46, pushK(f, s5.a, 0.0018));
-  const C5t = (f: number) => zoom([22, LAND_Y + 2.0, 50.4], [420, LAND_Y + 44, 52], 46, pushK(f, B("tear"), 0.004) * 0.9, { roll: 0.075 });
-  const C5b = (f: number) => dolly(at(WIN_AMMA, [3.4, -0.25, 0.45]), at(WIN_AMMA, [0, -0.1, 0.02]), pushK(f, s5b.a, 0.004, 0.01, 20), { fov: 40, roll: -0.07 });
+  // on the tear the lens pushes in (fov ~30) so the fire curtain fills the upper part of the frame over the street
+  const C5t = (f: number) => zoom([22, LAND_Y + 2.0, 50.4], [420, LAND_Y + 36, 52], 30, pushK(f, B("tear"), 0.004), { roll: 0.075 });
+  // pulled back and centred on the window, so its frame reads and the swung-out casement (with the fire in its glass) is in
+  const C5b = (f: number) => dolly(at(WIN_AMMA, [3.7, -0.22, 0.1]), at(WIN_AMMA, [0, -0.1, -0.12]), pushK(f, s5b.a, 0.004, 0.01, 20), { fov: 40, roll: -0.07 });
   // 6: crowded boats leave the harbour, the fire curtain behind (the Task 6 framing, a touch wider first)
   const boatCam = (f: number, back: number, fov: number, rate: number) => {
     const b = boatsAt("hofn", (s6.a + 10) / FPS)[3], cs = Math.cos(b.yaw), sn = Math.sin(b.yaw);
@@ -209,7 +211,8 @@ export function build(W: Word[]): Timeline {
   // 30: Amma glows with pride, Sóley hugs her
   const C30 = (f: number) => dolly(at(AMMA_SOFA, [0.12, 0.82, 2.6]), at(AMMA_SOFA, [-0.24, 0.7, 0]), pushK(f, s30.a, 0.0028), { fov: 40 });
   // 31: Eldfell today, red-brown with green slopes, over the town and the harbour; ends on "lið"
-  const C31 = (f: number) => zoom([-330, 112, 86], [300, 22, 58], 42, pushK(f, s31.a, 0.0016, 0.004, 40));
+  // (a touch north of the Task 7 framing, so more of the harbour is in)
+  const C31 = (f: number) => zoom([-330, 112, 98], [300, 22, 40], 42, pushK(f, s31.a, 0.0016, 0.004, 40));
 
   const CAMS: Record<number, Key[]> = {
     [s1.id]: [{ f: s1.a, s: C1 }, { f: B("war") - 20, dur: 30, s: C1b }],

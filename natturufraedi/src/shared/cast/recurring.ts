@@ -7,7 +7,7 @@ import { Pen, Expr, Outfit, FrontOpts, bodyFront, SKIN } from "../look/toon";
 /** Sóley (12): curious and brave, the viewer's stand-in. Cream lopapeysa with a navy-and-red yoke, auburn braids. */
 export const SOLEY: Outfit = {
   jacket: "#efe6d2", lopi: ["#d9553f", "#2f4470"], noButtons: true, pants: "#3b4f7a", boots: "#3f8a4f",
-  hat: "hair", hair: "#a8532e", braids: "#a8532e", hatBand: "#f2c230", skin: SKIN, build: "teen",
+  hat: "hair", hair: "#a8532e", braids: "#a8532e", hatBand: "#f2c230", skin: SKIN, build: "teen", fringe: true,
 };
 /** Kári (12): the sceptical joker. Teal beanie, freckles, red hoodie (anorak cut: pocket + hood), trainers. */
 export const KARI: Outfit = {

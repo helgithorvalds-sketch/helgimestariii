@@ -130,6 +130,14 @@ const lavaTodayTex = () => fieldTex("k1:lavaToday2", (k, id, _id2, e) => {
   return [rr * g2, gg * g2, bb * g2];
 });
 
+/** upholstery wool (128 x 128, seamless): a fine twill and flecks of lighter and darker yarn over `base` */
+const woolTex = (base: string) => ctex("k1:wool" + base, 128, 128, (g, r) => {
+  g.fillStyle = base; g.fillRect(0, 0, 128, 128);
+  g.lineWidth = 2; g.strokeStyle = "rgba(0,0,0,0.09)";
+  for (let i = -128; i < 128; i += 8) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 128, 128); g.stroke(); }
+  for (let k = 0; k < 260; k++) { g.fillStyle = r() < 0.5 ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.12)"; g.fillRect(r() * 126, r() * 126, 2, 2); }
+});
+
 // ---------------- materials ----------------
 export const GROUND_MAPS = { grass: () => rp(grassTex()), ash: () => rp(ashGroundTex()) };
 const asphaltMat = () => kmat("k1:asphalt", () => ({ map: rp(asphaltTex()) }));
@@ -286,7 +294,9 @@ export const buildIsland = (root: THREE.Object3D) => {
 // ---------------- the town ----------------
 type HouseSpot = { x: number; z: number; yaw: number; w: number; d: number; h: number; wall: string; roof: string; seed: number };
 export const townPlan = (): HouseSpot[] => {
-  const r = rng(73), out: HouseSpot[] = [];
+  // jr: its own stream, so the lived-in jitter (each house a little turned and set back) leaves every house's size and
+  // colours exactly as drawn from r; without it the rows stand like a toy grid from the air
+  const r = rng(73), jr = rng(1973), out: HouseSpot[] = [];
   const pick = <T,>(a: T[]) => a[Math.floor(r() * a.length) % a.length];
   const walls = [WALLS.white, WALLS.white, WALLS.red, WALLS.red, WALLS.yellow, WALLS.blue, WALLS.white, WALLS.yellow, WALLS.blue];
   const blocksX: [number, number][] = [[-156, -84], [-76, -4], [4, 76], [84, 156]];
@@ -296,8 +306,8 @@ export const townPlan = (): HouseSpot[] => {
     while (x < bx1 - 8) {
       const w = pick([8, 9, 10, 11]), d = pick([7, 8, 8, 9]), h = r() < 0.45 ? 5.8 : 3.5;
       if (x + w > bx1) break;
-      const z = edge < 0 ? bz0 + d / 2 + 2 + r() * 1.5 : bz1 - d / 2 - 2 - r() * 1.5;
-      out.push({ x: x + w / 2, z, yaw: edge < 0 ? Math.PI : 0, w, d, h, wall: pick(walls), roof: r() < 0.6 ? ROOFS.red : ROOFS.green, seed: out.length * 7 + 3 });
+      const back = 2.5 * jr(), z = edge < 0 ? bz0 + d / 2 + 2 + r() * 1.5 + back : bz1 - d / 2 - 2 - r() * 1.5 - back;
+      out.push({ x: x + w / 2, z, yaw: (edge < 0 ? Math.PI : 0) + 0.16 * (jr() - 0.5), w, d, h, wall: pick(walls), roof: r() < 0.6 ? ROOFS.red : ROOFS.green, seed: out.length * 7 + 3 });
       x += w + 3 + r() * 6;
     }
   }
@@ -556,11 +566,12 @@ export const buildStofa = (root: THREE.Object3D) => {
   b.add(box(V(-1.2, 0.38, -1.05), V(0.4, 0.45, -0.45)), dark);
   for (const [x, z] of [[-1.15, -1.0], [0.3, -1.0], [-1.15, -0.55], [0.3, -0.55]]) b.add(box(V(x, 0, z), V(x + 0.06, 0.38, z + 0.06)), dark);
   b.add(quad(V(-2.4, 0.01, 0.6), V(1.4, 0.01, 0.6), V(1.4, 0.01, -1.6), V(-2.4, 0.01, -1.6)), kmat("k1:rug", () => ({ map: rugTex() })));
-  // Amma's armchair, front and centre (teal wool against the mustard sofa): seat top 0.42 m
-  const chair = kmat("k1:armchair", () => ({ color: "#2f7a7a" })), chairD = kmat("k1:armchairD", () => ({ color: "#24605f" }));
-  b.add(box(V(-0.42, 0.12, 0.98), V(0.42, 0.42, 1.62)), chair);
-  b.add(box(V(-0.44, 0.42, 0.86), V(0.44, 0.86, 1.0)), chairD); // a low back: it never hides the kids beside it
-  for (const x of [-0.54, 0.42]) b.add(box(V(x, 0.12, 0.9), V(x + 0.12, 0.6, 1.62)), chairD);
+  // Amma's armchair, front and centre (teal wool against the mustard sofa): seat top 0.42 m; woven upholstery, so it
+  // reads as a wool chair rather than painted blocks
+  const chair = kmat("k1:armchair2", () => ({ map: rp(woolTex("#2f7a7a")) })), chairD = kmat("k1:armchairD2", () => ({ map: rp(woolTex("#24605f")) }));
+  b.add(box(V(-0.42, 0.12, 0.98), V(0.42, 0.42, 1.62), 0.25), chair);
+  b.add(box(V(-0.44, 0.42, 0.86), V(0.44, 0.86, 1.0), 0.25), chairD); // a low back: it never hides the kids beside it
+  for (const x of [-0.54, 0.42]) b.add(box(V(x, 0.12, 0.9), V(x + 0.12, 0.6, 1.62), 0.25), chairD);
   for (const [x, z] of [[-0.5, 0.94], [0.42, 0.94], [-0.5, 1.54], [0.42, 1.54]]) b.add(box(V(x, 0, z), V(x + 0.08, 0.12, z + 0.08)), dark);
   b.add(new THREE.CylinderGeometry(0.025, 0.025, 1.5, 8).translate(-2.75, 0.75, -2.0), dark);
   b.add(new THREE.CylinderGeometry(0.2, 0.2, 0.04, 16).translate(-2.75, 0.02, -2.0), dark);

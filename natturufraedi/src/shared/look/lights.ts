@@ -53,7 +53,7 @@ export const LIGHTS: Record<Light, LightPreset> = {
     lit: [1.62, 0.7, 0.26], shade: [0.14, 0.15, 0.3], lift: [0.03, 0.03, 0.09], lambert: 0.4, sideK: 0.84, term: 0.08,
     charTint: [1.0, 0.64, 0.42], charShade: 0.8, charGrad: 0.12, bodyGrad: 0.28, sideTint: [0.7, 0.74, 1.0],
     blob: [0.5, 0.48, 0.62], actorShadow: false,
-    top: "#0d1b3d", hor: "#2a3f73", skyCurve: [0.0, 0.5, 0.6], fog: "#2a2650", fogNear: 60, fogFar: 1000, sunDisc: "#000000",
+    top: "#0d1b3d", hor: "#2a3f73", skyCurve: [0.0, 0.5, 0.6], fog: "#23284f", fogNear: 60, fogFar: 1000, sunDisc: "#000000",
     sunCol: "#ff7a2a", sunI: 3.0, sky: "#2a3f73", ground: "#1a1424", hemiI: 0.3,
     bias: -0.0004, normalBias: 0.02, charGain: 0.88,
   },
@@ -94,10 +94,11 @@ export const LOOK: Record<Light, WorldLook> = {
     sat: 1.0,
   },
   eruption: {
-    // the same night sky with a warmer, violet horizon; the fire glow itself is a card behind the fissure (world.ts)
-    sky: { c: ["#45386c", "#33356a", "#22305e", "#15244a", "#0d1b3d"], e: [0, 4, 10, 22, 45] },
+    // the same night sky with a warmer, blue-violet horizon (kept off magenta, as are the fog and the cloud mid); the
+    // fire glow itself is a card behind the fissure (world.ts)
+    sky: { c: ["#3d3a68", "#2f366a", "#22305e", "#15244a", "#0d1b3d"], e: [0, 4, 10, 22, 45] },
     water: { near: "#1d2652", mid: "#182248", far: "#4a2c4a", crest: "#ff9a52", trough: "#0b1230", glint: "#ffc47a", shade: [0.4, 0.42, 0.68] },
-    cloud: { lit: "#d07a52", mid: "#6a4566", shade: "#262a52" },
+    cloud: { lit: "#d07a52", mid: "#5e4862", shade: "#262a52" },
     // shaded faces turned to the lens keep their own colour (a hull stays red, a wall blue) instead of all going violet
     bounce: [0.24, 0.15, 0.1],
     sat: 1.05,

@@ -13,7 +13,7 @@ const ROWS: ((p: Pen, e: Expr, o: Partial<FrontOpts>) => void)[] = [
   (p, e, o) => drawAmma(p, e, "ung", o),
   (p, e, o) => drawAmma(p, e, "gomul", o),
 ];
-const EXPRS: Expr[][] = [["smile", "whistle", "shock"], ["grin", "laugh", "shock"], ["shock", "pained", "nervous"], ["smile_closed", "smile", "relief"]];
+const EXPRS: Expr[][] = [["smile", "curious", "shock"], ["grin", "laugh", "shock"], ["shock", "pained", "nervous"], ["smile_closed", "smile", "relief"]];
 
 export const CastSheet: React.FC = () => {
   const ref = useRef<HTMLCanvasElement>(null);

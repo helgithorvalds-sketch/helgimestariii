@@ -8,7 +8,7 @@ import * as THREE from "three";
 import { bodyFront, bodySide, Expr, sideHoseTip } from "../../shared/look/toon";
 import { Stage, CamInfo, card, blob, lidAt, hh, q, SU } from "../../shared/cast/cards";
 import { EYJAMADUR, FLOTTAFOLK } from "./folk";
-import { fxFountain, fxBomb, fxGlow, fxWake, fxMoon, fxPuff, fxHose, fxImpact, fxGlints, fxBreaker, fxRain, fxWhitecap, fxJet, fxSteamCol, fxLobe, fxBubbleSoft } from "./fx";
+import { fxFountain, fxBomb, fxGlow, fxWake, fxMoon, fxPuff, fxHose, fxImpact, fxGlints, fxBreaker, fxRain, fxWhitecap, fxJet, fxSteamCol, fxSteamWisp, fxLobe, fxBubbleSoft, fxAshFlake } from "./fx";
 import { FPS, LAND_Y, ELDFELL, ELDFELL_H, FISSURE, ShotDef, stateAt, hoseCrew, hookCrew, hoseLine, lobeEdge, lavaLobe, BoatPose, BEATS } from "./story";
 export { boatsAt, N_BOATS } from "./story";
 import { fissureX, groundAt, coastDist, lavaTopAt, MOLE_W, MOLE_CREST, onMole } from "./build";
@@ -34,11 +34,13 @@ export const poseFleet = (fleet: Fleet, boats: BoatPose[], t: number) => {
 const fountain = (c: Ctx, x: number, y: number, z: number, H: number, seed: number) => {
   if (H < 1) return;
   const ph = q(((c.t * 2.3 + seed * 0.37) % 1), 3), w = 0.3 * H + 6;
-  c.out.fx.push({ key: `fount${ph}`, cw: 300, ch: 1000, draw: (p) => fxFountain(p, ph), x, y: y + H * 0.5 - 2, z, w, h: H + 4, upright: true, tint: T3(2.4, 1.7, 1.1) });
+  c.out.fx.push({ key: `fount${ph}`, cw: 300, ch: 1000, draw: (p) => fxFountain(p, ph), x, y: y + H * 0.5 - 2, z, w, h: H + 4, upright: true, tint: T3(1.3, 1.7, 1.1) });
   for (let k = 0; k < 4; k++) { // lava bombs arcing out of the crown
-    const u = (c.t * 0.7 + hh(k, seed)) % 1, a = (hh(k, seed + 1) - 0.5) * 2, sp = 0.35 * H;
-    const bx = x + c.cam.right.x * a * sp * u, bz = z + c.cam.right.z * a * sp * u, by = y + H * (0.75 + 0.6 * u - 1.1 * u * u);
-    if (by > y) c.out.fx.push({ key: "bomb", cw: 96, ch: 96, draw: fxBomb, x: bx, y: by, z: bz, w: 0.04 * H + 1.2, h: 0.04 * H + 1.2, tint: T3(2.6, 1.6, 0.9) });
+    // they leave from the crown's top and are drawn only above it or clear of the jet's sides: a pale bomb on the jet's
+    // body reads as an eye (two side by side as a face)
+    const u = (c.t * 0.7 + hh(k, seed)) % 1, a = (hh(k, seed + 1) - 0.5) * 2, sp = 0.35 * H, off = a * sp * u;
+    const bx = x + c.cam.right.x * off, bz = z + c.cam.right.z * off, by = y + H * (0.95 + 0.6 * u - 1.1 * u * u);
+    if (by > y && (by > y + 0.97 * H || Math.abs(off) > 0.12 * H + 2.5)) c.out.fx.push({ key: "bomb", cw: 96, ch: 96, draw: fxBomb, x: bx, y: by, z: bz, w: 0.04 * H + 1.2, h: 0.04 * H + 1.2, tint: T3(2.6, 1.6, 0.9) });
   }
 };
 /** additive glow halo (tint linear, kept < 1 at the core so it does not bloom by itself) */
@@ -70,12 +72,16 @@ const plume = (c: Ctx, x: number, y: number, z: number, n: number, H: number, si
 /** the fissure: a curtain of overlapping fountains (tallest near Eldfell's vent; once the cone stands, the fire is
  *  mostly in its crater), glows hugging the curtain, and the ash plume leaning away over it */
 const fissureFx = (c: Ctx, fis: number, cone: number) => {
-  const z0 = FISSURE.z0 + 8, z1 = FISSURE.z1 - 8, n = 22, early = cone < 0.3;
+  // the first night (rows 5-6, no cone yet): twice as many fountains, low ones between tall ones of very different
+  // heights, so the fire reads as one unbroken curtain along the tear rather than a row of separate jets
+  // (its glows are amber, not red: red light added onto the blue night sky turns it pink)
+  const early = cone < 0.3, z0 = FISSURE.z0 + 8, z1 = FISSURE.z1 - 8, n = early ? 44 : 22, AMBER = T3(0.8, 0.42, 0.06);
   for (let i = 0; i < n; i++) {
-    const z = z0 + ((z1 - z0) * i) / (n - 1) + 6 * (hh(i, 9) - 0.5), prof = 0.4 + 0.6 * Math.exp(-(((z - ELDFELL[2]) / 180) ** 2)), wob = 0.75 + 0.5 * hh(i, 5);
+    const z = z0 + ((z1 - z0) * i) / (n - 1) + (early ? 3 : 6) * (hh(i, 9) - 0.5), prof = 0.4 + 0.6 * Math.exp(-(((z - ELDFELL[2]) / 180) ** 2));
+    const wob = !early ? 0.75 + 0.5 * hh(i, 5) : i % 2 ? 0.3 + 0.25 * hh(i, 5) : 0.55 + 0.85 * hh(i, 5);
     const H = fis * prof * wob * (early ? 1 : 0.35);
     fountain(c, fissureX(z), LAND_Y, z, H, i);
-    if (H > 3 && i % 3 === 0) glow(c, fissureX(z), LAND_Y + H * 0.35, z, H * 1.3 + 24, T3(0.8, 0.3, 0.07), 0.8);
+    if (H > 3 && i % 3 === 0) glow(c, fissureX(z), LAND_Y + H * 0.35, z, H * 1.3 + 24, early ? AMBER : T3(0.8, 0.3, 0.07), 0.8);
   }
   if (!early) { // the main vent in Eldfell's crater
     const top = LAND_Y + ELDFELL_H * (0.15 + 0.85 * cone) * 0.62;
@@ -87,7 +93,7 @@ const fissureFx = (c: Ctx, fis: number, cone: number) => {
   const fwd = new THREE.Vector3().crossVectors(c.up, c.cam.right);
   const mz = !early || Math.abs(fwd.x) < 0.2 ? ELDFELL[2]
     : Math.max(FISSURE.z0 + 60, Math.min(FISSURE.z1 - 60, c.cam.pos.z + ((FISSURE.x - c.cam.pos.x) * fwd.z) / fwd.x));
-  glow(c, FISSURE.x, LAND_Y + 20, mz, 420, T3(0.42, 0.14, 0.04), 0.8);
+  glow(c, FISSURE.x, LAND_Y + 20, mz, 420, early ? T3(0.42, 0.21, 0.03) : T3(0.42, 0.14, 0.04), 0.8);
   // the plume stands a little behind the fire (away from the lens), so the crater fountain stays in front of it
   const bx = c.cam.pos.x - FISSURE.x, bz = c.cam.pos.z - mz, bl = Math.hypot(bx, bz) || 1;
   plume(c, FISSURE.x + 30 - (bx / bl) * 40, LAND_Y + (early ? 45 : 150) + fis * 0.3, mz + 20 - (bz / bl) * 40, 18, 360, 120, 0, T3(1.3, 0.62, 0.42), T3(0.48, 0.5, 0.68), 11, 0.025);
@@ -99,7 +105,7 @@ const ashFlakes = (c: Ctx, x: number, z: number, n = 26, y0 = LAND_Y) => {
   const { cam, out } = c, fwdx = x - cam.pos.x, fwdz = z - cam.pos.z, l = Math.hypot(fwdx, fwdz) || 1;
   for (let k = 0; k < n; k++) {
     const u = (c.t * 0.12 + hh(k, 3)) % 1, d = 6 + 30 * hh(k, 4), side = (hh(k, 5) - 0.5) * d * 0.8;
-    out.fx.push({ key: "ashflake", cw: 64, ch: 64, draw: (p) => p.ell(32, 32, 18, 14, "#2a2428", 0), x: cam.pos.x + (fwdx / l) * d + cam.right.x * side, y: y0 + 12 - 13 * u + 2 * Math.sin(k + c.t),
+    out.fx.push({ key: `ashflake${k % 3}`, cw: 64, ch: 64, draw: (p) => fxAshFlake(p, k % 3), x: cam.pos.x + (fwdx / l) * d + cam.right.x * side, y: y0 + 12 - 13 * u + 2 * Math.sin(k + c.t),
       z: cam.pos.z + (fwdz / l) * d + cam.right.z * side, w: 0.09 + 0.05 * hh(k, 6), h: 0.07 + 0.04 * hh(k, 6), rot: c.t * 2 + k });
   }
 };
@@ -135,7 +141,8 @@ const hofn = (c: Ctx, boats: BoatPose[]) => {
     // wheelhouse roof; all ride the boat's roll and pitch (deck.ts)
     for (const ps of passengers(b, i, t)) {
       const k = ps.k, sit = ps.on !== "deck", o = FLOTTAFOLK[(i + k) % FLOTTAFOLK.length], seed = 3 + ((i + k) % 7);
-      const e: Expr = (["nervous", "shock", "nervous", "pained", "dazed"] as Expr[])[(i + k) % 5], lid = lidAt(f, i * 17 + k);
+      // worried, not comic: no spiral (dazed) or grimacing (pained) faces among the fleeing; one adult stays calm
+      const e: Expr = (["nervous", "shock", "nervous", "neutral", "nervous"] as Expr[])[(i + k) % 5], lid = lidAt(f, i * 17 + k);
       // the card key names everything the drawing depends on (outfit, head seed, pose)
       out.places.push(card(cam, `deck${(i + k) % FLOTTAFOLK.length}|${seed}|${sit ? "s" : "t"}`, { e, b: lid }, (p, light) => bodyFront(p, o, { mode: sit ? "sit" : "stand", expr: e, light, blink: lid, seed, facing: SPOTS[k].lz > 0 ? -1 : 1 }),
         ps.seat[0], ps.seat[1] - (sit ? 0.095 : 0), ps.seat[2], 1));
@@ -150,16 +157,17 @@ const hofn = (c: Ctx, boats: BoatPose[]) => {
   glow(c, bx, Fleet.DECK + 2.2, bz, 26, T3(0.55, 0.22, 0.06), 0.8);
 };
 type Crew = ReturnType<typeof hoseCrew>;
-/** a soft steam column rising from (x, y, z): see-through, warm-lit at its foot; neighbours merge into a wall */
-const steamCol = (c: Ctx, x: number, y: number, z: number, w: number, h: number, seed: number, opacity = 0.7) =>
-  c.out.fx.push({ key: `steamcol${seed % 4}`, cw: 128, ch: 320, draw: (p) => fxSteamCol(p, seed % 4), x, y: y + h * 0.45, z, w, h, upright: true, mode: "soft",
-    tint: T3(1.3, 1.24, 1.18), opacity: opacity * (0.85 + 0.15 * Math.sin(c.t * 1.7 + seed)) });
+/** a soft steam column rising from (x, y, z): see-through, warm-lit at its foot; neighbours merge into a wall.
+ *  `wisp`: thin swaying strands that rise from nothing instead of stacked billows (the hook's vertical steam) */
+const steamCol = (c: Ctx, x: number, y: number, z: number, w: number, h: number, seed: number, opacity = 0.7, wisp = false, tint = T3(1.3, 1.24, 1.18)) =>
+  c.out.fx.push({ key: `steam${wisp ? "wisp" : "col"}${seed % 4}`, cw: 128, ch: 320, draw: (p) => (wisp ? fxSteamWisp : fxSteamCol)(p, seed % 4), x, y: y + h * 0.45, z, w, h, upright: true, mode: "soft",
+    tint, opacity: opacity * (0.85 + 0.15 * Math.sin(c.t * 1.7 + seed)) });
 /** a hose crew: side views facing the wall, each jet from his nozzle in an arc that stays below the wall top onto the
  *  wall 3-8 m up, a splash where it hits, steam rising from the hit along the wall face (world.ts cools the crust
  *  there), and the hose lying on the ground behind him, back toward the pumps. `wide` = fewer pieces per man (long lines
  *  seen from afar); `ground` gives each man's ground height (the land, or the lava top) */
-const slongur = (c: Ctx, crew: Crew, wide = false, ground: (x: number, z: number) => number = groundAt, seed0 = 0, face?: Expr, steam: [number, number, number] = [4, 13, 0.72]) => {
-  const { cam, f, out, t } = c, [steamW, steamH, steamO] = steam;
+const slongur = (c: Ctx, crew: Crew, wide = false, ground: (x: number, z: number) => number = groundAt, seed0 = 0, face?: Expr, steam: [number, number, number, boolean?] = [4, 13, 0.72]) => {
+  const { cam, f, out, t } = c, [steamW, steamH, steamO, wisp = false] = steam; // steam: width, height, opacity, wisps
   crew.forEach((m, i) => {
     const mirror = m.face[0] * cam.right.x + m.face[1] * cam.right.z < 0; // +x of the side view points at the wall
     const j = i + seed0, o = EYJAMADUR[j % EYJAMADUR.length], seed = 3 + (j % 7), e: Expr = face ?? (j % 3 ? "stern" : "grin"), gy = ground(m.x, m.z);
@@ -195,7 +203,10 @@ const slongur = (c: Ctx, crew: Crew, wide = false, ground: (x: number, z: number
     if (!wide) steamCol(c, off.x, off.y - 0.5, off.z, 6, 11, 30 + j, 0.75);
     // steam boiling off the impact and climbing the wall face (see-through, fire-lit at its foot); the wide lines make
     // a wall of steam out of taller, broader columns
-    if (wide) steamCol(c, hit.x - m.face[0] * 1.5, hit.y - 1, hit.z - m.face[1] * 1.5, steamW, steamH, 20 + j, steamO);
+    // (wisps rise out of the splash itself: slid 5 m toward the lens along its line of sight, so they keep their place on
+    // screen but stand in front of the sloping face, which would otherwise cut their foot)
+    if (wisp) { const w = hit.clone().add(cam.pos.clone().sub(hit).normalize().multiplyScalar(5)); steamCol(c, w.x, w.y - 0.3, w.z, steamW, steamH, 20 + j, steamO, true); }
+    else if (wide) steamCol(c, hit.x - m.face[0] * 1.5, hit.y - 1, hit.z - m.face[1] * 1.5, steamW, steamH, 20 + j, steamO);
     else plume(c, hit.x - m.face[0] * 1.6, hit.y + 2.2, hit.z - m.face[1] * 1.6, 5, 13, 3.2, 1, T3(1.2, 0.9, 0.74), T3(1.0, 0.97, 0.98), 20 + j, 0.14, { soft: 0.68, spread: 0.4, lean: 0.35 });
   });
 };
@@ -240,10 +251,11 @@ const hraun = (c: Ctx, D: number, row: number, front: number, cool: number) => {
   const wet = lobeEdge(D, 30).filter(([x, z]) => coastDist(x, z) < -3), hot = 1 - Math.max(front * 0.85, cool);
   wet.forEach(([x, z], i) => {
     if (Math.hypot(x - c.cam.pos.x, z - c.cam.pos.z) < 45) return; // never fill the lens with steam
+    // (row 24 draws its own steam along the front, below)
     if (i % 4 === 0) {
-      if (row === 24) { /* row 24 draws its own wisps along the front (below) */ }
-      else if (row >= 24) steamCol(c, x, 0.3, z, 3, 14 + 5 * hh(i, 44), 40 + i, 0.42); // the cooling front: thin white wisps
-      else plume(c, x, 0.5, z, 6, 34 * (0.5 + 0.5 * hot), 9, 1, T3(0.75 + 0.65 * hot, 0.75, 0.6 + 0.0 * hot), T3(0.5 + 0.4 * (1 - hot), 0.55 + 0.35 * (1 - hot), 0.82), 40 + i, 0.07, { soft: 0.72 * (0.45 + 0.55 * hot), spread: 0.4, lean: 0.6 });
+      if (row === 8) steamCol(c, x, 0.3, z, 16 + 6 * hh(i, 43), 44 + 18 * hh(i, 44), 40 + i, 0.55, true, T3(1.15, 0.86, 0.72)); // the night front: fire-lit wisps
+      else if (row > 24) steamCol(c, x, 0.3, z, 3, 14 + 5 * hh(i, 44), 40 + i, 0.42); // the cooled front: thin white wisps
+      else if (row < 24) plume(c, x, 0.5, z, 6, 34 * (0.5 + 0.5 * hot), 9, 1, T3(0.75 + 0.65 * hot, 0.75, 0.6 + 0.0 * hot), T3(0.5 + 0.4 * (1 - hot), 0.55 + 0.35 * (1 - hot), 0.82), 40 + i, 0.07, { soft: 0.72 * (0.45 + 0.55 * hot), spread: 0.4, lean: 0.6 });
     }
     if (hot > 0.15 && i % 3 === 0) glow(c, x, 5, z, 40, T3(0.75 * hot, 0.28 * hot, 0.06 * hot), 0.85);
     if (hot > 0.15 && i % 4 === 1) seaPath(c, x, z, 70, 14, T3(1.1 * hot, 0.38 * hot, 0.08 * hot), i, 0.8);
@@ -256,8 +268,16 @@ const hraun = (c: Ctx, D: number, row: number, front: number, cool: number) => {
       if (k % 2 === 0) glow(c, x, y + 6, z, 50, T3(0.8 * front, 0.3 * front, 0.06 * front), 0.8);
       c.out.fx.push({ key: `lobe${k % 3}`, cw: 256, ch: 192, draw: (p) => fxLobe(p, k % 3), x, y: y + sw * 0.2 * swell, z, w: sw, h: sw * 0.5 * swell, upright: true, tint: T3(0.6 + 1.4 * front, 0.6 + 0.9 * front, 0.6 + 0.4 * front) });
     }
-    // six thin, edge-free wisps along the waterline in the shot's ~25 m wide view (half 95 m: w within ±0.11)
-    for (let k = 0; k < 6; k++) { const w = (k / 5) * 0.22 - 0.11 + 0.016 * (hh(k, 46) - 0.5), s0 = len - 45 * w * w + 1.5 + 2 * hh(k, 47); steamCol(c, ELDFELL[0] + ax * s0 + px * w * half, 0.2, ELDFELL[2] + az * s0 + pz * w * half, 1.5 + 0.8 * hh(k, 48), 6 + 9 * hh(k, 45), 60 + k, 0.4 + 0.2 * hh(k, 49)); }
+  }
+  if (row === 24) { // steam along the waterline in the shot's ~25 m wide view (half 95 m: w within ±0.12), the whole shot:
+    // broad dense plumes while the front is still hot, thinning to small faint wisps as it sets; spacing, set-back and
+    // height jittered so they never stand in a row
+    const { ax, az, len, half } = lavaLobe(D), px = -az, pz = ax, u = 1 - front;
+    for (let k = 0; k < 7; k++) {
+      const w = (k / 6) * 0.24 - 0.12 + 0.034 * (hh(k, 46) - 0.5), s0 = len - 45 * w * w + 0.5 + 4 * hh(k, 47);
+      const sw = (1.8 + 0.9 * hh(k, 48)) * (1 + 2.4 * u), sh = (6 + 9 * hh(k, 45)) * (1 + 1.1 * u);
+      steamCol(c, ELDFELL[0] + ax * s0 + px * w * half, 0.2, ELDFELL[2] + az * s0 + pz * w * half, sw, sh, 60 + k, 0.45 + 0.2 * hh(k, 49) + 0.4 * u, true);
+    }
   }
   if (row === 19) { // kvika swelling and bursting on the face facing the lens: emissive swellings with a dark crust rim
     const { ax, az, len, half } = lavaLobe(D), px = -az, pz = ax;
@@ -341,7 +361,7 @@ export const stage = (s: ShotDef, id: number, f: number, cam: CamInfo, up: THREE
     const D = st.D;
     // the Skotlisti's faces: determined (stern) in the wide shots and at the pumps; the nozzle man grins (row 2)
     if (row === 22) { const fc = crewFor(22, D); slongur(c, fc, true, (x, z) => (lavaTopAt(D, x, z) ?? LAND_Y) - 0.05, 2, "stern", [2.6, 7, 0.55]); deckHands(c, boats[0], D); }
-    else slongur(c, crewFor(row, D), row !== 2, groundAt, 0, row === 2 ? undefined : "stern", row === 23 ? [9, 18, 0.6] : undefined);
+    else slongur(c, crewFor(row, D), row !== 2, groundAt, 0, row === 2 ? undefined : "stern", row === 23 ? [9, 18, 0.6] : row === 1 ? [5, 17, 0.85, true] : undefined);
   }
   if (st.storm > 0) storm(c, st.storm);
   if (st.ash > 0.5 && (s.scene === "slongur" || s.scene === "hraun") && row !== 25) ashFlakes(c, cam.pos.x + 10 * cam.right.z, cam.pos.z - 10 * cam.right.x, 8, cam.pos.y - 6);

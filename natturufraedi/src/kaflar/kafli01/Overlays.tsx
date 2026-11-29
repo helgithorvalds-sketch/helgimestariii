@@ -53,7 +53,7 @@ export const Overlays: React.FC = () => {
       <Slam f={f} a={cue("slam-1000").a} b={cue("slam-1000").b} text="1000 °C" top={190} size={240} rot={4} col="#ff6a2a" sub="SJÓÐANDI VATN: 100 °C" />
       <Burst f={f} a={cue("cool-snap").a} text="STORKNAR!" size={150} col="#e4e0da" />
       <Badge f={f} a={months.a} b={months.b} text="FEB → JÚLÍ" icon="calendar" digit="" />
-      <Slam f={f} a={cue("slam-6m").a} b={cue("slam-6m").b} text="6 MILLJÓNIR TONNA" top={190} size={118} rot={-4} col="#ffffff" sub="≈ 2400 ÓLYMPÍULAUGAR" />
+      <Slam f={f} a={cue("slam-6m").a} b={cue("slam-6m").b} text="6 MILLJÓNIR TONNA" top={190} size={118} rot={-4} col="#ffffff" sub="≈ 2400 ÓLYMPÍULAUGAR" subSize={56} />
       <Slam f={f} a={cue("slam-100m").a} b={cue("slam-100m").b} text="100 m" top={230} size={250} rot={5} />
       <Stamp f={f} a={cue("stamp-saved").a} b={cue("stamp-saved").b} text="BJARGAÐ!" />
       <Slam f={f} a={cue("slam-area").a} b={cue("slam-area").b} text="+2,2 km²" top={200} size={210} rot={-4} sub="≈ 300 FÓTBOLTAVELLIR" />

@@ -3,8 +3,8 @@
 import { describe, it, expect } from "vitest";
 import { lavaFront, fissure, LAVA_STOP, LAVA_FAR, lavaLobe, HARBOUR_MOUTH, stateOf, FPS, ShotDef, SHOTS, CALM_BASIN, MOLE_W, MOLE_E } from "../src/kaflar/kafli01/story";
 import { newLandOutline, areaOf } from "../src/kaflar/kafli01/newland";
-import { coastDist } from "../src/kaflar/kafli01/build";
-import { steamBillows } from "../src/kaflar/kafli01/fx";
+import { coastDist, townPlan, STREETS_X, STREETS_Z } from "../src/kaflar/kafli01/build";
+import { steamBillows, wispLayers, fountainShape } from "../src/kaflar/kafli01/fx";
 
 describe("kafli01 world contract", () => {
   it("lavaFront creeps toward the harbour mouth and stops 100 m short", () => {
@@ -77,5 +77,50 @@ describe("kafli01 round-2 look guards", () => {
     expect(stateOf(r25, r25.a).wallGlow).toBeCloseTo(0.35, 6);
     expect(stateOf(r26, r26.a).wallGlow).toBeCloseTo(0.7, 6);
     expect(stateOf(r19, r19.a).wallGlow).toBeLessThan(0.3);
+  });
+});
+
+/** is (x, y) inside the polygon (even-odd)? */
+const inside = ([x, y]: [number, number], poly: [number, number][]) => {
+  let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+    const [xi, yi] = poly[i], [xj, yj] = poly[j];
+    if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) c = !c;
+  }
+  return c;
+};
+
+describe("kafli01 Task 9 look guards", () => {
+  it("fountain spatter bursts off the crown, never sits on the jet's body (two blobs side by side there read as eyes)", () => {
+    for (let ph = 0; ph < 1; ph += 1 / 12) {
+      const { outline, spatter } = fountainShape(ph);
+      for (const [x, y] of spatter) expect(inside([x, y], outline), `ph ${ph.toFixed(2)} blob at ${x.toFixed(0)},${y.toFixed(0)}`).toBe(false);
+    }
+  });
+  it("steam wisps stay two blur radii inside their 128 x 320 canvas (no strand is cut by the card's edge)", () => {
+    // the film draws seeds 0-3; sixteen seeds also exercise the side clamp (unclamped, seed 8's haze leaves the canvas)
+    for (let seed = 0; seed < 16; seed++) for (const { blur, pts } of wispLayers(seed)) for (const [x, y] of pts) {
+      expect(x - 2 * blur, `seed ${seed}`).toBeGreaterThanOrEqual(0);
+      expect(x + 2 * blur, `seed ${seed}`).toBeLessThanOrEqual(128);
+      expect(y - 2 * blur, `seed ${seed}`).toBeGreaterThanOrEqual(0);
+      expect(y + 2 * blur, `seed ${seed}`).toBeLessThanOrEqual(320);
+    }
+  });
+  it("the lived-in town jitter never overlaps two houses or pushes one into a street (> 0.5 m)", () => {
+    // the block houses (z > 0) are the jittered ones; the quay sheds (z = -20) are placed as before
+    const box = (h: ReturnType<typeof townPlan>[number]) => {
+      const c = Math.abs(Math.cos(h.yaw)), s = Math.abs(Math.sin(h.yaw)), hx = (c * h.w + s * h.d) / 2, hz = (s * h.w + c * h.d) / 2;
+      return { x0: h.x - hx, x1: h.x + hx, z0: h.z - hz, z1: h.z + hz };
+    };
+    const houses = townPlan().filter((h) => h.z > 0), boxes = houses.map(box);
+    expect(houses.some((h) => Math.abs(Math.sin(h.yaw)) > 0.01)).toBe(true); // the jitter is there
+    for (let i = 0; i < boxes.length; i++) for (let j = i + 1; j < boxes.length; j++) {
+      const a = boxes[i], b = boxes[j];
+      expect(a.x1 <= b.x0 || b.x1 <= a.x0 || a.z1 <= b.z0 || b.z1 <= a.z0, `houses ${i} and ${j}`).toBe(true);
+    }
+    for (const [i, b] of boxes.entries()) {
+      for (const z of STREETS_Z) if (b.x1 > -200 && b.x0 < 200) expect(b.z1 <= z - 4 + 0.5 || b.z0 >= z + 4 - 0.5, `house ${i} in street z=${z}`).toBe(true);
+      for (const x of STREETS_X) if (b.z1 > -39 && b.z0 < 172) expect(b.x1 <= x - 4 + 0.5 || b.x0 >= x + 4 - 0.5, `house ${i} in street x=${x}`).toBe(true);
+    }
   });
 });

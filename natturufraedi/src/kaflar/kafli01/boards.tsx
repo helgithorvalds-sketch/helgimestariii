@@ -62,9 +62,15 @@ const IconHarbour: React.FC = () => (
     {[-180, -60, 60, 180].map((x, i) => <path key={i} d={`M ${x - 30} ${70 + (i % 2) * 30} q 15 -10 30 0 q 15 10 30 0`} fill="none" stroke="#bfe3f6" strokeWidth={6} strokeLinecap="round" />)}
     <path d="M -250 -20 L -120 -20 L -80 40 L -250 40 Z" fill="#8a8580" stroke={INK} strokeWidth={7} />
     <rect x={-112} y={-72} width={22} height={70} fill={RED} stroke={INK} strokeWidth={6} />
-    <path d="M 0 40 L 170 40 L 150 84 L 20 84 Z" fill="#b8402e" stroke={INK} strokeWidth={8} strokeLinejoin="round" />
-    <rect x={92} y={-6} width={52} height={46} fill="#f2eee4" stroke={INK} strokeWidth={7} />
-    <line x1={50} y1={40} x2={50} y2={-50} stroke={INK} strokeWidth={8} />
+    {/* a fishing boat: mast with a pennant (no crosstree: on a tile that gets crossed out a "†" reads as a grave), a
+        wheelhouse with a roof and windows, a hull with an upswept bow */}
+    <path d="M 40 -76 L 72 -66 L 40 -56 Z" fill="#e9bf4c" stroke={INK} strokeWidth={5} strokeLinejoin="round" />
+    <line x1={38} y1={30} x2={38} y2={-80} stroke={INK} strokeWidth={8} strokeLinecap="round" />
+    <rect x={98} y={-24} width={62} height={56} fill="#f2eee4" stroke={INK} strokeWidth={7} />
+    <rect x={90} y={-36} width={78} height={14} rx={4} fill="#2f5d8f" stroke={INK} strokeWidth={6} />
+    {[108, 134].map((x) => <rect key={x} x={x} y={-12} width={16} height={16} fill="#9fd0ee" stroke={INK} strokeWidth={4} />)}
+    <path d="M -24 24 L 196 18 Q 188 58 164 90 L 12 90 Q -6 62 -24 24 Z" fill="#b8402e" stroke={INK} strokeWidth={8} strokeLinejoin="round" />
+    <path d="M -14 40 L 188 34" stroke="#f2eee4" strokeWidth={8} />
   </g>
 );
 const IconFish: React.FC = () => (
@@ -166,14 +172,20 @@ export const BoardMap: React.FC<{ f: number }> = ({ f }) => {
           for (let k = 0; k < 14; k++) { const t = (k / 14) * Math.PI * 2, r = 1 + 0.16 * Math.sin(k * 2.7 + i) + 0.1 * Math.sin(k * 5.1); pts.push([x + Math.cos(t) * rx * r, y + Math.sin(t) * ry * r]); }
           return <path key={i} d={pathOf(pts, true)} fill="#eef4fb" stroke={INK} strokeWidth={6} strokeLinejoin="round" />;
         })}
+        {/* the belts: fat on land only (clipped to the coast); out over the sea the eastern belt goes on as a thin dashed
+            line to Heimaey, so the island keeps its strip of open water (~7 km) and never reads as joined to the coast */}
         {draw > 0 && belts.map((b, i) => {
           const L = polyLen(b);
           return <g key={i}>
-            <path d={pathOf(b)} fill="none" stroke={INK} strokeWidth={62} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={`${L * draw} ${L}`} opacity={0.9} />
-            <path d={pathOf(b)} fill="none" stroke={RED} strokeWidth={46} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={`${L * draw} ${L}`} />
-            <path d={pathOf(b)} fill="none" stroke="#ffb35a" strokeWidth={8} strokeLinecap="round" strokeDasharray={`14 18`} strokeDashoffset={-f * 1.5} opacity={draw} />
+            {i === 1 && <path d={pathOf(b.slice(0, 2))} fill="none" stroke={RED} strokeWidth={10} strokeLinecap="round" strokeDasharray="18 14" opacity={Math.min(1, draw * 4)} />}
+            <g clipPath="url(#coastClip)">
+              <path d={pathOf(b)} fill="none" stroke={INK} strokeWidth={62} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={`${L * draw} ${L}`} opacity={0.9} />
+              <path d={pathOf(b)} fill="none" stroke={RED} strokeWidth={46} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={`${L * draw} ${L}`} />
+              <path d={pathOf(b)} fill="none" stroke="#ffb35a" strokeWidth={8} strokeLinecap="round" strokeDasharray={`14 18`} strokeDashoffset={-f * 1.5} opacity={draw} />
+            </g>
           </g>;
         })}
+        {draw > 0 && <path d={pathOf(coast, true)} fill="none" stroke={INK} strokeWidth={12} strokeLinejoin="round" />}
         {/* Heimaey, at the end of the eastern belt (no crack drawn through it) */}
         {draw > 0.6 && <circle cx={he[0]} cy={he[1]} r={18 + ping * 2.2} fill="none" stroke={YEL} strokeWidth={8} opacity={Math.max(0, 1 - ping / 24)} />}
         <circle cx={he[0]} cy={he[1]} r={17} fill={YEL} stroke={INK} strokeWidth={8} />
@@ -233,8 +245,9 @@ export const BoardPlates: React.FC<{ f: number }> = ({ f }) => {
   const top = 700 - 200 * lift, depth = 460;
   const grow = clamp01((gap - 18) / 210);
   const L = 540 - gap / 2, R = 540 + gap / 2;
-  // the island on top: one Iceland, torn in two along the boundary
-  const P = proj(400, 340, top - 298), coast = COAST.map(P);
+  // the island on top: one Iceland lying flat on the plates (the map in perspective, squashed about the grass line, so
+  // it reads as the land surface, not as two plants standing on the crust), torn in two along the boundary
+  const ground = top - 2, P = proj(480, 300, ground - 322), coast = COAST.map(P), flat = `translate(0 ${ground}) scale(1 0.5) translate(0 ${-ground})`;
   return (
     <AbsoluteFill style={{ background: NAVY, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
@@ -244,8 +257,12 @@ export const BoardPlates: React.FC<{ f: number }> = ({ f }) => {
           <radialGradient id="riftGlow" cx="0.5" cy="1" r="0.8"><stop offset="0" stopColor="#ffcf5a" /><stop offset="0.6" stopColor="#ff5a1f" /><stop offset="1" stopColor="#7a1a10" /></radialGradient>
         </defs>
         <rect x={L - 20} y={top} width={gap + 40} height={depth + 40} fill="url(#riftGlow)" opacity={0.85} />
-        <g transform={`translate(${-gap / 2} 0)`}><g clipPath="url(#isL)"><path d={pathOf(coast, true)} fill="#8fb35a" stroke={INK} strokeWidth={8} strokeLinejoin="round" /></g></g>
-        <g transform={`translate(${gap / 2} 0)`}><g clipPath="url(#isR)"><path d={pathOf(coast, true)} fill="#8fb35a" stroke={INK} strokeWidth={8} strokeLinejoin="round" /></g></g>
+        {([[-1, "isL"], [1, "isR"]] as const).map(([sd, clip]) => (
+          <g key={clip} transform={`translate(${(sd * gap) / 2} 0)`}><g clipPath={`url(#${clip})`}><g transform={flat}>
+            <path d={pathOf(coast.map(([x, y]) => [x + 4, y + 30]), true)} fill={INK} opacity={0.55} />
+            <path d={pathOf(coast, true)} fill="#8fb35a" stroke={INK} strokeWidth={8} strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+          </g></g></g>
+        ))}
         <Slab side={-1} e={L} top={top} depth={depth} />
         <Slab side={1} e={R} top={top} depth={depth} />
         {/* the boundary, marked before the plates move */}
@@ -264,11 +281,10 @@ export const BoardPlates: React.FC<{ f: number }> = ({ f }) => {
         {toeIn > 0 && <text x={300} y={1530} fontFamily={DISPLAY} fontWeight={800} fontSize={58} textAnchor="middle" fill="#fff" stroke={INK} strokeWidth={12} paintOrder="stroke" opacity={toeIn}>= JAFNHRATT</text>}
       </svg>
       {f >= bnd && <Tag f={f} a={bnd} x={540} y={top + depth + 70} text="FLEKASKIL" size={56} bg={YEL} />}
-      {/* the plate names, low on their plates */}
-      <Tag f={f} a={names} x={Math.min(250, L - 215)} y={top + depth * 0.72} text="NORÐUR-AMERÍKU-" size={40} rot={-2} />
-      <Tag f={f} a={names} x={Math.min(250, L - 215)} y={top + depth * 0.72 + 64} text="FLEKINN" size={40} rot={-2} />
-      <Tag f={f} a={names} x={Math.max(850, R + 190)} y={top + depth * 0.72} text="EVRASÍU-" size={40} rot={2} />
-      <Tag f={f} a={names} x={Math.max(850, R + 190)} y={top + depth * 0.72 + 64} text="FLEKINN" size={40} rot={2} />
+      {/* the plate names, low on their plates: short stacked pills, every one >= 40 px inside the frame (the widest,
+          AMERÍKU-, is ~290 px) and clear of the rift as it opens */}
+      {["NORÐUR-", "AMERÍKU-", "FLEKINN"].map((t, i) => <Tag key={t} f={f} a={names} x={Math.max(190, Math.min(250, L - 160))} y={top + depth * 0.62 + 62 * i} text={t} size={40} rot={-2} />)}
+      {["EVRASÍU-", "FLEKINN"].map((t, i) => <Tag key={t} f={f} a={names} x={Math.min(890, Math.max(850, R + 160))} y={top + depth * 0.62 + 62 * i} text={t} size={40} rot={2} />)}
       {/* Kári, inset, laughing at his toes */}
       {f >= kari && (
         <div style={{ position: "absolute", left: 610, top: 1100, width: 400, height: 400, borderRadius: 999, overflow: "hidden", background: "#e9d7b8",
@@ -391,10 +407,14 @@ export const BoardCooling: React.FC<{ f: number }> = ({ f }) => {
   return (
     <AbsoluteFill style={{ background: NAVY, overflow: "hidden", transform: `translate(${shake}px, ${-shake}px)` }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
-        <defs><radialGradient id="kvGlow" cx="0.5" cy="0.3" r="0.7"><stop offset="0" stopColor="#fff0a0" /><stop offset="0.45" stopColor={KV} /><stop offset="1" stopColor="#e8431f" /></radialGradient></defs>
+        <defs>
+          <radialGradient id="kvGlow" cx="0.5" cy="0.3" r="0.7"><stop offset="0" stopColor="#fff0a0" /><stop offset="0.45" stopColor={KV} /><stop offset="1" stopColor="#e8431f" /></radialGradient>
+          <radialGradient id="kvHalo"><stop offset="0" stopColor={ORANGE} stopOpacity={0.5} /><stop offset="0.55" stopColor={ORANGE} stopOpacity={0.18} /><stop offset="1" stopColor={ORANGE} stopOpacity={0} /></radialGradient>
+        </defs>
         <rect x={-10} y={1000} width={1100} height={600} fill="#5a4436" stroke={INK} strokeWidth={10} />
         <path d={`M -10 1000 L 1090 1000`} stroke={GRASS} strokeWidth={26} />
-        <ellipse cx={490} cy={1060} rx={460} ry={170} fill={ORANGE} opacity={0.32 * (1 - dark)} />
+        {/* the kvika's heat light: a soft halo hugging the pool's rim that fades to nothing (no flat disc edge) */}
+        <ellipse cx={490} cy={1040} rx={470} ry={190} fill="url(#kvHalo)" opacity={1 - dark} />
         <path d={pool} fill="url(#kvGlow)" stroke={INK} strokeWidth={12} strokeLinejoin="round" />
         {dark < 1 && [0, 1, 2, 3, 4].map((i) => { const ph = (f * 0.05 + i * 0.21) % 1; return <circle key={i} cx={220 + i * 130} cy={1060 + 60 * Math.sin(i * 1.7)} r={12 + 22 * ph} fill="none" stroke="#fff0a0" strokeWidth={6} opacity={(1 - ph) * (1 - dark)} />; })}
         {dark > 0 && <path d={pool} fill="#7d7880" opacity={dark} stroke={INK} strokeWidth={12} strokeLinejoin="round" />}

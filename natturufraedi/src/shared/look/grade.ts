@@ -169,16 +169,17 @@ export const GRADE_GOLDEN2: GradeParams = {
 };
 // Heimaey (2026-11-27): night keeps its blacks a touch lifted (deep blue, never crushed: still_check floor .08) with a
 // blue shadow/mid tint and a heavier vignette; the eruption adds an orange highlight tint so the fire reads hot.
+// Kafli 1 look pass: both pull Cr a little negative in shadows and mids, so a blue night never drifts magenta.
 export const GRADE_NIGHT: GradeParams = {
   ky: [0.015, 0.11, 0.27, 0.56, 0.81, 0.93, 1],
   sat: [1.0, 1.06, 1.1],
-  tintS: [0.03, -0.006], tintM: [0.012, 0], tintH: [0, 0],
+  tintS: [0.03, -0.014], tintM: [0.012, -0.006], tintH: [0, 0],
   vig: [0.26, 0.4],
 };
 export const GRADE_ERUPTION: GradeParams = {
   ky: [0.01, 0.1, 0.26, 0.56, 0.82, 0.94, 1],
   sat: [1.0, 1.12, 1.18],
-  tintS: [0.03, -0.004], tintM: [0, 0.006], tintH: [-0.022, 0.016],
+  tintS: [0.03, -0.012], tintM: [0.004, -0.004], tintH: [-0.022, 0.016],
   vig: [0.28, 0.38],
 };
 export const GRADES: Record<Light, GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, night: GRADE_NIGHT, eruption: GRADE_ERUPTION };

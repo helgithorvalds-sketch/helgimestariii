@@ -5,7 +5,7 @@
 // era and props are visible, the light rig (camera-relative sun / moon, or the orange key from the fire in the
 // eruption), the two-tone and card uniforms, then the cast and effect cards.
 import * as THREE from "three";
-import { V } from "../../shared/kit/batch";
+import { V, kmat } from "../../shared/kit/batch";
 import { setWindowGlow } from "../../shared/kit/houses";
 import { Fleet } from "../../shared/kit/boats";
 import { cloudHD } from "../../shared/look/paint";
@@ -18,7 +18,6 @@ import { FPS, SHOTS, ShotDef, camAt, stateAt, LAND_Y, ELDFELL, FISSURE, LAVA_STO
 import { buildIsland, buildTown, buildHarbour, buildMountains, buildEldfell1973, buildEldfellToday, buildFissure, buildStofa, buildSea,
   LavaLobe, lavaMat, lavaTodayMat, GROUND_MAPS, COOL_SPOTS, WALL_GLOW } from "./build";
 import { stage, poseFleet, N_BOATS, crewFor, hosePaths } from "./cast";
-import { kmat } from "../../shared/kit/batch";
 import { buildWindow } from "./window";
 import { buildHold, setHold, HoldSet } from "./hold";
 import { NewLand, GapRuler } from "./newland";
@@ -40,7 +39,7 @@ export class World {
   private era1973 = new THREE.Group();
   private ash = new THREE.Group();
   private stofa: THREE.Group; private win: THREE.Group; private hold: HoldSet;
-  /** row 22: the pump ship's hoses, continuous khaki tubes (rebuilt when the lava or the ship moves) */
+  /** row 22: the pump ship's hoses, continuous grey canvas tubes (rebuilt when the lava or the ship moves) */
   private hoses = new THREE.Group(); private hoseKey = "";
   private lavaLook = { wallGlow: 0.7, emissive: 1, spots: Array.from({ length: 6 }, () => new THREE.Vector4()) };
   private newLand: NewLand; private gapRuler: GapRuler; private stormClouds: THREE.Texture[] | null = null; private calm: THREE.Mesh;
@@ -211,7 +210,7 @@ export class World {
         this.hoseKey = key;
         for (const m of this.hoses.children) (m as THREE.Mesh).geometry.dispose();
         this.hoses.clear();
-        const mat = kmat("k1:hoseTube", () => ({ color: "#b9a675" }));
+        const mat = kmat("k1:hoseTube", () => ({ color: "#8f9394" })); // grey canvas, as the hoses in rows 1, 2 and 23
         for (const pts of hosePaths(boats[0], crewFor(22, st.D), st.D)) {
           const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 120, 0.24, 8, false), mat);
           tube.castShadow = true; tube.receiveShadow = true;
