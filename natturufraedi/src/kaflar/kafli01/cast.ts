@@ -5,11 +5,11 @@
 // lava bombs, the glow over the fissure, the ash plume, steam where sea meets kvika, the front bubbling, hose water
 // jets, white water at the boats, the moon, and the storm's breakers, whitecaps and rain on today's lava wall.
 import * as THREE from "three";
-import { bodyFront, bodySide, Expr, Pen, sideHoseTip } from "../../shared/look/toon";
+import { bodyFront, bodySide, Expr, sideHoseTip } from "../../shared/look/toon";
 import { Stage, CamInfo, card, blob, lidAt, hh, q, SU } from "../../shared/cast/cards";
 import { EYJAMADUR, FLOTTAFOLK } from "./folk";
-import { fxFountain, fxBomb, fxGlow, fxWake, fxMoon, fxPuff, fxHose, fxImpact, fxGlints, fxBreaker, fxRain, fxWhitecap, fxJet, fxSteamCol, fxLobe, fxBubbleSoft, fxRope } from "./fx";
-import { FPS, LAND_Y, ELDFELL, ELDFELL_H, FISSURE, ShotDef, stateAt, hoseCrew, hookCrew, hoseLine, lobeEdge, lavaLobe, boatsAt, BoatPose, BEATS } from "./story";
+import { fxFountain, fxBomb, fxGlow, fxWake, fxMoon, fxPuff, fxHose, fxImpact, fxGlints, fxBreaker, fxRain, fxWhitecap, fxJet, fxSteamCol, fxLobe, fxBubbleSoft } from "./fx";
+import { FPS, LAND_Y, ELDFELL, ELDFELL_H, FISSURE, ShotDef, stateAt, hoseCrew, hookCrew, hoseLine, lobeEdge, lavaLobe, BoatPose, BEATS } from "./story";
 export { boatsAt, N_BOATS } from "./story";
 import { fissureX, groundAt, coastDist, lavaTopAt, MOLE_W, MOLE_CREST, onMole } from "./build";
 import { windowStage } from "./window";
@@ -150,18 +150,6 @@ const hofn = (c: Ctx, boats: BoatPose[]) => {
   glow(c, bx, Fleet.DECK + 2.2, bz, 26, T3(0.55, 0.22, 0.06), 0.8);
 };
 type Crew = ReturnType<typeof hoseCrew>;
-/** a line in the world drawn as lengths laid out in SCREEN space (both ends of each length projected through the lens),
- *  so it reads as one clean stroke however it runs into depth; `width` in metres */
-const screenLine = (c: Ctx, pts: THREE.Vector3[], width: number, key: string, cw: number, ch: number, draw: (p: Pen) => void, mode: "cut" | "soft" = "cut") => {
-  const fwd = new THREE.Vector3().crossVectors(c.up, c.cam.right);
-  const scr = (P: THREE.Vector3) => { const r = P.clone().sub(c.cam.pos), z = r.dot(fwd); return [r.dot(c.cam.right) / z, r.dot(c.up) / z, z] as const; };
-  for (let k = 0; k < pts.length - 1; k++) {
-    const A = pts[k], B = pts[k + 1], [ax, ay, az] = scr(A), [bx, by, bz] = scr(B);
-    if (az < 6 || bz < 6) continue; // never a length right across the lens
-    const M = A.clone().add(B).multiplyScalar(0.5), zm = (az + bz) / 2, L = Math.hypot(bx - ax, by - ay);
-    c.out.fx.push({ key, cw, ch, draw, x: M.x, y: M.y, z: M.z, w: L * zm * 1.18, h: width * 1.5, rot: Math.atan2(by - ay, bx - ax), mode }); // the drawing fills 2/3 of the card
-  }
-};
 /** a soft steam column rising from (x, y, z): see-through, warm-lit at its foot; neighbours merge into a wall */
 const steamCol = (c: Ctx, x: number, y: number, z: number, w: number, h: number, seed: number, opacity = 0.7) =>
   c.out.fx.push({ key: `steamcol${seed % 4}`, cw: 128, ch: 320, draw: (p) => fxSteamCol(p, seed % 4), x, y: y + h * 0.45, z, w, h, upright: true, mode: "soft",
@@ -201,8 +189,9 @@ const slongur = (c: Ctx, crew: Crew, wide = false, ground: (x: number, z: number
       out.fx.push({ key: `jet${(k + j) % 3}`, cw: 160, ch: 64, draw: (p) => fxJet(p, (k + j) % 3), x: M.x, y: M.y, z: M.z, w: L * zm * 1.15, h: thick * zm * 2.1, rot: Math.atan2(by - ay, bx - ax), mode: "cut" });
     }
     // splash where the water hits the hot rock, nudged off the wall toward the lens
-    const ph = q((t * 3 + j * 0.37) % 1, 3), off = hit.clone().add(new THREE.Vector3(cam.pos.x - hit.x, 0, cam.pos.z - hit.z).normalize().multiplyScalar(1.2));
-    out.fx.push({ key: `impact${ph}`, cw: 200, ch: 200, draw: (p) => fxImpact(p, ph), x: off.x, y: off.y + 0.3, z: off.z, w: wide ? 3.4 : 2.6, h: wide ? 3.4 : 2.6 });
+    const ph = q((t * (2.4 + 1.4 * hh(j, 7)) + hh(j, 8)) % 1, 3), off = hit.clone().add(new THREE.Vector3(cam.pos.x - hit.x, 0, cam.pos.z - hit.z).normalize().multiplyScalar(1.2));
+    const sp = (wide ? 3.4 : 2.6) * (0.65 + 0.7 * hh(j, 9)); // each splash its own size and rhythm
+    out.fx.push({ key: `impact${ph}`, cw: 200, ch: 200, draw: (p) => fxImpact(p, ph), x: off.x, y: off.y + 0.3, z: off.z, w: sp, h: sp, rot: (hh(j, 10) - 0.5) * 0.5 });
     if (!wide) steamCol(c, off.x, off.y - 0.5, off.z, 6, 11, 30 + j, 0.75);
     // steam boiling off the impact and climbing the wall face (see-through, fire-lit at its foot); the wide lines make
     // a wall of steam out of taller, broader columns
@@ -220,20 +209,25 @@ const faceCrew = (D: number): Crew => {
   }
   return out;
 };
-/** row 22: the pump ship's hoses: from its deck over the rail, down across the water to the lava's foot and up the face
- *  to each man on it (fat khaki lines, drawn in screen space) */
-const shipHoses = (c: Ctx, ship: BoatPose, crew: Crew, D: number) => {
+/** row 22: the pump ship's hoses, as paths for world.ts to draw as continuous tubes: from the ship's rail a slack sag
+ *  down to the water, floating across it to the lava's foot, then up the face to each man (following the surface) */
+export const hosePaths = (ship: BoatPose, crew: Crew, D: number): THREE.Vector3[][] => {
   const { ax, az } = lavaLobe(D), px = -az, pz = ax;
-  crew.forEach((m, i) => {
-    const along = (i - (crew.length - 1) / 2) * 3.2, sx = ship.x + px * along, sz = ship.z + pz * along, pts: THREE.Vector3[] = [];
-    pts.push(new THREE.Vector3(sx - ax * 1.2, Fleet.DECK + 0.4, sz - az * 1.2), new THREE.Vector3(sx - ax * 2.6, Fleet.DECK + 0.5, sz - az * 2.6), new THREE.Vector3(sx - ax * 3.6, 0.35, sz - az * 3.6));
-    for (let k = 0; k <= 10; k++) { // across the water and up the face, following the lava's surface
-      const u = k / 10, x = sx - ax * 3.6 + (m.x - (sx - ax * 3.6)) * u + Math.sin(u * 5 + i) * 0.6 * px, z = sz - az * 3.6 + (m.z - (sz - az * 3.6)) * u + Math.sin(u * 5 + i) * 0.6 * pz;
-      pts.push(new THREE.Vector3(x, Math.max(0.35, (lavaTopAt(D, x, z) ?? 0) + 0.2), z));
+  return crew.map((m, i) => {
+    const along = (i - (crew.length - 1) / 2) * 3.4, sx = ship.x + px * along, sz = ship.z + pz * along, pts: THREE.Vector3[] = [];
+    pts.push(new THREE.Vector3(sx - ax * 1.6, Fleet.DECK + 0.7, sz - az * 1.6), new THREE.Vector3(sx - ax * 2.5, Fleet.DECK + 0.3, sz - az * 2.5));
+    for (let k = 1; k <= 3; k++) pts.push(new THREE.Vector3(sx - ax * (2.5 + 1.6 * k), Math.max(0.25, Fleet.DECK + 0.3 - 1.1 * k * k * 0.45), sz - az * (2.5 + 1.6 * k))); // the slack belly into the water
+    const wx = sx - ax * 7.3, wz = sz - az * 7.3;
+    for (let k = 1; k <= 16; k++) { // across the water and up the face, with a gentle wander
+      const u = k / 16, wob = Math.sin(u * 6 + i * 1.7) * 0.8, x = wx + (m.x - wx) * u + px * wob, z = wz + (m.z - wz) * u + pz * wob;
+      pts.push(new THREE.Vector3(x, Math.max(0.25, (lavaTopAt(D, x, z) ?? 0) + 0.25), z));
     }
-    screenLine(c, pts, 0.55, "rope", 160, 48, fxRope);
+    return pts;
   });
-  // two deck hands at the rail, paying out the hoses
+};
+/** row 22: two deck hands at the pump ship's rail, paying out the hoses */
+const deckHands = (c: Ctx, ship: BoatPose, D: number) => {
+  const { ax, az } = lavaLobe(D), px = -az, pz = ax;
   for (const k of [0, 1]) {
     const along = (k ? 4.5 : -5.5), x = ship.x + px * along - ax * 1.2, z = ship.z + pz * along - az * 1.2, o = EYJAMADUR[(k + 2) % EYJAMADUR.length], lid = lidAt(c.f, 120 + k);
     c.out.places.push(card(c.cam, `deckhand${k}`, { b: lid }, (p, light) => bodyFront(p, o, { mode: "stand", expr: "stern", light, blink: lid, seed: 13 + k, facing: k ? -1 : 1 }), x, Fleet.DECK, z));
@@ -247,7 +241,8 @@ const hraun = (c: Ctx, D: number, row: number, front: number, cool: number) => {
   wet.forEach(([x, z], i) => {
     if (Math.hypot(x - c.cam.pos.x, z - c.cam.pos.z) < 45) return; // never fill the lens with steam
     if (i % 4 === 0) {
-      if (row >= 24) steamCol(c, x, 0.3, z, 3, 14 + 5 * hh(i, 44), 40 + i, 0.42); // the cooling front: thin white wisps
+      if (row === 24) { /* row 24 draws its own wisps along the front (below) */ }
+      else if (row >= 24) steamCol(c, x, 0.3, z, 3, 14 + 5 * hh(i, 44), 40 + i, 0.42); // the cooling front: thin white wisps
       else plume(c, x, 0.5, z, 6, 34 * (0.5 + 0.5 * hot), 9, 1, T3(0.75 + 0.65 * hot, 0.75, 0.6 + 0.0 * hot), T3(0.5 + 0.4 * (1 - hot), 0.55 + 0.35 * (1 - hot), 0.82), 40 + i, 0.07, { soft: 0.72 * (0.45 + 0.55 * hot), spread: 0.4, lean: 0.6 });
     }
     if (hot > 0.15 && i % 3 === 0) glow(c, x, 5, z, 40, T3(0.75 * hot, 0.28 * hot, 0.06 * hot), 0.85);
@@ -255,14 +250,14 @@ const hraun = (c: Ctx, D: number, row: number, front: number, cool: number) => {
   });
   if (row === 24 && front > 0) { // behind the dark, cooled front the kvika still glows and bulges over its top, held back
     const { ax, az, len, half } = lavaLobe(D), px = -az, pz = ax;
-    for (let k = 0; k < 6; k++) {
-      const w = (k / 5) * 1.2 - 0.6, s0 = len - 45 * w * w - 44 - 10 * hh(k, 41), x = ELDFELL[0] + ax * s0 + px * w * half, z = ELDFELL[2] + az * s0 + pz * w * half;
-      const y = (lavaTopAt(D, x, z) ?? LAND_Y + 20) - 1, sw = 16 + 8 * hh(k, 43), swell = 1 + 0.06 * Math.sin(c.t * 1.3 + k);
-      glow(c, x, y + 4, z, 40, T3(0.8 * front, 0.3 * front, 0.06 * front), 0.85);
-      c.out.fx.push({ key: `lobe${k % 3}`, cw: 256, ch: 192, draw: (p) => fxLobe(p, k % 3), x, y: y + sw * 0.32 * swell, z, w: sw, h: sw * 0.75 * swell, upright: true, tint: T3(0.6 + 1.4 * front, 0.6 + 0.9 * front, 0.6 + 0.4 * front) });
+    for (let k = 0; k < 11; k++) { // overlapping lobes along the whole crest: one glowing, bulging ridge
+      const w = (k / 10) * 1.7 - 0.85, s0 = len - 45 * w * w - 34, x = ELDFELL[0] + ax * s0 + px * w * half, z = ELDFELL[2] + az * s0 + pz * w * half;
+      const y = (lavaTopAt(D, x, z) ?? LAND_Y + 20) - 3, sw = 26 + 8 * hh(k, 43), swell = 1 + 0.05 * Math.sin(c.t * 1.3 + k);
+      if (k % 2 === 0) glow(c, x, y + 6, z, 50, T3(0.8 * front, 0.3 * front, 0.06 * front), 0.8);
+      c.out.fx.push({ key: `lobe${k % 3}`, cw: 256, ch: 192, draw: (p) => fxLobe(p, k % 3), x, y: y + sw * 0.2 * swell, z, w: sw, h: sw * 0.5 * swell, upright: true, tint: T3(0.6 + 1.4 * front, 0.6 + 0.9 * front, 0.6 + 0.4 * front) });
     }
-    // thin white wisps where the hoses still cool the front
-    for (let k = 0; k < 7; k++) { const w = (k / 6) * 1.4 - 0.7, s0 = len - 45 * w * w - 4; steamCol(c, ELDFELL[0] + ax * s0 + px * w * half, 2, ELDFELL[2] + az * s0 + pz * w * half, 3, 15, 60 + k, 0.4 * front); }
+    // six thin, edge-free wisps along the waterline in the shot's ~25 m wide view (half 95 m: w within ±0.11)
+    for (let k = 0; k < 6; k++) { const w = (k / 5) * 0.22 - 0.11 + 0.016 * (hh(k, 46) - 0.5), s0 = len - 45 * w * w + 1.5 + 2 * hh(k, 47); steamCol(c, ELDFELL[0] + ax * s0 + px * w * half, 0.2, ELDFELL[2] + az * s0 + pz * w * half, 1.5 + 0.8 * hh(k, 48), 6 + 9 * hh(k, 45), 60 + k, 0.4 + 0.2 * hh(k, 49)); }
   }
   if (row === 19) { // kvika swelling and bursting on the face facing the lens: emissive swellings with a dark crust rim
     const { ax, az, len, half } = lavaLobe(D), px = -az, pz = ax;
@@ -292,8 +287,8 @@ const homecoming = (c: Ctx, boats: BoatPose[]) => {
   men.forEach(([x, z], k) => {
     const o = (k % 2 ? EYJAMADUR : FLOTTAFOLK)[k % 4], lid = lidAt(f, 100 + k), w = cheer ? Math.sin(c.t * 8 + k * 1.7) : undefined;
     const e: Expr = cheer ? "relief_open" : "relief";
-    out.places.push(card(cam, `quay${k}|${cheer ? q((w ?? 0) * 0.5 + 0.5, 2) : "s"}`, { e, b: lid }, (p, light) => bodyFront(p, o, { mode: "stand", expr: e, light, blink: lid, seed: 9 + k, facing: k % 2 ? 1 : -1, ...(w !== undefined ? { wave: w } : {}) }), x, 4.5, z));
-    blob(out, x, 4.5, z, c.contact);
+    out.places.push(card(cam, `quay${k}|${cheer ? q((w ?? 0) * 0.5 + 0.5, 2) : "s"}`, { e, b: lid }, (p, light) => bodyFront(p, o, { mode: "stand", expr: e, light, blink: lid, seed: 9 + k, facing: k % 2 ? 1 : -1, ...(w !== undefined ? { wave: w } : {}) }), x, MOLE_CREST, z));
+    blob(out, x, MOLE_CREST, z, c.contact);
   });
 };
 /** row 29: a storm on today's island: waves break white on the lava wall's sea side, whitecaps run in, rain slants
@@ -345,8 +340,8 @@ export const stage = (s: ShotDef, id: number, f: number, cam: CamInfo, up: THREE
   if (s.scene === "slongur" && st.D !== null) { // the front's cooling (st.cool) dims the lava in world.ts
     const D = st.D;
     // the Skotlisti's faces: determined (stern) in the wide shots and at the pumps; the nozzle man grins (row 2)
-    if (row === 22) { const fc = crewFor(22, D); slongur(c, fc, true, (x, z) => (lavaTopAt(D, x, z) ?? LAND_Y) - 0.05, 2, "stern", [2.6, 7, 0.55]); shipHoses(c, boats[0], fc, D); }
-    else slongur(c, crewFor(row, D), row !== 2, groundAt, 0, row === 2 ? undefined : "stern");
+    if (row === 22) { const fc = crewFor(22, D); slongur(c, fc, true, (x, z) => (lavaTopAt(D, x, z) ?? LAND_Y) - 0.05, 2, "stern", [2.6, 7, 0.55]); deckHands(c, boats[0], D); }
+    else slongur(c, crewFor(row, D), row !== 2, groundAt, 0, row === 2 ? undefined : "stern", row === 23 ? [9, 18, 0.6] : undefined);
   }
   if (st.storm > 0) storm(c, st.storm);
   if (st.ash > 0.5 && (s.scene === "slongur" || s.scene === "hraun") && row !== 25) ashFlakes(c, cam.pos.x + 10 * cam.right.z, cam.pos.z - 10 * cam.right.x, 8, cam.pos.y - 6);

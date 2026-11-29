@@ -61,6 +61,10 @@ export const onMole = (pts: [number, number][], u: number, v = 0): [number, numb
   const [x0, z0] = pts[i], [x1, z1] = pts[i + 1], t = k / segs[i], dx = (x1 - x0) / segs[i], dz = (z1 - z0) / segs[i];
   return [x0 + (x1 - x0) * t + dz * v, z0 + (z1 - z0) * t - dx * v];
 };
+/** the storm's calm water (row 29): the harbour basin inside the quay, the west breakwater, the mouth line between the
+ *  two heads, and Heimaklettur's shore; it never reaches past the mouth onto the open sea */
+export const CALM_BASIN: [number, number][] = [[-330, QUAY.z], ...MOLE_W, MOLE_E[MOLE_E.length - 1], [300, -240], [-330, -240]];
+
 // ---------------- the eruption ----------------
 /** where the lava front stopped: 100 m short of the harbour mouth */
 export const LAVA_STOP = 100;
@@ -272,5 +276,6 @@ export const stateOf = (s: ShotDef, f: number) => {
     storm: s.storm ?? 0,
     outline: s.outline ? smooth((f - s.outline[0]) / Math.max(1, s.outline[1] - s.outline[0])) : 0,
     gap: s.gap === undefined ? 0 : smooth((f - s.gap) / 14),
+    wallGlow: s.wallGlow ?? 0.7,
   };
 };

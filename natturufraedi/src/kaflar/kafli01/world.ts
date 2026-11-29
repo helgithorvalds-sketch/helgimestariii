@@ -14,10 +14,11 @@ import { TONE, CHAR, untone } from "../../shared/look/shade";
 import { CARD_K } from "../../shared/look/cardshade";
 import { NOINK } from "../../shared/look/ink";
 import { Cards, CamInfo } from "../../shared/cast/cards";
-import { FPS, SHOTS, ShotDef, camAt, stateAt, LAND_Y, ELDFELL, FISSURE, LAVA_STOP, V3, lavaLobe, clamp01, boatsFor } from "./story";
+import { FPS, SHOTS, ShotDef, camAt, stateAt, LAND_Y, ELDFELL, FISSURE, LAVA_STOP, V3, lavaLobe, clamp01, boatsFor, CALM_BASIN } from "./story";
 import { buildIsland, buildTown, buildHarbour, buildMountains, buildEldfell1973, buildEldfellToday, buildFissure, buildStofa, buildSea,
-  LavaLobe, lavaMat, lavaTodayMat, GROUND_MAPS, COOL_SPOTS, WALL_GLOW, MOLE_E, QUAY_Z } from "./build";
-import { stage, poseFleet, N_BOATS, crewFor } from "./cast";
+  LavaLobe, lavaMat, lavaTodayMat, GROUND_MAPS, COOL_SPOTS, WALL_GLOW } from "./build";
+import { stage, poseFleet, N_BOATS, crewFor, hosePaths } from "./cast";
+import { kmat } from "../../shared/kit/batch";
 import { buildWindow } from "./window";
 import { buildHold, setHold, HoldSet } from "./hold";
 import { NewLand, GapRuler } from "./newland";
@@ -39,6 +40,9 @@ export class World {
   private era1973 = new THREE.Group();
   private ash = new THREE.Group();
   private stofa: THREE.Group; private win: THREE.Group; private hold: HoldSet;
+  /** row 22: the pump ship's hoses, continuous khaki tubes (rebuilt when the lava or the ship moves) */
+  private hoses = new THREE.Group(); private hoseKey = "";
+  private lavaLook = { wallGlow: 0.7, emissive: 1, spots: Array.from({ length: 6 }, () => new THREE.Vector4()) };
   private newLand: NewLand; private gapRuler: GapRuler; private stormClouds: THREE.Texture[] | null = null; private calm: THREE.Mesh;
   private ground: THREE.Mesh;
   private sea: THREE.Mesh;
@@ -104,13 +108,22 @@ export class World {
     this.eld73 = buildEldfell1973(this.era1973);
     this.fissureG = buildFissure(this.era1973);
     this.lava = new LavaLobe(this.island);
+    // the lava material and its uniforms are shared by every World on the page; during a crossfade two Worlds render in
+    // one frame, so each writes its own values just before its own lava mesh draws (per layer, never "last one wins")
+    this.lava.mesh.onBeforeRender = () => {
+      const m = this.lava.mesh.material as THREE.MeshLambertMaterial;
+      WALL_GLOW.value = this.lavaLook.wallGlow; m.emissiveIntensity = this.lavaLook.emissive;
+      COOL_SPOTS.value.forEach((v, i) => v.copy(this.lavaLook.spots[i]));
+      // three re-uploads a material's uniforms whenever the material changes between draws, which it always does here
+      // (this mesh is the only one with the lava material), so these values are the ones this draw uses
+    };
     this.island.add(this.era1973, this.ash, this.fleet.group);
     R.add(this.island);
+    this.island.add(this.hoses);
     this.newLand = new NewLand(this.island);
     // the storm's calm harbour: smooth, lighter water inside the basin, between the quay, the west breakwater and the
     // lava tongue (row 29)
-    const basin = new THREE.Shape(([[-330, QUAY_Z], [430, QUAY_Z + 4], [400, -110], MOLE_E[MOLE_E.length - 1], MOLE_E[0], [-330, MOLE_E[0][1]]] as [number, number][])
-      .map(([x, z]) => new THREE.Vector2(x, z)));
+    const basin = new THREE.Shape(CALM_BASIN.map(([x, z]) => new THREE.Vector2(x, z)));
     const bg = new THREE.ShapeGeometry(basin); bg.rotateX(Math.PI / 2); bg.translate(0, 0.05, 0);
     this.calm = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ color: "#8fa6b2", side: THREE.DoubleSide }));
     this.calm.visible = false; this.island.add(this.calm);
@@ -176,21 +189,36 @@ export class World {
     setWindowGlow(lit ? s.windows ?? 1.6 : 0);
     if (st.D !== null) {
       this.lava.set(st.D); this.lava.mesh.visible = true; this.lava.mesh.material = lavaMat();
-      lavaMat().emissiveIntensity = 1 - 0.8 * st.cool; WALL_GLOW.value = s.wallGlow ?? 0.7;
+      this.lavaLook.emissive = 1 - 0.8 * st.cool; this.lavaLook.wallGlow = st.wallGlow;
       // where the hoses hit, the crust cools to grey-black (storknun): the hose crew's impact points, ~5 m across.
       // Rows 24-26: the hosed front itself has cooled into a dark wall, a band ~40 m deep along the front arc
       if (st.front > 0) {
         const { ax, az, len, half } = lavaLobe(st.D), px = -az, pz = ax;
-        COOL_SPOTS.value.forEach((v, i) => { const w = (i / 5) * 1.7 - 0.85, sl = len - 45 * w * w - 6; v.set(ELDFELL[0] + ax * sl + px * w * half, LAND_Y + 8, ELDFELL[2] + az * sl + pz * w * half, 46 * st.front); });
+        this.lavaLook.spots.forEach((v, i) => { const w = (i / 5) * 1.7 - 0.85, sl = len - 45 * w * w - 6; v.set(ELDFELL[0] + ax * sl + px * w * half, LAND_Y + 8, ELDFELL[2] + az * sl + pz * w * half, 46 * st.front); });
       } else {
         const crew = s.scene === "slongur" ? crewFor(s.row ?? 0, st.D) : [], hits = crew.filter((_, i) => crew.length <= 6 || i % Math.ceil(crew.length / 6) === 0).map((m) => m.hit);
-        COOL_SPOTS.value.forEach((v, i) => (hits[i] ? v.set(hits[i][0], hits[i][1], hits[i][2], 8) : v.set(0, 0, 0, 0)));
+        this.lavaLook.spots.forEach((v, i) => (hits[i] ? v.set(hits[i][0], hits[i][1], hits[i][2], 8) : v.set(0, 0, 0, 0)));
       }
     } else if (s.scene === "idag") {
       this.lava.set(LAVA_STOP); this.lava.mesh.visible = true; this.lava.mesh.material = lavaTodayMat();
     } else this.lava.mesh.visible = false;
     const boats = boatsFor(s, f); // one pose per frame for the hulls, their crews and their wakes
     poseFleet(this.fleet, boats, t);
+    this.hoses.visible = s.row === 22 && st.D !== null;
+    if (this.hoses.visible && st.D !== null) {
+      const key = `${st.D.toFixed(2)}|${boats[0].x.toFixed(2)}|${boats[0].z.toFixed(2)}`;
+      if (key !== this.hoseKey) {
+        this.hoseKey = key;
+        for (const m of this.hoses.children) (m as THREE.Mesh).geometry.dispose();
+        this.hoses.clear();
+        const mat = kmat("k1:hoseTube", () => ({ color: "#b9a675" }));
+        for (const pts of hosePaths(boats[0], crewFor(22, st.D), st.D)) {
+          const tube = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 120, 0.24, 8, false), mat);
+          tube.castShadow = true; tube.receiveShadow = true;
+          this.hoses.add(tube);
+        }
+      }
+    }
     // ---- light rig ----
     const sunDir = s.light === "eruption" ? this.fireDir(focus, st.cone, Math.max(st.fis, 40), s.keyFrom) : this.shotSun(id, s, L);
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;

@@ -71,12 +71,12 @@ export const buildHold = (root: THREE.Object3D): HoldSet => {
   const wood = kmat("k1:ladder", () => ({ color: "#8a5a3a" }));
   for (const x of [-0.32, 0.32]) b.add(slab(0.07, 2.7, 0.07, new THREE.Matrix4().makeTranslation(x, 1.3, -1.45).multiply(new THREE.Matrix4().makeRotationX(-0.22))), wood);
   for (let k = 0; k < 7; k++) { const y = 0.3 + k * 0.33, z = -1.45 + (1.3 - y) * Math.tan(0.22); b.add(box(V(-0.32, y - 0.03, z - 0.03), V(0.32, y + 0.03, z + 0.03)), wood); }
-  // fish crates, a heap of net, a coiled rope (Amma's seat)
+  // fish crates (one is Amma's seat), a heap of net, a coiled rope
   const crate = kmat("k1:crate", () => ({ map: crateTex() }));
   for (const [x, y, z, w] of [[-1.45, 0.06, -0.4, 0.6], [-1.45, 0.42, -0.35, 0.6], [1.3, 0.06, 0.6, 0.6], [1.35, 0.06, -2.6, 0.6], [0.8, 0.06, -2.7, 0.6], [1.3, 0.42, -2.55, 0.6]] as const)
     b.add(box(V(x - w / 2, y, z - 0.22), V(x + w / 2, y + 0.36, z + 0.22)), crate);
   b.add(new THREE.SphereGeometry(0.7, 14, 8).scale(1, 0.45, 1.3).translate(-1.15, 0.06, 1.9), kmat("k1:net", () => ({ color: "#4f7a54" })));
-  b.add(box(V(-0.3, 0.06, 0.88), V(0.3, 0.42, 1.32)), crate); // Amma's seat: a fish crate
+  b.add(box(V(-0.3, 0.06, 0.88), V(0.3, 0.42, 1.32)), crate); // Amma's seat: a fish crate (the rope coil lies by the hull)
   b.add(new THREE.TorusGeometry(0.28, 0.1, 8, 20).rotateX(Math.PI / 2).translate(-1.35, 0.16, 0.5), kmat("k1:rope", () => ({ color: "#b99a62" })));
   b.add(new THREE.TorusGeometry(0.26, 0.09, 8, 20).rotateX(Math.PI / 2).translate(-1.33, 0.31, 0.5), kmat("k1:rope", () => ({ color: "#b99a62" })));
   b.build(g);
@@ -108,7 +108,7 @@ const hoodBack = (p: Pen) => {
   p.poly(pts, BLANKET_D, 9);
 };
 const blanket = (p: Pen) => {
-  const H = headBlob(SEEDS.amma, 114, 0), HH = 2 * H.b, chin = 975 - 0.2 * HH - HH, sole = 975, hc = chin - H.b;
+  const H = headBlob(SEEDS.amma, 114, 0), HH = 2 * H.b, chin = 975 - 0.2 * HH - HH, sole = 975;
   const top = chin + 6, pts: [number, number][] = [
     [300 - 58, top], [300 - 128, top + 34], [300 - 150, top + 120], [300 - 146, sole - 40], [300 - 110, sole - 22], [300, sole - 34],
     [300 + 112, sole - 20], [300 + 150, sole - 42], [300 + 152, top + 118], [300 + 126, top + 32], [300 + 56, top],
@@ -118,8 +118,6 @@ const blanket = (p: Pen) => {
     for (const y of [top + 74, top + 96, sole - 92, sole - 70]) p.stroke([[120, y], [480, y + 8]], 12, STRIPE);
     p.stroke([[300 - 6, top + 8], [300 + 4, sole - 30]], 6, BLANKET_D);
   });
-  // the hood's sides draped past her cheeks onto her shoulders (her face stays clear)
-  for (const sd of [-1, 1]) p.band([[300 + sd * H.a * 1.12, hc - H.b * 0.55], [300 + sd * H.a * 1.18, hc + H.b * 0.45], [300 + sd * 120, top + 36]], BLANKET, 30, 5, "round");
   p.poly([[300 - 58, top], [300, top + 46], [300 + 56, top]], "#c9785c", 7); // the turned-down edge at the neck
   for (let x = 300 - 136; x <= 300 + 136; x += 16) p.stroke([[x, sole - 30], [x + 2, sole - 8]], 5, STRIPE); // the fringe
   p.ell(300 + 30, top + 70, 22, 20, "#9fc6e6", 6); // her hand, in a mitten, clutching it shut
@@ -138,6 +136,5 @@ export const holdStage = (out: Stage, cam: CamInfo, f: number, dread: number) =>
   });
   // the lamp's warm glow on her side and the fire's glow down the hatch
   out.fx.push({ key: "glow", cw: 256, ch: 256, draw: fxGlow, x: HOLD_LAMP[0], y: HOLD_LAMP[1], z: HOLD_LAMP[2], w: 1.5, h: 1.2, mode: "add", tint: [0.7, 0.45, 0.18], opacity: 0.95 });
-  out.fx.push({ key: "glow", cw: 256, ch: 256, draw: fxGlow, x: HOLD_AMMA[0] + 0.28, y: HOLD_AMMA[1] + 0.05, z: HOLD_AMMA[2] - 0.05, w: 1.0, h: 1.0, mode: "add", tint: [0.42, 0.24, 0.08], opacity: 0.85 }); // the lamp's warmth on her lit side
   out.fx.push({ key: "glow", cw: 256, ch: 256, draw: fxGlow, x: HOLD[0], y: HOLD[1] + 2.2, z: HOLD[2] - 1.7, w: 2.2, h: 1.6, mode: "add", tint: [0.5, 0.2, 0.06], opacity: 0.8 });
 };

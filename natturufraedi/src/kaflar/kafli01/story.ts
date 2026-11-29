@@ -108,8 +108,8 @@ export function build(W: Word[]): Timeline {
     { row: 20, at: ["hvað", 0], scene: "bord", light: "day" },
     { row: 21, at: ["það", 3], scene: "bord", light: "day" },
     { row: 22, at: ["þannig", 0], scene: "slongur", light: "golden", boats: "pump", lava: [0.985, 0.99], cool: 0.2, ash: 1, cone: 1, fissureAt: B("tear"), sunAz: 150, sunEl: 16 },
-    { row: 23, at: ["sex", 0], scene: "slongur", light: "golden", lava: [0.995, 1], cool: 0.25, ash: 1, cone: 1, fissureAt: B("tear"), sunAz: 100, sunEl: 14 },
-    { row: 24, at: ["fremsta", 0], scene: "hraun", light: "night", lava: [1, 1], ash: 1, cone: 1, fissureAt: B("tear"), frontCool: [B("front0"), B("front1")], sunAz: -150, sunEl: 30 },
+    { row: 23, at: ["sex", 0], scene: "slongur", light: "golden", lava: [0.995, 1], cool: 0.25, ash: 1, cone: 1, fissureAt: B("tear"), sunAz: 280, sunEl: 14 },
+    { row: 24, at: ["fremsta", 0], scene: "hraun", light: "golden", lava: [1, 1], ash: 1, cone: 1, fissureAt: B("tear"), frontCool: [B("front0"), B("front1")], sunAz: 150, sunEl: 12 },
     { row: 25, at: ["það", 4], scene: "hraun", light: "golden", lava: [1, 1], cool: 0.35, ash: 0.3, cone: 1, gap: B("gap"), sunAz: 130, sunEl: 22, wallGlow: 0.35, clear: 2 },
     { row: 26, at: ["en", 2], scene: "hofn", light: "golden", boats: "home", lava: [1, 1], cool: 0.9, ash: 0.3, cone: 1, frontCool: [B("front0"), B("front1")], sunAz: 170, sunEl: 9 },
     { row: 27, at: ["eyjan", 0], scene: "idag", light: "day", outline: [B("grow"), B("grown")], sunAz: 110, sunEl: 40, clear: 2.4 },
@@ -183,15 +183,18 @@ export function build(W: Word[]): Timeline {
   // 22: the pump ship at the breakwater, men on the lava with hoses
   // beside the pump ship, a long lens up the front: the ship's hoses climb the face to the men near its crest
   const T22 = tipAt(Dstop), Q = (s0: number, w: number, y: number): V3 => [T22[0] + AX[0] * s0 - AX[1] * w, y, T22[2] + AX[1] * s0 + AX[0] * w];
-  const C22 = (f: number) => zoom(Q(55, -20, 9), Q(-6, -6, 11), 22, pushK(f, s22.a, 0.0012));
-  // 23: wide: dozens of hoses along the flank, a wall of steam
+  const C22 = (f: number) => zoom(Q(46, -24, 8), Q(-6, -9, 9), 30, pushK(f, s22.a, 0.0012)); // ship lower third, men middle third
+  // 23: wide: dozens of hoses along the flank, a wall of steam. Reverse angle from up the flank toward the harbour
+  // mouth (Eldfell behind the lens, sun from behind it): the line of jets and the merged steam wall fill the middle,
+  // the west mole and its light sit in the top third
   const P23 = flankPt(Dstop, 0.55);
-  const C23 = (f: number) => zoom(P23(230, 60, LAND_Y + 70), P23(-40, -10, LAND_Y - 4), 36, pushK(f, s23.a, 0.002, 0.007, 30), { roll: 0.075 });
+  const C23 = (f: number) => zoom(P23(-150, 50, LAND_Y + 50), P23(30, -8, LAND_Y + 3), 31, pushK(f, s23.a, 0.002, 0.007, 30), { roll: 0.075 });
   // 24: the front cools into a dark wall, the lava behind it still glowing (from the harbour mouth)
   // 10 m above the water, 70 m off the front: the dark cooled face fills the middle third, kvika bulging over its top
   const C24 = (f: number) => zoom(Q(70, 0, 10), Q(-20, 0, 12), 36, pushK(f, s24.a, 0.0015));
   // 25: aerial: the tongue all but closes the mouth; the 100 m gap is measured
-  const C25 = (f: number) => zoom([160, 420, 330], [345, 0, -110], 42, pushK(f, s25.a, 0.0012));
+  // the tip, the ruler and the mouth in the centre third; the town's ash roofs lower left; Heimaklettur above
+  const C25 = (f: number) => zoom([90, 470, 400], [340, 0, -100], 48, pushK(f, s25.a, 0.001));
   // 26: dawn; a boat sails in through the narrow mouth, men cheer on the breakwater
   // low on the breakwater crest behind the cheering men, the boat coming in through the mouth beyond them
   const c26 = onMole(MOLE_W, 0.71, 0.6), m26 = onMole(MOLE_W, 1, 0);
