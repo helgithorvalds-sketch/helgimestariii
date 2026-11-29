@@ -1,0 +1,19 @@
+{
+ "take": 1,
+ "words": "src/kaflar/kafli06/words.json",
+ "pause_after": [
+  [
+   "hana#0",
+   1.0
+  ]
+ ],
+ "splices": [
+  {
+   "after": "hana#0",
+   "at_sample": 983440,
+   "samples": 48000,
+   "sample_rate": 48000,
+   "fade": 192
+  }
+ ]
+}
