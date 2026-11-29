@@ -84,8 +84,9 @@ Commands run from `natturufraedi/`; `NN` is the chapter (`02`), `KafliNN` its co
    ```bash
    KEEP=chunk-0,chunk-300 setsid nohup tools/render_frozen.sh KafliNN out/kafliNN > out/kafliNN/render.log 2>&1 &
    ```
-   `kill <its pid>` (TERM) stops the whole render at once and removes its worktree. One render per folder: a second
-   one into `out/kafliNN`, or of the same commit, is refused.
+   `kill $(cat out/kafliNN/render.pid)` (TERM) stops the whole render at once and removes its worktree (render.pid
+   holds render_frozen.sh's PID while it runs). One render per folder: a second one into `out/kafliNN`, or of the same
+   commit, is refused.
 7. **Mux, QA and bless.**
    ```bash
    tools/mux_final.sh out/kafliNN/picture.mp4 public/audio/kafliNN-mix.wav final/kafli-NN.mp4   # wav = frames x 1600 samples

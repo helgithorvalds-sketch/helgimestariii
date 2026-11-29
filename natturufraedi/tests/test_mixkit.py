@@ -1,12 +1,13 @@
 """audio/mixkit.py, the soundtrack engine every chapter's audio/kafliNN_mix.py runs on (a Chapter of data + run):
 Chapter 1's mix through it is byte for byte the approved one, a re-voice that moves the music's sections stops the
-mix by name, a chapter without a prediction pause or a music loop still mixes, and an anchor that names no cue fails
-loudly instead of placing an effect nowhere."""
+mix by name, a music file that is not the chosen take stops it too, a chapter without a prediction pause or a music
+loop still mixes, and an anchor that names no cue fails loudly instead of placing an effect nowhere."""
 import dataclasses
 import hashlib
 import json
 import os
 import pathlib
+import shutil
 import subprocess
 import sys
 import time
@@ -110,6 +111,44 @@ def test_the_music_sections_are_the_chosen_takes(tmp_path):
     assert chosen(chosen=2, takes=rec["takes"] + [take2]) == take2
 
 
+def test_kafli_1s_chosen_take_records_the_music_file_it_mixes():
+    """the mix's music file is the chosen take: Kafli 1's take 2 records public/audio/music/kafli01.mp3 and its sha256"""
+    take = mk.chosen_take("01")
+    assert take["file"] == "public/audio/music/kafli01.mp3"
+    assert take["sha256"] == hashlib.sha256((ROOT / take["file"]).read_bytes()).hexdigest()
+
+
+def test_a_music_file_that_is_not_the_chosen_take_stops_the_mix_naming_both(tmp_path):
+    """another mp3 at public/audio/music/kafliNN.mp3 (a regenerated take not yet chosen, a stray copy) is never mixed:
+    the mix stops naming the file and its sha256, and the chosen take and the sha256 it records; a take that records
+    no sha256 is checked against its own file"""
+    ch = synthetic_chapter(tmp_path)
+    music = pathlib.Path(ch.music_path)
+    good = hashlib.sha256(music.read_bytes()).hexdigest()
+    _tone(tmp_path / "other.wav", 3.2, [(0.0, 3.2)], 440, 0.2)
+    _mp3(tmp_path / "other.wav", tmp_path / "other.mp3")
+    shutil.copy(tmp_path / "other.mp3", music)
+    bad = hashlib.sha256(music.read_bytes()).hexdigest()
+    with pytest.raises(SystemExit) as e:
+        mk.run(ch, str(tmp_path / "mix.wav"))
+    msg = str(e.value)
+    assert "public/audio/music/kafli99.mp3" in msg and bad[:16] in msg
+    assert "take 1" in msg and good[:16] in msg
+    assert not (tmp_path / "mix.wav").exists()
+    _mp3(tmp_path / "music.wav", music)  # the chosen take back in place
+    mk.check_music_file(ch)
+    rec = json.loads(pathlib.Path(ch.music_json).read_text())
+    take = rec["takes"][0]
+    del take["sha256"]
+    take["file"] = "hljod/kafli99/music-take-1.mp3"  # a chosen take that records only its file, here the other music
+    shutil.copy(tmp_path / "other.mp3", ch.path(take["file"]))
+    pathlib.Path(ch.music_json).write_text(json.dumps(rec))
+    with pytest.raises(SystemExit, match="hljod/kafli99/music-take-1.mp3"):
+        mk.check_music_file(ch)
+    shutil.copy(ch.path(take["file"]), music)  # that take copied into place
+    mk.check_music_file(ch)
+
+
 # ---------------- a chapter with no prediction pause and no music loop ----------------
 
 def _tone(path, seconds, spans, freq, level=0.25):
@@ -152,12 +191,16 @@ def synthetic_chapter(tmp_path) -> mk.Chapter:
     _tone(root / "hljod/kafli99/voice.wav", 3.0, [(w["start"], w["end"]) for w in words], 220)
     _tone(tmp_path / "music.wav", 3.2, [(0.0, 3.2)], 330, 0.2)
     _mp3(tmp_path / "music.wav", root / "public/audio/music/kafli99.mp3")
+    secs = [{"name": "all", "at": "shot:1", "frame": 0}, {"name": "end", "at": "shot:2/b", "frame": 90}]
+    sha = hashlib.sha256((root / "public/audio/music/kafli99.mp3").read_bytes()).hexdigest()
+    (root / "hljod/kafli99/music.json").write_text(json.dumps(
+        {"chosen": 1, "takes": [{"take": 1, "file": "public/audio/music/kafli99.mp3", "sha256": sha, "sections": secs}]}))
     _tone(tmp_path / "beep.wav", 0.4, [(0.0, 0.3)], 880, 0.5)
     _mp3(tmp_path / "beep.wav", root / "public/audio/sfx/beep.mp3")
     (root / "public/audio/sfx/audio-manifest.json").write_text(
         json.dumps({"assets": [{"file": "beep.mp3", "analysis": {"energy_peak_seconds": 0.05}}]}))
     return mk.Chapter(nn="99", effects=[mk.fx("cue:hit", "beep.mp3", -6)],
-                      music_sections=[{"name": "all", "at": "shot:1", "frame": 0}, {"name": "end", "at": "shot:2/b", "frame": 90}],
+                      music_sections=secs,
                       beds=[mk.fx("shot:1", "beep.mp3", -20, until="shot:2")], pause=None, loop=None, root=str(root))
 
 

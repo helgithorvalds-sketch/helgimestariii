@@ -20,8 +20,8 @@
 # - A chunk is skipped when its file exists, decodes to exactly b-a+1 frames (ffprobe -count_frames) and has no frame
 #   that came out as a mosaic of one repeated tile (tools/tile_check.py). A missing, partial, corrupt or tiled chunk is
 #   rendered again. Safe to re-run after a restart: finished chunks stay.
-# - Before anything else it checks for ffprobe, ffmpeg, python3 and numpy (the tile check), so a missing tool fails at
-#   once (exit 2), not after a chunk has been rendered.
+# - Before anything else it checks for ffprobe, ffmpeg, python3, flock (the folder lock) and numpy (the tile check), so
+#   a missing tool fails at once (exit 2), not after a chunk has been rendered.
 # - One browser tab (--concurrency=1): on CPU (swangle) two tabs were no faster (one 60-frame test: 260 s vs 254 s) and
 #   about 1 frame in 11 of every 3D shot came out tiled (Kafli01, 235 frames); one tab rendered none.
 # - To redo a part of the film after a change, re-run with KEEP naming the chunks the change cannot reach; the others
@@ -40,7 +40,7 @@ chunk=${3:-300}
 [[ $chunk =~ ^[1-9][0-9]*$ ]] || { echo "chunk must be a positive integer: $chunk" >&2; exit 2; }
 
 missing=()
-for tool in ffprobe ffmpeg python3; do command -v "$tool" > /dev/null || missing+=("$tool"); done
+for tool in ffprobe ffmpeg python3 flock; do command -v "$tool" > /dev/null || missing+=("$tool"); done
 if ((${#missing[@]})); then echo "render_chunks: preflight: not found: ${missing[*]}" >&2; exit 2; fi
 if ! why=$(python3 -c 'import numpy' 2>&1); then
   echo "render_chunks: preflight: python3 cannot import numpy (the tile check needs it): $(tail -n 1 <<< "$why")" >&2

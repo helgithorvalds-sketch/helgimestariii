@@ -2,7 +2,7 @@
 # Test for tools/render_chunks.sh: renders GlyphTest (60 frames) in 30-frame chunks, then re-runs it to prove the
 # resume path (valid chunks are skipped, nothing re-renders) and that a partial or corrupt chunk is re-rendered; that
 # chunks rendered from other sources (render.json's src_hash) are never reused unless KEEP names them; and that a
-# missing numpy stops the run before anything is rendered; that an edited remotion.config.ts or other render flags
+# missing numpy or flock stops the run before anything is rendered; that an edited remotion.config.ts or other render flags
 # count as other sources; and that a folder another render holds is refused. Phases 11-12 edit src/dev/GlyphTest.tsx
 # and phase 14 remotion.config.ts (comments only); both are restored on exit.
 # Run from natturufraedi/: bash tests/test_render_chunks.sh
@@ -167,6 +167,17 @@ has "numpy"
 hasnt "render chunk"
 hasnt "frames, chunks of"
 [ ! -e "$out/chunk-0.mp4" ] && [ ! -e "$out/chunk-0.part.mp4" ] || fail "something was rendered without numpy"
+
+echo "== 13b. flock missing (a PATH with only ffprobe, ffmpeg and python3): the preflight names it, exit 2, nothing rendered"
+mkdir -p "$tmp/noflock"
+for t in ffprobe ffmpeg python3; do ln -s "$(command -v "$t")" "$tmp/noflock/$t"; done
+rc=0
+PATH="$tmp/noflock" "$BASH" tools/render_chunks.sh GlyphTest "$out" 30 > "$tmp/log" 2>&1 || rc=$?
+cat "$tmp/log"
+[ "$rc" -eq 2 ] || fail "exit $rc without flock, not 2"
+has "preflight: not found: flock"
+hasnt "render chunk"
+[ ! -e "$out/chunk-0.mp4" ] && [ ! -e "$out/chunk-0.part.mp4" ] || fail "something was rendered without flock"
 
 echo "== 14. an edited remotion.config.ts counts as other sources (KEEP=chunk-0: chunk-30 renders again)"
 out="$tmp/glyph"

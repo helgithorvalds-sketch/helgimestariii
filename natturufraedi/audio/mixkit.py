@@ -9,6 +9,7 @@
 # Geysir short, the frozen reference). Sample-exact offline mix (numpy); the same inputs give a byte-identical wav.
 import dataclasses
 import glob
+import hashlib
 import json
 import math
 import os
@@ -314,6 +315,30 @@ def check_music(ch: Chapter, meta: dict, words: list) -> None:
                          f"{ch.nn} generate), or consciously update its section frames, then mix again.")
 
 
+def sha256(path: str) -> str:
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def check_music_file(ch: Chapter) -> None:
+    """the music file the mix reads (public/audio/music/kafliNN.mp3) is the chosen take: its sha256 is the one the take
+    records, or, for a take that records none, its own file's; stop naming both when it is not (a new take generated
+    but not chosen, a stray copy), since the music's section frames belong to the chosen take"""
+    take = chosen_take(ch.nn, ch.root)
+    want, src = take.get("sha256"), "recorded"
+    if not want:
+        if not take.get("file"):
+            raise SystemExit(f"hljod/kafli{ch.nn}/music.json: the chosen take {take['take']} records neither a sha256 nor a "
+                             "file, so the music file cannot be checked against it")
+        want, src = sha256(ch.path(take["file"])), f"of {take['file']}"
+    have = sha256(ch.music_path)
+    if have != want:
+        rel = os.path.relpath(ch.music_path, ch.root)
+        raise SystemExit(f"{rel} (sha256 {have[:16]}) is not the chosen music take {take['take']} ({take.get('file', '?')}, "
+                         f"sha256 {want[:16]} {src}).\nCopy the chosen take there, or choose the take it is in "
+                         f"hljod/kafli{ch.nn}/music.json, then mix again.")
+
+
 def music_track(ch: Chapter, n: int, words: list) -> np.ndarray:
     """the take as generated, fading out from the last word to the end. With a loop: from the bar line where the take
     begins to wind down, the slice before it (a bar-aligned slice of the same section, key and tempo) loops with a
@@ -427,6 +452,7 @@ def sfx_stem(ch: Chapter, n: int, meta: dict, words: list, voice: np.ndarray) ->
 
 
 def mix(ch: Chapter, meta: dict, words: list) -> tuple:
+    check_music_file(ch)
     check_music(ch, meta, words)
     events = sfx_events(ch, meta, words)  # resolves every anchor before any audio is loaded
     n = n_samples(meta["total"])
