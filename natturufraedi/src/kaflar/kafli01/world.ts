@@ -1,6 +1,7 @@
 // Heimaey as one three.js scene: sky (stars and moon at night), the sea, the island with the town of bárujárnshús, the
-// harbour and its boats, Heimaklettur, Helgafell, Eldfell (1973 cone or today's), the fissure, the lava lobe, and Amma's
-// living room. update(id, f, cam, scene) poses everything for shot `id` at frame f (the Geysir World contract): which
+// harbour and its boats, Heimaklettur, Helgafell, Eldfell (1973 cone or today's), the fissure, the lava lobe, Amma's
+// living room, and the two small sets (her window in 1973, the boat's hold), plus the yellow new-land outline and the
+// 100 m gap ruler. update(id, f, cam, scene) poses everything for shot `id` at frame f (the Geysir World contract): which
 // era and props are visible, the light rig (camera-relative sun / moon, or the orange key from the fire in the
 // eruption), the two-tone and card uniforms, then the cast and effect cards.
 import * as THREE from "three";
@@ -13,10 +14,13 @@ import { TONE, CHAR, untone } from "../../shared/look/shade";
 import { CARD_K } from "../../shared/look/cardshade";
 import { NOINK } from "../../shared/look/ink";
 import { Cards, CamInfo } from "../../shared/cast/cards";
-import { FPS, SHOTS, ShotDef, camAt, stateAt, LAND_Y, ELDFELL, FISSURE, LAVA_STOP, Scene, V3, hoseCrew } from "./story";
+import { FPS, SHOTS, ShotDef, camAt, stateAt, LAND_Y, ELDFELL, FISSURE, LAVA_STOP, Scene, V3, lavaLobe, clamp01 } from "./story";
 import { buildIsland, buildTown, buildHarbour, buildMountains, buildEldfell1973, buildEldfellToday, buildFissure, buildStofa, buildSea,
   LavaLobe, lavaMat, lavaTodayMat, GROUND_MAPS, COOL_SPOTS } from "./build";
-import { stage, poseFleet, boatsAt, N_BOATS } from "./cast";
+import { stage, poseFleet, boatsAt, N_BOATS, crewFor } from "./cast";
+import { buildWindow } from "./window";
+import { buildHold, setHold, HoldSet } from "./hold";
+import { NewLand, GapRuler } from "./newland";
 
 /** the sea's on-screen colour per light */
 const SEA: Record<Light, string> = { day: "#3a78b4", golden: "#3d5f8c", night: "#1b2d58", eruption: "#1f2550" };
@@ -24,13 +28,18 @@ const SEA: Record<Light, string> = { day: "#3a78b4", golden: "#3d5f8c", night: "
 const FOG: Record<Light, [number, number]> = { day: [180, 2200], golden: [150, 1700], night: [220, 1500], eruption: [240, 1700] };
 /** linear multiply colour of the contact blobs per light */
 const CONTACT: Record<Light, [number, number, number]> = { day: [0.2, 0.21, 0.33], golden: [0.24, 0.2, 0.33], night: [0.35, 0.38, 0.55], eruption: [0.34, 0.33, 0.5] };
+/** the storm (row 29): overcast sky stops, fog, sea, cloud palette, and a flat grey light */
+const STORM = { sky: ["#9aa2ac", "#8a939e", "#76808e", "#636d7c", "#535c6b"], fog: "#8f979f", fogNear: 90, fogFar: 1100, sea: "#3e5260",
+  cloud: { lit: "#b4bac2", mid: "#8e96a2", shade: "#69717e" }, lit: [1.12, 1.14, 1.2] as const, shade: [0.5, 0.53, 0.62] as const };
+const lerp3 = (a: readonly number[], b: readonly number[], k: number) => a.map((v, i) => v + (b[i] - v) * k) as [number, number, number];
 
 export class World {
   root = new THREE.Group();
   private island = new THREE.Group();
   private era1973 = new THREE.Group();
   private ash = new THREE.Group();
-  private stofa: THREE.Group;
+  private stofa: THREE.Group; private win: THREE.Group; private hold: HoldSet;
+  private newLand: NewLand; private gapRuler: GapRuler; private stormClouds: THREE.Texture[] | null = null;
   private ground: THREE.Mesh;
   private sea: THREE.Mesh;
   private eld73: THREE.Group; private eldNow: THREE.Mesh; private fissureG: THREE.Group;
@@ -97,7 +106,11 @@ export class World {
     this.lava = new LavaLobe(this.island);
     this.island.add(this.era1973, this.ash, this.fleet.group);
     R.add(this.island);
+    this.newLand = new NewLand(this.island);
+    this.gapRuler = new GapRuler(this.island);
     this.stofa = buildStofa(R);
+    this.win = buildWindow(R);
+    this.hold = buildHold(R);
     this.cards = new Cards(R);
   }
 
@@ -135,12 +148,15 @@ export class World {
     const t = f / FPS, s = SHOTS[id - 1], L = LIGHTS[s.light], K = LOOK[s.light], st = stateAt(id, f);
     const c = camAt(id, f);
     cam.position.set(...c.pos); cam.up.set(0, 1, 0); cam.lookAt(...c.look); cam.rotateZ(c.roll);
-    cam.fov = c.fov; cam.near = s.scene === "stofa" ? 0.1 : 0.5; cam.far = 4000; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    cam.fov = c.fov; cam.near = s.scene === "stofa" || s.set ? 0.1 : 0.5; cam.far = 4000; cam.updateProjectionMatrix(); cam.updateMatrixWorld();
     const focus = V(...c.look), dist = cam.position.distanceTo(focus);
     cam.layers.enable(NOINK);
     // ---- what is on stage ----
-    const indoors = s.scene === "stofa";
-    this.island.visible = !indoors; this.stofa.visible = indoors;
+    const indoors = s.scene === "stofa" || s.set === "hold", set = !!s.set;
+    this.island.visible = !indoors && !set; this.stofa.visible = s.scene === "stofa" && !set;
+    this.win.visible = s.set === "window"; this.hold.group.visible = s.set === "hold";
+    if (s.set === "hold") setHold(this.hold, t);
+    this.newLand.set(st.outline); this.gapRuler.set(st.gap);
     this.era1973.visible = !st.today;
     this.fissureG.visible = !st.today && st.open;
     this.eld73.visible = !st.today && st.cone > 0.01;
@@ -150,47 +166,60 @@ export class World {
     const gm = this.ground.material as THREE.MeshLambertMaterial, gmap = !st.today && st.ash > 0.5 ? GROUND_MAPS.ash() : GROUND_MAPS.grass();
     if (gm.map !== gmap) { gm.map = gmap; gm.needsUpdate = true; }
     const lit = s.light === "night" || s.light === "eruption";
-    setWindowGlow(lit ? 1.6 : 0);
+    setWindowGlow(lit ? s.windows ?? 1.6 : 0);
     if (st.D !== null) {
       this.lava.set(st.D); this.lava.mesh.visible = true; this.lava.mesh.material = lavaMat();
       lavaMat().emissiveIntensity = 1 - 0.8 * st.cool;
-      // where the hoses hit, the crust cools to grey-black (storknun): the hose crew's impact points, ~5 m across
-      const hits = s.scene === "slongur" ? hoseCrew(st.D).map((m) => m.hit) : [];
-      COOL_SPOTS.value.forEach((v, i) => (hits[i] ? v.set(hits[i][0], hits[i][1], hits[i][2], 8) : v.set(0, 0, 0, 0)));
+      // where the hoses hit, the crust cools to grey-black (storknun): the hose crew's impact points, ~5 m across.
+      // Rows 24-26: the hosed front itself has cooled into a dark wall, a band ~40 m deep along the front arc
+      if (st.front > 0) {
+        const { ax, az, len, half } = lavaLobe(st.D), px = -az, pz = ax;
+        COOL_SPOTS.value.forEach((v, i) => { const w = (i / 5) * 1.7 - 0.85, sl = len - 45 * w * w - 6; v.set(ELDFELL[0] + ax * sl + px * w * half, LAND_Y + 8, ELDFELL[2] + az * sl + pz * w * half, 46 * st.front); });
+      } else {
+        const crew = s.scene === "slongur" ? crewFor(s.row ?? 0, st.D) : [], hits = crew.filter((_, i) => crew.length <= 6 || i % Math.ceil(crew.length / 6) === 0).map((m) => m.hit);
+        COOL_SPOTS.value.forEach((v, i) => (hits[i] ? v.set(hits[i][0], hits[i][1], hits[i][2], 8) : v.set(0, 0, 0, 0)));
+      }
     } else if (s.scene === "idag") {
       this.lava.set(LAVA_STOP); this.lava.mesh.visible = true; this.lava.mesh.material = lavaTodayMat();
     } else this.lava.mesh.visible = false;
-    poseFleet(this.fleet, s.scene, t);
+    poseFleet(this.fleet, s.scene, t, s.boats, s.a / FPS);
     // ---- light rig ----
     const sunDir = s.light === "eruption" ? this.fireDir(focus, st.cone, Math.max(st.fis, 40), s.keyFrom) : this.shotSun(id, s, L);
     this.hemi.color.set(L.sky); this.hemi.groundColor.set(L.ground); this.hemi.intensity = L.hemiI;
     this.sun.color.set(L.sunCol); this.sun.intensity = L.sunI;
+    // the eruption key rises with the fountains as the ground tears (row 5's street is dark until then); at the window
+    // and in the hold it flickers (fire, oil lamp); the storm flattens the sun
+    if (s.light === "eruption" && s.fissureAt !== undefined) this.sun.intensity *= 0.06 + 0.94 * clamp01(st.fis / 45);
+    if (s.set) this.sun.intensity *= 0.84 + 0.1 * Math.sin(t * 11.3) * Math.sin(t * 4.1 + 1) + 0.06 * Math.sin(t * 23.7);
+    this.sun.intensity *= 1 - 0.65 * st.storm; this.hemi.intensity *= 1 + 0.9 * st.storm;
     const Rr = indoors ? 7 : THREE.MathUtils.clamp(dist * 1.1 + 10, 14, 320);
     this.sun.position.copy(focus).addScaledVector(sunDir, 900); this.sun.target.position.copy(focus);
     const sc = this.sun.shadow.camera;
     sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 400; sc.far = 1500; sc.updateProjectionMatrix();
     this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
-    TONE.uLitCol.value.set(...L.lit); TONE.uShadeCol.value.set(...L.shade); TONE.uShadeLift.value.set(...L.lift);
+    TONE.uLitCol.value.set(...lerp3(L.lit, STORM.lit, st.storm)); TONE.uShadeCol.value.set(...lerp3(L.shade, STORM.shade, st.storm)); TONE.uShadeLift.value.set(...L.lift);
     TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...K.bounce); TONE.uSat.value = K.sat;
     CHAR.uCharTint.value.set(...L.charTint); CHAR.uCharShade.value = L.charShade; CHAR.uGrad.value = L.charGrad;
     CHAR.uBodyGrad.value = L.bodyGrad; CHAR.uSideTint.value.set(...L.sideTint);
     CARD_K.uGain.value = L.charGain ?? 1.03;
     // ---- sky, stars, fog, sea, clouds ----
     const su = this.skyMat.uniforms;
-    K.sky.c.forEach((h, i) => untone(h, su["c" + i].value));
+    K.sky.c.forEach((h, i) => { untone(h, su["c" + i].value); if (st.storm) su["c" + i].value.lerp(untone(STORM.sky[i], new THREE.Color()), st.storm); });
     const e = K.sky.e.map((deg) => THREE.MathUtils.degToRad(deg));
     su.e.value.set(e[1], e[2], e[3], e[4]);
     this.sky.position.copy(cam.position); this.stars.position.copy(cam.position);
     this.stars.visible = lit && !indoors;
     untone(L.fog, this.fog.color); [this.fog.near, this.fog.far] = FOG[s.light];
+    if (st.storm) { this.fog.color.lerp(untone(STORM.fog, new THREE.Color()), st.storm); this.fog.near = STORM.fogNear; this.fog.far = STORM.fogFar; }
     scene.fog = this.fog; scene.background = null;
-    untone(SEA[s.light], (this.sea.material as THREE.MeshBasicMaterial).color);
-    const cm = this.cloudsFor(s.light);
+    untone(st.storm ? STORM.sea : SEA[s.light], (this.sea.material as THREE.MeshBasicMaterial).color);
+    const cm = st.storm ? (this.stormClouds ??= [0, 1, 2, 3].map((k) => cloudHD(k + 4, STORM.cloud))) : this.cloudsFor(s.light);
     for (let i = 0; i < this.clouds.length; i++) {
       const m = this.clouds[i], mat = m.material as THREE.MeshBasicMaterial;
       m.lookAt(cam.position.x, m.position.y, cam.position.z);
       if (mat.map !== cm[i % 4]) { mat.map = cm[i % 4]; mat.needsUpdate = true; }
-      m.visible = !indoors && s.light !== "eruption"; // the eruption sky belongs to the ash plume
+      m.visible = !indoors && !set && s.light !== "eruption"; // the eruption sky belongs to the ash plume
+      if (st.storm) { m.position.y = 260 + (i % 4) * 60; m.scale.set(900 + (i % 4) * 160, 380, 1); } else { const w = 520 + (i % 4) * 120; m.position.y = 380 + (i % 4) * 110; m.scale.set(w, w / 2, 1); }
     }
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0), up = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 1);

@@ -1,16 +1,20 @@
-// Kafli 1's people and effects per scene, as card placements (shared/cast/cards.ts): Amma, Sóley and Kári in the
-// living room; young Amma and her neighbours in the street as the ground tears; islanders crowding the boats; the hose
-// men in pollagallar spraying the lava front. Effects: fire fountains (HDR kvika, bloom), lava bombs, the glow over the
-// fissure, the ash plume, steam where sea meets kvika, hose water jets, white water at the boats, the moon.
+// Kafli 1's people and effects per shot, as card placements (shared/cast/cards.ts): Amma, Sóley and Kári in the
+// living room (stofa.ts, row by row); young Amma at her window (window.ts) and in the boat's hold (hold.ts); islanders
+// crowding the boats; the hose men in pollagallar spraying the lava front (a close crew, long lines for the wide shots,
+// men on the lava with the pump ship's hoses); men cheering the boat home. Effects: fire fountains (HDR kvika, bloom),
+// lava bombs, the glow over the fissure, the ash plume, steam where sea meets kvika, the front bubbling, hose water
+// jets, white water at the boats, the moon, and the storm's breakers, whitecaps and rain on today's lava wall.
 import * as THREE from "three";
 import { bodyFront, bodySide, Expr, sideHoseTip } from "../../shared/look/toon";
-import { drawAmma, drawKari, drawSoley } from "../../shared/cast/recurring";
 import { Stage, CamInfo, card, blob, lidAt, hh, q, SU } from "../../shared/cast/cards";
 import { EYJAMADUR, FLOTTAFOLK } from "./folk";
-import { fxFountain, fxBomb, fxGlow, fxSpray, fxWake, fxMoon, fxPuff, fxHose, fxImpact, fxGlints } from "./fx";
-import { FPS, LAND_Y, STOFA, ELDFELL, ELDFELL_H, FISSURE, AMMA_STREET, ShotDef, stateAt, hoseCrew, lobeEdge, boatsAt, BoatPose, V3 } from "./story";
+import { fxFountain, fxBomb, fxGlow, fxSpray, fxWake, fxMoon, fxPuff, fxHose, fxImpact, fxGlints, fxBreaker, fxRain, fxWhitecap, fxBubble } from "./fx";
+import { FPS, LAND_Y, ELDFELL, ELDFELL_H, FISSURE, ShotDef, stateAt, hoseCrew, hoseLine, lobeEdge, lavaLobe, boatsAt, BoatPose, BoatMode, BEATS } from "./story";
 export { boatsAt, N_BOATS } from "./story";
-import { fissureX, groundAt, coastDist } from "./build";
+import { fissureX, groundAt, coastDist, lavaTopAt } from "./build";
+import { windowStage } from "./window";
+import { holdStage } from "./hold";
+import { stofaStage } from "./stofa";
 import { Fleet } from "../../shared/kit/boats";
 import { boatMatrix, passengers, SPOTS } from "./deck";
 
@@ -20,8 +24,8 @@ const T3 = (a: number, b: number, c: number): [number, number, number] => [a, b,
 
 // ---------------- boats ----------------
 /** every boat by the same matrix its passengers use (deck.ts), so they ride its roll and pitch */
-export const poseFleet = (fleet: Fleet, scene: ShotDef["scene"], t: number) => {
-  boatsAt(scene, t).forEach((b, i) => fleet.setMatrix(i, boatMatrix(b, i, t)));
+export const poseFleet = (fleet: Fleet, scene: ShotDef["scene"], t: number, mode?: BoatMode, t0 = 0) => {
+  boatsAt(scene, t, mode, t0).forEach((b, i) => fleet.setMatrix(i, boatMatrix(b, i, t)));
   fleet.commit();
 };
 
@@ -90,37 +94,28 @@ const fissureFx = (c: Ctx, fis: number, cone: number) => {
 };
 
 // ---------------- people ----------------
-/** Amma in her armchair front and centre (seat 0.42 m; the sitting card's torso sits 0.095 m above its soles), the kids
- *  standing either side just behind her */
-const SOLEY_SPOT: V3 = [STOFA[0] - 0.6, STOFA[1], STOFA[2] + 0.78];
-const KARI_SPOT: V3 = [STOFA[0] + 0.6, STOFA[1], STOFA[2] + 0.88];
-const AMMA_SOFA: V3 = [STOFA[0], STOFA[1] + 0.42 - 0.095, STOFA[2] + 1.27];
-const stofa = (c: Ctx) => {
-  const { cam, f, out } = c;
-  out.places.push(card(cam, "amma-g", { e: "smile_closed", b: lidAt(f, 47) }, (p, light) => drawAmma(p, "smile_closed", "gomul", { mode: "sit", prop: "photo", light, blink: lidAt(f, 47) }), ...AMMA_SOFA, 0.97));
-  out.places.push(card(cam, "soley", { e: "smile", b: lidAt(f, 21) }, (p, light) => drawSoley(p, "smile", { facing: 1, look: 1, light, blink: lidAt(f, 21) }), ...SOLEY_SPOT));
-  blob(out, SOLEY_SPOT[0], SOLEY_SPOT[1], SOLEY_SPOT[2], c.contact);
-  out.places.push(card(cam, "kari", { e: "grin", b: lidAt(f, 34) }, (p, light) => drawKari(p, "grin", { facing: -1, look: -1, light, blink: lidAt(f, 34) }), ...KARI_SPOT));
-  blob(out, KARI_SPOT[0], KARI_SPOT[1], KARI_SPOT[2], c.contact);
+/** ash flakes drifting down in front of the lens, toward the point (x, z) */
+const ashFlakes = (c: Ctx, x: number, z: number, n = 26, y0 = LAND_Y) => {
+  const { cam, out } = c, fwdx = x - cam.pos.x, fwdz = z - cam.pos.z, l = Math.hypot(fwdx, fwdz) || 1;
+  for (let k = 0; k < n; k++) {
+    const u = (c.t * 0.12 + hh(k, 3)) % 1, d = 6 + 30 * hh(k, 4), side = (hh(k, 5) - 0.5) * d * 0.8;
+    out.fx.push({ key: "ashflake", cw: 64, ch: 64, draw: (p) => p.ell(32, 32, 18, 14, "#2a2428", 0), x: cam.pos.x + (fwdx / l) * d + cam.right.x * side, y: y0 + 12 - 13 * u + 2 * Math.sin(k + c.t),
+      z: cam.pos.z + (fwdz / l) * d + cam.right.z * side, w: 0.09 + 0.05 * hh(k, 6), h: 0.07 + 0.04 * hh(k, 6), rot: c.t * 2 + k });
+  }
 };
-const nott = (c: Ctx) => {
-  const { cam, f, out } = c;
-  const [x, y, z] = AMMA_STREET;
-  out.places.push(card(cam, "amma-u", { e: "shock", b: lidAt(f, 47) }, (p, light) => drawAmma(p, "shock", "ung", { light, blink: lidAt(f, 47), facing: -1, look: 1 }), x, y, z));
-  blob(out, x, y, z, c.contact);
-  const folk: [number, number, Expr][] = [[58, 53.6, "shock"], [66, 47.2, "nervous"], [79, 52.4, "shock"], [96, 48.4, "nervous"]];
+/** the town at night: row 3 sleeps (nobody about); row 5's street is empty until the ground tears, then neighbours
+ *  stumble out at the far end, black against the fire, and the first ash drifts down */
+const nott = (c: Ctx, s: ShotDef) => {
+  const { cam, f, out } = c, tear = s.fissureAt ?? Infinity;
+  if (f < tear + 10) return;
+  const folk: [number, number, Expr][] = [[96, 47.6, "shock"], [118, 53.2, "nervous"], [141, 48.6, "shock"]];
   folk.forEach(([fx2, fz, e], i) => {
+    if (f < tear + 10 + i * 6) return;
     const o = FLOTTAFOLK[(i + 1) % FLOTTAFOLK.length];
     out.places.push(card(cam, "folk" + i, { e, b: lidAt(f, 60 + i) }, (p, light) => bodyFront(p, o, { mode: "stand", expr: e, light, blink: lidAt(f, 60 + i), seed: 5 + i, facing: i % 2 ? 1 : -1 }), fx2, LAND_Y, fz));
     blob(out, fx2, LAND_Y, fz, c.contact);
   });
-  // ash flakes drifting down in front of the lens
-  for (let k = 0; k < 26; k++) {
-    const u = (c.t * 0.12 + hh(k, 3)) % 1, d = 6 + 30 * hh(k, 4), side = (hh(k, 5) - 0.5) * d * 0.8;
-    const fwdx = (x - cam.pos.x), fwdz = (z - cam.pos.z), l = Math.hypot(fwdx, fwdz);
-    out.fx.push({ key: "ashflake", cw: 64, ch: 64, draw: (p) => p.ell(32, 32, 18, 14, "#2a2428", 0), x: cam.pos.x + (fwdx / l) * d + cam.right.x * side, y: LAND_Y + 12 - 13 * u + 2 * Math.sin(k + c.t),
-      z: cam.pos.z + (fwdz / l) * d + cam.right.z * side, w: 0.09 + 0.05 * hh(k, 6), h: 0.07 + 0.04 * hh(k, 6), rot: c.t * 2 + k });
-  }
+  if (f > tear + 18) ashFlakes(c, 200, 51, 18);
 };
 /** fire light on rippled water: flat additive glint cards from (x, z) toward the lens, `len` m long, `w` wide */
 const seaPath = (c: Ctx, x: number, z: number, len: number, w: number, tint: [number, number, number], seed: number, opacity = 0.9) => {
@@ -159,22 +154,24 @@ const hofn = (c: Ctx, boats: BoatPose[]) => {
   const bx = near.x + (FISSURE.x - near.x) * 0.03, bz = near.z + (ELDFELL[2] + 120 - near.z) * 0.03;
   glow(c, bx, Fleet.DECK + 2.2, bz, 26, T3(0.55, 0.22, 0.06), 0.8);
 };
-/** the hose crew (story.hoseCrew): side views facing the wall, each jet from his nozzle in an arc that stays below
- *  the wall top onto the wall 3-8 m up, a splash where it hits, steam rising from the hit along the wall face (world.ts
- *  cools the crust there), and the hose lying on the ground behind him, back toward the pumps */
-const slongur = (c: Ctx, D: number) => {
+type Crew = ReturnType<typeof hoseCrew>;
+/** a hose crew: side views facing the wall, each jet from his nozzle in an arc that stays below the wall top onto the
+ *  wall 3-8 m up, a splash where it hits, steam rising from the hit along the wall face (world.ts cools the crust
+ *  there), and the hose lying on the ground behind him, back toward the pumps. `wide` = fewer pieces per man (long lines
+ *  seen from afar); `ground` gives each man's ground height (the land, or the lava top) */
+const slongur = (c: Ctx, crew: Crew, wide = false, ground: (x: number, z: number) => number = groundAt, seed0 = 0, face?: Expr) => {
   const { cam, f, out, t } = c;
-  hoseCrew(D).forEach((m, i) => {
+  crew.forEach((m, i) => {
     const mirror = m.face[0] * cam.right.x + m.face[1] * cam.right.z < 0; // +x of the side view points at the wall
-    const o = EYJAMADUR[i % EYJAMADUR.length], seed = 3 + i, e: Expr = i % 3 ? "stern" : "grin", gy = groundAt(m.x, m.z);
-    out.places.push(card(cam, `hose${i}`, { e, b: lidAt(f, 80 + i), m: mirror }, (p, light) => bodySide(p, o, { mode: "stand", prop: "hose", expr: e, light, seed, blink: lidAt(f, 80 + i) }), m.x, gy, m.z, 1, mirror));
-    blob(out, m.x, gy, m.z, c.contact);
+    const j = i + seed0, o = EYJAMADUR[j % EYJAMADUR.length], seed = 3 + (j % 7), e: Expr = face ?? (j % 3 ? "stern" : "grin"), gy = ground(m.x, m.z);
+    out.places.push(card(cam, `hose${j % 7}|${j % EYJAMADUR.length}`, { e, b: lidAt(f, 80 + j), m: mirror }, (p, light) => bodySide(p, o, { mode: "stand", prop: "hose", expr: e, light, seed, blink: lidAt(f, 80 + j) }), m.x, gy, m.z, 1, mirror));
+    if (!wide) blob(out, m.x, gy, m.z, c.contact);
     // the hose on the ground: from his heels away from the wall, in a lazy S
     let hx = m.x, hz = m.z;
-    for (let k = 1; k <= 7; k++) {
-      const back = 2.6 * k, wig = 1.2 * Math.sin(k * 0.9 + i), nx = m.x - m.face[0] * back - m.face[1] * wig, nz = m.z - m.face[1] * back + m.face[0] * wig;
+    for (let k = 1; k <= (wide ? 4 : 7); k++) {
+      const back = (wide ? 4 : 2.6) * k, wig = 1.2 * Math.sin(k * 0.9 + j), nx = m.x - m.face[0] * back - m.face[1] * wig, nz = m.z - m.face[1] * back + m.face[0] * wig;
       const dx = nx - hx, dz = nz - hz, l = Math.hypot(dx, dz);
-      out.fx.push({ key: "hose", cw: 256, ch: 32, draw: fxHose, x: (hx + nx) / 2, y: groundAt(hx, hz) + 0.035, z: (hz + nz) / 2, w: l + 0.12, h: 0.16, flat: true, rot: Math.atan2(-dz, dx) });
+      out.fx.push({ key: "hose", cw: 256, ch: 32, draw: fxHose, x: (hx + nx) / 2, y: ground(hx, hz) + 0.035, z: (hz + nz) / 2, w: l + 0.12, h: wide ? 0.3 : 0.16, flat: true, rot: Math.atan2(-dz, dx) });
       hx = nx; hz = nz;
     }
     // nozzle mouth in the world: the side card faces the camera; design x right of centre = +cam.right (or - mirrored)
@@ -182,42 +179,138 @@ const slongur = (c: Ctx, D: number) => {
     const n0 = new THREE.Vector3(m.x + cam.right.x * sx, gy + sy, m.z + cam.right.z * sx), hit = new THREE.Vector3(...m.hit);
     // the jet: a flat arc (apex well below the wall top) drawn as lengths laid out in SCREEN space (both ends projected
     // through the lens), so a jet running away into depth still reads as one clean continuous stroke
-    const N = 22, arc = 0.8 + 0.05 * n0.distanceTo(hit), fwd = new THREE.Vector3().crossVectors(c.up, cam.right);
-    const at = (u: number) => n0.clone().lerp(hit, u).add(new THREE.Vector3(0, arc * 4 * u * (1 - u) + 0.05 * Math.sin(t * 9 + u * 20 + i), 0));
+    const N = wide ? 12 : 22, arc = 0.8 + 0.05 * n0.distanceTo(hit), fwd = new THREE.Vector3().crossVectors(c.up, cam.right);
+    const at = (u: number) => n0.clone().lerp(hit, u).add(new THREE.Vector3(0, arc * 4 * u * (1 - u) + 0.05 * Math.sin(t * 9 + u * 20 + j), 0));
     const scr = (P: THREE.Vector3) => { const r = P.clone().sub(cam.pos), z = r.dot(fwd); return [r.dot(cam.right) / z, r.dot(c.up) / z, z] as const; };
     for (let k = 0; k < N - 2; k++) {
       const A = at(k / N), B = at((k + 1) / N), [ax, ay, az] = scr(A), [bx, by, bz] = scr(B), M = A.clone().add(B).multiplyScalar(0.5), zm = (az + bz) / 2;
-      const L = Math.hypot(bx - ax, by - ay), thick = 0.004 + 0.007 * Math.sin(Math.PI * Math.min(1, (k + 1) / N + 0.15));
-      out.fx.push({ key: `spray${(k + i) % 3}`, cw: 160, ch: 64, draw: (p) => fxSpray(p, (k + i) % 3), x: M.x, y: M.y, z: M.z, w: L * zm * 1.7, h: thick * zm * 2.2, rot: Math.atan2(by - ay, bx - ax), mode: "cut" });
+      const L = Math.hypot(bx - ax, by - ay), thick = (wide ? 1.1 : 1) * (0.004 + 0.007 * Math.sin(Math.PI * Math.min(1, (k + 1) / N + 0.15)));
+      out.fx.push({ key: `spray${(k + j) % 3}`, cw: 160, ch: 64, draw: (p) => fxSpray(p, (k + j) % 3), x: M.x, y: M.y, z: M.z, w: L * zm * 1.7, h: thick * zm * 2.2, rot: Math.atan2(by - ay, bx - ax), mode: "cut" });
     }
     // splash where the water hits the hot rock, nudged off the wall toward the lens
-    const ph = q((t * 3 + i * 0.37) % 1, 3), off = hit.clone().add(new THREE.Vector3(cam.pos.x - hit.x, 0, cam.pos.z - hit.z).normalize().multiplyScalar(1.2));
-    out.fx.push({ key: `impact${ph}`, cw: 200, ch: 200, draw: (p) => fxImpact(p, ph), x: off.x, y: off.y + 0.3, z: off.z, w: 2.6, h: 2.6 });
-    // steam boiling off the impact and climbing the wall face (see-through, fire-lit at its foot)
-    plume(c, hit.x - m.face[0] * 1.6, hit.y + 2.2, hit.z - m.face[1] * 1.6, 5, 13, 3.2, 1, T3(1.2, 0.9, 0.74), T3(1.0, 0.97, 0.98), 20 + i, 0.14, { soft: 0.68, spread: 0.4, lean: 0.35 });
+    const ph = q((t * 3 + j * 0.37) % 1, 3), off = hit.clone().add(new THREE.Vector3(cam.pos.x - hit.x, 0, cam.pos.z - hit.z).normalize().multiplyScalar(1.2));
+    out.fx.push({ key: `impact${ph}`, cw: 200, ch: 200, draw: (p) => fxImpact(p, ph), x: off.x, y: off.y + 0.3, z: off.z, w: wide ? 3.4 : 2.6, h: wide ? 3.4 : 2.6 });
+    // steam boiling off the impact and climbing the wall face (see-through, fire-lit at its foot); the wide lines make
+    // a wall of steam out of taller, broader columns
+    if (wide) plume(c, hit.x - m.face[0] * 1.2, hit.y + 2, hit.z - m.face[1] * 1.2, 2, 12, 5, 1, T3(1.2, 0.92, 0.78), T3(1.0, 0.97, 0.98), 20 + j, 0.12, { soft: 0.6, spread: 0.3, lean: 0.3 });
+    else plume(c, hit.x - m.face[0] * 1.6, hit.y + 2.2, hit.z - m.face[1] * 1.6, 5, 13, 3.2, 1, T3(1.2, 0.9, 0.74), T3(1.0, 0.97, 0.98), 20 + j, 0.14, { soft: 0.68, spread: 0.4, lean: 0.35 });
   });
+};
+/** row 22: men up on the lava near its front, spraying down onto the front's crown; their hoses run back across the top
+ *  and down the flank toward the pump ship at the breakwater */
+const lavaCrew = (D: number): Crew => {
+  const { ax, az, len, half } = lavaLobe(D), px = -az, pz = ax, out: Crew = [];
+  for (const [w, back] of [[-0.62, 20], [-0.36, 16], [-0.1, 18], [0.16, 15]] as const) {
+    const s0 = len - 45 * w * w - back, x = ELDFELL[0] + ax * s0 + px * w * half, z = ELDFELL[2] + az * s0 + pz * w * half;
+    const hs = len - 45 * w * w - 4, hx = ELDFELL[0] + ax * hs + px * w * half, hz = ELDFELL[2] + az * hs + pz * w * half;
+    out.push({ x, z, face: [ax, az], hit: [hx, (lavaTopAt(D, hx, hz) ?? LAND_Y + 18) + 0.5, hz] });
+  }
+  return out;
 };
 /** where the lava front meets the sea: steam boiling off the waterline, fire-lit from below, and the front's glow on the
- *  water running toward the lens */
-const hraun = (c: Ctx, D: number) => {
-  const wet = lobeEdge(D, 30).filter(([x, z]) => coastDist(x, z) < -3);
+ *  water running toward the lens. Row 19 (close on the front): kvika bubbles swelling and bursting on the wall face.
+ *  As the front cools (front 0..1, rows 24-26) the glow on the water dies and the steam thins to white wisps. */
+const hraun = (c: Ctx, D: number, row: number, front: number, cool: number) => {
+  const wet = lobeEdge(D, 30).filter(([x, z]) => coastDist(x, z) < -3), hot = 1 - Math.max(front * 0.85, cool);
   wet.forEach(([x, z], i) => {
-    if (i % 4 === 0) plume(c, x, 0.5, z, 6, 34, 9, 1, T3(1.4, 0.72, 0.44), T3(0.5, 0.55, 0.82), 40 + i, 0.07, { soft: 0.72, spread: 0.4, lean: 0.6 });
-    if (i % 3 === 0) glow(c, x, 5, z, 40, T3(0.75, 0.28, 0.06), 0.85);
-    if (i % 4 === 1) seaPath(c, x, z, 70, 14, T3(1.1, 0.38, 0.08), i, 0.8);
+    if (Math.hypot(x - c.cam.pos.x, z - c.cam.pos.z) < 45) return; // never fill the lens with steam
+    if (i % 4 === 0) plume(c, x, 0.5, z, 6, 34 * (0.5 + 0.5 * hot), 9, 1, T3(0.75 + 0.65 * hot, 0.75, 0.6 + 0.0 * hot), T3(0.5 + 0.4 * (1 - hot), 0.55 + 0.35 * (1 - hot), 0.82), 40 + i, 0.07, { soft: 0.72 * (0.45 + 0.55 * hot), spread: 0.4, lean: 0.6 });
+    if (hot > 0.15 && i % 3 === 0) glow(c, x, 5, z, 40, T3(0.75 * hot, 0.28 * hot, 0.06 * hot), 0.85);
+    if (hot > 0.15 && i % 4 === 1) seaPath(c, x, z, 70, 14, T3(1.1 * hot, 0.38 * hot, 0.08 * hot), i, 0.8);
+  });
+  if (row === 24 && front > 0) { // behind the dark, cooled front the kvika still glows and bulges, held back
+    const { ax, az, len, half } = lavaLobe(D), px = -az, pz = ax;
+    for (let k = 0; k < 7; k++) {
+      const w = (k / 6) * 1.3 - 0.65, s0 = len - 45 * w * w - 58 - 14 * hh(k, 41), x = ELDFELL[0] + ax * s0 + px * w * half, z = ELDFELL[2] + az * s0 + pz * w * half;
+      const y = (lavaTopAt(D, x, z) ?? LAND_Y + 20) + 1, ph = q((c.t * 0.5 + hh(k, 42)) % 1, 6);
+      glow(c, x, y + 3, z, 46, T3(0.9 * front, 0.34 * front, 0.07 * front), 0.9);
+      c.out.fx.push({ key: `bubble${ph}`, cw: 128, ch: 128, draw: (p) => fxBubble(p, ph), x, y: y + 2, z, w: 7, h: 7, tint: T3(2.2, 1.5, 1.0), opacity: front });
+    }
+  }
+  if (row === 19) { // bubbles on the front wall facing the lens
+    const { ax, az, len, half } = lavaLobe(D), px = -az, pz = ax;
+    for (let k = 0; k < 9; k++) {
+      const w = (hh(k, 31) - 0.5) * 0.7, s0 = len - 45 * w * w - 3 - 6 * hh(k, 32), x = ELDFELL[0] + ax * s0 + px * w * half, z = ELDFELL[2] + az * s0 + pz * w * half;
+      const y = 3 + 14 * hh(k, 33), ph = q((c.t * (0.6 + 0.5 * hh(k, 34)) + hh(k, 35)) % 1, 6), sz = 2.2 + 2.4 * hh(k, 36);
+      c.out.fx.push({ key: `bubble${ph}`, cw: 128, ch: 128, draw: (p) => fxBubble(p, ph), x: x + ax * 2.5, y, z: z + az * 2.5, w: sz, h: sz, tint: T3(2.2, 1.5, 1.0) });
+      if (ph > 0.8) c.out.fx.push({ key: "bomb", cw: 96, ch: 96, draw: fxBomb, x: x + ax * 4, y: y + sz * (ph - 0.6) * 3, z: z + az * 4, w: 0.6, h: 0.6, tint: T3(2.6, 1.6, 0.9) });
+    }
+  }
+};
+/** row 26: dawn, the harbour saved: a boat sails in through the mouth, its crew waving; men on the breakwater cheer
+ *  (relief_open, arms up) from "bjargast" */
+const homecoming = (c: Ctx, boats: BoatPose[]) => {
+  const { cam, f, out, t } = c, cheer = f >= BEATS.cheer.f;
+  const b = boats[0], i = 0;
+  for (const ps of passengers(b, i, t).filter((p) => p.on === "deck").slice(0, 6)) {
+    const k = ps.k, o = FLOTTAFOLK[(k + 2) % FLOTTAFOLK.length], lid = lidAt(f, 90 + k), w = cheer ? Math.sin(c.t * 9 + k) : undefined;
+    out.places.push(card(cam, `crew${k}|${cheer ? q((w ?? 0) * 0.5 + 0.5, 2) : "s"}`, { b: lid }, (p, light) => bodyFront(p, o, { mode: "stand", expr: cheer ? "relief_open" : "smile", light, blink: lid, seed: 3 + k, ...(w !== undefined ? { wave: w } : {}) }), ps.seat[0], ps.seat[1], ps.seat[2], 1));
+  }
+  for (const [lx, sz] of [[Fleet.LENGTH * 0.47, 1], [-Fleet.LENGTH * 0.5 - 1, 1.3]] as const) {
+    const cs = Math.cos(b.yaw), sn = Math.sin(b.yaw), wx = b.x + lx * cs, wz = b.z - lx * sn;
+    out.fx.push({ key: "wake1", cw: 400, ch: 400, draw: (p) => fxWake(p, 1), x: wx, y: 0.5, z: wz, w: 7 * sz, h: 3.2 * sz, mode: "cut", tint: T3(1.0, 0.95, 0.9) });
+  }
+  // the welcome on the breakwater crest (4.5 m up), in front of the lens
+  const men: [number, number][] = [[291.0, -119.5], [293.2, -124.2], [295.2, -128.6], [297.8, -134.6], [300.0, -140.0]];
+  men.forEach(([x, z], k) => {
+    const o = (k % 2 ? EYJAMADUR : FLOTTAFOLK)[k % 4], lid = lidAt(f, 100 + k), w = cheer ? Math.sin(c.t * 8 + k * 1.7) : undefined;
+    const e: Expr = cheer ? "relief_open" : "relief";
+    out.places.push(card(cam, `quay${k}|${cheer ? q((w ?? 0) * 0.5 + 0.5, 2) : "s"}`, { e, b: lid }, (p, light) => bodyFront(p, o, { mode: "stand", expr: e, light, blink: lid, seed: 9 + k, facing: k % 2 ? 1 : -1, ...(w !== undefined ? { wave: w } : {}) }), x, 4.5, z));
+    blob(out, x, 4.5, z, c.contact);
   });
 };
+/** row 29: a storm on today's island: waves break white on the lava wall's sea side, whitecaps run in, rain slants
+ *  past the lens; the harbour behind the wall lies calm (no breakers there) */
+const storm = (c: Ctx, k: number) => {
+  const { cam, out, t } = c;
+  const { ax, az, len, half } = lavaLobe(100), px = -az, pz = ax;
+  // the sea-facing edges: the front arc and the east flank
+  const edge: [number, number][] = [];
+  for (let i = 0; i <= 16; i++) { const w = (i / 16) * 1.6 - 0.6; edge.push([ELDFELL[0] + ax * (len - 45 * w * w) + px * w * half, ELDFELL[2] + az * (len - 45 * w * w) + pz * w * half]); }
+  for (let i = 1; i <= 8; i++) { const s0 = len - 45 - i * 14; edge.push([ELDFELL[0] + ax * s0 + px * half, ELDFELL[2] + az * s0 + pz * half]); }
+  edge.filter(([x, z]) => coastDist(x, z) < -6).forEach(([x, z], i) => {
+    const ph = q((t * 0.55 + hh(i, 51)) % 1, 6), sz = (9 + 7 * hh(i, 52)) * k;
+    const ox = x - ELDFELL[0], oz = z - ELDFELL[2], ol = Math.hypot(ox, oz);
+    out.fx.push({ key: `breaker${ph}`, cw: 256, ch: 320, draw: (p) => fxBreaker(p, ph), x: x + (ox / ol) * 5, y: sz * 0.62 - 1, z: z + (oz / ol) * 5, w: sz, h: sz * 1.25, upright: true });
+  });
+  for (let i = 0; i < 26; i++) { // whitecaps running in toward the wall from the open sea (north-east)
+    const u = (t * 0.05 + hh(i, 61)) % 1, x = 420 + 260 * hh(i, 62) - 90 * u, z = -120 - 200 * hh(i, 63) + 40 * u;
+    if (coastDist(x, z) > -10 || (lavaTopAt(100, x, z) ?? -9) > -2) continue;
+    out.fx.push({ key: `whitecap${i % 3}`, cw: 256, ch: 96, draw: (p) => fxWhitecap(p, i % 3), x, y: 0.15, z, w: 14 + 8 * hh(i, 64), h: 4, flat: true, rot: 0.6, mode: "cut", opacity: 1 });
+  }
+  const fwd = new THREE.Vector3().crossVectors(c.up, cam.right);
+  for (let i = 0; i < 40; i++) { // rain slanting past the lens
+    const d = 4 + 26 * hh(i, 71), side = (hh(i, 72) - 0.5) * d * 0.9, u = (t * 1.6 + hh(i, 73)) % 1;
+    out.fx.push({ key: "rain", cw: 16, ch: 128, draw: fxRain, x: cam.pos.x + fwd.x * d + cam.right.x * side, y: cam.pos.y + d * 0.5 - d * 1.1 * u, z: cam.pos.z + fwd.z * d + cam.right.z * side, w: 0.02 * d, h: 0.16 * d, rot: 0.25, mode: "soft", opacity: 0.6 * k });
+  }
+};
+
+/** the hose men a slongur shot stages on the land for front distance D (world.ts cools the crust where the first six hit) */
+export const crewFor = (row: number, D: number): Crew =>
+  row === 1 ? hoseLine(D, 12, 0.3, 0.72, 1) : row === 22 ? hoseLine(D, 6, 0.55, 0.85, 3) : row === 23 ? hoseLine(D, 30, 0.12, 0.95, 2) : hoseCrew(D);
 
 /** everything on stage for shot s at frame f */
 export const stage = (s: ShotDef, id: number, f: number, cam: CamInfo, up: THREE.Vector3, contact: [number, number, number], boats: BoatPose[], fov: number): Stage => {
   const out: Stage = { places: [], fx: [] }, st = stateAt(id, f), t = f / FPS, kpx = 1920 / (2 * Math.tan((fov * Math.PI) / 360));
-  const c: Ctx = { cam, up, t, f, out, contact, kpx };
-  if (s.scene === "stofa") { stofa(c); return out; }
+  const c: Ctx = { cam, up, t, f, out, contact, kpx }, row = s.row ?? 0;
+  if (s.set === "window") { windowStage(out, cam, f, t); return out; }
+  if (s.set === "hold") { holdStage(out, cam, f, BEATS.dread.f); return out; }
+  if (s.scene === "stofa") { stofaStage(out, cam, f, row, contact); return out; }
   if (!st.today && st.open) fissureFx(c, st.fis, st.cone);
-  if (s.light === "night") out.fx.push({ key: "moon", cw: 128, ch: 128, draw: fxMoon, x: cam.pos.x - 900, y: 520, z: cam.pos.z - 700, w: 46, h: 46, tint: T3(1.4, 1.4, 1.35) });
-  if (s.scene === "nott") nott(c);
-  if (s.scene === "hofn") hofn(c, boats);
-  if (s.scene === "hraun" && st.D !== null) hraun(c, st.D);
-  if (s.scene === "slongur" && st.D !== null) slongur(c, st.D); // the front's cooling (st.cool) dims the lava in world.ts
+  if (s.light === "night") { // the moon: up and to the left in the sleeping town's sky (row 3), else high behind the lens
+    const fw = new THREE.Vector3().crossVectors(up, cam.right), m = row === 3 ? cam.pos.clone().addScaledVector(fw, 1000).addScaledVector(cam.right, -140).add(new THREE.Vector3(0, 290, 0)) : new THREE.Vector3(cam.pos.x - 900, 520, cam.pos.z - 700);
+    out.fx.push({ key: "moon", cw: 128, ch: 128, draw: fxMoon, x: m.x, y: m.y, z: m.z, w: 46, h: 46, tint: T3(1.4, 1.4, 1.35) });
+  }
+  if (s.scene === "nott") nott(c, s);
+  if (s.scene === "hofn") { if (s.boats === "home") homecoming(c, boats); else hofn(c, boats); }
+  if (s.scene === "hraun" && st.D !== null) hraun(c, st.D, row, st.front, st.cool);
+  if (s.scene === "slongur" && st.D !== null) { // the front's cooling (st.cool) dims the lava in world.ts
+    const D = st.D;
+    // the Skotlisti's faces: determined (stern) in the wide shots and at the pumps; the nozzle man grins (row 2)
+    if (row === 22) slongur(c, lavaCrew(D), false, (x, z) => (lavaTopAt(D, x, z) ?? LAND_Y) - 0.1, 2, "stern");
+    slongur(c, crewFor(row, D), row !== 2, groundAt, row === 22 ? 5 : 0, row === 2 ? undefined : "stern");
+  }
+  if (st.storm > 0) storm(c, st.storm);
+  if (st.ash > 0.5 && (s.scene === "slongur" || s.scene === "hraun") && row !== 25) ashFlakes(c, cam.pos.x + 10 * cam.right.z, cam.pos.z - 10 * cam.right.x, 8, cam.pos.y - 6);
   return out;
 };

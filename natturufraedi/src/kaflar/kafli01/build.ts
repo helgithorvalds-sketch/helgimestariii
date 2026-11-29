@@ -7,7 +7,7 @@ import { Batch, kmat, box, quad, V } from "../../shared/kit/batch";
 import { barujarnshus, WALLS, ROOFS, concreteMat } from "../../shared/kit/houses";
 import { ctex, rng } from "../../shared/look/paint";
 import { Pen } from "../../shared/look/toon";
-import { LAND_Y, QUAY, ELDFELL, ELDFELL_R, ELDFELL_H, FISSURE, HELGAFELL, HEIMAKLETTUR, STOFA, lavaLobe, lavaHeight } from "./story";
+import { LAND_Y, QUAY, ELDFELL, ELDFELL_R, ELDFELL_H, FISSURE, HELGAFELL, HEIMAKLETTUR, STOFA, lavaLobe, lavaHeight } from "./geo";
 import { fxWindowView } from "./fx";
 
 const rp = (t: THREE.Texture) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; return t; };
@@ -436,6 +436,18 @@ export const buildFissure = (root: THREE.Object3D) => {
   g.add(new THREE.Mesh(sg, new THREE.MeshBasicMaterial({ color: new THREE.Color(5, 1.5, 0.28), side: THREE.DoubleSide, fog: false })));
   root.add(g);
   return g;
+};
+
+/** the lava surface's height at (x, z) for front distance D (as LavaLobe builds it: the edge profile plus the blocky
+ *  top's bumps), or null outside the lobe */
+export const lavaTopAt = (D: number, x: number, z: number) => {
+  const { ax, az, len, half } = lavaLobe(D), px = -az, pz = ax, dx = x - ELDFELL[0], dz = z - ELDFELL[2];
+  const s = dx * ax + dz * az, w = dx * px + dz * pz, ew = Math.abs(w) / half;
+  if (ew > 1 || s < -60) return null;
+  const dEdge = Math.min(len - 45 * ew * ew - s, half - Math.abs(w));
+  if (dEdge < 0) return null;
+  const rise = Math.min(1, dEdge / 26) ** 0.55, bump = dEdge > 6 ? 2.2 * noise(x, z, 3) + 1.2 * noise(z, x, 7) : 0;
+  return lavaHeight(dEdge) + bump * rise;
 };
 
 // ---------------- the lava lobe ----------------

@@ -1,231 +1,295 @@
-// Kafli 1 (Heimaey 1973). For now this file is only the SCENE SAMPLER: one 20-frame shot per scene of the Skotlisti
-// (handrit/kafli-01.md), each with its light and story state, so stills can check the look of every scene. Task 7
-// replaces SHOTS / cameras with the real timeline anchored to words.json; the geography, lavaFront() and fissure()
-// below are the world's contract and stay.
-import type { Light } from "../../shared/look/lights";
+// Timeline of Kafli 1 (Heimaey 1973): the Skotlisti (handrit/kafli-01.md) as shots timed to the narration's word
+// onsets (words.json), story beats, white flashes and the camera grammar of the Geysir short: hard cuts on the word,
+// smootherstep glides of 18-40 f, every hold creeps in, 7-frame sign-flipping kicks on impacts, 4-5 deg rolls on drama,
+// lens blur on close-ups only. Nothing here is typed in as a frame number: build(words) derives every boundary, beat and
+// camera key from a word (frameOf(wordAt(words, word, nth)) - lead), so a re-timed narration re-times the film.
+// 3D shots render the Heimaey world; "bord" shots are flat explainer boards (Overlays.tsx) with no 3D layer.
+// The world's contract (geography, eruption, boats, ShotDef, stateOf) lives in geo.ts and is re-exported from here.
+import words from "./words.json";
+import { frameOf, wordAt, type Word } from "../../shared/timing";
+import {
+  FPS, V3, clamp01, LAND_Y, ELDFELL, STOFA, FISSURE, lavaFront, lavaLobe, flankAt, hoseCrew,
+  boatsAt, ShotDef, stateOf, WIN, WIN_AMMA, HOLD, HOLD_AMMA, PHOTO, SOLEY_SPOT, KARI_SPOT, AMMA_SOFA,
+} from "./geo";
+export * from "./geo";
 
-export const FPS = 30;
-export type V3 = [number, number, number];
-export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
-export const smooth = (x: number) => { const u = clamp01(x); return u * u * (3 - 2 * u); };
-export const easeOut = (u: number) => 1 - (1 - clamp01(u)) ** 3;
+/** cuts and beats land this many frames before their word (the captions' lead) */
+export const CUT = 2;
+/** frames the picture holds after the last word ends */
+export const TAIL = 18;
 
-// ---------------- the place (metres; x east, z south, y up; sea level y = 0) ----------------
-/** quay / town ground height above the sea */
-export const LAND_Y = 2.5;
-/** the harbour mouth: the gap between the two breakwater heads, opening east */
-export const HARBOUR_MOUTH: V3 = [315, 0, -168];
-/** the quay line along the harbour's south shore (z), from x0 to x1 */
-export const QUAY = { z: -40, x0: -330, x1: 250 };
-/** Eldfell's vent (the 1973 cone grows here) and the north-south fissure through it, east of the town */
-export const ELDFELL: V3 = [520, LAND_Y, 60];
-/** Eldfell's base radius and height (the full 1973 cone, and today) */
-export const ELDFELL_R = 140, ELDFELL_H = 110;
-export const FISSURE = { x: 520, z0: -55, z1: 450 };
-export const HELGAFELL: V3 = [170, LAND_Y, 440];
-/** Heimaklettur: the massif north of the harbour (footprint centre, half extents, height) */
-export const HEIMAKLETTUR = { x: 20, z: -335, ax: 330, az: 100, h: 190 };
-/** where young Amma stands in the street the night the ground tears (the sampler's nott shot) */
-export const AMMA_STREET: V3 = [44, LAND_Y, 50.82];
-/** Amma's living room today: a set far off the island (the window shows a painted Heimaey) */
-export const STOFA: V3 = [0, 0, 4000];
-
-// ---------------- the eruption ----------------
-/** where the lava front stopped: 100 m short of the harbour mouth */
-export const LAVA_STOP = 100;
-/** how far the front is from the mouth when it starts to threaten the harbour (u = 0) */
-export const LAVA_FAR = 320;
-/** the lava front's distance from the harbour mouth (m) for advance u: 0 = just out of the vent area, 1 = stopped
- *  100 m short. Creeps (smoothstep), never passes the stop. Task 7 maps its shots' frames onto u. */
-export const lavaFront = (u: number) => LAVA_STOP + (LAVA_FAR - LAVA_STOP) * (1 - smooth(u));
-/** fire-fountain height along the fissure (m) t seconds after the ground tears open: nothing before, a fast climb
- *  over ~1.2 s, then a roaring, pulsing curtain (~60-80 m). */
-export const fissure = (t: number) => {
-  if (t <= 0) return 0;
-  const rise = easeOut(t / 1.2), burst = 1 + 0.25 * Math.exp(-((t - 1.3) ** 2) / 0.5);
-  return 70 * rise * burst * (0.9 + 0.1 * Math.sin(t * 7.3) * Math.sin(t * 2.9 + 1));
-};
-/** the lava lobe, from the vent toward the harbour mouth, for front distance D (lavaFront): its axis (unit, xz),
- *  length from the vent to the tip, half width, and the tip itself */
-export const lavaLobe = (D: number) => {
-  const dx = HARBOUR_MOUTH[0] - ELDFELL[0], dz = HARBOUR_MOUTH[2] - ELDFELL[2], L = Math.hypot(dx, dz);
-  const ax = dx / L, az = dz / L, len = Math.max(0, L - D);
-  return { ax, az, len, half: 95, tip: [ELDFELL[0] + ax * len, ELDFELL[2] + az * len] as [number, number] };
-};
-
-/** the hose men's line on the lobe's west flank (the side facing the town) for front distance D: the flank point at
- *  fraction k of the lobe's length, the unit vector out of the lava toward the town (o), and the axis (a) */
-export const flankAt = (D: number, k: number) => {
-  const { ax, az, len, half } = lavaLobe(D), ox = az, oz = -ax; // -perp: out of the lobe, toward the town
-  const s = len * k;
-  return { x: ELDFELL[0] + ax * s + ox * half, z: ELDFELL[2] + az * s + oz * half, ox, oz, ax, az };
-};
-
-/** the lava's thickness above the land, and its edge profile: height (m, from -3 under the sea / ground) at distance
- *  dEdge inside the lobe's edge; the front and flanks rise steeply over ~26 m (build.ts LavaLobe uses this) */
-export const LAVA_T = 20;
-export const lavaHeight = (dEdge: number) => -3 + (LAND_Y + 3 + LAVA_T) * Math.min(1, Math.max(0, dEdge) / 26) ** 0.55;
-/** how far inside the edge the wall reaches (absolute) height y (inverse of lavaHeight) */
-export const lavaInset = (y: number) => 26 * clamp01((y + 3) / (LAND_Y + 3 + LAVA_T)) ** (1 / 0.55);
-/** points along the lobe's front and flanks (x, z), front first: for steam and glow where the edge meets the sea */
-export const lobeEdge = (D: number, n = 24): [number, number][] => {
-  const { ax, az, len, half } = lavaLobe(D), px = -az, pz = ax, out: [number, number][] = [];
-  for (let i = 0; i <= n; i++) { const w = (i / n) * 2 - 1, s = len - 45 * w * w; out.push([ELDFELL[0] + ax * s + px * w * half, ELDFELL[2] + az * s + pz * w * half]); }
-  for (let i = 1; i <= n / 2; i++) for (const sd of [-1, 1]) { const s = len - 45 - (i / (n / 2)) * (len - 45 + 40); out.push([ELDFELL[0] + ax * s + px * sd * half, ELDFELL[2] + az * s + pz * sd * half]); }
-  return out;
-};
-
-// ---------------- the hose crew (slongur) ----------------
-/** where the camera stands for the hose shots: on the town side of the west flank, at hose height */
-const CREW_K = 0.56;
-/** the hose crew for front distance D, laid out in the flank's frame (u along the lobe axis from flankAt(D, CREW_K),
- *  v out from the wall's foot toward the town): each man's feet (x, z), the way he faces (toward the wall) and the point
- *  on the wall face his jet hits, 3-8 m up. world.ts cools the crust around the hits (storknun). */
-export const hoseCrew = (D: number) => {
-  const f = flankAt(D, CREW_K);
-  const W = (u: number, v: number): [number, number] => [f.x + f.ax * u + f.ox * v, f.z + f.az * u + f.oz * v];
-  // [u, v, hit height above the land, hit u]: the men spray diagonally ahead along the wall, so every jet lands in frame
-  return ([[-2.0, 13.9, 4.0, 8], [2.4, 10.8, 6.8, 13], [6.0, 8.6, 3.8, 18.5], [9.8, 7.4, 7.2, 24]] as const).map(([u, v, hy, hu]) => {
-    const [x, z] = W(u, v), [hx, hz] = W(hu, -lavaInset(LAND_Y + hy)); // on the wall face at that height
-    return { x, z, face: [-f.ox, -f.oz] as [number, number], hit: [hx, LAND_Y + hy, hz] as V3 };
-  });
-};
-/** the hose shot's camera: behind the crew at hose height, the wall rising on the right */
-export const hoseCam = (D: number): { pos: V3; look: V3 } => {
-  const f = flankAt(D, CREW_K);
-  const W = (u: number, v: number, y: number): V3 => [f.x + f.ax * u + f.ox * v, y, f.z + f.az * u + f.oz * v];
-  return { pos: W(-6.8, 19.0, LAND_Y + 1.15), look: W(10, 2, LAND_Y + 7.3) };
-};
-
-// ---------------- boats (pure: World poses the fleet, the cast boards it, cameras follow it) ----------------
-export type BoatPose = { x: number; z: number; yaw: number; moving: boolean };
-export const N_BOATS = 10;
-/** the evacuation route: quay -> across the basin -> the harbour mouth -> out to sea */
-const ROUTE: [number, number][] = [[-120, -62], [60, -88], [210, -128], [HARBOUR_MOUTH[0], HARBOUR_MOUTH[2]], [420, -230], [560, -300]];
-const along = (u: number): [number, number, number] => {
-  const segs = ROUTE.length - 1, x = Math.max(0, Math.min(segs - 1e-6, u * segs)), i = Math.floor(x), k = x - i;
-  const [x0, z0] = ROUTE[i], [x1, z1] = ROUTE[i + 1];
-  return [x0 + (x1 - x0) * k, z0 + (z1 - z0) * k, Math.atan2(-(z1 - z0), x1 - x0)];
-};
-/** how boat i rides the water: waterline height, roll and pitch (radians) */
-export const boatMotion = (b: BoatPose, i: number, t: number) => ({
-  y: b.moving ? -0.1 : 0.05,
-  roll: (b.moving ? 0.05 : 0.015) * Math.sin(t * 1.3 + i * 1.7),
-  pitch: (b.moving ? 0.03 : 0.008) * Math.sin(t * 0.9 + i * 2.3),
-});
-/** where boat i is in a scene at film time t: moored along the quay, or under way out of the harbour (hofn) */
-export const boatsAt = (scene: Scene, t: number): BoatPose[] => {
-  const out: BoatPose[] = [];
-  for (let i = 0; i < N_BOATS; i++) {
-    if (scene === "hofn") {
-      const [x, z, yaw] = along(0.18 + 0.075 * i + t * 0.0045);
-      out.push({ x: x + 6 * Math.sin(i * 2.1), z: z + 5 * Math.cos(i * 1.7), yaw, moving: true });
-    } else if (scene === "hraun" && i < 5) { // at anchor in the basin, between the lens and the harbour mouth
-      const [x, z, yaw] = ([[257, -188, 0.6], [283, -177, 0.25], [292, -158, 0.95], [303, -196, 0.45], [268, -146, 1.25]] as const)[i];
-      out.push({ x, z, yaw, moving: false });
-    } else {
-      const row = i % 3 === 2 ? 1 : 0, x = -250 + i * 46 + 6 * Math.sin(i * 1.3);
-      out.push({ x, z: QUAY.z - 3.3 - row * 5.6, yaw: i % 2 ? Math.PI : 0, moving: false });
-    }
-  }
-  return out;
-};
-// ---------------- shots ----------------
-export type Scene = "stofa" | "nott" | "hofn" | "hraun" | "slongur" | "idag" | "bord";
-export type ShotDef = {
-  id: number; a: number; b: number; light: Light; scene: Scene; sunAz?: number; sunEl?: number;
-  /** eruption light: the world point the fire key comes from (default: the fissure level with the look target, or
-   *  Eldfell's vent once the cone stands). Put it off the lens axis for an orange rim / back light. */
-  keyFrom?: V3;
-  /** film frame the fissure tears open (fountains = fissure((f - fissureAt) / FPS)); omitted = no fissure */
-  fissureAt?: number;
-  /** lava advance u (lavaFront) at the shot's first and last frame; omitted = no 1973 lava */
-  lava?: [number, number];
-  /** how far the hosed front has cooled and darkened, 0..1 */
-  cool?: number;
-  /** ash fall, 0..1. world.ts: above 0.05 the ash layer lies on every roof; above 0.5 the island ground turns to black
-   *  tephra too (the streets and fields of the weeks after the first night). Today's scenes never show ash. */
-  ash?: number;
-  /** Eldfell's 1973 cone: 0 (the first night, none yet) .. 1 (full height) */
-  cone?: number;
-};
-type Sample = Omit<ShotDef, "id" | "a" | "b">;
-const LEN = 20;
-const SAMPLES: Sample[] = [
-  { scene: "stofa", light: "day", sunAz: 120, sunEl: 40 },
-  { scene: "nott", light: "eruption", fissureAt: -60, ash: 0.4, cone: 0 },
-  { scene: "hofn", light: "eruption", fissureAt: -3000, ash: 0.6, cone: 0, keyFrom: [FISSURE.x, LAND_Y + 60, FISSURE.z0 + 20] },
-  { scene: "hraun", light: "night", fissureAt: -1e6, lava: [0.84, 0.86], ash: 1, cone: 1, sunAz: -140, sunEl: 34 },
-  { scene: "slongur", light: "golden", fissureAt: -1e6, lava: [0.99, 1], cool: 0, ash: 1, cone: 1, sunAz: -70, sunEl: 14 },
-  { scene: "idag", light: "day", sunAz: 100, sunEl: 35 },
-  { scene: "bord", light: "day" },
-];
-export const SHOTS: ShotDef[] = SAMPLES.map((s, i) => {
-  const a = i * LEN;
-  return { ...s, id: i + 1, a, b: a + LEN, fissureAt: s.fissureAt === undefined ? undefined : a + s.fissureAt };
-});
-export const TOTAL = SHOTS[SHOTS.length - 1].b;
-export const XFADE: Record<number, number> = {};
-export const FLASHES: number[] = [];
-
-export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
-export const layersAt = (f: number): { id: number; alpha: number }[] => [{ id: shotAt(f).id, alpha: 1 }];
-export const is3D = (id: number) => SHOTS[id - 1].scene !== "bord";
-
-/** story state of shot s at frame f */
-export const stateOf = (s: ShotDef, f: number) => {
-  const k = clamp01((f - s.a) / Math.max(1, s.b - s.a - 1));
-  const u = s.lava ? s.lava[0] + (s.lava[1] - s.lava[0]) * k : -1;
-  return {
-    fis: s.fissureAt === undefined ? 0 : fissure((f - s.fissureAt) / FPS),
-    open: s.fissureAt !== undefined && f >= s.fissureAt,
-    lava: s.lava ? u : null, D: s.lava ? lavaFront(u) : null,
-    cool: s.cool ?? 0, ash: s.ash ?? 0, cone: s.cone ?? 0,
-    today: s.scene === "idag" || s.scene === "stofa",
-  };
-};
-/** story state of shot `id` at frame f */
-export const stateAt = (id: number, f: number) => stateOf(SHOTS[id - 1], f);
-
-// ---------------- camera ----------------
+// ---------------- camera grammar (as the Geysir short's story.ts) ----------------
 export type Cam = { pos: V3; look: V3; fov: number; roll: number };
 type Shot = Partial<Cam> & { pos: V3; look: V3 };
-/** push-in factor since f0 (subject grows ~rate per frame) */
-const pushK = (f: number, f0: number, rate: number) => Math.exp(-rate * Math.max(0, f - f0));
+type Key = { f: number; dur?: number; cut?: boolean; s: (f: number) => Shot };
+export const glide = (u: number) => { const x = clamp01(u); return x * x * x * (x * (6 * x - 15) + 10); };
+const mixc = (a: Cam, b: Cam, k: number): Cam => ({
+  pos: a.pos.map((v, i) => v + (b.pos[i] - v) * k) as V3, look: a.look.map((v, i) => v + (b.look[i] - v) * k) as V3,
+  fov: a.fov + (b.fov - a.fov) * k, roll: a.roll + (b.roll - a.roll) * k,
+});
+const full = (c: Shot): Cam => ({ fov: 40, roll: 0, ...c });
+const run = (keys: Key[], f: number) => {
+  let cur = full(keys[0].s(f));
+  for (let i = 1; i < keys.length; i++) {
+    const k = keys[i];
+    if (f < k.f) break;
+    cur = k.cut ? full(k.s(f)) : mixc(cur, full(k.s(f)), glide((f - k.f) / (k.dur ?? 24)));
+  }
+  return cur;
+};
+/** push-in factor since f0 (subject grows ~rate per frame; punch raises it for n frames with 8 f soft edges) */
+const pushK = (f: number, f0: number, rate: number, punch = 0, n = 35) => {
+  const x = Math.max(0, f - f0);
+  let s = rate * x;
+  if (punch > rate) for (let i = 0; i < Math.min(x, n); i++) s += (punch - rate) * Math.max(0, Math.min(1, (i + 0.5) / 8, (n - i - 0.5) / 8));
+  return Math.exp(-s);
+};
 const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot =>
   ({ pos: [look[0] + (pos[0] - look[0]) * k, look[1] + (pos[1] - look[1]) * k, look[2] + (pos[2] - look[2]) * k], look, ...rest });
 const zoom = (pos: V3, look: V3, fov: number, k: number, rest: Partial<Cam> = {}): Shot =>
   ({ pos, look, fov: (360 / Math.PI) * Math.atan(Math.tan((fov * Math.PI) / 360) * k), ...rest });
+const rolled = (s: (f: number) => Shot, roll: number) => (f: number): Shot => ({ ...s(f), roll });
 const at = (p: V3, d: V3): V3 => [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
+/** a point in the west flank's frame for front distance D: u along the lobe axis (toward the harbour) from flankAt(D, k),
+ *  v out from the wall's foot toward the town, y absolute */
+const flankPt = (D: number, k: number) => { const fl = flankAt(D, k); return (u: number, v: number, y: number): V3 => [fl.x + fl.ax * u + fl.ox * v, y, fl.z + fl.az * u + fl.oz * v]; };
+/** the lava's axis (unit, xz) from Eldfell toward the harbour mouth */
+const AX = (() => { const { ax, az } = lavaLobe(200); return [ax, az] as const; })();
+const tipAt = (D: number): V3 => { const t = lavaLobe(D).tip; return [t[0], LAND_Y, t[1]]; };
 
-/** one creeping framing per scene (the sampler's cameras; Task 7 writes the real ones) */
-const FRAMING: Record<Exclude<Scene, "bord">, (f: number, a: number) => Shot> = {
-  stofa: (f, a) => dolly(at(STOFA, [0, 1.0, 5.05]), at(STOFA, [0, 0.98, 0.6]), pushK(f, a, 0.002), { fov: 40 }),
-  nott: (f, a) => zoom([39.5, LAND_Y + 1.45, 50.35], [420, LAND_Y + 40, 51.5], 42, pushK(f, a, 0.0015)),
-  hofn: (f, a) => { // tight on boat 3's crowded foredeck, the fissure looming behind (long lens)
-    const b = boatsAt("hofn", (a + 10) / FPS)[3], cs = Math.cos(b.yaw), sn = Math.sin(b.yaw);
-    const cx = b.x + 3.6 * cs, cz = b.z - 3.6 * sn; // foredeck centre (boat-local x 3.6)
-    const dx = FISSURE.x - cx, dz = ELDFELL[2] + 120 - cz, l = Math.hypot(dx, dz);
-    return zoom([cx - (dx / l) * 13.2, 3.5, cz - (dz / l) * 13.2], [cx + (dx / l) * 30, 5.4, cz + (dz / l) * 30], 30, pushK(f, a, 0.0012), { roll: -0.02 });
-  },
-  hraun: (f, a) => zoom([228, 21, -212], [402, 10, -84], 38, pushK(f, a, 0.0012)),
-  slongur: (f, a) => {
-    // behind the hose crew at hose height: the nearest men big in the lower third, the glowing wall on the right
-    const c = hoseCam(lavaFront(1));
-    return zoom(c.pos, c.look, 50, pushK(f, a, 0.0012), { roll: 0.02 });
-  },
-  idag: (f, a) => zoom([-330, 112, 86], [300, 22, 58], 40, pushK(f, a, 0.001)),
+// ---------------- the timeline ----------------
+type Anchor = { word: string; nth: number; lead: number };
+export type Beat = Anchor & { f: number };
+export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
+type Row = Omit<ShotDef, "id" | "a" | "b"> & { at?: [string, number] };
+export type Timeline = {
+  SHOTS: ShotDef[]; TOTAL: number; XFADE: Record<number, number>; FLASHES: number[]; BEATS: Record<string, Beat>;
+  CAMS: Record<number, Key[]>; DOF: Dof[]; KICKS: [number, number][];
+};
+
+/** the whole timeline from a word list (seconds): shots, beats, flashes, cameras, lens, kicks */
+export function build(W: Word[]): Timeline {
+  const A = (word: string, nth = 0, lead = CUT) => frameOf(wordAt(W, word, nth)) - lead;
+  const beat = (word: string, nth = 0, lead = CUT): Beat => ({ word, nth, lead, f: A(word, nth, lead) });
+  const BEATS: Record<string, Beat> = {
+    tear: beat("rifnar"), photo: beat("tólf"), alive: beat("ára"), dread: beat("dauðhrædd"), bumm: beat("brunaslöngur"),
+    war: beat("stríð"), mime: beat("slökktuð"), kariShock: beat("ekki", 1),
+    thousand: beat("þúsund"), six: beat("sex"), front0: beat("storknar", 1), front1: beat("stöðvar"),
+    gap: beat("munar"), cheer: beat("bjargast"), grow: beat("stækkar"), grown: beat("fótboltavelli"),
+    still: beat("enn"), hug: beat("stríðið"),
+  };
+  const B = (k: string) => BEATS[k].f;
+  const lastEnd = Math.round(W[W.length - 1].end * FPS);
+  const TOTAL = lastEnd + TAIL;
+
+  // ---- the Skotlisti, row by row (row 5 takes two shots: the street, then Amma at her window) ----
+  const D1 = lavaFront(0.975), D22 = lavaFront(0.985), Dstop = lavaFront(1);
+  const ROWS: Row[] = [
+    { row: 1, scene: "slongur", light: "golden", lava: [0.97, 0.975], cool: 0.1, ash: 1, cone: 1, fissureAt: B("tear"), sunAz: -95, sunEl: 16 },
+    { row: 2, at: ["vopnin", 0], scene: "slongur", light: "golden", lava: [0.98, 0.98], cool: 0.1, ash: 1, cone: 1, fissureAt: B("tear"), sunAz: -150, sunEl: 16 },
+    { row: 3, at: ["heimaey", 0], scene: "nott", light: "night", windows: 0.55, sunAz: -150, sunEl: 30 },
+    { row: 4, at: ["amma", 0], scene: "stofa", light: "day", sunAz: 120, sunEl: 40 },
+    { row: 5, at: ["um", 0], scene: "nott", light: "eruption", fissureAt: B("tear"), ash: 0, cone: 0, windows: 0.55 },
+    { row: 5, at: ["rétt", 0], scene: "nott", light: "eruption", set: "window", keyFrom: at(WIN, [420, 90, -40]) },
+    { row: 6, at: ["nær", 0], scene: "hofn", light: "eruption", fissureAt: B("tear"), ash: 0.6, cone: 0, keyFrom: [FISSURE.x, LAND_Y + 60, FISSURE.z0 + 20] },
+    { row: 7, at: ["amma", 1], scene: "hofn", light: "eruption", set: "hold", keyFrom: at(HOLD, [0.5, 2.15, -0.6]) },
+    { row: 8, at: ["en", 0], scene: "hraun", light: "night", fissureAt: B("tear"), lava: [0.7, 0.78], ash: 1, cone: 1, sunAz: -140, sunEl: 34 },
+    { row: 9, at: ["engin", 0], scene: "bord", light: "day" },
+    { row: 10, at: ["bíddu", 0], scene: "stofa", light: "day", sunAz: 120, sunEl: 40 },
+    { row: 11, at: ["málið", 0], scene: "bord", light: "day" },
+    { row: 12, at: ["það", 0], scene: "bord", light: "day" },
+    { row: 13, at: ["um", 1], scene: "bord", light: "day" },
+    { row: 14, at: ["jafnhratt", 0], scene: "bord", light: "day" },
+    { row: 15, at: ["upp", 0], scene: "bord", light: "day" },
+    { row: 16, at: ["hún", 0], scene: "bord", light: "day" },
+    { row: 17, at: ["af", 1], scene: "stofa", light: "day", sunAz: 120, sunEl: 40 },
+    { row: 18, at: ["hraun", 0], scene: "stofa", light: "day", sunAz: 120, sunEl: 40 },
+    { row: 19, at: ["það", 1], scene: "hraun", light: "night", fissureAt: B("tear"), lava: [0.9, 0.91], ash: 1, cone: 1, sunAz: -120, sunEl: 30 },
+    { row: 20, at: ["hvað", 0], scene: "bord", light: "day" },
+    { row: 21, at: ["það", 3], scene: "bord", light: "day" },
+    { row: 22, at: ["þannig", 0], scene: "slongur", light: "golden", boats: "pump", lava: [0.985, 0.99], cool: 0.2, ash: 1, cone: 1, fissureAt: B("tear"), sunAz: 150, sunEl: 16 },
+    { row: 23, at: ["sex", 0], scene: "slongur", light: "golden", lava: [0.995, 1], cool: 0.25, ash: 1, cone: 1, fissureAt: B("tear"), sunAz: 100, sunEl: 14 },
+    { row: 24, at: ["fremsta", 0], scene: "hraun", light: "night", lava: [1, 1], ash: 1, cone: 1, fissureAt: B("tear"), frontCool: [B("front0"), B("front1")], sunAz: -150, sunEl: 30 },
+    { row: 25, at: ["það", 4], scene: "hraun", light: "golden", lava: [1, 1], cool: 0.6, ash: 0.3, cone: 1, frontCool: [B("front0"), B("front1")], gap: B("gap"), sunAz: 130, sunEl: 22 },
+    { row: 26, at: ["en", 2], scene: "hofn", light: "golden", boats: "home", lava: [1, 1], cool: 0.9, ash: 0.3, cone: 1, frontCool: [B("front0"), B("front1")], sunAz: 170, sunEl: 9 },
+    { row: 27, at: ["eyjan", 0], scene: "idag", light: "day", outline: [B("grow"), B("grown")], sunAz: 110, sunEl: 40 },
+    { row: 28, at: ["og", 6], scene: "stofa", light: "day", sunAz: 120, sunEl: 40 },
+    { row: 29, at: ["hraunið", 3], scene: "idag", light: "day", storm: 1, sunAz: 60, sunEl: 25 },
+    { row: 30, at: ["við", 2], scene: "stofa", light: "day", sunAz: 120, sunEl: 40 },
+    { row: 31, at: ["og", 7], scene: "idag", light: "day", sunAz: 100, sunEl: 32 },
+  ];
+  const SHOTS: ShotDef[] = ROWS.map(({ at: an, ...r }, i) => {
+    const a = an ? A(an[0], an[1]) : 0;
+    return { ...r, id: i + 1, a, b: 0, ...(an ? { anchor: { word: an[0], nth: an[1], lead: CUT } } : {}) };
+  });
+  SHOTS.forEach((s, i) => (s.b = i < SHOTS.length - 1 ? SHOTS[i + 1].a : TOTAL));
+  const id = (row: number, k = 0) => SHOTS.filter((s) => s.row === row)[k].id;
+  const sh = (row: number, k = 0) => SHOTS[id(row, k) - 1];
+
+  /** crossfades (frames) at place / time changes: into the memory, from 1973's aftermath to today */
+  const XFADE: Record<number, number> = { [id(5)]: 10, [id(26)]: 8, [id(27)]: 10 };
+  /** white flashes: the hook's payoff and the ground tearing open */
+  const FLASHES = [B("bumm"), B("tear")];
+  /** impact kicks (frame, gain) */
+  const KICKS: [number, number][] = [[B("bumm"), 1.2], [B("tear"), 1.8], [B("thousand"), 0.6], [B("six"), 0.8], [B("cheer"), 0.5]];
+
+  // ---- cameras ----
+  const s1 = sh(1), s2 = sh(2), s3 = sh(3), s4 = sh(4), s5 = sh(5), s5b = sh(5, 1), s6 = sh(6), s7 = sh(7), s8 = sh(8);
+  const s10 = sh(10), s17 = sh(17), s18 = sh(18), s19 = sh(19), s22 = sh(22), s23 = sh(23), s24 = sh(24), s25 = sh(25);
+  const s26 = sh(26), s27 = sh(27), s28 = sh(28), s29 = sh(29), s30 = sh(30), s31 = sh(31);
+  // 1: the hook, wide: tiny men with hoses before a huge glowing wall, Eldfell erupting behind it
+  const P1 = flankPt(D1, 0.48);
+  const C1 = (f: number) => zoom(P1(-58, 22, LAND_Y + 1.1), P1(10, -9, LAND_Y + 11), 50, pushK(f, s1.a, 0.0016, 0.005, 30));
+  const C1b = (f: number) => zoom(P1(-58, 22, LAND_Y + 1.1), P1(8, -8, LAND_Y + 10), 50, pushK(f, B("war") - 20, 0.0016) * 0.82, { roll: -0.035 });
+  // 2: close on the nozzle: the nearest hose man grins, his jet slams into the wall and boils off
+  // behind his shoulder, down the line of his jet: him big on the left, the jet arcing into the wall, steam
+  const man = hoseCrew(D22)[0], jl = Math.hypot(man.hit[0] - man.x, man.hit[2] - man.z), jx = (man.hit[0] - man.x) / jl, jz = (man.hit[2] - man.z) / jl;
+  const C2 = (f: number) => zoom([man.x - jx * 3.2 + jz * 0.62, LAND_Y + 2.05, man.z - jz * 3.2 - jx * 0.62], [man.x + jx * 5, LAND_Y + 0.9, man.z + jz * 5], 54, pushK(f, s2.a, 0.002, 0.007, 24), { roll: 0.03 });
+  const C2b = rolled(C2, -0.075);
+  // 3: the sleeping town under Helgafell, from over the harbour
+  const C3 = (f: number) => zoom([70, 18, -118], [135, 26, 300], 40, pushK(f, s3.a, 0.0014));
+  // 4: Amma with her photo, the kids either side; then close on the photo, which comes alive
+  const C4 = (f: number) => dolly(at(STOFA, [0, 1.0, 5.05]), at(STOFA, [0, 0.98, 0.6]), pushK(f, s4.a, 0.003), { fov: 40 });
+  const C4b = (f: number) => dolly(at(PHOTO, [0.02, 0.0, 0.95]), at(PHOTO, [0, -0.1, 0]), pushK(f, B("photo"), 0.0035), { fov: 38, roll: 0.02 });
+  // 5: down the dark street to the east; the ground tears at its end; then young Amma at her window, lit by the fire
+  const C5 = (f: number) => zoom([22, LAND_Y + 2.0, 50.4], [420, LAND_Y + 34, 52], 46, pushK(f, s5.a, 0.0018));
+  const C5t = (f: number) => zoom([22, LAND_Y + 2.0, 50.4], [420, LAND_Y + 44, 52], 46, pushK(f, B("tear"), 0.004) * 0.9, { roll: 0.075 });
+  const C5b = (f: number) => dolly(at(WIN_AMMA, [3.4, -0.25, 0.45]), at(WIN_AMMA, [0, -0.1, 0.02]), pushK(f, s5b.a, 0.004, 0.01, 20), { fov: 40, roll: -0.07 });
+  // 6: crowded boats leave the harbour, the fire curtain behind (the Task 6 framing, a touch wider first)
+  const boatCam = (f: number, back: number, fov: number, rate: number) => {
+    const b = boatsAt("hofn", (s6.a + 10) / FPS)[3], cs = Math.cos(b.yaw), sn = Math.sin(b.yaw);
+    const cx = b.x + 3.6 * cs, cz = b.z - 3.6 * sn, dx = FISSURE.x - cx, dz = ELDFELL[2] + 120 - cz, l = Math.hypot(dx, dz);
+    return zoom([cx - (dx / l) * back, 3.5 + back * 0.05, cz - (dz / l) * back], [cx + (dx / l) * 30, 5.4, cz + (dz / l) * 30], fov, pushK(f, s6.a, rate), { roll: -0.02 });
+  };
+  const C6 = (f: number) => boatCam(f, 15, 34, 0.0026);
+  // 7: in the hold: Amma seasick in her blanket; the lens rocks with the boat
+  const C7 = (f: number): Shot => {
+    const t = (f - s7.a) / FPS, r = 0.055 * Math.sin(t * 1.9), bob = 0.05 * Math.sin(t * 1.9 + 0.8);
+    const s = dolly(at(HOLD_AMMA, [0.45, 0.12 + bob, 2.45]), at(HOLD_AMMA, [0, -0.18 + bob * 0.5, 0]), pushK(f, s7.a, 0.0025, 0.008, 25), { fov: 42, roll: r });
+    return s;
+  };
+  // 8: the lava front creeps toward the harbour mouth, boats small in front (the Task 6 framing)
+  const C8 = (f: number) => zoom([228, 21, -212], [402, 10, -84], 38, pushK(f, s8.a, 0.0016));
+  // 10: Sóley, head on one side: "Bíddu…"
+  const C10 = (f: number) => dolly(at(SOLEY_SPOT, [0.32, 1.22, 2.7]), at(SOLEY_SPOT, [0.04, 1.08, 0]), pushK(f, s10.a, 0.0025), { fov: 38, roll: 0.035 });
+  // 17: Kári sprays an imaginary hose; 18: Amma puts him right, he gapes
+  const C17 = (f: number) => dolly(at(KARI_SPOT, [-0.25, 1.15, 2.55]), at(KARI_SPOT, [0.05, 1.0, 0]), pushK(f, s17.a, 0.0028), { fov: 40 });
+  const C18 = (f: number) => dolly(at(STOFA, [0.55, 1.05, 3.75]), at(STOFA, [0.32, 0.95, 1.05]), pushK(f, s18.a, 0.0022), { fov: 40, roll: -0.03 });
+  // 19: close on the glowing front, bubbling
+  const D19 = lavaFront(0.9), T19 = tipAt(D19);
+  const C19 = (f: number) => zoom(at(T19, [AX[0] * 30 - AX[1] * 20, 3.2, AX[1] * 30 + AX[0] * 20]), at(T19, [-AX[0] * 6, 11, -AX[1] * 6]), 44, pushK(f, s19.a, 0.0022, 0.007, 30));
+  // 22: the pump ship at the breakwater, men on the lava with hoses
+  const C22 = (f: number) => zoom([305, 11, -170], [362, 14, -104], 42, pushK(f, s22.a, 0.0016));
+  // 23: wide: dozens of hoses along the flank, a wall of steam
+  const P23 = flankPt(Dstop, 0.55);
+  const C23 = (f: number) => zoom(P23(98, 52, LAND_Y + 46), P23(-60, 0, LAND_Y + 8), 42, pushK(f, s23.a, 0.002, 0.007, 30), { roll: 0.075 });
+  // 24: the front cools into a dark wall, the lava behind it still glowing (from the harbour mouth)
+  const C24 = (f: number) => zoom([300, 42, -196], [400, 6, -80], 40, pushK(f, s24.a, 0.0015));
+  // 25: aerial: the tongue all but closes the mouth; the 100 m gap is measured
+  const C25 = (f: number) => zoom([100, 430, 380], [320, 0, -120], 46, pushK(f, s25.a, 0.0014));
+  // 26: dawn; a boat sails in through the narrow mouth, men cheer on the breakwater
+  const C26 = (f: number) => zoom([281, 7.0, -108], [330, 4, -178], 50, pushK(f, s26.a, 0.0016));
+  // 27: today, from the air: the new land outlined in yellow
+  const C27 = (f: number) => zoom([780, 470, 260], [360, 0, -60], 44, pushK(f, s27.a, 0.0007));
+  // 28: "Og þú?": the kids look down at the floor under them
+  const C28 = (f: number) => dolly(at(STOFA, [0, 1.25, 5.3]), at(STOFA, [0, 0.82, 0.85]), pushK(f, s28.a, 0.0022), { fov: 40 });
+  // 29: storm: waves break on today's lava wall, the harbour lies calm behind it
+  const C29 = (f: number) => zoom([600, 46, -200], [370, 4, -110], 40, pushK(f, s29.a, 0.0016), { roll: -0.03 });
+  // 30: Amma glows with pride, Sóley hugs her
+  const C30 = (f: number) => dolly(at(AMMA_SOFA, [0.12, 0.82, 2.6]), at(AMMA_SOFA, [-0.24, 0.7, 0]), pushK(f, s30.a, 0.0028), { fov: 40 });
+  // 31: Eldfell today, red-brown with green slopes, over the town and the harbour; ends on "lið"
+  const C31 = (f: number) => zoom([-330, 112, 86], [300, 22, 58], 42, pushK(f, s31.a, 0.0016, 0.004, 40));
+
+  const CAMS: Record<number, Key[]> = {
+    [s1.id]: [{ f: s1.a, s: C1 }, { f: B("war") - 20, dur: 30, s: C1b }],
+    [s2.id]: [{ f: s2.a, s: C2 }, { f: B("bumm"), dur: 18, s: C2b }],
+    [s3.id]: [{ f: s3.a, s: C3 }],
+    [s4.id]: [{ f: s4.a, s: C4 }, { f: B("photo"), cut: true, s: C4b }],
+    [s5.id]: [{ f: s5.a, s: C5 }, { f: B("tear"), dur: 20, s: C5t }],
+    [s5b.id]: [{ f: s5b.a, s: C5b }],
+    [s6.id]: [{ f: s6.a, s: C6 }],
+    [s7.id]: [{ f: s7.a, s: C7 }],
+    [s8.id]: [{ f: s8.a, s: C8 }],
+    [s10.id]: [{ f: s10.a, s: C10 }],
+    [s17.id]: [{ f: s17.a, s: C17 }],
+    [s18.id]: [{ f: s18.a, s: C18 }],
+    [s19.id]: [{ f: s19.a, s: C19 }],
+    [s22.id]: [{ f: s22.a, s: C22 }],
+    [s23.id]: [{ f: s23.a, s: C23 }],
+    [s24.id]: [{ f: s24.a, s: C24 }],
+    [s25.id]: [{ f: s25.a, s: C25 }],
+    [s26.id]: [{ f: s26.a, s: C26 }],
+    [s27.id]: [{ f: s27.a, s: C27 }],
+    [s28.id]: [{ f: s28.a, s: C28 }],
+    [s29.id]: [{ f: s29.a, s: C29 }],
+    [s30.id]: [{ f: s30.a, s: C30 }],
+    [s31.id]: [{ f: s31.a, s: C31 }],
+  };
+
+  // ---- lens: blur on the close-ups only (cInf = circle of confusion at infinity, px) ----
+  const head = (p: V3, y: number) => (): V3 => [p[0], p[1] + y, p[2]];
+  const DOF: Dof[] = [
+    { f: s1.a, cInf: 0 },
+    { f: s2.a, cInf: 9, focus: () => [man.x, LAND_Y + 1.6, man.z] },
+    { f: s3.a, cInf: 0 },
+    { f: s4.a, cInf: 9, focus: head(AMMA_SOFA, 0.7) },
+    { f: B("photo"), cInf: 10, focus: () => PHOTO },
+    { f: s5.a, cInf: 0 },
+    { f: s5b.a, cInf: 10, focus: head(WIN_AMMA, 0) },
+    { f: s6.a, cInf: 0 },
+    { f: s7.a, cInf: 11, focus: head(HOLD_AMMA, 0.1) },
+    { f: s8.a, cInf: 0 },
+    { f: s10.a, cInf: 11, focus: head(SOLEY_SPOT, 1.2) },
+    { f: sh(11).a, cInf: 0 },
+    { f: s17.a, cInf: 9, focus: head(KARI_SPOT, 1.0) },
+    { f: s18.a, cInf: 9, focus: () => at(STOFA, [0.32, 0.95, 1.05]) },
+    { f: s19.a, cInf: 0 },
+    { f: s28.a, cInf: 8, focus: () => at(STOFA, [0, 1.0, 0.85]) },
+    { f: s29.a, cInf: 0 },
+    { f: s30.a, cInf: 9, focus: head(AMMA_SOFA, 0.68) },
+    { f: s31.a, cInf: 0 },
+  ];
+  return { SHOTS, TOTAL, XFADE, FLASHES, BEATS, CAMS, DOF, KICKS };
+}
+
+// ---------------- the film, from the recorded narration ----------------
+export const TL = build(words as Word[]);
+export const { SHOTS, TOTAL, XFADE, FLASHES, BEATS } = TL;
+
+export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
+export const is3D = (id: number) => SHOTS[id - 1].scene !== "bord";
+export const layersAt = (f: number): { id: number; alpha: number }[] => {
+  for (const s of SHOTS) {
+    const x = XFADE[s.id];
+    if (x && f >= s.a - x / 2 && f < s.a + x / 2) return [{ id: s.id - 1, alpha: 1 }, { id: s.id, alpha: (f - (s.a - x / 2) + 1) / (x + 1) }];
+  }
+  return [{ id: shotAt(f).id, alpha: 1 }];
+};
+/** story state of shot `id` at frame f */
+export const stateAt = (id: number, f: number) => stateOf(SHOTS[id - 1], f);
+
+/** impact kicks: image offset flips sign every frame and decays over 7 f */
+export const kickAt = (f: number) => {
+  let a = 0;
+  for (const [f0, g] of TL.KICKS) {
+    const n = f - f0;
+    if (n >= 0 && n < 7) a += g * (n % 2 ? -1 : 1) * (1 - n / 7) ** 1.5;
+  }
+  return a;
 };
 export const camAt = (id: number, f: number): Cam => {
-  const s = SHOTS[id - 1], fr = FRAMING[s.scene === "bord" ? "idag" : s.scene](f, s.a);
-  return { fov: 40, roll: 0, ...fr };
+  const keys = TL.CAMS[id] ?? TL.CAMS[1];
+  const c = run(keys, f), a = kickAt(f);
+  if (!a) return c;
+  const d: V3 = [c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]];
+  const L = Math.hypot(...d), h = Math.hypot(d[0], d[2]) || 1;
+  const m = (3 / 640) * Math.tan((c.fov * Math.PI) / 360) * L * a;
+  return { ...c, look: [c.look[0] - (d[2] / h) * m, c.look[1] + 0.6 * m, c.look[2] + (d[0] / h) * m], roll: c.roll + a * 0.004 };
 };
-
-// ---------------- lens ----------------
-export type Dof = { cInf: number; focus?: (f: number) => V3 };
-const DOF: Record<Scene, Dof> = {
-  stofa: { cInf: 9, focus: () => at(STOFA, [0, 1.0, 1.1]) },
-  nott: { cInf: 4, focus: () => [AMMA_STREET[0], LAND_Y + 1.3, AMMA_STREET[2]] },
-  hofn: { cInf: 0 }, hraun: { cInf: 0 }, slongur: { cInf: 0 }, idag: { cInf: 0 }, bord: { cInf: 0 },
+export const dofAt = (f: number) => {
+  const D = TL.DOF;
+  let i = 0; while (i + 1 < D.length && f >= D[i + 1].f) i++;
+  const d = D[i], p = D[Math.max(0, i - 1)];
+  const k = d.dur ? Math.min(1, (f - d.f) / d.dur) : 1;
+  return { cInf: p.cInf + (d.cInf - p.cInf) * k, focus: d.focus };
 };
-export const dofAt = (f: number): Dof => DOF[shotAt(f).scene];

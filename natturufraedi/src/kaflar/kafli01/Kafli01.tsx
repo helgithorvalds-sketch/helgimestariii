@@ -1,7 +1,7 @@
 // "Ísland verður til – eldgos" (Kafli 1, Heimaey 1973) — 1080x1920 vertical cartoon science short. 3D shots: one
 // Heimaey world posed per frame (world.ts) through the Geysir short's post chain (ink → lens blur → bloom → neutral
-// tone map → grade). For now the timeline is the scene sampler (story.ts); Task 7 adds the real timeline, the
-// captions / slams and the explainer boards ("bord" shots are flat and have no 3D layer).
+// tone map → grade). The timeline (story.ts) is built from the narration's word timings; the captions, slams, badges
+// and the explainer boards are a flat overlay layer on top (Overlays.tsx; "bord" shots are flat and have no 3D layer).
 import React, { useEffect, useMemo } from "react";
 import * as THREE from "three";
 import { AbsoluteFill, getInputProps, useCurrentFrame } from "remotion";
@@ -15,6 +15,7 @@ import { LensBlur } from "../../shared/look/lensblur";
 import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "../../shared/look/grade";
 import { CARD_K } from "../../shared/look/cardshade";
 import { TOTAL, FLASHES, SHOTS, layersAt, dofAt, is3D } from "./story";
+import { Overlays } from "./Overlays";
 import "../../fonts";
 
 export const KAFLI01_FRAMES = TOTAL;
@@ -90,8 +91,9 @@ export const Kafli01: React.FC = () => {
   const layers = layersAt(f);
   const board = !layers.some((l) => is3D(l.id));
   return (
-    <AbsoluteFill style={{ background: board ? "#f3e6c8" : "#0d1b3d" }}>
+    <AbsoluteFill style={{ background: board ? "#16214a" : "#0d1b3d" }}>
       {layers.filter((l) => is3D(l.id)).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} alpha={l.alpha} />)}
+      <Overlays />
       {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
     </AbsoluteFill>
   );

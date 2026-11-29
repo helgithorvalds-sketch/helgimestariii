@@ -4,7 +4,7 @@
 // the cargo hatch or the wheelhouse roof.
 import * as THREE from "three";
 import { deckAt, HATCH, ROOF_Y, ROOF_X } from "../../shared/kit/boats";
-import { BoatPose, boatMotion } from "./story";
+import { BoatPose, boatMotion } from "./geo";
 
 /** boat-local spots (x forward, z starboard): who stands where, who sits on the hatch / the wheelhouse roof */
 export type Spot = { lx: number; lz: number; on: "deck" | "hatch" | "roof" };
