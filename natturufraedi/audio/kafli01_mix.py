@@ -162,7 +162,7 @@ EFFECTS = [
     fx("shot:30", WAVES, -10, df=20, skip=7.707 - 20 / FPS, pin=7.707, until="shot:31", fin=0.1, fout=0.5),  # from the cut
     fx("shot:30", WIND, -16, skip=17.0, until="shot:31", fin=0.4, fout=0.5, bed=True),
     fx("shot:32", WIND, -18, skip=24.0, until="shot:32/b", fin=0.6, fout=0.8, bed=True),  # Eldfell over the town
-    fx("word:lið#0/b", SHIMMER, -13),  # the button, after the last word
+    fx("word:lið#0/b", SHIMMER, -13, skip=0.65, pin=PEAKS[SHIMMER]),  # the button, after the last word (swell trimmed)
 ]
 
 
@@ -286,16 +286,17 @@ def music_gain(n: int, meta: dict, voice: np.ndarray) -> np.ndarray:
 
 
 def hit_gain(events: list, voice: np.ndarray, n: int) -> np.ndarray:
-    """the hits' gain: ducked under the voice like the beds, except each hit's attack (50 ms before its landing
-    point to ATTACK after it, then a 30 ms glide down), so the hit still lands but its body never covers a word"""
+    """the hits' gain: ducked under the voice like the beds, except around each hit's attack (a 15 ms glide up to
+    50 ms before its landing point, held to ATTACK after it, a 30 ms glide down), so the hit still lands, its body
+    never covers a word, and the gain never jumps"""
+    pre, att, rise, rel = SR // 20, round(ATTACK * SR), SR // 66, SR // 33
+    shape = np.concatenate([np.linspace(0, 1, rise, endpoint=False), np.ones(pre + att), np.linspace(1, 0, rel)])
     keep = np.zeros(n)
-    pre, att, rel = SR // 20, round(ATTACK * SR), SR // 33
     for e in events:
-        a, b = max(0, e["at"] - pre), min(n, e["at"] + att)
-        if a < b:
-            keep[a:b] = 1.0
-            c = min(n, b + rel)
-            keep[b:c] = np.maximum(keep[b:c], np.linspace(1, 0, rel)[: c - b])
+        lo = e["at"] - pre - rise
+        s, t = max(0, lo), min(n, lo + len(shape))
+        if s < t:
+            keep[s:t] = np.maximum(keep[s:t], shape[s - lo: t - lo])
     return np.maximum(duck_curve(voice, n, HIT_DUCK_DB), keep)
 
 

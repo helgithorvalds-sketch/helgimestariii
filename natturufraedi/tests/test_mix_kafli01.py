@@ -117,14 +117,25 @@ def test_every_sound_effect_follows_the_cues_shots_and_words(km, meta):
 
 
 @pytest.mark.parametrize("cid, within", [("burst-bumm", 0), ("cool-snap", 6)])
-def test_the_tear_and_the_reveal_get_real_hits(km, meta, cid, within):
+def test_the_tear_and_the_reveal_get_real_hits(km, meta, words, voice, cid, within):
     """BÚMM lands on the burst's first frame, STORKNAR as the drop lands (<= 6 frames after the cue), each peaking
-    within 6 dB of full scale before the master (the voice peaks around -1 dBFS)"""
-    words = json.loads(WORDS.read_text())
+    within 6 dB of full scale before the master (the voice peaks around -1 dBFS) as mixed: after the hits' duck"""
+    n = km.n_samples(meta["total"])
     a = fr(cue(meta, cid)["a"])
-    hits = [e for e in km.sfx_events(meta, words) if a <= e["at"] <= a + fr(within) and not e["bed"]]
-    bus = km.place(hits, a + 2 * SR)
-    assert 20 * np.log10(np.abs(bus[a - SR // 10:]).max()) >= -6
+    assert any(a <= e["at"] <= a + fr(within) and not e["bed"] for e in km.sfx_events(meta, words))
+    sfx = km.sfx_stem(n, meta, words, voice)
+    assert 20 * np.log10(np.abs(sfx[a - SR // 10: a + fr(within) + SR // 4]).max()) >= -6
+
+
+def test_the_hits_gain_never_steps(km, meta, words, voice):
+    """the hits' duck opens for each attack and closes after it with glides, never a jump (a one-sample 0.5 -> 1
+    step ticks audibly): no sample-to-sample change over 0.005"""
+    n = km.n_samples(meta["total"])
+    hits = [e for e in km.sfx_events(meta, words) if not e["bed"]]
+    g = km.hit_gain(hits, voice, n)
+    assert g.min() >= 10 ** (km.HIT_DUCK_DB / 20) - 1e-9 and g.max() <= 1 + 1e-9
+    steps = np.abs(np.diff(g))
+    assert steps.max() < 0.005, f"gain steps {steps.max():.3f} at {np.argmax(steps) / SR:.3f} s"
 
 
 def test_music_is_silent_through_the_prediction_pause(km, meta):
