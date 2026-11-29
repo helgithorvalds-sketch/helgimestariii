@@ -38,12 +38,12 @@ beina ræðu.
 |---|---|
 | Krókur | Einu sinni héldu Íslendingar jarðarför... fyrir jökul! |
 | Sögusvið | Fjallið Ok, ágúst tvö þúsund og nítján. |
-| Sögusvið – skjöldurinn | Krakkar festa skjöld á stein þar sem jökullinn var. Neðst stendur: fjögur hundruð og fimmtán. |
+| Sögusvið – skjöldurinn | Krakkar festa skjöld þar sem jökullinn var. Neðst stendur: fjögur hundruð og fimmtán. |
 | Stigmögnun 1 | Jökull er ís sem skríður. En Okjökull varð of þunnur til þess. Hann telst ekki lengur jökull. |
 | Stigmögnun 2 | En hann er bara byrjunin. Talið er að allir jöklar landsins fari sömu leið á næstu tvö hundruð árum. |
 | Spurningin (Sóley) | „Bíddu... hvað þýðir talan?“ |
-| Spurningin – tala | Af hverri milljón sameinda í loftinu voru fjögur hundruð og fimmtán koltvíoxíð. Áður en fólk fór að brenna kolum og olíu voru þær um tvö hundruð og áttatíu. Og þeim fjölgar enn. |
-| Spurningin – misskilningur (Kári) | „Er þetta ekki gatið á ósonlaginu?“ Nei, Kári. Ósonlagið er sólarvörn jarðarinnar. Þetta er annað mál. |
+| Spurningin – tala | Af hverri milljón sameinda í loftinu voru fjögur hundruð og fimmtán koltvíoxíð. Áður en fólk fór að brenna kolum og olíu voru þær um tvö hundruð og áttatíu. Þeim fjölgar enn. |
+| Spurningin – misskilningur (Kári) | „Er þetta ekki gatið á ósonlaginu?“ Nei, Kári. Ósonlagið er sólarvörn jarðarinnar. |
 | Vendipunktur | Málið er nefnilega að koltvíoxíð er gróðurhúsalofttegund. Sólin hitar jörðina og jörðin sendir varmann út í geim. En gróðurhúsalofttegundir halda hluta hans eftir. Þetta kallast gróðurhúsaáhrif. |
 | Vendipunktur – líking | Þær virka eins og sængin þín. Sængin býr ekki til varma, hún heldur bara í hann. Jörðin er þú, lofttegundirnar eru sængin og meira koltvíoxíð er þykkari sæng. |
 | Vendipunktur – spá | Hvað heldurðu að myndi gerast ef jörðin hefði enga sæng? ... Hún yrði eins og frystikista: átján stiga frost að meðaltali! |
@@ -52,15 +52,15 @@ beina ræðu.
 
 English gist, beat by beat:
 - **Krókur:** Once, Icelanders held a funeral… for a glacier!
-- **Sögusvið:** Mount Ok, August 2019. Children fix a plaque to a stone where the glacier used to be. At the bottom
+- **Sögusvið:** Mount Ok, August 2019. Children fix a plaque where the glacier used to be. At the bottom
   it says: four hundred and fifteen.
 - **Stigmögnun:** A glacier is ice that creeps. But Okjökull got too thin for that. It no longer counts as a glacier. But it is only the beginning: all of Iceland's glaciers are expected to
   go the same way in the next two hundred years.
 - **Spurningin:** (Sóley) "Wait… what does the number mean?" Out of every million molecules in the air,
-  415 were carbon dioxide. Before people started burning coal and oil, there were about 280. And there are still more
+  415 were carbon dioxide. Before people started burning coal and oil, there were about 280. There are still more
   every year.
 - **Misconception:** (Kári) "Isn't this the hole in the ozone layer?" No, Kári. The ozone layer is the Earth's
-  sunscreen. This is a different thing.
+  sunscreen.
 - **Vendipunktur:** The thing is, carbon dioxide is a greenhouse gas. The sun warms the Earth and the Earth sends the
   heat out to space, but greenhouse gases hold on to part of it. That is the greenhouse effect.
 - **Líking:** They work like your duvet. A duvet makes no heat; it just holds on to it. The Earth is you, the gases are
@@ -84,7 +84,7 @@ sínu.
 | 1 | `ok` – „Einu sinni héldu Íslendingar jarðarför...“ Röð af fólki í dökkum úlpum gengur upp grýtta, gráa fjallshlíð í þoku. | Fólkið – alvarlegt (`neutral`) | myndatexti; JARÐARFÖR gult |
 | 2 | `ok` – „...fyrir jökul!“ Myndavélin lyftist: efst er aðeins grjót og smá snjóskaflar, enginn jökull. | – | slam „FYRIR JÖKUL?!“ |
 | 3 | `ok` – „Fjallið Ok, ágúst tvö þúsund og nítján.“ Breiðskot yfir kollinn á Oki; Langjökull hvítur í fjarska. | – | merki (dagatal) „ÁGÚST 2019“ |
-| 4 | `ok` – „Krakkar festa skjöld á stein“ Um hundrað manns standa í hring utan um stóran stein; tveir krakkar ganga fram með koparskjöld og þrýsta honum upp að steininum. | Krakkarnir – einbeitt (`stern`) | myndatexti; SKJÖLD gult |
+| 4 | `ok` – „Krakkar festa skjöld“ Um hundrað manns standa í hring utan um stóran stein; tveir krakkar ganga fram með koparskjöld og þrýsta honum upp að steininum. | Krakkarnir – einbeitt (`stern`) | myndatexti; SKJÖLD gult |
 | 5 | `skjoldur` – „þar sem jökullinn var.“ Myndavélin lyftist yfir steininn: bak við hann bara grátt grjót þar sem ísinn lá áður. | – | myndatexti; JÖKULLINN gult |
 | 6 | `skjoldur` – „Neðst stendur: fjögur hundruð og fimmtán.“ Nærmynd: neðsta línan á skildinum lýsist upp. | – | slam „415“ |
 | 7 | `ok` – „Jökull er ís sem skríður.“ Ok áður fyrr: þykkur, hvítur ísskjöldur á kollinum; örvar sýna ísinn skríða hægt út til hliðanna undan eigin þunga. | – | myndatexti; SKRÍÐA gult |
@@ -95,34 +95,33 @@ sínu.
 | 12 | `herbergi` – „„Bíddu... hvað þýðir talan?““ Í dag: Sóley situr á rúminu með spjaldtölvu og mynd af skildinum. | Sóley – forvitin (`whistle`) | myndatexti „HVAÐ ÞÝÐIR 415?“ á lituðum fleti |
 | 13 | `bord` – „Af hverri milljón sameinda í loftinu voru fjögur hundruð og fimmtán koltvíoxíð.“ Haf af litlum kúlum (sameindum); örfáar lýsast upp í öðrum lit. | – | spjald; KOLTVÍOXÍÐ gult |
 | 14 | `bord` – „Áður en fólk fór að brenna kolum og olíu voru þær um tvö hundruð og áttatíu.“ Teljari rúllar aftur á bak í 280 og svo fram í 415; reykháfar og bílar birtast á leiðinni. | – | spjald „280 → 415“ |
-| 15 | `bord` – „Og þeim fjölgar enn.“ Teljarinn heldur áfram að tikka upp fyrir 415 og stoppar ekki. | – | myndatexti; FJÖLGAR gult |
+| 15 | `bord` – „Þeim fjölgar enn.“ Teljarinn heldur áfram að tikka upp fyrir 415 og stoppar ekki. | – | myndatexti; FJÖLGAR gult |
 | 16 | `herbergi` – „„Er þetta ekki gatið á ósonlaginu?““ Kári bendir upp í loftið, viss í sinni sök. | Kári – viss í sinni sök (`grin`) | myndatexti |
 | 17 | `bord` – „Nei, Kári. Ósonlagið er sólarvörn jarðarinnar.“ Jörðin með þunnt lag hátt uppi, eins og sólarvörn: það stöðvar fjólubláar „sólbruna“-örvar. Engin önnur merki. | Kári (innskot) – hissa (`shock`) | myndatexti; SÓLARVÖRN gult |
-| 18 | `herbergi` – „Þetta er annað mál.“ Sóley hristir höfuðið brosandi. | Sóley – glettin (`smile`) | stimpill „ANNAÐ MÁL“ |
-| 19 | `bord` – „Málið er nefnilega að koltvíoxíð er gróðurhúsalofttegund.“ Jörðin úr geimnum; þunnt glært lag utan um hana (ómerkt). Tónlistin skiptir um gír hér. | – | spjald; GRÓÐURHÚSALOFTTEGUND gult |
-| 20 | `bord` – „Sólin hitar jörðina og jörðin sendir varmann út í geim.“ Gular örvar (sólarljós) fara inn og hita jörðina; rauðar bylgjuörvar (varmi) fara út. | – | spjald |
-| 21 | `bord` – „En gróðurhúsalofttegundir halda hluta hans eftir. Þetta kallast gróðurhúsaáhrif.“ Sumar rauðu örvarnar lenda á sameindum í laginu, sem gleypa þær og senda varmann aftur í allar áttir, líka niður. | – | spjald; GRÓÐURHÚSAÁHRIF gult |
-| 22 | `herbergi` – „Þær virka eins og sængin þín.“ Sóley skríður undir þykka sæng og stingur höfðinu út. | Sóley – sæl (`smile_closed`) | myndatexti; SÆNGIN gult |
-| 23 | `herbergi` – „Sængin býr ekki til varma, hún heldur bara í hann.“ Hitamyndavélarsýn: Sóley glóir rauð undir sænginni, varminn sleppur hægt út. | – | myndatexti; HELDUR gult |
-| 24 | `bord` – „Jörðin er þú, lofttegundirnar eru sængin og meira koltvíoxíð er þykkari sæng.“ Tvískipt spjald: Sóley undir sæng vinstra megin, jörðin hægra megin; örvar á milli: ÞÚ = JÖRÐIN, SÆNGIN = LOFTTEGUNDIRNAR; ný sæng leggst ofan á: + KOLTVÍOXÍÐ. | – | spjald (líking); KOLTVÍOXÍÐ gult |
-| 25 | `bord` – „Hvað heldurðu að myndi gerast ef jörðin hefði enga sæng?“ Sængurlagið er dregið af jörðinni eins og teppi. Ein sekúnda af þögn (spáhlé). | – | myndatexti „HVAÐ HELDURÐU?“ |
-| 26 | `bord` – „...Hún yrði eins og frystikista:“ Jörðin hvítnar af ís á augabragði; hún breytist í kistu með loki. | Kári (innskot) – skelfur (`nervous`) | sprenging „FRYSTIKISTA!“ |
-| 27 | `bord` – „átján stiga frost að meðaltali!“ Hitamælir hrapar í −18; við hliðina opnast frystikista með sama hita. | – | slam „−18 °C“, undir: „EINS OG Í FRYSTIKISTU“ |
-| 28 | `herbergi` – „Sængin er góð.“ Sóley kúrir sig undir sænginni. | Sóley – sæl (`relief`) | myndatexti; GÓÐ gult |
-| 29 | `herbergi` – „En við erum að gera hana of þykka,“ Sóley situr á rúminu í lopapeysunni, vafin í sæng; Kári hrúgar fleiri og fleiri sængum utan um hana. | Sóley – sveitt og pirruð (`pained`); Kári – hlær (`laugh`) | myndatexti; OF ÞYKKA gult |
-| 30 | `ok` – „og jöklarnir bráðna.“ Bráðnandi ísjaðar; vatn drýpur og rennur burt. | – | myndatexti; BRÁÐNA gult |
-| 31 | `skjoldur` – „Síðasta setningin á skildinum er til þín:“ Myndavélin rennur niður skjöldinn að síðustu setningunni. | – | myndatexti; TIL ÞÍN gult |
-| 32 | `skjoldur` – „„Aðeins þú veist hvort við gerðum eitthvað.““ Orðin á skildinum lýsast upp eitt af öðru; myndin endar á orðinu „eitthvað“. | – | myndatexti; ÞÚ gult |
+| 18 | `bord` – „Málið er nefnilega að koltvíoxíð er gróðurhúsalofttegund.“ Jörðin úr geimnum; þunnt glært lag utan um hana (ómerkt). Tónlistin skiptir um gír hér. | – | spjald; GRÓÐURHÚSALOFTTEGUND gult |
+| 19 | `bord` – „Sólin hitar jörðina og jörðin sendir varmann út í geim.“ Gular örvar (sólarljós) fara inn og hita jörðina; rauðar bylgjuörvar (varmi) fara út. | – | spjald |
+| 20 | `bord` – „En gróðurhúsalofttegundir halda hluta hans eftir. Þetta kallast gróðurhúsaáhrif.“ Sumar rauðu örvarnar lenda á sameindum í laginu, sem gleypa þær og senda varmann aftur í allar áttir, líka niður. | – | spjald; GRÓÐURHÚSAÁHRIF gult |
+| 21 | `herbergi` – „Þær virka eins og sængin þín.“ Sóley skríður undir þykka sæng og stingur höfðinu út. | Sóley – sæl (`smile_closed`) | myndatexti; SÆNGIN gult |
+| 22 | `herbergi` – „Sængin býr ekki til varma, hún heldur bara í hann.“ Hitamyndavélarsýn: Sóley glóir rauð undir sænginni, varminn sleppur hægt út. | – | myndatexti; HELDUR gult |
+| 23 | `bord` – „Jörðin er þú, lofttegundirnar eru sængin og meira koltvíoxíð er þykkari sæng.“ Tvískipt spjald: Sóley undir sæng vinstra megin, jörðin hægra megin; örvar á milli: ÞÚ = JÖRÐIN, SÆNGIN = LOFTTEGUNDIRNAR; ný sæng leggst ofan á: + KOLTVÍOXÍÐ. | – | spjald (líking); KOLTVÍOXÍÐ gult |
+| 24 | `bord` – „Hvað heldurðu að myndi gerast ef jörðin hefði enga sæng?“ Sængurlagið er dregið af jörðinni eins og teppi. Ein sekúnda af þögn (spáhlé). | – | myndatexti „HVAÐ HELDURÐU?“ |
+| 25 | `bord` – „...Hún yrði eins og frystikista:“ Jörðin hvítnar af ís á augabragði; hún breytist í kistu með loki. | Kári (innskot) – skelfur (`nervous`) | sprenging „FRYSTIKISTA!“ |
+| 26 | `bord` – „átján stiga frost að meðaltali!“ Hitamælir hrapar í −18; við hliðina opnast frystikista með sama hita. | – | slam „−18 °C“, undir: „EINS OG Í FRYSTIKISTU“ |
+| 27 | `herbergi` – „Sængin er góð.“ Sóley kúrir sig undir sænginni. | Sóley – sæl (`relief`) | myndatexti; GÓÐ gult |
+| 28 | `herbergi` – „En við erum að gera hana of þykka,“ Sóley situr á rúminu í lopapeysunni, vafin í sæng; Kári hrúgar fleiri og fleiri sængum utan um hana. | Sóley – sveitt og pirruð (`pained`); Kári – hlær (`laugh`) | myndatexti; OF ÞYKKA gult |
+| 29 | `ok` – „og jöklarnir bráðna.“ Bráðnandi ísjaðar; vatn drýpur og rennur burt. | – | myndatexti; BRÁÐNA gult |
+| 30 | `skjoldur` – „Síðasta setningin á skildinum er til þín:“ Myndavélin rennur niður skjöldinn að síðustu setningunni. | – | myndatexti; TIL ÞÍN gult |
+| 31 | `skjoldur` – „„Aðeins þú veist hvort við gerðum eitthvað.““ Orðin á skildinum lýsast upp eitt af öðru; myndin endar á orðinu „eitthvað“. | – | myndatexti; ÞÚ gult |
 
 ## Raddtexti
 
 [curious] Einu sinni héldu Íslendingar jarðarför... fyrir jökul!
-Fjallið Ok, ágúst tvö þúsund og nítján. Krakkar festa skjöld á stein þar sem jökullinn var. Neðst stendur: fjögur hundruð og fimmtán.
+Fjallið Ok, ágúst tvö þúsund og nítján. Krakkar festa skjöld þar sem jökullinn var. Neðst stendur: fjögur hundruð og fimmtán.
 Jökull er ís sem skríður. En Okjökull varð of þunnur til þess. Hann telst ekki lengur jökull.
 En hann er bara byrjunin. Talið er að allir jöklar landsins fari sömu leið á næstu tvö hundruð árum.
 [curious] „Bíddu... hvað þýðir talan?“
-Af hverri milljón sameinda í loftinu voru fjögur hundruð og fimmtán koltvíoxíð. Áður en fólk fór að brenna kolum og olíu voru þær um tvö hundruð og áttatíu. Og þeim fjölgar enn.
-„Er þetta ekki gatið á ósonlaginu?“ Nei, Kári. Ósonlagið er sólarvörn jarðarinnar. Þetta er annað mál.
+Af hverri milljón sameinda í loftinu voru fjögur hundruð og fimmtán koltvíoxíð. Áður en fólk fór að brenna kolum og olíu voru þær um tvö hundruð og áttatíu. Þeim fjölgar enn.
+„Er þetta ekki gatið á ósonlaginu?“ Nei, Kári. Ósonlagið er sólarvörn jarðarinnar.
 Málið er nefnilega að koltvíoxíð er gróðurhúsalofttegund. Sólin hitar jörðina og jörðin sendir varmann út í geim. En gróðurhúsalofttegundir halda hluta hans eftir. Þetta kallast gróðurhúsaáhrif.
 Þær virka eins og sængin þín. Sængin býr ekki til varma, hún heldur bara í hann. Jörðin er þú, lofttegundirnar eru sængin og meira koltvíoxíð er þykkari sæng.
 Hvað heldurðu að myndi gerast ef jörðin hefði enga sæng? ... [excited] Hún yrði eins og frystikista: átján stiga frost að meðaltali!

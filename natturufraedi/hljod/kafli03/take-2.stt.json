@@ -1,0 +1,2788 @@
+{
+ "language_code": "isl",
+ "language_probability": 1.0,
+ "text": "Einu sinni héldu Íslendingar jarðarför fyrir jökul, fjallið Ok, ágúst 2019. Krakkar festa skjöld þar sem jökullinn var. Neðst stendur 415. Jökull er ís sem skríður, en Okjökull varð of þunnur til þess. Hann telst ekki lengur jökull, en hann er bara byrjunin. Talið er að allir jöklar landsins fari sömu leið á næstu 200 árum. Bíddu, hvað þýðir talan? Af hverri milljón sameinda í loftinu voru 415 koltvíoxíð. Áður en fólk fór að brenna kolum og olíu voru þær um 280. Þeim fjölgar enn. Er þetta ekki gatið á ósonlaginu? Nei, Kári. Ósonlagið er sólarvörn jarðarinnar. Málið er nefnilega að koltvíoxíð er gróðurhúsalofttegund. Sólin hitar jörðina og jörðin sendir varmann út í geim, en gróðurhúsalofttegundir halda hluta hans eftir. Þetta kallast gróðurhúsaáhrif. Þær virka eins og sængin þín. Sængin býr ekki til varma, hún heldur bara í hann. Jörðin er þú, lofttegundirnar eru sængin og meira koltvíoxíð er þykkari sæng. Hvað heldurðu að myndi gerast ef jörðin hefði enga sæng? Hún yrði eins og frystikista, átján stiga frost að meðaltali. Sængin er góð, en við erum að gera hana of þykka og jöklarnir bráðna. Síðasta setningin á skildinum er til þín. Aðeins þú veist hvort við gerðum eitthvað.",
+ "words": [
+  {
+   "text": "Einu",
+   "start": 0.16,
+   "end": 0.42,
+   "type": "word",
+   "logprob": -0.0007326493141590618
+  },
+  {
+   "text": " ",
+   "start": 0.42,
+   "end": 0.46,
+   "type": "spacing",
+   "logprob": -7.033100700937212e-05
+  },
+  {
+   "text": "sinni",
+   "start": 0.46,
+   "end": 0.66,
+   "type": "word",
+   "logprob": -5.4500813712365924e-05
+  },
+  {
+   "text": " ",
+   "start": 0.66,
+   "end": 0.72,
+   "type": "spacing",
+   "logprob": -0.0006468587671406567
+  },
+  {
+   "text": "héldu",
+   "start": 0.72,
+   "end": 1.0,
+   "type": "word",
+   "logprob": -0.0004873220328590833
+  },
+  {
+   "text": " ",
+   "start": 1.0,
+   "end": 1.08,
+   "type": "spacing",
+   "logprob": -0.0001209901092806831
+  },
+  {
+   "text": "Íslendingar",
+   "start": 1.08,
+   "end": 1.66,
+   "type": "word",
+   "logprob": -0.00016344101182271103
+  },
+  {
+   "text": " ",
+   "start": 1.66,
+   "end": 1.8,
+   "type": "spacing",
+   "logprob": -0.0002746204845607281
+  },
+  {
+   "text": "jarðarför",
+   "start": 1.8,
+   "end": 2.46,
+   "type": "word",
+   "logprob": -0.004780684956737484
+  },
+  {
+   "text": " ",
+   "start": 2.46,
+   "end": 3.0,
+   "type": "spacing",
+   "logprob": -0.00044610086479224265
+  },
+  {
+   "text": "fyrir",
+   "start": 3.0,
+   "end": 3.2,
+   "type": "word",
+   "logprob": -0.00044610086479224265
+  },
+  {
+   "text": " ",
+   "start": 3.2,
+   "end": 3.34,
+   "type": "spacing",
+   "logprob": -0.012811142951250076
+  },
+  {
+   "text": "jökul,",
+   "start": 3.34,
+   "end": 3.92,
+   "type": "word",
+   "logprob": -0.029262698992776375
+  },
+  {
+   "text": " ",
+   "start": 3.92,
+   "end": 3.92,
+   "type": "spacing",
+   "logprob": -0.0007861146004870534
+  },
+  {
+   "text": "fjallið",
+   "start": 4.54,
+   "end": 4.94,
+   "type": "word",
+   "logprob": -0.00043728520173707305
+  },
+  {
+   "text": " ",
+   "start": 4.94,
+   "end": 5.64,
+   "type": "spacing",
+   "logprob": -0.022781671956181526
+  },
+  {
+   "text": "Ok,",
+   "start": 5.64,
+   "end": 5.92,
+   "type": "word",
+   "logprob": -0.019494723218182724
+  },
+  {
+   "text": " ",
+   "start": 5.92,
+   "end": 6.18,
+   "type": "spacing",
+   "logprob": -0.0006724718841724098
+  },
+  {
+   "text": "ágúst",
+   "start": 6.18,
+   "end": 6.68,
+   "type": "word",
+   "logprob": -0.00039744678942952303
+  },
+  {
+   "text": " ",
+   "start": 6.68,
+   "end": 6.76,
+   "type": "spacing",
+   "logprob": -0.0431385301053524
+  },
+  {
+   "text": "2019.",
+   "start": 6.76,
+   "end": 7.68,
+   "type": "word",
+   "logprob": -1.4948714851925616e-05
+  },
+  {
+   "text": " ",
+   "start": 7.68,
+   "end": 7.68,
+   "type": "spacing",
+   "logprob": -0.0009241600637324154
+  },
+  {
+   "text": "Krakkar",
+   "start": 8.56,
+   "end": 8.94,
+   "type": "word",
+   "logprob": -0.000628981739282608
+  },
+  {
+   "text": " ",
+   "start": 8.94,
+   "end": 9.02,
+   "type": "spacing",
+   "logprob": -0.008630595169961452
+  },
+  {
+   "text": "festa",
+   "start": 9.02,
+   "end": 9.26,
+   "type": "word",
+   "logprob": -0.008630595169961452
+  },
+  {
+   "text": " ",
+   "start": 9.26,
+   "end": 9.36,
+   "type": "spacing",
+   "logprob": -0.0003592322755139321
+  },
+  {
+   "text": "skjöld",
+   "start": 9.36,
+   "end": 9.78,
+   "type": "word",
+   "logprob": -0.0005508748145075515
+  },
+  {
+   "text": " ",
+   "start": 9.78,
+   "end": 9.88,
+   "type": "spacing",
+   "logprob": -3.40932747349143e-05
+  },
+  {
+   "text": "þar",
+   "start": 9.88,
+   "end": 9.96,
+   "type": "word",
+   "logprob": -3.067604969449652e-05
+  },
+  {
+   "text": " ",
+   "start": 9.96,
+   "end": 10.0,
+   "type": "spacing",
+   "logprob": -1.1444026313256472e-05
+  },
+  {
+   "text": "sem",
+   "start": 10.0,
+   "end": 10.12,
+   "type": "word",
+   "logprob": -1.1444026313256472e-05
+  },
+  {
+   "text": " ",
+   "start": 10.12,
+   "end": 10.18,
+   "type": "spacing",
+   "logprob": -0.0002138386043952778
+  },
+  {
+   "text": "jökullinn",
+   "start": 10.18,
+   "end": 10.58,
+   "type": "word",
+   "logprob": -0.0007866704335255134
+  },
+  {
+   "text": " ",
+   "start": 10.58,
+   "end": 10.64,
+   "type": "spacing",
+   "logprob": -9.179073458653875e-06
+  },
+  {
+   "text": "var.",
+   "start": 10.64,
+   "end": 10.9,
+   "type": "word",
+   "logprob": -0.00010408058506072848
+  },
+  {
+   "text": " ",
+   "start": 10.9,
+   "end": 11.46,
+   "type": "spacing",
+   "logprob": -0.0004522969538811594
+  },
+  {
+   "text": "Neðst",
+   "start": 11.46,
+   "end": 11.82,
+   "type": "word",
+   "logprob": -0.00021474798340932467
+  },
+  {
+   "text": " ",
+   "start": 11.82,
+   "end": 11.9,
+   "type": "spacing",
+   "logprob": -5.6503606174374e-05
+  },
+  {
+   "text": "stendur",
+   "start": 11.9,
+   "end": 12.36,
+   "type": "word",
+   "logprob": -8.665933845415046e-05
+  },
+  {
+   "text": " ",
+   "start": 12.36,
+   "end": 12.36,
+   "type": "spacing",
+   "logprob": -0.5347685217857361
+  },
+  {
+   "text": "415.",
+   "start": 13.54,
+   "end": 14.1,
+   "type": "word",
+   "logprob": -2.6106354766852746e-05
+  },
+  {
+   "text": " ",
+   "start": 14.1,
+   "end": 14.1,
+   "type": "spacing",
+   "logprob": -2.8609820219571702e-05
+  },
+  {
+   "text": "Jökull",
+   "start": 15.02,
+   "end": 15.52,
+   "type": "word",
+   "logprob": -0.00031832216548840125
+  },
+  {
+   "text": " ",
+   "start": 15.52,
+   "end": 15.58,
+   "type": "spacing",
+   "logprob": -1.9073468138230965e-06
+  },
+  {
+   "text": "er",
+   "start": 15.58,
+   "end": 15.7,
+   "type": "word",
+   "logprob": -1.9073468138230965e-06
+  },
+  {
+   "text": " ",
+   "start": 15.7,
+   "end": 15.82,
+   "type": "spacing",
+   "logprob": -0.0005097282119095325
+  },
+  {
+   "text": "ís",
+   "start": 15.82,
+   "end": 16.079,
+   "type": "word",
+   "logprob": -0.0006868863711133599
+  },
+  {
+   "text": " ",
+   "start": 16.079,
+   "end": 16.219,
+   "type": "spacing",
+   "logprob": -2.6702524337451905e-05
+  },
+  {
+   "text": "sem",
+   "start": 16.219,
+   "end": 16.36,
+   "type": "word",
+   "logprob": -2.6702524337451905e-05
+  },
+  {
+   "text": " ",
+   "start": 16.36,
+   "end": 16.42,
+   "type": "spacing",
+   "logprob": -0.0011555430246517062
+  },
+  {
+   "text": "skríður,",
+   "start": 16.46,
+   "end": 16.92,
+   "type": "word",
+   "logprob": -0.01917186802074866
+  },
+  {
+   "text": " ",
+   "start": 16.92,
+   "end": 17.42,
+   "type": "spacing",
+   "logprob": -6.9141146923357155e-06
+  },
+  {
+   "text": "en",
+   "start": 17.42,
+   "end": 17.54,
+   "type": "word",
+   "logprob": -6.9141146923357155e-06
+  },
+  {
+   "text": " ",
+   "start": 17.54,
+   "end": 17.64,
+   "type": "spacing",
+   "logprob": -0.00843769870698452
+  },
+  {
+   "text": "Okjökull",
+   "start": 17.64,
+   "end": 18.24,
+   "type": "word",
+   "logprob": -0.06867763177797315
+  },
+  {
+   "text": " ",
+   "start": 18.24,
+   "end": 18.34,
+   "type": "spacing",
+   "logprob": -3.540453326422721e-05
+  },
+  {
+   "text": "varð",
+   "start": 18.34,
+   "end": 18.56,
+   "type": "word",
+   "logprob": -3.0517077448166674e-05
+  },
+  {
+   "text": " ",
+   "start": 18.56,
+   "end": 18.64,
+   "type": "spacing",
+   "logprob": -6.4490144723095e-05
+  },
+  {
+   "text": "of",
+   "start": 18.64,
+   "end": 18.84,
+   "type": "word",
+   "logprob": -6.4490144723095e-05
+  },
+  {
+   "text": " ",
+   "start": 18.84,
+   "end": 18.9,
+   "type": "spacing",
+   "logprob": -0.0006450717919506133
+  },
+  {
+   "text": "þunnur",
+   "start": 18.9,
+   "end": 19.24,
+   "type": "word",
+   "logprob": -0.0008345804150546124
+  },
+  {
+   "text": " ",
+   "start": 19.24,
+   "end": 19.32,
+   "type": "spacing",
+   "logprob": -2.861018856492592e-06
+  },
+  {
+   "text": "til",
+   "start": 19.32,
+   "end": 19.44,
+   "type": "word",
+   "logprob": -2.861018856492592e-06
+  },
+  {
+   "text": " ",
+   "start": 19.44,
+   "end": 19.5,
+   "type": "spacing",
+   "logprob": -9.894321920000948e-06
+  },
+  {
+   "text": "þess.",
+   "start": 19.5,
+   "end": 19.78,
+   "type": "word",
+   "logprob": -3.914687586075161e-05
+  },
+  {
+   "text": " ",
+   "start": 19.78,
+   "end": 20.28,
+   "type": "spacing",
+   "logprob": -8.725739462533966e-05
+  },
+  {
+   "text": "Hann",
+   "start": 20.28,
+   "end": 20.44,
+   "type": "word",
+   "logprob": -8.725739462533966e-05
+  },
+  {
+   "text": " ",
+   "start": 20.44,
+   "end": 20.5,
+   "type": "spacing",
+   "logprob": -0.00038485272671096027
+  },
+  {
+   "text": "telst",
+   "start": 20.5,
+   "end": 20.8,
+   "type": "word",
+   "logprob": -0.00023730120301479474
+  },
+  {
+   "text": " ",
+   "start": 20.8,
+   "end": 20.84,
+   "type": "spacing",
+   "logprob": -5.722029527532868e-06
+  },
+  {
+   "text": "ekki",
+   "start": 20.84,
+   "end": 21.0,
+   "type": "word",
+   "logprob": -5.722029527532868e-06
+  },
+  {
+   "text": " ",
+   "start": 21.0,
+   "end": 21.04,
+   "type": "spacing",
+   "logprob": -9.321732068201527e-05
+  },
+  {
+   "text": "lengur",
+   "start": 21.04,
+   "end": 21.32,
+   "type": "word",
+   "logprob": -6.333697122803035e-05
+  },
+  {
+   "text": " ",
+   "start": 21.32,
+   "end": 21.38,
+   "type": "spacing",
+   "logprob": -4.708655978902243e-05
+  },
+  {
+   "text": "jökull,",
+   "start": 21.38,
+   "end": 21.82,
+   "type": "word",
+   "logprob": -0.015547216906790189
+  },
+  {
+   "text": " ",
+   "start": 21.82,
+   "end": 22.3,
+   "type": "spacing",
+   "logprob": -3.6954811548639555e-06
+  },
+  {
+   "text": "en",
+   "start": 22.3,
+   "end": 22.4,
+   "type": "word",
+   "logprob": -3.6954811548639555e-06
+  },
+  {
+   "text": " ",
+   "start": 22.4,
+   "end": 22.48,
+   "type": "spacing",
+   "logprob": -1.4543427823809907e-05
+  },
+  {
+   "text": "hann",
+   "start": 22.48,
+   "end": 22.8,
+   "type": "word",
+   "logprob": -1.4543427823809907e-05
+  },
+  {
+   "text": " ",
+   "start": 22.8,
+   "end": 22.84,
+   "type": "spacing",
+   "logprob": -7.152555099310121e-07
+  },
+  {
+   "text": "er",
+   "start": 22.84,
+   "end": 22.94,
+   "type": "word",
+   "logprob": -7.152555099310121e-07
+  },
+  {
+   "text": " ",
+   "start": 22.94,
+   "end": 22.98,
+   "type": "spacing",
+   "logprob": -3.099436753473128e-06
+  },
+  {
+   "text": "bara",
+   "start": 22.98,
+   "end": 23.18,
+   "type": "word",
+   "logprob": -3.099436753473128e-06
+  },
+  {
+   "text": " ",
+   "start": 23.18,
+   "end": 23.24,
+   "type": "spacing",
+   "logprob": -7.319182623177767e-05
+  },
+  {
+   "text": "byrjunin.",
+   "start": 23.24,
+   "end": 23.76,
+   "type": "word",
+   "logprob": -0.0001862591941264529
+  },
+  {
+   "text": " ",
+   "start": 23.76,
+   "end": 24.3,
+   "type": "spacing",
+   "logprob": -0.001772143878042698
+  },
+  {
+   "text": "Talið",
+   "start": 24.3,
+   "end": 24.6,
+   "type": "word",
+   "logprob": -0.00046192221216188043
+  },
+  {
+   "text": " ",
+   "start": 24.6,
+   "end": 24.76,
+   "type": "spacing",
+   "logprob": -1.7881377516459906e-06
+  },
+  {
+   "text": "er",
+   "start": 24.76,
+   "end": 24.88,
+   "type": "word",
+   "logprob": -1.7881377516459906e-06
+  },
+  {
+   "text": " ",
+   "start": 24.88,
+   "end": 24.94,
+   "type": "spacing",
+   "logprob": -8.106198947643861e-06
+  },
+  {
+   "text": "að",
+   "start": 24.94,
+   "end": 25.08,
+   "type": "word",
+   "logprob": -8.106198947643861e-06
+  },
+  {
+   "text": " ",
+   "start": 25.08,
+   "end": 25.16,
+   "type": "spacing",
+   "logprob": -1.9550132492440753e-05
+  },
+  {
+   "text": "allir",
+   "start": 25.16,
+   "end": 25.5,
+   "type": "word",
+   "logprob": -1.2969854196853703e-05
+  },
+  {
+   "text": " ",
+   "start": 25.5,
+   "end": 25.54,
+   "type": "spacing",
+   "logprob": -0.00011240804451517761
+  },
+  {
+   "text": "jöklar",
+   "start": 25.54,
+   "end": 25.9,
+   "type": "word",
+   "logprob": -0.0007289059188527366
+  },
+  {
+   "text": " ",
+   "start": 25.9,
+   "end": 25.96,
+   "type": "spacing",
+   "logprob": -0.00017105070583056659
+  },
+  {
+   "text": "landsins",
+   "start": 25.96,
+   "end": 26.46,
+   "type": "word",
+   "logprob": -0.00011642841241155111
+  },
+  {
+   "text": " ",
+   "start": 26.46,
+   "end": 26.52,
+   "type": "spacing",
+   "logprob": -0.00025042734341695905
+  },
+  {
+   "text": "fari",
+   "start": 26.52,
+   "end": 26.74,
+   "type": "word",
+   "logprob": -0.00010766659397631884
+  },
+  {
+   "text": " ",
+   "start": 26.74,
+   "end": 26.82,
+   "type": "spacing",
+   "logprob": -0.0001567479339428246
+  },
+  {
+   "text": "sömu",
+   "start": 26.82,
+   "end": 27.14,
+   "type": "word",
+   "logprob": -0.00015573480777675286
+  },
+  {
+   "text": " ",
+   "start": 27.14,
+   "end": 27.18,
+   "type": "spacing",
+   "logprob": -7.092700980138034e-05
+  },
+  {
+   "text": "leið",
+   "start": 27.18,
+   "end": 27.5,
+   "type": "word",
+   "logprob": -5.507279661287612e-05
+  },
+  {
+   "text": " ",
+   "start": 27.5,
+   "end": 27.56,
+   "type": "spacing",
+   "logprob": -5.960446742392378e-06
+  },
+  {
+   "text": "á",
+   "start": 27.56,
+   "end": 27.6,
+   "type": "word",
+   "logprob": -5.960446742392378e-06
+  },
+  {
+   "text": " ",
+   "start": 27.6,
+   "end": 27.66,
+   "type": "spacing",
+   "logprob": -4.1483970562694594e-05
+  },
+  {
+   "text": "næstu",
+   "start": 27.66,
+   "end": 27.96,
+   "type": "word",
+   "logprob": -0.00012852066865889355
+  },
+  {
+   "text": " ",
+   "start": 27.96,
+   "end": 28.04,
+   "type": "spacing",
+   "logprob": -0.4288841187953949
+  },
+  {
+   "text": "200",
+   "start": 28.06,
+   "end": 28.7,
+   "type": "word",
+   "logprob": -1.8556517564623693e-05
+  },
+  {
+   "text": " ",
+   "start": 28.7,
+   "end": 28.78,
+   "type": "spacing",
+   "logprob": -0.00020549570035655051
+  },
+  {
+   "text": "árum.",
+   "start": 28.78,
+   "end": 29.08,
+   "type": "word",
+   "logprob": -7.419074786412239e-05
+  },
+  {
+   "text": " ",
+   "start": 29.08,
+   "end": 29.62,
+   "type": "spacing",
+   "logprob": -0.0008736607851460576
+  },
+  {
+   "text": "Bíddu,",
+   "start": 29.62,
+   "end": 30.0,
+   "type": "word",
+   "logprob": -0.00033415704577540356
+  },
+  {
+   "text": " ",
+   "start": 30.0,
+   "end": 30.52,
+   "type": "spacing",
+   "logprob": -4.1960789531003684e-05
+  },
+  {
+   "text": "hvað",
+   "start": 30.52,
+   "end": 30.7,
+   "type": "word",
+   "logprob": -3.442100455686159e-05
+  },
+  {
+   "text": " ",
+   "start": 30.7,
+   "end": 30.76,
+   "type": "spacing",
+   "logprob": -1.490105023549404e-05
+  },
+  {
+   "text": "þýðir",
+   "start": 30.88,
+   "end": 31.04,
+   "type": "word",
+   "logprob": -2.5509963950298698e-05
+  },
+  {
+   "text": " ",
+   "start": 31.04,
+   "end": 31.18,
+   "type": "spacing",
+   "logprob": -0.0007721779984422028
+  },
+  {
+   "text": "talan?",
+   "start": 31.18,
+   "end": 31.82,
+   "type": "word",
+   "logprob": -0.0003891685626816373
+  },
+  {
+   "text": " ",
+   "start": 31.82,
+   "end": 31.82,
+   "type": "spacing",
+   "logprob": -0.0002488780301064253
+  },
+  {
+   "text": "Af",
+   "start": 32.92,
+   "end": 33.06,
+   "type": "word",
+   "logprob": -0.0002488780301064253
+  },
+  {
+   "text": " ",
+   "start": 33.06,
+   "end": 33.1,
+   "type": "spacing",
+   "logprob": -1.5616295058862306e-05
+  },
+  {
+   "text": "hverri",
+   "start": 33.1,
+   "end": 33.3,
+   "type": "word",
+   "logprob": -0.00028932334801841836
+  },
+  {
+   "text": " ",
+   "start": 33.3,
+   "end": 33.38,
+   "type": "spacing",
+   "logprob": -0.00032228996860794723
+  },
+  {
+   "text": "milljón",
+   "start": 33.38,
+   "end": 33.76,
+   "type": "word",
+   "logprob": -0.0001966654479994239
+  },
+  {
+   "text": " ",
+   "start": 33.76,
+   "end": 33.88,
+   "type": "spacing",
+   "logprob": -0.0022533759474754333
+  },
+  {
+   "text": "sameinda",
+   "start": 33.88,
+   "end": 34.3,
+   "type": "word",
+   "logprob": -0.002186942961998284
+  },
+  {
+   "text": " ",
+   "start": 34.3,
+   "end": 34.34,
+   "type": "spacing",
+   "logprob": -3.4570634852570947e-06
+  },
+  {
+   "text": "í",
+   "start": 34.34,
+   "end": 34.4,
+   "type": "word",
+   "logprob": -3.4570634852570947e-06
+  },
+  {
+   "text": " ",
+   "start": 34.4,
+   "end": 34.44,
+   "type": "spacing",
+   "logprob": -0.0004294188693165779
+  },
+  {
+   "text": "loftinu",
+   "start": 34.44,
+   "end": 34.9,
+   "type": "word",
+   "logprob": -0.0002608110215598052
+  },
+  {
+   "text": " ",
+   "start": 34.9,
+   "end": 35.02,
+   "type": "spacing",
+   "logprob": -0.0009788251481950283
+  },
+  {
+   "text": "voru",
+   "start": 35.02,
+   "end": 35.24,
+   "type": "word",
+   "logprob": -0.0007344466864651622
+  },
+  {
+   "text": " ",
+   "start": 35.24,
+   "end": 35.3,
+   "type": "spacing",
+   "logprob": -0.0008070787298493087
+  },
+  {
+   "text": "415",
+   "start": 35.94,
+   "end": 36.6,
+   "type": "word",
+   "logprob": -3.8662564596355274e-05
+  },
+  {
+   "text": " ",
+   "start": 36.6,
+   "end": 36.66,
+   "type": "spacing",
+   "logprob": -0.13535954058170319
+  },
+  {
+   "text": "koltvíoxíð.",
+   "start": 36.66,
+   "end": 37.48,
+   "type": "word",
+   "logprob": -0.04368731645213715
+  },
+  {
+   "text": " ",
+   "start": 37.48,
+   "end": 38.0,
+   "type": "spacing",
+   "logprob": -0.00011169286881340668
+  },
+  {
+   "text": "Áður",
+   "start": 38.0,
+   "end": 38.2,
+   "type": "word",
+   "logprob": -4.571499221128761e-05
+  },
+  {
+   "text": " ",
+   "start": 38.2,
+   "end": 38.24,
+   "type": "spacing",
+   "logprob": -5.6980417866725475e-05
+  },
+  {
+   "text": "en",
+   "start": 38.24,
+   "end": 38.34,
+   "type": "word",
+   "logprob": -5.6980417866725475e-05
+  },
+  {
+   "text": " ",
+   "start": 38.34,
+   "end": 38.38,
+   "type": "spacing",
+   "logprob": -7.867782187531702e-06
+  },
+  {
+   "text": "fólk",
+   "start": 38.38,
+   "end": 38.62,
+   "type": "word",
+   "logprob": -3.740073248081899e-05
+  },
+  {
+   "text": " ",
+   "start": 38.62,
+   "end": 38.66,
+   "type": "spacing",
+   "logprob": -6.937739817658439e-05
+  },
+  {
+   "text": "fór",
+   "start": 38.66,
+   "end": 38.74,
+   "type": "word",
+   "logprob": -3.6874462239211425e-05
+  },
+  {
+   "text": " ",
+   "start": 38.74,
+   "end": 38.78,
+   "type": "spacing",
+   "logprob": -2.7418097943154862e-06
+  },
+  {
+   "text": "að",
+   "start": 38.78,
+   "end": 38.84,
+   "type": "word",
+   "logprob": -2.7418097943154862e-06
+  },
+  {
+   "text": " ",
+   "start": 38.84,
+   "end": 38.86,
+   "type": "spacing",
+   "logprob": -0.0001629458274692297
+  },
+  {
+   "text": "brenna",
+   "start": 38.88,
+   "end": 39.16,
+   "type": "word",
+   "logprob": -0.0005476186712864243
+  },
+  {
+   "text": " ",
+   "start": 39.16,
+   "end": 39.22,
+   "type": "spacing",
+   "logprob": -0.0028418414294719696
+  },
+  {
+   "text": "kolum",
+   "start": 39.24,
+   "end": 39.64,
+   "type": "word",
+   "logprob": -0.0017284215151448733
+  },
+  {
+   "text": " ",
+   "start": 39.64,
+   "end": 39.7,
+   "type": "spacing",
+   "logprob": -1.5497195136049413e-06
+  },
+  {
+   "text": "og",
+   "start": 39.7,
+   "end": 39.8,
+   "type": "word",
+   "logprob": -1.5497195136049413e-06
+  },
+  {
+   "text": " ",
+   "start": 39.8,
+   "end": 39.88,
+   "type": "spacing",
+   "logprob": -0.00016830935783218592
+  },
+  {
+   "text": "olíu",
+   "start": 39.88,
+   "end": 40.26,
+   "type": "word",
+   "logprob": -0.00017391121946275234
+  },
+  {
+   "text": " ",
+   "start": 40.26,
+   "end": 40.48,
+   "type": "spacing",
+   "logprob": -0.0263817235827446
+  },
+  {
+   "text": "voru",
+   "start": 40.48,
+   "end": 40.66,
+   "type": "word",
+   "logprob": -0.01978662051237734
+  },
+  {
+   "text": " ",
+   "start": 40.66,
+   "end": 40.78,
+   "type": "spacing",
+   "logprob": -4.172316494077677e-06
+  },
+  {
+   "text": "þær",
+   "start": 40.78,
+   "end": 40.88,
+   "type": "word",
+   "logprob": -0.00037711202655070036
+  },
+  {
+   "text": " ",
+   "start": 40.88,
+   "end": 40.92,
+   "type": "spacing",
+   "logprob": -3.373566141817719e-05
+  },
+  {
+   "text": "um",
+   "start": 40.92,
+   "end": 41.04,
+   "type": "word",
+   "logprob": -3.373566141817719e-05
+  },
+  {
+   "text": " ",
+   "start": 41.04,
+   "end": 41.12,
+   "type": "spacing",
+   "logprob": -0.0015037668636068702
+  },
+  {
+   "text": "280.",
+   "start": 41.12,
+   "end": 42.34,
+   "type": "word",
+   "logprob": -6.478342356786015e-05
+  },
+  {
+   "text": " ",
+   "start": 42.34,
+   "end": 42.86,
+   "type": "spacing",
+   "logprob": -0.0007460909546352923
+  },
+  {
+   "text": "Þeim",
+   "start": 42.86,
+   "end": 43.0,
+   "type": "word",
+   "logprob": -0.0001967448608866107
+  },
+  {
+   "text": " ",
+   "start": 43.0,
+   "end": 43.1,
+   "type": "spacing",
+   "logprob": -6.603976362384856e-05
+  },
+  {
+   "text": "fjölgar",
+   "start": 43.1,
+   "end": 43.48,
+   "type": "word",
+   "logprob": -0.0003844843803173197
+  },
+  {
+   "text": " ",
+   "start": 43.48,
+   "end": 43.56,
+   "type": "spacing",
+   "logprob": -0.00011336160969221964
+  },
+  {
+   "text": "enn.",
+   "start": 43.56,
+   "end": 43.8,
+   "type": "word",
+   "logprob": -8.624309953120246e-05
+  },
+  {
+   "text": " ",
+   "start": 43.8,
+   "end": 44.54,
+   "type": "spacing",
+   "logprob": -0.00010525626566959545
+  },
+  {
+   "text": "Er",
+   "start": 44.54,
+   "end": 44.64,
+   "type": "word",
+   "logprob": -0.00010525626566959545
+  },
+  {
+   "text": " ",
+   "start": 44.64,
+   "end": 44.66,
+   "type": "spacing",
+   "logprob": -3.2186455882765586e-06
+  },
+  {
+   "text": "þetta",
+   "start": 44.66,
+   "end": 44.88,
+   "type": "word",
+   "logprob": -1.5330178257499938e-05
+  },
+  {
+   "text": " ",
+   "start": 44.88,
+   "end": 44.9,
+   "type": "spacing",
+   "logprob": -1.3112935448589269e-05
+  },
+  {
+   "text": "ekki",
+   "start": 44.9,
+   "end": 45.1,
+   "type": "word",
+   "logprob": -1.3112935448589269e-05
+  },
+  {
+   "text": " ",
+   "start": 45.1,
+   "end": 45.16,
+   "type": "spacing",
+   "logprob": -0.0007226239540614188
+  },
+  {
+   "text": "gatið",
+   "start": 45.16,
+   "end": 45.48,
+   "type": "word",
+   "logprob": -0.0005796488780106301
+  },
+  {
+   "text": " ",
+   "start": 45.48,
+   "end": 45.56,
+   "type": "spacing",
+   "logprob": -5.722029527532868e-06
+  },
+  {
+   "text": "á",
+   "start": 45.56,
+   "end": 45.66,
+   "type": "word",
+   "logprob": -5.722029527532868e-06
+  },
+  {
+   "text": " ",
+   "start": 45.66,
+   "end": 45.76,
+   "type": "spacing",
+   "logprob": -0.11978533864021301
+  },
+  {
+   "text": "ósonlaginu?",
+   "start": 45.76,
+   "end": 46.52,
+   "type": "word",
+   "logprob": -0.012653816352130061
+  },
+  {
+   "text": " ",
+   "start": 46.52,
+   "end": 47.2,
+   "type": "spacing",
+   "logprob": -4.088794958079234e-05
+  },
+  {
+   "text": "Nei,",
+   "start": 47.2,
+   "end": 47.38,
+   "type": "word",
+   "logprob": -0.04497350317069504
+  },
+  {
+   "text": " ",
+   "start": 47.38,
+   "end": 47.5,
+   "type": "spacing",
+   "logprob": -8.475421054754406e-05
+  },
+  {
+   "text": "Kári.",
+   "start": 47.5,
+   "end": 47.76,
+   "type": "word",
+   "logprob": -0.01038536767300684
+  },
+  {
+   "text": " ",
+   "start": 47.76,
+   "end": 48.26,
+   "type": "spacing",
+   "logprob": -0.0009882333688437939
+  },
+  {
+   "text": "Ósonlagið",
+   "start": 48.26,
+   "end": 48.96,
+   "type": "word",
+   "logprob": -0.008272894968589148
+  },
+  {
+   "text": " ",
+   "start": 48.96,
+   "end": 49.06,
+   "type": "spacing",
+   "logprob": -1.0728830375228426e-06
+  },
+  {
+   "text": "er",
+   "start": 49.06,
+   "end": 49.18,
+   "type": "word",
+   "logprob": -1.0728830375228426e-06
+  },
+  {
+   "text": " ",
+   "start": 49.18,
+   "end": 49.26,
+   "type": "spacing",
+   "logprob": -0.0010010951664298773
+  },
+  {
+   "text": "sólarvörn",
+   "start": 49.26,
+   "end": 49.96,
+   "type": "word",
+   "logprob": -0.000995283776622576
+  },
+  {
+   "text": " ",
+   "start": 49.96,
+   "end": 50.02,
+   "type": "spacing",
+   "logprob": -0.0015852991491556168
+  },
+  {
+   "text": "jarðarinnar.",
+   "start": 50.02,
+   "end": 50.6,
+   "type": "word",
+   "logprob": -0.00045226954954102894
+  },
+  {
+   "text": " ",
+   "start": 50.6,
+   "end": 51.14,
+   "type": "spacing",
+   "logprob": -0.0006011109799146652
+  },
+  {
+   "text": "Málið",
+   "start": 51.14,
+   "end": 51.46,
+   "type": "word",
+   "logprob": -0.0002658353467268171
+  },
+  {
+   "text": " ",
+   "start": 51.46,
+   "end": 51.52,
+   "type": "spacing",
+   "logprob": -4.768370445162873e-07
+  },
+  {
+   "text": "er",
+   "start": 51.52,
+   "end": 51.64,
+   "type": "word",
+   "logprob": -4.768370445162873e-07
+  },
+  {
+   "text": " ",
+   "start": 51.64,
+   "end": 51.68,
+   "type": "spacing",
+   "logprob": -1.6927575416048057e-05
+  },
+  {
+   "text": "nefnilega",
+   "start": 51.68,
+   "end": 52.18,
+   "type": "word",
+   "logprob": -0.00013143213982402813
+  },
+  {
+   "text": " ",
+   "start": 52.18,
+   "end": 52.34,
+   "type": "spacing",
+   "logprob": -3.755022044060752e-05
+  },
+  {
+   "text": "að",
+   "start": 52.34,
+   "end": 52.46,
+   "type": "word",
+   "logprob": -3.755022044060752e-05
+  },
+  {
+   "text": " ",
+   "start": 52.46,
+   "end": 52.54,
+   "type": "spacing",
+   "logprob": -0.0038252531085163355
+  },
+  {
+   "text": "koltvíoxíð",
+   "start": 52.54,
+   "end": 53.42,
+   "type": "word",
+   "logprob": -0.0017471852563176072
+  },
+  {
+   "text": " ",
+   "start": 53.42,
+   "end": 53.46,
+   "type": "spacing",
+   "logprob": -2.622600959512056e-06
+  },
+  {
+   "text": "er",
+   "start": 53.46,
+   "end": 53.6,
+   "type": "word",
+   "logprob": -2.622600959512056e-06
+  },
+  {
+   "text": " ",
+   "start": 53.6,
+   "end": 53.66,
+   "type": "spacing",
+   "logprob": -9.572047565598041e-05
+  },
+  {
+   "text": "gróðurhúsalofttegund.",
+   "start": 53.66,
+   "end": 54.94,
+   "type": "word",
+   "logprob": -0.04265659985759114
+  },
+  {
+   "text": " ",
+   "start": 54.94,
+   "end": 55.48,
+   "type": "spacing",
+   "logprob": -0.010227414779365063
+  },
+  {
+   "text": "Sólin",
+   "start": 55.48,
+   "end": 55.9,
+   "type": "word",
+   "logprob": -0.0042384335189126435
+  },
+  {
+   "text": " ",
+   "start": 55.9,
+   "end": 55.96,
+   "type": "spacing",
+   "logprob": -0.008896947838366032
+  },
+  {
+   "text": "hitar",
+   "start": 55.96,
+   "end": 56.3,
+   "type": "word",
+   "logprob": -0.005339599211947643
+  },
+  {
+   "text": " ",
+   "start": 56.3,
+   "end": 56.34,
+   "type": "spacing",
+   "logprob": -8.797258487902582e-05
+  },
+  {
+   "text": "jörðina",
+   "start": 56.34,
+   "end": 56.9,
+   "type": "word",
+   "logprob": -0.00010889672765707863
+  },
+  {
+   "text": " ",
+   "start": 56.9,
+   "end": 56.96,
+   "type": "spacing",
+   "logprob": -4.7205765440594405e-05
+  },
+  {
+   "text": "og",
+   "start": 56.96,
+   "end": 57.04,
+   "type": "word",
+   "logprob": -4.7205765440594405e-05
+  },
+  {
+   "text": " ",
+   "start": 57.04,
+   "end": 57.1,
+   "type": "spacing",
+   "logprob": -3.504691630951129e-05
+  },
+  {
+   "text": "jörðin",
+   "start": 57.1,
+   "end": 57.48,
+   "type": "word",
+   "logprob": -7.384416054871205e-05
+  },
+  {
+   "text": " ",
+   "start": 57.48,
+   "end": 57.56,
+   "type": "spacing",
+   "logprob": -0.0004101150552742183
+  },
+  {
+   "text": "sendir",
+   "start": 57.56,
+   "end": 57.86,
+   "type": "word",
+   "logprob": -0.00027384713727466686
+  },
+  {
+   "text": " ",
+   "start": 57.86,
+   "end": 57.92,
+   "type": "spacing",
+   "logprob": -0.39634066820144653
+  },
+  {
+   "text": "varmann",
+   "start": 57.92,
+   "end": 58.32,
+   "type": "word",
+   "logprob": -0.22650030634758878
+  },
+  {
+   "text": " ",
+   "start": 58.32,
+   "end": 58.38,
+   "type": "spacing",
+   "logprob": -6.079655122448457e-06
+  },
+  {
+   "text": "út",
+   "start": 58.38,
+   "end": 58.48,
+   "type": "word",
+   "logprob": -6.079655122448457e-06
+  },
+  {
+   "text": " ",
+   "start": 58.48,
+   "end": 58.52,
+   "type": "spacing",
+   "logprob": -3.814689989667386e-06
+  },
+  {
+   "text": "í",
+   "start": 58.52,
+   "end": 58.58,
+   "type": "word",
+   "logprob": -3.814689989667386e-06
+  },
+  {
+   "text": " ",
+   "start": 58.58,
+   "end": 58.64,
+   "type": "spacing",
+   "logprob": -0.00023195437097456306
+  },
+  {
+   "text": "geim,",
+   "start": 58.64,
+   "end": 58.9,
+   "type": "word",
+   "logprob": -0.0077593121968675405
+  },
+  {
+   "text": " ",
+   "start": 58.9,
+   "end": 59.32,
+   "type": "spacing",
+   "logprob": -3.933898824470816e-06
+  },
+  {
+   "text": "en",
+   "start": 59.32,
+   "end": 59.46,
+   "type": "word",
+   "logprob": -3.933898824470816e-06
+  },
+  {
+   "text": " ",
+   "start": 59.46,
+   "end": 59.5,
+   "type": "spacing",
+   "logprob": -3.0040289857424796e-05
+  },
+  {
+   "text": "gróðurhúsalofttegundir",
+   "start": 59.5,
+   "end": 60.8,
+   "type": "word",
+   "logprob": -0.0006394432102338628
+  },
+  {
+   "text": " ",
+   "start": 60.8,
+   "end": 60.88,
+   "type": "spacing",
+   "logprob": -0.0010708795161917806
+  },
+  {
+   "text": "halda",
+   "start": 60.88,
+   "end": 61.2,
+   "type": "word",
+   "logprob": -0.0006491556916444097
+  },
+  {
+   "text": " ",
+   "start": 61.2,
+   "end": 61.26,
+   "type": "spacing",
+   "logprob": -0.0001284993631998077
+  },
+  {
+   "text": "hluta",
+   "start": 61.26,
+   "end": 61.6,
+   "type": "word",
+   "logprob": -0.0001192021562019363
+  },
+  {
+   "text": " ",
+   "start": 61.6,
+   "end": 61.64,
+   "type": "spacing",
+   "logprob": -8.606540359323844e-05
+  },
+  {
+   "text": "hans",
+   "start": 61.64,
+   "end": 61.82,
+   "type": "word",
+   "logprob": -8.606540359323844e-05
+  },
+  {
+   "text": " ",
+   "start": 61.82,
+   "end": 61.9,
+   "type": "spacing",
+   "logprob": -5.221230458118953e-05
+  },
+  {
+   "text": "eftir.",
+   "start": 61.9,
+   "end": 62.3,
+   "type": "word",
+   "logprob": -2.9761889284903493e-05
+  },
+  {
+   "text": " ",
+   "start": 62.3,
+   "end": 62.74,
+   "type": "spacing",
+   "logprob": -1.2278481335670222e-05
+  },
+  {
+   "text": "Þetta",
+   "start": 62.78,
+   "end": 63.04,
+   "type": "word",
+   "logprob": -2.84905801891e-05
+  },
+  {
+   "text": " ",
+   "start": 63.04,
+   "end": 63.1,
+   "type": "spacing",
+   "logprob": -0.0005619138828478754
+  },
+  {
+   "text": "kallast",
+   "start": 63.1,
+   "end": 63.54,
+   "type": "word",
+   "logprob": -0.00032819505655165164
+  },
+  {
+   "text": " ",
+   "start": 63.54,
+   "end": 63.62,
+   "type": "spacing",
+   "logprob": -8.284702198579907e-05
+  },
+  {
+   "text": "gróðurhúsaáhrif.",
+   "start": 63.62,
+   "end": 64.819,
+   "type": "word",
+   "logprob": -0.0005405355565812897
+  },
+  {
+   "text": " ",
+   "start": 64.819,
+   "end": 65.34,
+   "type": "spacing",
+   "logprob": -1.966933996300213e-05
+  },
+  {
+   "text": "Þær",
+   "start": 65.34,
+   "end": 65.48,
+   "type": "word",
+   "logprob": -6.512537341526088e-05
+  },
+  {
+   "text": " ",
+   "start": 65.48,
+   "end": 65.519,
+   "type": "spacing",
+   "logprob": -0.00035339308669790626
+  },
+  {
+   "text": "virka",
+   "start": 65.519,
+   "end": 65.9,
+   "type": "word",
+   "logprob": -0.0002475586428772658
+  },
+  {
+   "text": " ",
+   "start": 65.9,
+   "end": 65.94,
+   "type": "spacing",
+   "logprob": -1.764281842042692e-05
+  },
+  {
+   "text": "eins",
+   "start": 65.94,
+   "end": 66.08,
+   "type": "word",
+   "logprob": -1.764281842042692e-05
+  },
+  {
+   "text": " ",
+   "start": 66.08,
+   "end": 66.1,
+   "type": "spacing",
+   "logprob": -1.680836794548668e-05
+  },
+  {
+   "text": "og",
+   "start": 66.1,
+   "end": 66.18,
+   "type": "word",
+   "logprob": -1.680836794548668e-05
+  },
+  {
+   "text": " ",
+   "start": 66.18,
+   "end": 66.24,
+   "type": "spacing",
+   "logprob": -0.00020382710499688983
+  },
+  {
+   "text": "sængin",
+   "start": 66.24,
+   "end": 66.64,
+   "type": "word",
+   "logprob": -0.0001825632416512235
+  },
+  {
+   "text": " ",
+   "start": 66.64,
+   "end": 66.7,
+   "type": "spacing",
+   "logprob": -1.0132738680113107e-05
+  },
+  {
+   "text": "þín.",
+   "start": 66.7,
+   "end": 66.9,
+   "type": "word",
+   "logprob": -3.617895708885044e-05
+  },
+  {
+   "text": " ",
+   "start": 66.9,
+   "end": 67.46,
+   "type": "spacing",
+   "logprob": -3.194758028257638e-05
+  },
+  {
+   "text": "Sængin",
+   "start": 67.46,
+   "end": 67.94,
+   "type": "word",
+   "logprob": -0.0016333861409899935
+  },
+  {
+   "text": " ",
+   "start": 67.94,
+   "end": 68.0,
+   "type": "spacing",
+   "logprob": -0.00036816971260122955
+  },
+  {
+   "text": "býr",
+   "start": 68.0,
+   "end": 68.22,
+   "type": "word",
+   "logprob": -0.0002462014664009378
+  },
+  {
+   "text": " ",
+   "start": 68.22,
+   "end": 68.28,
+   "type": "spacing",
+   "logprob": -1.9311717551317997e-05
+  },
+  {
+   "text": "ekki",
+   "start": 68.28,
+   "end": 68.44,
+   "type": "word",
+   "logprob": -1.9311717551317997e-05
+  },
+  {
+   "text": " ",
+   "start": 68.44,
+   "end": 68.48,
+   "type": "spacing",
+   "logprob": -5.364403477869928e-06
+  },
+  {
+   "text": "til",
+   "start": 68.48,
+   "end": 68.6,
+   "type": "word",
+   "logprob": -5.364403477869928e-06
+  },
+  {
+   "text": " ",
+   "start": 68.6,
+   "end": 68.66,
+   "type": "spacing",
+   "logprob": -0.001972754718735814
+  },
+  {
+   "text": "varma,",
+   "start": 68.66,
+   "end": 69.0,
+   "type": "word",
+   "logprob": -0.0017010515997147497
+  },
+  {
+   "text": " ",
+   "start": 69.0,
+   "end": 69.32,
+   "type": "spacing",
+   "logprob": -5.006777428206988e-06
+  },
+  {
+   "text": "hún",
+   "start": 69.32,
+   "end": 69.46,
+   "type": "word",
+   "logprob": -7.470419101688701e-06
+  },
+  {
+   "text": " ",
+   "start": 69.46,
+   "end": 69.52,
+   "type": "spacing",
+   "logprob": -0.0002728328399825841
+  },
+  {
+   "text": "heldur",
+   "start": 69.52,
+   "end": 69.92,
+   "type": "word",
+   "logprob": -0.00018296144185114827
+  },
+  {
+   "text": " ",
+   "start": 69.92,
+   "end": 69.96,
+   "type": "spacing",
+   "logprob": -4.887569048150908e-06
+  },
+  {
+   "text": "bara",
+   "start": 69.96,
+   "end": 70.14,
+   "type": "word",
+   "logprob": -4.887569048150908e-06
+  },
+  {
+   "text": " ",
+   "start": 70.14,
+   "end": 70.2,
+   "type": "spacing",
+   "logprob": -1.5497195136049413e-06
+  },
+  {
+   "text": "í",
+   "start": 70.2,
+   "end": 70.28,
+   "type": "word",
+   "logprob": -1.5497195136049413e-06
+  },
+  {
+   "text": " ",
+   "start": 70.28,
+   "end": 70.32,
+   "type": "spacing",
+   "logprob": -0.00012170527770649642
+  },
+  {
+   "text": "hann.",
+   "start": 70.34,
+   "end": 70.56,
+   "type": "word",
+   "logprob": -9.767416606791812e-05
+  },
+  {
+   "text": " ",
+   "start": 70.56,
+   "end": 71.1,
+   "type": "spacing",
+   "logprob": -1.156323378381785e-05
+  },
+  {
+   "text": "Jörðin",
+   "start": 71.1,
+   "end": 71.54,
+   "type": "word",
+   "logprob": -0.00014310567879268396
+  },
+  {
+   "text": " ",
+   "start": 71.54,
+   "end": 71.58,
+   "type": "spacing",
+   "logprob": -0.25200483202934265
+  },
+  {
+   "text": "er",
+   "start": 71.58,
+   "end": 71.68,
+   "type": "word",
+   "logprob": -0.25200483202934265
+  },
+  {
+   "text": " ",
+   "start": 71.68,
+   "end": 71.76,
+   "type": "spacing",
+   "logprob": -1.2278481335670222e-05
+  },
+  {
+   "text": "þú,",
+   "start": 71.78,
+   "end": 72.0,
+   "type": "word",
+   "logprob": -0.0005941711172757399
+  },
+  {
+   "text": " ",
+   "start": 72.0,
+   "end": 72.5,
+   "type": "spacing",
+   "logprob": -0.0017691688844934106
+  },
+  {
+   "text": "lofttegundirnar",
+   "start": 72.5,
+   "end": 73.34,
+   "type": "word",
+   "logprob": -0.000778937522166719
+  },
+  {
+   "text": " ",
+   "start": 73.34,
+   "end": 73.4,
+   "type": "spacing",
+   "logprob": -6.794906312279636e-06
+  },
+  {
+   "text": "eru",
+   "start": 73.4,
+   "end": 73.54,
+   "type": "word",
+   "logprob": -6.794906312279636e-06
+  },
+  {
+   "text": " ",
+   "start": 73.54,
+   "end": 73.6,
+   "type": "spacing",
+   "logprob": -3.683499380713329e-05
+  },
+  {
+   "text": "sængin",
+   "start": 73.6,
+   "end": 74.06,
+   "type": "word",
+   "logprob": -0.0001328175247484372
+  },
+  {
+   "text": " ",
+   "start": 74.06,
+   "end": 74.4,
+   "type": "spacing",
+   "logprob": -0.0004334702098276466
+  },
+  {
+   "text": "og",
+   "start": 74.4,
+   "end": 74.48,
+   "type": "word",
+   "logprob": -0.0004334702098276466
+  },
+  {
+   "text": " ",
+   "start": 74.48,
+   "end": 74.54,
+   "type": "spacing",
+   "logprob": -2.8609820219571702e-05
+  },
+  {
+   "text": "meira",
+   "start": 74.54,
+   "end": 74.88,
+   "type": "word",
+   "logprob": -4.455935413716361e-05
+  },
+  {
+   "text": " ",
+   "start": 74.88,
+   "end": 74.94,
+   "type": "spacing",
+   "logprob": -0.03006904572248459
+  },
+  {
+   "text": "koltvíoxíð",
+   "start": 74.94,
+   "end": 75.76,
+   "type": "word",
+   "logprob": -0.009519851302320604
+  },
+  {
+   "text": " ",
+   "start": 75.76,
+   "end": 75.8,
+   "type": "spacing",
+   "logprob": -1.4305012882687151e-05
+  },
+  {
+   "text": "er",
+   "start": 75.8,
+   "end": 75.9,
+   "type": "word",
+   "logprob": -1.4305012882687151e-05
+  },
+  {
+   "text": " ",
+   "start": 75.9,
+   "end": 75.98,
+   "type": "spacing",
+   "logprob": -5.543078441405669e-05
+  },
+  {
+   "text": "þykkari",
+   "start": 75.98,
+   "end": 76.42,
+   "type": "word",
+   "logprob": -0.00028750848079133514
+  },
+  {
+   "text": " ",
+   "start": 76.42,
+   "end": 76.48,
+   "type": "spacing",
+   "logprob": -4.029192859889008e-05
+  },
+  {
+   "text": "sæng.",
+   "start": 76.48,
+   "end": 76.84,
+   "type": "word",
+   "logprob": -4.1054583539335e-05
+  },
+  {
+   "text": " ",
+   "start": 76.84,
+   "end": 77.4,
+   "type": "spacing",
+   "logprob": -1.2993727978027891e-05
+  },
+  {
+   "text": "Hvað",
+   "start": 77.4,
+   "end": 77.62,
+   "type": "word",
+   "logprob": -2.6553429506748216e-05
+  },
+  {
+   "text": " ",
+   "start": 77.62,
+   "end": 77.66,
+   "type": "spacing",
+   "logprob": -0.00022504181833937764
+  },
+  {
+   "text": "heldurðu",
+   "start": 77.66,
+   "end": 77.96,
+   "type": "word",
+   "logprob": -0.00023280370328393474
+  },
+  {
+   "text": " ",
+   "start": 77.96,
+   "end": 77.98,
+   "type": "spacing",
+   "logprob": -2.622600959512056e-06
+  },
+  {
+   "text": "að",
+   "start": 77.98,
+   "end": 78.04,
+   "type": "word",
+   "logprob": -2.622600959512056e-06
+  },
+  {
+   "text": " ",
+   "start": 78.04,
+   "end": 78.08,
+   "type": "spacing",
+   "logprob": -0.015815652906894684
+  },
+  {
+   "text": "myndi",
+   "start": 78.08,
+   "end": 78.3,
+   "type": "word",
+   "logprob": -0.006351723725674674
+  },
+  {
+   "text": " ",
+   "start": 78.3,
+   "end": 78.36,
+   "type": "spacing",
+   "logprob": -6.05564855504781e-05
+  },
+  {
+   "text": "gerast",
+   "start": 78.36,
+   "end": 78.82,
+   "type": "word",
+   "logprob": -3.558302796591306e-05
+  },
+  {
+   "text": " ",
+   "start": 78.82,
+   "end": 78.88,
+   "type": "spacing",
+   "logprob": -2.288792165927589e-05
+  },
+  {
+   "text": "ef",
+   "start": 78.88,
+   "end": 78.98,
+   "type": "word",
+   "logprob": -2.288792165927589e-05
+  },
+  {
+   "text": " ",
+   "start": 78.98,
+   "end": 79.02,
+   "type": "spacing",
+   "logprob": -3.576214658096433e-05
+  },
+  {
+   "text": "jörðin",
+   "start": 79.02,
+   "end": 79.34,
+   "type": "word",
+   "logprob": -6.54221710950272e-05
+  },
+  {
+   "text": " ",
+   "start": 79.34,
+   "end": 79.38,
+   "type": "spacing",
+   "logprob": -7.152301259338856e-05
+  },
+  {
+   "text": "hefði",
+   "start": 79.38,
+   "end": 79.64,
+   "type": "word",
+   "logprob": -5.5621039064135405e-05
+  },
+  {
+   "text": " ",
+   "start": 79.64,
+   "end": 79.72,
+   "type": "spacing",
+   "logprob": -0.0007565735140815377
+  },
+  {
+   "text": "enga",
+   "start": 79.72,
+   "end": 80.06,
+   "type": "word",
+   "logprob": -0.0007565735140815377
+  },
+  {
+   "text": " ",
+   "start": 80.06,
+   "end": 80.12,
+   "type": "spacing",
+   "logprob": -2.5629668016335927e-05
+  },
+  {
+   "text": "sæng?",
+   "start": 80.12,
+   "end": 80.46,
+   "type": "word",
+   "logprob": -2.65117077560717e-05
+  },
+  {
+   "text": " ",
+   "start": 80.46,
+   "end": 80.46,
+   "type": "spacing",
+   "logprob": -0.0006185048841871321
+  },
+  {
+   "text": "Hún",
+   "start": 81.1,
+   "end": 81.26,
+   "type": "word",
+   "logprob": -0.0009812931724203129
+  },
+  {
+   "text": " ",
+   "start": 81.26,
+   "end": 81.3,
+   "type": "spacing",
+   "logprob": -0.0001267114421352744
+  },
+  {
+   "text": "yrði",
+   "start": 81.32,
+   "end": 81.46,
+   "type": "word",
+   "logprob": -9.196513201459311e-05
+  },
+  {
+   "text": " ",
+   "start": 81.46,
+   "end": 81.5,
+   "type": "spacing",
+   "logprob": -1.8000440832111053e-05
+  },
+  {
+   "text": "eins",
+   "start": 81.5,
+   "end": 81.6,
+   "type": "word",
+   "logprob": -1.8000440832111053e-05
+  },
+  {
+   "text": " ",
+   "start": 81.6,
+   "end": 81.64,
+   "type": "spacing",
+   "logprob": -2.9682672902708873e-05
+  },
+  {
+   "text": "og",
+   "start": 81.64,
+   "end": 81.74,
+   "type": "word",
+   "logprob": -2.9682672902708873e-05
+  },
+  {
+   "text": " ",
+   "start": 81.74,
+   "end": 81.8,
+   "type": "spacing",
+   "logprob": -0.039117395877838135
+  },
+  {
+   "text": "frystikista,",
+   "start": 81.8,
+   "end": 82.62,
+   "type": "word",
+   "logprob": -0.03114818454196211
+  },
+  {
+   "text": " ",
+   "start": 82.62,
+   "end": 83.08,
+   "type": "spacing",
+   "logprob": -0.632875382900238
+  },
+  {
+   "text": "átján",
+   "start": 83.08,
+   "end": 83.48,
+   "type": "word",
+   "logprob": -0.25334138207254
+  },
+  {
+   "text": " ",
+   "start": 83.48,
+   "end": 83.56,
+   "type": "spacing",
+   "logprob": -0.009498286060988903
+  },
+  {
+   "text": "stiga",
+   "start": 83.56,
+   "end": 83.82,
+   "type": "word",
+   "logprob": -0.0039243281004019085
+  },
+  {
+   "text": " ",
+   "start": 83.82,
+   "end": 83.9,
+   "type": "spacing",
+   "logprob": -0.00010251473577227443
+  },
+  {
+   "text": "frost",
+   "start": 83.9,
+   "end": 84.26,
+   "type": "word",
+   "logprob": -0.00010251473577227443
+  },
+  {
+   "text": " ",
+   "start": 84.26,
+   "end": 84.3,
+   "type": "spacing",
+   "logprob": -3.671578815556131e-05
+  },
+  {
+   "text": "að",
+   "start": 84.3,
+   "end": 84.42,
+   "type": "word",
+   "logprob": -3.671578815556131e-05
+  },
+  {
+   "text": " ",
+   "start": 84.42,
+   "end": 84.48,
+   "type": "spacing",
+   "logprob": -0.0001494772732257843
+  },
+  {
+   "text": "meðaltali.",
+   "start": 84.48,
+   "end": 85.12,
+   "type": "word",
+   "logprob": -0.00027200851691304705
+  },
+  {
+   "text": " ",
+   "start": 85.12,
+   "end": 85.12,
+   "type": "spacing",
+   "logprob": -3.8265450712060556e-05
+  },
+  {
+   "text": "Sængin",
+   "start": 85.74,
+   "end": 86.2,
+   "type": "word",
+   "logprob": -0.0003406684096110742
+  },
+  {
+   "text": " ",
+   "start": 86.2,
+   "end": 86.26,
+   "type": "spacing",
+   "logprob": -4.768370445162873e-07
+  },
+  {
+   "text": "er",
+   "start": 86.26,
+   "end": 86.44,
+   "type": "word",
+   "logprob": -4.768370445162873e-07
+  },
+  {
+   "text": " ",
+   "start": 86.44,
+   "end": 86.52,
+   "type": "spacing",
+   "logprob": -4.410646579344757e-05
+  },
+  {
+   "text": "góð,",
+   "start": 86.52,
+   "end": 86.9,
+   "type": "word",
+   "logprob": -0.00747331135926288
+  },
+  {
+   "text": " ",
+   "start": 86.9,
+   "end": 87.32,
+   "type": "spacing",
+   "logprob": -2.0265558760002023e-06
+  },
+  {
+   "text": "en",
+   "start": 87.32,
+   "end": 87.4,
+   "type": "word",
+   "logprob": -2.0265558760002023e-06
+  },
+  {
+   "text": " ",
+   "start": 87.4,
+   "end": 87.44,
+   "type": "spacing",
+   "logprob": -2.3841830625315197e-06
+  },
+  {
+   "text": "við",
+   "start": 87.44,
+   "end": 87.54,
+   "type": "word",
+   "logprob": -2.3841830625315197e-06
+  },
+  {
+   "text": " ",
+   "start": 87.54,
+   "end": 87.6,
+   "type": "spacing",
+   "logprob": -2.47952248173533e-05
+  },
+  {
+   "text": "erum",
+   "start": 87.6,
+   "end": 87.74,
+   "type": "word",
+   "logprob": -1.3053263046458596e-05
+  },
+  {
+   "text": " ",
+   "start": 87.74,
+   "end": 87.76,
+   "type": "spacing",
+   "logprob": -1.311301275563892e-06
+  },
+  {
+   "text": "að",
+   "start": 87.78,
+   "end": 87.82,
+   "type": "word",
+   "logprob": -1.311301275563892e-06
+  },
+  {
+   "text": " ",
+   "start": 87.82,
+   "end": 87.88,
+   "type": "spacing",
+   "logprob": -4.434487345861271e-05
+  },
+  {
+   "text": "gera",
+   "start": 87.88,
+   "end": 88.1,
+   "type": "word",
+   "logprob": -4.434487345861271e-05
+  },
+  {
+   "text": " ",
+   "start": 88.1,
+   "end": 88.14,
+   "type": "spacing",
+   "logprob": -0.00011121608258690685
+  },
+  {
+   "text": "hana",
+   "start": 88.14,
+   "end": 88.36,
+   "type": "word",
+   "logprob": -0.00011121608258690685
+  },
+  {
+   "text": " ",
+   "start": 88.36,
+   "end": 88.44,
+   "type": "spacing",
+   "logprob": -4.100715523236431e-05
+  },
+  {
+   "text": "of",
+   "start": 88.48,
+   "end": 88.62,
+   "type": "word",
+   "logprob": -4.100715523236431e-05
+  },
+  {
+   "text": " ",
+   "start": 88.62,
+   "end": 88.72,
+   "type": "spacing",
+   "logprob": -4.565611743601039e-05
+  },
+  {
+   "text": "þykka",
+   "start": 88.78,
+   "end": 89.14,
+   "type": "word",
+   "logprob": -0.014116014241153607
+  },
+  {
+   "text": " ",
+   "start": 89.14,
+   "end": 89.5,
+   "type": "spacing",
+   "logprob": -3.0636318115284666e-05
+  },
+  {
+   "text": "og",
+   "start": 89.5,
+   "end": 89.56,
+   "type": "word",
+   "logprob": -3.0636318115284666e-05
+  },
+  {
+   "text": " ",
+   "start": 89.56,
+   "end": 89.62,
+   "type": "spacing",
+   "logprob": -6.890059739816934e-05
+  },
+  {
+   "text": "jöklarnir",
+   "start": 89.62,
+   "end": 90.18,
+   "type": "word",
+   "logprob": -0.0006552949012580535
+  },
+  {
+   "text": " ",
+   "start": 90.18,
+   "end": 90.24,
+   "type": "spacing",
+   "logprob": -0.0001879753835964948
+  },
+  {
+   "text": "bráðna.",
+   "start": 90.24,
+   "end": 90.66,
+   "type": "word",
+   "logprob": -0.00018922096457377587
+  },
+  {
+   "text": " ",
+   "start": 90.66,
+   "end": 90.68,
+   "type": "spacing",
+   "logprob": -0.00023934361524879932
+  },
+  {
+   "text": "Síðasta",
+   "start": 91.42,
+   "end": 91.82,
+   "type": "word",
+   "logprob": -9.592064595511016e-05
+  },
+  {
+   "text": " ",
+   "start": 91.82,
+   "end": 91.88,
+   "type": "spacing",
+   "logprob": -0.00011526874004630372
+  },
+  {
+   "text": "setningin",
+   "start": 91.88,
+   "end": 92.3,
+   "type": "word",
+   "logprob": -0.0002701853791222675
+  },
+  {
+   "text": " ",
+   "start": 92.3,
+   "end": 92.34,
+   "type": "spacing",
+   "logprob": -3.6954811548639555e-06
+  },
+  {
+   "text": "á",
+   "start": 92.34,
+   "end": 92.38,
+   "type": "word",
+   "logprob": -3.6954811548639555e-06
+  },
+  {
+   "text": " ",
+   "start": 92.38,
+   "end": 92.46,
+   "type": "spacing",
+   "logprob": -0.5536383986473083
+  },
+  {
+   "text": "skildinum",
+   "start": 92.46,
+   "end": 92.94,
+   "type": "word",
+   "logprob": -0.15282534021470282
+  },
+  {
+   "text": " ",
+   "start": 92.94,
+   "end": 93.0,
+   "type": "spacing",
+   "logprob": -1.5497195136049413e-06
+  },
+  {
+   "text": "er",
+   "start": 93.0,
+   "end": 93.1,
+   "type": "word",
+   "logprob": -1.5497195136049413e-06
+  },
+  {
+   "text": " ",
+   "start": 93.1,
+   "end": 93.14,
+   "type": "spacing",
+   "logprob": -5.960446742392378e-06
+  },
+  {
+   "text": "til",
+   "start": 93.14,
+   "end": 93.26,
+   "type": "word",
+   "logprob": -5.960446742392378e-06
+  },
+  {
+   "text": " ",
+   "start": 93.26,
+   "end": 93.32,
+   "type": "spacing",
+   "logprob": -2.062299427052494e-05
+  },
+  {
+   "text": "þín.",
+   "start": 93.32,
+   "end": 93.64,
+   "type": "word",
+   "logprob": -0.002217043618202297
+  },
+  {
+   "text": " ",
+   "start": 93.64,
+   "end": 94.26,
+   "type": "spacing",
+   "logprob": -0.00013481661153491586
+  },
+  {
+   "text": "Aðeins",
+   "start": 94.26,
+   "end": 94.62,
+   "type": "word",
+   "logprob": -6.915842823218554e-05
+  },
+  {
+   "text": " ",
+   "start": 94.62,
+   "end": 94.72,
+   "type": "spacing",
+   "logprob": -2.50339189733495e-06
+  },
+  {
+   "text": "þú",
+   "start": 94.72,
+   "end": 94.9,
+   "type": "word",
+   "logprob": -8.46380612529174e-06
+  },
+  {
+   "text": " ",
+   "start": 94.9,
+   "end": 94.96,
+   "type": "spacing",
+   "logprob": -5.435795901576057e-05
+  },
+  {
+   "text": "veist",
+   "start": 94.96,
+   "end": 95.36,
+   "type": "word",
+   "logprob": -9.233477321686223e-05
+  },
+  {
+   "text": " ",
+   "start": 95.36,
+   "end": 95.44,
+   "type": "spacing",
+   "logprob": -0.00042250767000950873
+  },
+  {
+   "text": "hvort",
+   "start": 95.44,
+   "end": 95.64,
+   "type": "word",
+   "logprob": -0.00017923113773576915
+  },
+  {
+   "text": " ",
+   "start": 95.64,
+   "end": 95.66,
+   "type": "spacing",
+   "logprob": -3.4570634852570947e-06
+  },
+  {
+   "text": "við",
+   "start": 95.66,
+   "end": 95.76,
+   "type": "word",
+   "logprob": -3.4570634852570947e-06
+  },
+  {
+   "text": " ",
+   "start": 95.76,
+   "end": 95.82,
+   "type": "spacing",
+   "logprob": -2.634490556374658e-05
+  },
+  {
+   "text": "gerðum",
+   "start": 95.82,
+   "end": 96.12,
+   "type": "word",
+   "logprob": -1.883483188673078e-05
+  },
+  {
+   "text": " ",
+   "start": 96.12,
+   "end": 96.16,
+   "type": "spacing",
+   "logprob": -4.291525328881107e-06
+  },
+  {
+   "text": "eitthvað.",
+   "start": 96.16,
+   "end": 96.54,
+   "type": "word",
+   "logprob": -2.7099694913583033e-05
+  }
+ ],
+ "transcription_id": "A1RHSrXiYD1yAWtfNrVk",
+ "audio_duration_secs": 96.72
+}
