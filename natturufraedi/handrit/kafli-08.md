@@ -45,33 +45,33 @@ beina ræðu.
 | Taktur | Lína |
 |---|---|
 | Krókur | Viðurinn í trjánum er að mestu búinn til úr lofti! |
-| Sögusvið | Akureyri, júní. Bekkurinn hennar Sóleyjar gróðursetur birkiplöntur í hlíðinni ofan við bæinn. |
-| Stigmögnun 1 | Við landnám þakti birki kannski þriðjung landsins. En fólk hjó skóginn í eldivið og kol. Og sauðkindin, ný tegund á Íslandi, beit nýju sprotana. |
-| Stigmögnun 2 – tala | Þannig að nú þekur birkið innan við tvö prósent af landinu. |
-| Stigmögnun 3 | En plantan sem Sóley heldur á er ekki stærri en blýantur. |
+| Sögusvið | Akureyri, júní. Bekkurinn hennar Sóleyjar gróðursetur birkiplöntur í hlíðinni. |
+| Stigmögnun 1 | Við landnám þakti birki kannski þriðjung landsins. En fólk hjó skóginn í eldivið og kol. Sauðkindin, ný tegund á Íslandi, beit nýju sprotana. |
+| Stigmögnun 2 – tala | Nú þekur birkið innan við tvö prósent af landinu. |
+| Stigmögnun 3 | En plantan hennar er ekki stærri en blýantur. |
 | Spurningin (Sóley) | „Bíddu... hvaðan fær plantan efni í heilt tré?“ |
 | Spurningin – misskilningur (Kári) | „Úr moldinni, auðvitað,“ segir Kári. Nei, Kári. Á sautjándu öld gróðursetti vísindamaður víðigrein í pott með mold. Fimm árum seinna var tréð orðið meira en þrjátíu sinnum þyngra. |
 | Spurningin – spá og tala | Hvað heldurðu að moldin hafi léttst mikið? ... Bara um eitt egg! |
 | Vendipunktur | Málið er nefnilega að plöntur búa til sína eigin næringu. Það kallast ljóstillífun. |
-| Vendipunktur – laufið | Laufblöðin taka inn koltvíoxíð úr loftinu um agnarsmá göt, loftaugu. Ræturnar sækja vatn. Grænukorn í laufblöðunum fanga sólarljósið. Með orkunni úr því búa þau til sykur úr koltvíoxíði og vatni. Úr sykrinum verður viðurinn til. |
+| Vendipunktur – laufið | Laufblöðin taka inn koltvíoxíð úr loftinu um agnarsmá göt, loftaugu. Ræturnar sækja vatn. Grænukorn í laufblöðunum fanga sólarljósið. Með orkunni búa þau til sykur úr koltvíoxíði og vatni. Úr sykrinum verður viðurinn til. |
 | Vendipunktur – líking | Þetta er eins og að baka pönnukökur. Koltvíoxíðið og vatnið eru deigið, sólarljósið er hitinn frá hellunni og sykurinn er pönnukakan. Pönnukakan er úr deiginu, ekki úr hitanum. Og sykurinn er ekki úr ljósi! |
 | Afleiðing | Hvert tré sem þú gróðursetur dregur koltvíoxíð úr loftinu, ár eftir ár. |
 | Bakhlaup | Skógurinn sem hvarf getur sem sagt vaxið aftur... úr lofti! |
 
 English gist, beat by beat:
 - **Krókur:** The wood in trees is mostly made out of air!
-- **Sögusvið:** Akureyri, June. Sóley's class is planting birch seedlings on the hillside above the town.
+- **Sögusvið:** Akureyri, June. Sóley's class is planting birch seedlings on the hillside.
 - **Stigmögnun:** At settlement, birch covered maybe a third of the country. But people cut the woods for firewood and
-  charcoal. And the sheep, a new species in Iceland, grazed the new shoots. So now birch covers less than two percent
+  charcoal. The sheep, a new species in Iceland, grazed the new shoots. Now birch covers less than two percent
   of the land. But
-  the plant Sóley is holding is no bigger than a pencil.
+  her plant is no bigger than a pencil.
 - **Spurningin:** (Sóley) "Wait… where does the plant get the stuff for a whole tree?" (Kári) "From the soil, of
   course." No, Kári. In the seventeenth century a scientist planted a willow cutting in a pot of soil. Five years later
   the tree was more than thirty times heavier.
 - **Prediction:** How much lighter do you think the soil had got? … Only about one egg!
 - **Vendipunktur:** The thing is, plants make their own food. That's called *ljóstillífun* (photosynthesis). The
   leaves take in carbon dioxide from the air through tiny holes, *loftaugu* (stomata). The roots fetch water.
-  *Grænukorn* (chloroplasts) in the leaves catch the sunlight. With the energy from it, they make sugar out of carbon
+  *Grænukorn* (chloroplasts) in the leaves catch the sunlight. With the energy, they make sugar out of carbon
   dioxide and water. Out of the sugar the wood is made.
 - **Líking:** It's like making pancakes. The carbon dioxide and water are the batter, the sunlight is the heat from the
   hob, and the sugar is the pancake. The pancake is made of batter, not of heat. And the sugar isn't made of light!
@@ -95,12 +95,12 @@ borðið, fjarri eldavélinni. Ljós er alltaf teiknað sem orka (gular bylgjuö
 |---|---|---|---|
 | 1 | `hlid` – „Viðurinn í trjánum er að mestu búinn til úr lofti!“ Fullvaxið birkitré í hlíðinni í golu; myndavélin rennur upp stofninn og út í laufið, þar sem örsmáar koltvíoxíðsameindir (ein svört kúla, tvær rauðar, eins og í kafla 6) svífa inn í blöðin. | – | slam „ÚR LOFTI?!“ |
 | 2 | `hlid` – „Akureyri, júní.“ Breiðskot: hlíðin ofan við bæinn, Eyjafjörður glitrar, björt sumarbirta. | – | merki (dagatal) „JÚNÍ“ |
-| 3 | `hlid` – „Bekkurinn hennar Sóleyjar gróðursetur birkiplöntur í hlíðinni ofan við bæinn.“ Krakkar með hanska og skóflur í röðum; kennarinn réttir plöntur úr bakka; Sóley í lopapeysunni, Kári með húfuna. | Sóley – glöð (`smile`); Kári – kátur (`grin`) | myndatexti; BIRKIPLÖNTUR gult |
+| 3 | `hlid` – „Bekkurinn hennar Sóleyjar gróðursetur birkiplöntur í hlíðinni.“ Krakkar með hanska og skóflur í röðum; kennarinn réttir plöntur úr bakka; Sóley í lopapeysunni, Kári með húfuna. | Sóley – glöð (`smile`); Kári – kátur (`grin`) | myndatexti; BIRKIPLÖNTUR gult |
 | 4 | `bord` – „Við landnám þakti birki kannski þriðjung landsins.“ Teiknað Íslandskort á landnámsöld: mjúkir, grænir birkiflekkir breiðast yfir um þriðjung landsins; jaðrarnir eru óskýrir, með litlu spurningarmerki (talan er ágiskun). | – | slam „KANNSKI ÞRIÐJUNGUR“ |
 | 5 | `bord` – „En fólk hjó skóginn í eldivið og kol.“ Teikning: landnámsfólk heggur birki; viðarkolagröf rýkur; grænu flekkirnir á kortinu minnka einn af öðrum. | – | myndatexti; ELDIVIÐ, KOL gul |
-| 6 | `bord` – „Og sauðkindin, ný tegund á Íslandi, beit nýju sprotana.“ Landnámsskip leggur að landi og kindur ganga í land; svo narta kindur á beit í litla birkisprota, sem ná ekki að vaxa upp. | – | myndatexti; NÝ TEGUND gult; SPROTANA hvítt |
-| 7 | `bord` – „Þannig að nú þekur birkið innan við tvö prósent af landinu.“ Sama kort í dag: nær allt grænt horfið, örfáir litlir flekkir eftir. | – | slam „UNDIR 2 %“ |
-| 8 | `hlid` – „En plantan sem Sóley heldur á er ekki stærri en blýantur.“ Nærmynd: Sóley heldur á lítilli birkiplöntu í hanskaklæddri hendi; Kári leggur blýant við hliðina til samanburðar. | Sóley – efins (`neutral`) | myndatexti; BLÝANTUR gult |
+| 6 | `bord` – „Sauðkindin, ný tegund á Íslandi, beit nýju sprotana.“ Landnámsskip leggur að landi og kindur ganga í land; svo narta kindur á beit í litla birkisprota, sem ná ekki að vaxa upp. | – | myndatexti; NÝ TEGUND gult; SPROTANA hvítt |
+| 7 | `bord` – „Nú þekur birkið innan við tvö prósent af landinu.“ Sama kort í dag: nær allt grænt horfið, örfáir litlir flekkir eftir. | – | slam „UNDIR 2 %“ |
+| 8 | `hlid` – „En plantan hennar er ekki stærri en blýantur.“ Nærmynd: Sóley heldur á lítilli birkiplöntu í hanskaklæddri hendi; Kári leggur blýant við hliðina til samanburðar. | Sóley – efins (`neutral`) | myndatexti; BLÝANTUR gult |
 | 9 | `hlid` – „„Bíddu... hvaðan fær plantan efni í heilt tré?““ Sóley lítur frá litlu plöntunni upp á stórt birkitré við hlíðarbrúnina. | Sóley – forvitin (`whistle`) | myndatexti „HEILT TRÉ?“ á lituðum fleti |
 | 10 | `hlid` – „„Úr moldinni, auðvitað,“ segir Kári.“ Kári lyftir handfylli af mold og brosir breitt. | Kári – viss í sinni sök (`grin`) | myndatexti; MOLDINNI gult |
 | 11 | `bord` – „Nei, Kári. Á sautjándu öld gróðursetti vísindamaður víðigrein í pott með mold.“ Teikning í gömlum stíl: vísindamaður í síðum frakka vigtar þurra mold á vogarskálum og stingur víðigrein í pottinn. | Kári (innskot) – hissa (`shock`) | myndatexti; SAUTJÁNDU ÖLD gult |
@@ -112,7 +112,7 @@ borðið, fjarri eldavélinni. Ljós er alltaf teiknað sem orka (gular bylgjuö
 | 17 | `bord` – „Laufblöðin taka inn koltvíoxíð úr loftinu um agnarsmá göt, loftaugu.“ Neðra borð laufsins: örsmá varalaga op opnast; koltvíoxíðsameindir svífa inn. | – | spjald; KOLTVÍOXÍÐ, LOFTAUGU gul |
 | 18 | `bord` – „Ræturnar sækja vatn.“ Sneiðmynd af rótum í moldinni: vatnsdropar sogast upp eftir stofninum út í laufið. | – | spjald; VATN gult |
 | 19 | `bord` – „Grænukorn í laufblöðunum fanga sólarljósið.“ Inni í laufinu: lítil græn korn ljóma þegar gular bylgjuörvar (orka) skella á þeim. | – | spjald; GRÆNUKORN gult |
-| 20 | `bord` – „Með orkunni úr því búa þau til sykur úr koltvíoxíði og vatni.“ Koltvíoxíðkúlur og vatnskúlur smella saman í sykurkeðju; gula orkan knýr smellinn en verður ekki að kúlu; teljari sýnir jafnmargar kúlur fyrir og eftir (afgangskúlur svífa út úr laufinu, ómerktar). Súrefnispörin sem fara út eru tekin úr vatnskúlunum; kolefni og súrefni koltvíoxíðsins verða eftir í sykrinum. | – | spjald; SYKUR gult |
+| 20 | `bord` – „Með orkunni búa þau til sykur úr koltvíoxíði og vatni.“ Koltvíoxíðkúlur og vatnskúlur smella saman í sykurkeðju; gula orkan knýr smellinn en verður ekki að kúlu; teljari sýnir jafnmargar kúlur fyrir og eftir (afgangskúlur svífa út úr laufinu, ómerktar). Súrefnispörin sem fara út eru tekin úr vatnskúlunum; kolefni og súrefni koltvíoxíðsins verða eftir í sykrinum. | – | spjald; SYKUR gult |
 | 21 | `bord` – „Úr sykrinum verður viðurinn til.“ Sykurkeðjur raðast í viðartrefjar; nýr árhringur bætist utan á stofninn. | – | myndatexti; VIÐURINN gult |
 | 22 | `eldhus` – „Þetta er eins og að baka pönnukökur.“ Pabbi Kára hellir deigi á pönnukökupönnuna; Sóley og Kári sitja við borðið og bíða með diska. | Pabbi Kára – glaður (`smile`); Kári – svangur (`grin`) | myndatexti; PÖNNUKÖKUR gult |
 | 23 | `bord` – „Koltvíoxíðið og vatnið eru deigið, sólarljósið er hitinn frá hellunni og sykurinn er pönnukakan.“ Tvískipt spjald: pannan vinstra megin, laufið hægra megin; örvar á milli: DEIGIÐ = KOLTVÍOXÍÐIÐ OG VATNIÐ, HITINN = SÓLARLJÓSIÐ, PÖNNUKAKAN = SYKURINN. Hiti og ljós eru teiknuð sem bylgjuörvar, deig og kúlur sem efni. | – | spjald (líking); DEIGIÐ, HITINN, PÖNNUKAKAN gul |
@@ -125,15 +125,15 @@ borðið, fjarri eldavélinni. Ljós er alltaf teiknað sem orka (gular bylgjuö
 ## Raddtexti
 
 [excited] Viðurinn í trjánum er að mestu búinn til úr lofti!
-Akureyri, júní. Bekkurinn hennar Sóleyjar gróðursetur birkiplöntur í hlíðinni ofan við bæinn.
-Við landnám þakti birki kannski þriðjung landsins. En fólk hjó skóginn í eldivið og kol. Og sauðkindin, ný tegund á Íslandi, beit nýju sprotana.
-Þannig að nú þekur birkið innan við tvö prósent af landinu. En plantan sem Sóley heldur á er ekki stærri en blýantur.
+Akureyri, júní. Bekkurinn hennar Sóleyjar gróðursetur birkiplöntur í hlíðinni.
+Við landnám þakti birki kannski þriðjung landsins. En fólk hjó skóginn í eldivið og kol. Sauðkindin, ný tegund á Íslandi, beit nýju sprotana.
+Nú þekur birkið innan við tvö prósent af landinu. En plantan hennar er ekki stærri en blýantur.
 [curious] „Bíddu... hvaðan fær plantan efni í heilt tré?“ „Úr moldinni, auðvitað,“ segir Kári.
 Nei, Kári. Á sautjándu öld gróðursetti vísindamaður víðigrein í pott með mold. Fimm árum seinna var tréð orðið meira en þrjátíu sinnum þyngra.
 Hvað heldurðu að moldin hafi léttst mikið? ... [excited] Bara um eitt egg!
 Málið er nefnilega að plöntur búa til sína eigin næringu. Það kallast ljóstillífun.
 Laufblöðin taka inn koltvíoxíð úr loftinu um agnarsmá göt, loftaugu. Ræturnar sækja vatn.
-Grænukorn í laufblöðunum fanga sólarljósið. Með orkunni úr því búa þau til sykur úr koltvíoxíði og vatni. Úr sykrinum verður viðurinn til.
+Grænukorn í laufblöðunum fanga sólarljósið. Með orkunni búa þau til sykur úr koltvíoxíði og vatni. Úr sykrinum verður viðurinn til.
 Þetta er eins og að baka pönnukökur. Koltvíoxíðið og vatnið eru deigið, sólarljósið er hitinn frá hellunni og sykurinn er pönnukakan.
 Pönnukakan er úr deiginu, ekki úr hitanum. Og sykurinn er ekki úr ljósi!
 Hvert tré sem þú gróðursetur dregur koltvíoxíð úr loftinu, ár eftir ár.
