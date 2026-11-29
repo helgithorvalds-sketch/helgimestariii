@@ -47,13 +47,13 @@ beina ræðu.
 | Krókur | Á einu sumri urðu buxurnar hans Kára of stuttar! |
 | Sögusvið | Akureyri, ágúst. Kári mælir sig við hurðarkarminn. |
 | Stigmögnun 1 | Í fyrra var Sóley hærri. En nú er Kári næstum búinn að ná henni. |
-| Stigmögnun 2 – misskilningur (Kári) | Þannig að hann er kokhraustur. „Ég verð alveg eins og pabbi. Tveir metrar!“ |
-| Spurningin (Sóley) | „Bíddu... af hverju byrjaðirðu að stækka einmitt núna?“ spyr Sóley. |
+| Stigmögnun 2 – misskilningur (Kári) | Hann er kokhraustur. „Ég verð alveg eins og pabbi. Tveir metrar!“ |
+| Spurningin (Sóley) | „Bíddu... af hverju byrjaðirðu að stækka núna?“ spyr Sóley. |
 | Vendipunktur – hormón | Málið er nefnilega að neðan í heilanum er lítill kirtill, heiladingullinn. Hann sendir hormón, boðefni sem berast með blóðinu. |
 | Vendipunktur – kynþroskaskeið | Þegar unglingsárin nálgast koma hormónin af stað breytingum sem kallast kynþroskaskeið. Flestir stækka, hárvöxtur eykst og röddin breytist. Stelpur byrja oft fyrr. Þess vegna stækkaði Sóley á undan. |
 | Vendipunktur – gen | En hvað verður Kári hár? Það fer að hluta eftir genunum. Gen eru upplýsingar um líkamann, geymdar í erfðaefninu. |
-| Vendipunktur – tala | Ef þú rekur upp erfðaefnið í einni frumu, er það næstum tveir metrar, eins og pabbi Kára! |
-| Vendipunktur – líking | Erfðir eru eins og að stokka og gefa spil. Mamma Kára gaf honum helminginn af spilunum sínum og pabbi hans helminginn af sínum. Spilin eru genin. |
+| Vendipunktur – tala | Ef þú rekur upp erfðaefnið í einni frumu, er það næstum tveir metrar, eins og pabbi! |
+| Vendipunktur – líking | Erfðir eru eins og að stokka og gefa spil. Mamma Kára gaf honum helminginn af spilunum sínum og pabbi helminginn af sínum. Spilin eru genin. |
 | Vendipunktur – spá | Hvað heldurðu: fá systkini sömu spil? ... Nánast aldrei! Nema eineggja tvíburar. |
 | Vendipunktur – misskilningurinn | Nei, Kári, ekki endilega eins og pabbi. Hæðin ræðst af mörgum genum frá báðum foreldrum, og líka af mat. |
 | Afleiðing | Og þú? Kynþroskaskeiðið þitt byrjar þegar líkaminn þinn er tilbúinn, á undan eða á eftir vinunum. Það er alveg eðlilegt. |
@@ -62,17 +62,17 @@ beina ræðu.
 English gist, beat by beat:
 - **Krókur:** In a single summer, Kári's trousers got too short!
 - **Sögusvið:** Akureyri, August. Kári measures himself against the door frame.
-- **Stigmögnun:** Last year Sóley was taller. But now Kári has almost caught up with her. So he's cocky: "I'll be just
+- **Stigmögnun:** Last year Sóley was taller. But now Kári has almost caught up with her. He's cocky: "I'll be just
   like Dad. Two metres!"
-- **Spurningin:** (Sóley) "Wait… why did you start growing right now?"
+- **Spurningin:** (Sóley) "Wait… why did you start growing now?"
 - **Vendipunktur:** The thing is, under the brain there's a small gland, *heiladingullinn* (the pituitary). It sends
   out *hormón* (hormones), messenger substances carried in the blood. As the teenage years approach, the hormones set
   off changes called *kynþroskaskeið* (puberty). Most people grow, hair growth increases and the voice changes. Girls
   often start earlier. That's why Sóley grew first.
 - **Gen:** But how tall will Kári be? That depends partly on his *gen* (genes). Genes are information about the body,
   stored in the *erfðaefni* (genetic material, DNA). If you unravel the DNA in a single cell, it's almost two metres,
-  like Kári's dad!
-- **Líking:** Inheritance is like shuffling and dealing cards. Kári's mum gave him half of her cards and his dad half of
+  like Dad!
+- **Líking:** Inheritance is like shuffling and dealing cards. Kári's mum gave him half of her cards and Dad half of
   his. The cards are the genes.
 - **Prediction:** What do you think: do siblings get the same cards? … Almost never! Except identical twins.
 - **Misconception:** No, Kári, not necessarily like Dad. Height depends on many genes from both parents, and on food too.
@@ -98,9 +98,9 @@ strítt eða gert grín að.
 | 3 | `eldhus` – „Kári mælir sig við hurðarkarminn.“ Kári stendur beinn við hurðarkarminn; Sóley leggur bók flata ofan á kollinn á honum og dregur strik með blýanti; eldri strik með ártölum fyrir neðan. | Sóley – einbeitt (`stern`) | myndatexti; HURÐARKARMINN gult |
 | 4 | `eldhus` – „Í fyrra var Sóley hærri.“ Nærmynd af karminum: í fyrra er strik Sóleyjar fyrir ofan strik Kára. | – | myndatexti; Í FYRRA hvítt |
 | 5 | `eldhus` – „En nú er Kári næstum búinn að ná henni.“ Þau standa bak í bak; Sóley er bara örlítið hærri. | Sóley – glettin (`grin`) | myndatexti; NÁ HENNI gult |
-| 6 | `eldhus` – „Þannig að hann er kokhraustur.“ Kári réttir úr sér og þenur út brjóstið. | Kári – montinn (`grin`) | myndatexti; KOKHRAUSTUR gult |
+| 6 | `eldhus` – „Hann er kokhraustur.“ Kári réttir úr sér og þenur út brjóstið. | Kári – montinn (`grin`) | myndatexti; KOKHRAUSTUR gult |
 | 7 | `eldhus` – „„Ég verð alveg eins og pabbi. Tveir metrar!““ Pabbi Kára kemur inn með innkaupapoka og beygir sig undir hurðarkarminn; Kári bendir á hann. | Pabbi – kíminn (`smile`) | slam „TVEIR METRAR!“ |
-| 8 | `eldhus` – „„Bíddu... af hverju byrjaðirðu að stækka einmitt núna?“ spyr Sóley.“ Sóley bankar blýantinum í hökuna og horfir á strikin. | Sóley – forvitin (`whistle`) | myndatexti „AF HVERJU NÚNA?“ á lituðum fleti |
+| 8 | `eldhus` – „„Bíddu... af hverju byrjaðirðu að stækka núna?“ spyr Sóley.“ Sóley bankar blýantinum í hökuna og horfir á strikin. | Sóley – forvitin (`whistle`) | myndatexti „AF HVERJU NÚNA?“ á lituðum fleti |
 | 9 | `bord` – „Málið er nefnilega að neðan í heilanum er lítill kirtill, heiladingullinn.“ Höfuð Kára í hliðarmynd með húfuna á: útlínur heilans, og neðan í honum lýsist upp lítill, baunarstór kirtill. Tónlistin skiptir um gír hér. | – | spjald; HEILADINGULLINN gult |
 | 10 | `bord` – „Hann sendir hormón, boðefni sem berast með blóðinu.“ Lítil umslagslaga tákn (hormónin) fara úr kirtlinum og berast með rauðum straumi (blóðinu) niður eftir teiknaðri æð. | – | spjald; HORMÓN gult; BOÐEFNI hvítt |
 | 11 | `bord` – „Þegar unglingsárin nálgast koma hormónin af stað breytingum sem kallast kynþroskaskeið.“ Tímalína frá barni til fullorðins; hluti hennar lýsist upp þegar umslögin koma. | – | spjald; KYNÞROSKASKEIÐ gult |
@@ -111,9 +111,9 @@ strítt eða gert grín að.
 | 16 | `bord` – „Það fer að hluta eftir genunum.“ Aðdráttur ofan í hönd Kára: fruma, og inni í henni kjarni. | – | spjald; GENUNUM gult |
 | 17 | `bord` – „Gen eru upplýsingar um líkamann, geymdar í erfðaefninu.“ Í kjarnanum er hnyklaður þráður; stuttir bútar á honum lýsast upp eins og línur í bók. | – | spjald; GEN, ERFÐAEFNINU gul |
 | 18 | `bord` – „Ef þú rekur upp erfðaefnið í einni frumu, er það næstum tveir metrar,“ Þráðurinn raknar upp úr frumunni og teygir sig upp eftir málbandi. | – | slam „NÆSTUM 2 METRAR“ |
-| 19 | `eldhus` – „eins og pabbi Kára!“ Endi þráðarins nær næstum upp í PABBA-strikið á karminum; pabbi hlær. | Pabbi – hlær (`laugh`) | myndatexti; PABBI gult |
+| 19 | `eldhus` – „eins og pabbi!“ Endi þráðarins nær næstum upp í PABBA-strikið á karminum; pabbi hlær. | Pabbi – hlær (`laugh`) | myndatexti; PABBI gult |
 | 20 | `eldhus` – „Erfðir eru eins og að stokka og gefa spil.“ Fjölskyldan við eldhúsborðið með spilastokka; mamma Kára stokkar. | Mamma – glöð (`smile`) | myndatexti; ERFÐIR gult |
-| 21 | `bord` – „Mamma Kára gaf honum helminginn af spilunum sínum og pabbi hans helminginn af sínum.“ Tveir stokkar, bláir og grænir að aftan; helmingur af hvorum rennur yfir í hönd Kára, sem verður blönduð. | – | spjald; HELMINGINN gult |
+| 21 | `bord` – „Mamma Kára gaf honum helminginn af spilunum sínum og pabbi helminginn af sínum.“ Tveir stokkar, bláir og grænir að aftan; helmingur af hvorum rennur yfir í hönd Kára, sem verður blönduð. | – | spjald; HELMINGINN gult |
 | 22 | `bord` – „Spilin eru genin.“ Líkingarspjald: SPILIN = GENIN, með ör frá spilunum í hendi Kára yfir í genin í frumunni. | – | spjald (líking); SPILIN, GENIN gul |
 | 23 | `bord` – „Hvað heldurðu: fá systkini sömu spil?“ Tvær teiknaðar systkinahendur fá spil úr sömu tveimur stokkunum. Ein sekúnda af þögn (spáhlé). | – | myndatexti „HVAÐ HELDURÐU?“ |
 | 24 | `bord` – „...Nánast aldrei! Nema eineggja tvíburar.“ Systkinahendurnar eru ólíkar; svo birtast tvær tvíburahendur sem eru nákvæmlega eins. | – | sprenging „NÁNAST ALDREI!“; EINEGGJA TVÍBURAR gult |
@@ -130,14 +130,14 @@ strítt eða gert grín að.
 [excited] Á einu sumri urðu buxurnar hans Kára of stuttar!
 Akureyri, ágúst. Kári mælir sig við hurðarkarminn.
 Í fyrra var Sóley hærri. En nú er Kári næstum búinn að ná henni.
-Þannig að hann er kokhraustur. „Ég verð alveg eins og pabbi. Tveir metrar!“
-[curious] „Bíddu... af hverju byrjaðirðu að stækka einmitt núna?“ spyr Sóley.
+Hann er kokhraustur. „Ég verð alveg eins og pabbi. Tveir metrar!“
+[curious] „Bíddu... af hverju byrjaðirðu að stækka núna?“ spyr Sóley.
 Málið er nefnilega að neðan í heilanum er lítill kirtill, heiladingullinn. Hann sendir hormón, boðefni sem berast með blóðinu.
 Þegar unglingsárin nálgast koma hormónin af stað breytingum sem kallast kynþroskaskeið. Flestir stækka, hárvöxtur eykst og röddin breytist.
 Stelpur byrja oft fyrr. Þess vegna stækkaði Sóley á undan.
 En hvað verður Kári hár? Það fer að hluta eftir genunum. Gen eru upplýsingar um líkamann, geymdar í erfðaefninu.
-Ef þú rekur upp erfðaefnið í einni frumu, er það næstum tveir metrar, eins og pabbi Kára!
-Erfðir eru eins og að stokka og gefa spil. Mamma Kára gaf honum helminginn af spilunum sínum og pabbi hans helminginn af sínum. Spilin eru genin.
+Ef þú rekur upp erfðaefnið í einni frumu, er það næstum tveir metrar, eins og pabbi!
+Erfðir eru eins og að stokka og gefa spil. Mamma Kára gaf honum helminginn af spilunum sínum og pabbi helminginn af sínum. Spilin eru genin.
 Hvað heldurðu: fá systkini sömu spil? ... [excited] Nánast aldrei! Nema eineggja tvíburar.
 Nei, Kári, ekki endilega eins og pabbi. Hæðin ræðst af mörgum genum frá báðum foreldrum, og líka af mat.
 Og þú? Kynþroskaskeiðið þitt byrjar þegar líkaminn þinn er tilbúinn, á undan eða á eftir vinunum. Það er alveg eðlilegt.

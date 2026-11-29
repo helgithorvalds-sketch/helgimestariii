@@ -43,8 +43,8 @@ beina ræðu.
 | Sögusvið | Reykjavík, nítján hundruð og þrjátíu. Heitt vatn úr Þvottalaugunum er leitt í pípu í Austurbæjarskóla. |
 | Stigmögnun 1 | En vatnið dugar bara í um sjötíu hús, og kolareykur liggur yfir bænum. |
 | Stigmögnun 2 | Þannig að bærinn leitar lengra. Nú hitar jarðhiti langflest hús landsins. |
-| Spurningin (Sóley) | „Bíddu... af hverju lyktar vatnið svona?“ spyr Sóley. Lyktin er af lofttegund sem á upptök sín í kviku djúpt í jörðinni. Nefið finnur lyktina þótt magnið sé örlítið, en í vatninu er lofttegundin hættulaus. |
-| Spurningin – misskilningur (Kári) | Heita vatnið ber líka orku úr jörðinni inn til þín. „En þegar ég er búinn í sturtu er orkan bara horfin!“ segir Kári. |
+| Spurningin (Sóley) | „Bíddu... af hverju lyktar vatnið svona?“ Lyktin er af lofttegund úr kviku djúpt í jörðinni. Nefið finnur lyktina þótt magnið sé örlítið, en í vatninu er lofttegundin hættulaus. |
+| Spurningin – misskilningur (Kári) | Heita vatnið ber líka orku úr jörðinni inn til þín. „En þegar ég er búinn í sturtu er orkan bara horfin!“ |
 | Vendipunktur | Málið er nefnilega að orka hverfur aldrei. Hún skiptir bara um form. |
 | Vendipunktur – spá | Hugsaðu þér að þú hjólir niður langa brekku og bremsir alla leiðina. Hvað heldurðu að gerist við bremsurnar? ... Þær hitna! |
 | Vendipunktur – líking | Efst í brekkunni áttu stöðuorku. Á leiðinni niður verður hún að hreyfiorku. Og bremsurnar breyta hreyfiorkunni í varma. |
@@ -60,7 +60,7 @@ English gist, beat by beat:
   on screen) is piped to Austurbæjarskóli.
 - **Stigmögnun:** But the water is only enough for about seventy houses, and coal smoke hangs over the town. So the town looks
   further afield. Now geothermal heat warms most homes in the country.
-- **Spurningin:** (Sóley) "Wait… why does the water smell like that?" The smell is a gas that comes from magma deep
+- **Spurningin:** (Sóley) "Wait… why does the water smell like that?" The smell is from a gas out of magma deep
   in the Earth. Your nose picks up the smell even though the amount is tiny, but in the water the gas is harmless.
 - **Misconception:** The hot water also carries energy from the Earth in to you. (Kári) "But when I'm done
   in the shower, the energy is just gone!"
@@ -99,11 +99,11 @@ nefnir. Allt yfirlag lendir 0–3 römmum á undan orðinu sínu.
 | 8 | `baer` – „og kolareykur liggur yfir bænum.“ Svartur reykur stígur upp úr skorsteinunum og leggst yfir bæinn; sólin dofnar. | Fólk á götunni – hóstar (`pained`) | myndatexti; KOLAREYKUR gult |
 | 9 | `baer` – „Þannig að bærinn leitar lengra.“ Kortaskot: ný, löng pípa teygir sig frá bænum upp í sveitina að Reykjum. | – | merki (dagatal) „1943“ |
 | 10 | `bord` – „Nú hitar jarðhiti langflest hús landsins.“ Íslandskort; reykurinn hverfur og hús kvikna eitt af öðru í hlýjum appelsínugulum lit. | – | myndatexti; JARÐHITI gult |
-| 11 | `bad` – „„Bíddu... af hverju lyktar vatnið svona?“ spyr Sóley.“ Sóley heldur fyrir nefið og horfir á sturtuhausinn. | Sóley – forvitin (`whistle`) | myndatexti „AF HVERJU?“ á lituðum fleti |
-| 12 | `bord` – „Lyktin er af lofttegund sem á upptök sín í kviku djúpt í jörðinni.“ Sneiðmynd undir landinu: glóandi kvika djúpt niðri; litlar gasbólur stíga upp í heita vatnið og upp í pípuna. | – | spjald; KVIKU gult |
+| 11 | `bad` – „„Bíddu... af hverju lyktar vatnið svona?““ Sóley heldur fyrir nefið og horfir á sturtuhausinn. | Sóley – forvitin (`whistle`) | myndatexti „AF HVERJU?“ á lituðum fleti |
+| 12 | `bord` – „Lyktin er af lofttegund úr kviku djúpt í jörðinni.“ Sneiðmynd undir landinu: glóandi kvika djúpt niðri; litlar gasbólur stíga upp í heita vatnið og upp í pípuna. | – | spjald; KVIKU gult |
 | 13 | `bord` – „Nefið finnur lyktina þótt magnið sé örlítið, en í vatninu er lofttegundin hættulaus.“ Risastórt teiknað nef þefar af örlitlu gasskýi; við hliðina grænt hak. | – | stimpill „HÆTTULAUS“ |
 | 14 | `bord` – „Heita vatnið ber líka orku úr jörðinni inn til þín.“ Sneiðmynd: glóandi orkuþráður liggur frá heitu bergi djúpt niðri, upp borholu, eftir pípunni og inn í sturtuna þína. | – | spjald; ORKU gult |
-| 15 | `eldhus` – „„En þegar ég er búinn í sturtu er orkan bara horfin!“ segir Kári.“ Kári skrúfar fyrir heita vatnið og blæs á fingurna eins og töframaður. | Kári – montinn (`grin`) | myndatexti „HORFIN?“ |
+| 15 | `eldhus` – „„En þegar ég er búinn í sturtu er orkan bara horfin!““ Kári skrúfar fyrir heita vatnið og blæs á fingurna eins og töframaður. | Kári – montinn (`grin`) | myndatexti „HORFIN?“ |
 | 16 | `bord` – „Málið er nefnilega að orka hverfur aldrei.“ Orkukúla (gul stjarna) sem ekki er hægt að eyða: strokleður reynir og mistekst. Tónlistin skiptir um gír hér. | – | spjald; HVERFUR ALDREI gult |
 | 17 | `bord` – „Hún skiptir bara um form.“ Stjarnan breytir um lögun: eldingu, ör, hitabylgju. | – | myndatexti; FORM gult |
 | 18 | `brekka` – „Hugsaðu þér að þú hjólir niður langa brekku og bremsir alla leiðina.“ Sóley á hjóli, með hjálm, efst í langri brekku með bæinn fyrir neðan; hún rennur af stað og heldur í bremsurnar. | Sóley – spennt (`grin`) | myndatexti; BREMSIR gult |
@@ -127,10 +127,10 @@ nefnir. Allt yfirlag lendir 0–3 römmum á undan orðinu sínu.
 [excited] Sturtan þín lyktar stundum eins og fúlegg. Eða prump!
 Reykjavík, nítján hundruð og þrjátíu. Heitt vatn úr Þvottalaugunum er leitt í pípu í Austurbæjarskóla.
 En vatnið dugar bara í um sjötíu hús, og kolareykur liggur yfir bænum. Þannig að bærinn leitar lengra. Nú hitar jarðhiti langflest hús landsins.
-[curious] „Bíddu... af hverju lyktar vatnið svona?“ spyr Sóley.
-Lyktin er af lofttegund sem á upptök sín í kviku djúpt í jörðinni. Nefið finnur lyktina þótt magnið sé örlítið, en í vatninu er lofttegundin hættulaus.
+[curious] „Bíddu... af hverju lyktar vatnið svona?“
+Lyktin er af lofttegund úr kviku djúpt í jörðinni. Nefið finnur lyktina þótt magnið sé örlítið, en í vatninu er lofttegundin hættulaus.
 Heita vatnið ber líka orku úr jörðinni inn til þín.
-„En þegar ég er búinn í sturtu er orkan bara horfin!“ segir Kári.
+„En þegar ég er búinn í sturtu er orkan bara horfin!“
 Málið er nefnilega að orka hverfur aldrei. Hún skiptir bara um form.
 Hugsaðu þér að þú hjólir niður langa brekku og bremsir alla leiðina. Hvað heldurðu að gerist við bremsurnar? ... [excited] Þær hitna!
 Efst í brekkunni áttu stöðuorku. Á leiðinni niður verður hún að hreyfiorku. Og bremsurnar breyta hreyfiorkunni í varma.

@@ -170,8 +170,13 @@ def test_the_estimate_is_words_over_rate_plus_the_tail_plus_one_second_per_predi
     assert (n, p) == (168, 0) and s == pytest.approx(168 / 2.48 + 0.6)
 
 
-def test_kafli_04_as_committed_fails_strict():
-    r = run_strict(str(ROOT / "handrit" / "kafli-04.md"))
+def test_kafli_04_untrimmed_fails_strict(tmp_path):
+    """Kafli 4's script padded back to the 227 words it had before Task 0.2 trimmed it"""
+    from handrit_check import raddtexti, word_count
+    src = ROOT / "handrit" / "kafli-04.md"
+    pad = 227 - word_count(raddtexti(str(src)))
+    path = write(tmp_path, src.read_text(encoding="utf-8").rstrip("\n") + " orð" * pad + "\n")
+    r = run_strict(path)
     assert r.returncode == 1, r.stdout
     assert "93.1 s" in r.stdout and "yfir 90 s" in r.stdout and "227 orð, 1 spáhlé" in r.stdout
 

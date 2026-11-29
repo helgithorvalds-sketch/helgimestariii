@@ -117,11 +117,26 @@ def test_the_constants_come_from_pipeline_json():
     assert (voice.TAIL, voice.MAX_TOTAL) == (18, 2700)
 
 
+def padded_kafli_04(root, words=227):
+    """<root>/handrit/kafli-04.md: Kafli 4's script with its Raddtexti (the last section) padded to `words` spoken
+    words, the 227 it had before Task 0.2 trimmed it (estimated 93.1 s)"""
+    from handrit_check import raddtexti, word_count
+    src = ROOT / "handrit" / "kafli-04.md"
+    pad = words - word_count(raddtexti(str(src)))
+    md = root / "handrit" / "kafli-04.md"
+    md.parent.mkdir(parents=True, exist_ok=True)
+    md.write_text(src.read_text(encoding="utf-8").rstrip("\n") + " orð" * pad + "\n", encoding="utf-8")
+    return md
+
+
 def test_take_runs_the_strict_check_before_it_pays(tmp_path, monkeypatch):
-    """Kafli 4 as committed is estimated at 93 s: the take stops before the API is called and writes no take file"""
+    """Kafli 4 at its untrimmed 227 words is estimated at 93 s: the take stops before the API is called and writes
+    no take file"""
     import voice
     monkeypatch.setattr(voice, "tts", _no_paid_call)
     monkeypatch.setattr(voice, "credits", _no_paid_call)
+    monkeypatch.setattr(voice, "ROOT", tmp_path)  # handrit_for: <ROOT>/handrit/kafli-04.md
+    padded_kafli_04(tmp_path)
     folder = tmp_path / "kafli04"
     with pytest.raises(SystemExit, match="90 s"):
         voice.take(folder, 1)
@@ -228,3 +243,56 @@ def test_pick_still_makes_the_committed_kafli_1_voice(k1_copy):
     assert words.read_bytes() == K1_WORDS.read_bytes()
     rec, was = json.loads((folder / "pick.json").read_text()), json.loads((K1 / "pick.json").read_text())
     assert {k: v for k, v in rec.items() if k != "words"} == {k: v for k, v in was.items() if k != "words"}
+
+
+# ---------------- chapters 2–10: the narration fits 90 s with its prediction pause (Task 0.2) ----------------
+import math  # noqa: E402
+
+CHAPTERS = [f"{n:02d}" for n in range(2, 11)]
+PIPE = json.loads((ROOT / "pipeline.json").read_text())
+# the word each chapter's "Hvað heldurðu …?" question ends on (the plan's "Pause" line per chapter)
+PAUSE_WORD = {"02": "sér", "03": "sæng", "04": "bremsurnar", "05": "sjái", "06": "hana", "07": "sig",
+              "08": "mikið", "09": "spil", "10": "ekki"}
+
+
+def _md(nn):
+    return str(ROOT / "handrit" / f"kafli-{nn}.md")
+
+
+@pytest.mark.parametrize("nn", CHAPTERS)
+def test_chapter_script_passes_strict(nn):
+    """each Raddtexti is trimmed to fit 90 s with its pause (estimate) before its first take"""
+    from handrit_check import check
+    assert check(_md(nn), strict=True) == []
+
+
+@pytest.mark.parametrize("nn", CHAPTERS)
+def test_chapter_lengths(nn):
+    """the picked voice is the script as it stands, ends by TOTAL <= 2700 with the pause in, and has exactly one
+    pause: 1.0 s after the chapter's "Hvað heldurðu …?" question"""
+    import voice
+    from handrit_check import raddtexti, word_count
+    words_path = ROOT / "src" / "kaflar" / f"kafli{nn}" / "words.json"
+    if not words_path.exists():
+        pytest.skip(f"Kafli {nn} has no picked voice yet")
+    folder = ROOT / "hljod" / f"kafli{nn}"
+    text = raddtexti(_md(nn))
+    assert (folder / "narration.txt").read_text(encoding="utf-8") == text + "\n"
+
+    pick = json.loads((folder / "pick.json").read_text(encoding="utf-8"))
+    align = json.loads((folder / f"take-{pick['take']}.align.json").read_text(encoding="utf-8"))
+    assert align["request"]["text"] == text  # the picked take was voiced from this exact script
+
+    words = json.loads(words_path.read_text(encoding="utf-8"))
+    assert len(words) == word_count(text)
+    total = math.floor(words[-1]["end"] * PIPE["fps"] + 0.5) + PIPE["tail"]
+    assert 1800 <= total <= PIPE["maxTotal"], total
+
+    assert len(pick["pause_after"]) == 1 and len(pick["splices"]) == 1
+    (ref, seconds), = pick["pause_after"]
+    assert seconds == 1.0
+    assert ref.partition("#")[0] == PAUSE_WORD[nn]
+    w = voice.word_at(words, ref)
+    assert w["word"].endswith("?"), w
+    before = [voice.norm(x["word"]) for x in words[max(0, w["i"] - 12):w["i"]]]
+    assert "heldurðu" in before, (ref, before)  # the nth occurrence is the one in the prediction question

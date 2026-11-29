@@ -43,12 +43,12 @@ beina ræðu.
 | Stigmögnun 2 | En hann er bara byrjunin. Talið er að allir jöklar landsins fari sömu leið á næstu tvö hundruð árum. |
 | Spurningin (Sóley) | „Bíddu... hvað þýðir talan?“ |
 | Spurningin – tala | Af hverri milljón sameinda í loftinu voru fjögur hundruð og fimmtán koltvíoxíð. Áður en fólk fór að brenna kolum og olíu voru þær um tvö hundruð og áttatíu. Og þeim fjölgar enn. |
-| Spurningin – misskilningur (Kári) | „Er þetta ekki gatið á ósonlaginu?“ Nei, Kári. Ósonlagið er sólarvörn jarðarinnar. Þetta er allt annað mál. |
+| Spurningin – misskilningur (Kári) | „Er þetta ekki gatið á ósonlaginu?“ Nei, Kári. Ósonlagið er sólarvörn jarðarinnar. Þetta er annað mál. |
 | Vendipunktur | Málið er nefnilega að koltvíoxíð er gróðurhúsalofttegund. Sólin hitar jörðina og jörðin sendir varmann út í geim. En gróðurhúsalofttegundir halda hluta hans eftir. Þetta kallast gróðurhúsaáhrif. |
 | Vendipunktur – líking | Þær virka eins og sængin þín. Sængin býr ekki til varma, hún heldur bara í hann. Jörðin er þú, lofttegundirnar eru sængin og meira koltvíoxíð er þykkari sæng. |
 | Vendipunktur – spá | Hvað heldurðu að myndi gerast ef jörðin hefði enga sæng? ... Hún yrði eins og frystikista: átján stiga frost að meðaltali! |
-| Afleiðing | Sængin er þá góð. En við erum að gera hana of þykka, og jöklarnir bráðna. |
-| Bakhlaup | Síðasta setningin á skildinum er skrifuð til þín: „Aðeins þú veist hvort við gerðum eitthvað.“ |
+| Afleiðing | Sængin er góð. En við erum að gera hana of þykka, og jöklarnir bráðna. |
+| Bakhlaup | Síðasta setningin á skildinum er til þín: „Aðeins þú veist hvort við gerðum eitthvað.“ |
 
 English gist, beat by beat:
 - **Krókur:** Once, Icelanders held a funeral… for a glacier!
@@ -60,15 +60,15 @@ English gist, beat by beat:
   415 were carbon dioxide. Before people started burning coal and oil, there were about 280. And there are still more
   every year.
 - **Misconception:** (Kári) "Isn't this the hole in the ozone layer?" No, Kári. The ozone layer is the Earth's
-  sunscreen. This is a different thing altogether.
+  sunscreen. This is a different thing.
 - **Vendipunktur:** The thing is, carbon dioxide is a greenhouse gas. The sun warms the Earth and the Earth sends the
   heat out to space, but greenhouse gases hold on to part of it. That is the greenhouse effect.
 - **Líking:** They work like your duvet. A duvet makes no heat; it just holds on to it. The Earth is you, the gases are
   the duvet, and more carbon dioxide is a thicker duvet.
 - **Prediction:** What do you think would happen if the Earth had no duvet at all? … It would be like a freezer: minus
   eighteen degrees on average!
-- **Afleiðing:** So the duvet is a good thing. But we are making it too thick, and the glaciers melt.
-- **Bakhlaup:** The last sentence on the plaque is written to you: "Only you know if we did something."
+- **Afleiðing:** The duvet is a good thing. But we are making it too thick, and the glaciers melt.
+- **Bakhlaup:** The last sentence on the plaque is for you: "Only you know if we did something."
 
 ## Skotlisti
 
@@ -98,7 +98,7 @@ sínu.
 | 15 | `bord` – „Og þeim fjölgar enn.“ Teljarinn heldur áfram að tikka upp fyrir 415 og stoppar ekki. | – | myndatexti; FJÖLGAR gult |
 | 16 | `herbergi` – „„Er þetta ekki gatið á ósonlaginu?““ Kári bendir upp í loftið, viss í sinni sök. | Kári – viss í sinni sök (`grin`) | myndatexti |
 | 17 | `bord` – „Nei, Kári. Ósonlagið er sólarvörn jarðarinnar.“ Jörðin með þunnt lag hátt uppi, eins og sólarvörn: það stöðvar fjólubláar „sólbruna“-örvar. Engin önnur merki. | Kári (innskot) – hissa (`shock`) | myndatexti; SÓLARVÖRN gult |
-| 18 | `herbergi` – „Þetta er allt annað mál.“ Sóley hristir höfuðið brosandi. | Sóley – glettin (`smile`) | stimpill „ANNAÐ MÁL“ |
+| 18 | `herbergi` – „Þetta er annað mál.“ Sóley hristir höfuðið brosandi. | Sóley – glettin (`smile`) | stimpill „ANNAÐ MÁL“ |
 | 19 | `bord` – „Málið er nefnilega að koltvíoxíð er gróðurhúsalofttegund.“ Jörðin úr geimnum; þunnt glært lag utan um hana (ómerkt). Tónlistin skiptir um gír hér. | – | spjald; GRÓÐURHÚSALOFTTEGUND gult |
 | 20 | `bord` – „Sólin hitar jörðina og jörðin sendir varmann út í geim.“ Gular örvar (sólarljós) fara inn og hita jörðina; rauðar bylgjuörvar (varmi) fara út. | – | spjald |
 | 21 | `bord` – „En gróðurhúsalofttegundir halda hluta hans eftir. Þetta kallast gróðurhúsaáhrif.“ Sumar rauðu örvarnar lenda á sameindum í laginu, sem gleypa þær og senda varmann aftur í allar áttir, líka niður. | – | spjald; GRÓÐURHÚSAÁHRIF gult |
@@ -108,10 +108,10 @@ sínu.
 | 25 | `bord` – „Hvað heldurðu að myndi gerast ef jörðin hefði enga sæng?“ Sængurlagið er dregið af jörðinni eins og teppi. Ein sekúnda af þögn (spáhlé). | – | myndatexti „HVAÐ HELDURÐU?“ |
 | 26 | `bord` – „...Hún yrði eins og frystikista:“ Jörðin hvítnar af ís á augabragði; hún breytist í kistu með loki. | Kári (innskot) – skelfur (`nervous`) | sprenging „FRYSTIKISTA!“ |
 | 27 | `bord` – „átján stiga frost að meðaltali!“ Hitamælir hrapar í −18; við hliðina opnast frystikista með sama hita. | – | slam „−18 °C“, undir: „EINS OG Í FRYSTIKISTU“ |
-| 28 | `herbergi` – „Sængin er þá góð.“ Sóley kúrir sig undir sænginni. | Sóley – sæl (`relief`) | myndatexti; GÓÐ gult |
+| 28 | `herbergi` – „Sængin er góð.“ Sóley kúrir sig undir sænginni. | Sóley – sæl (`relief`) | myndatexti; GÓÐ gult |
 | 29 | `herbergi` – „En við erum að gera hana of þykka,“ Sóley situr á rúminu í lopapeysunni, vafin í sæng; Kári hrúgar fleiri og fleiri sængum utan um hana. | Sóley – sveitt og pirruð (`pained`); Kári – hlær (`laugh`) | myndatexti; OF ÞYKKA gult |
 | 30 | `ok` – „og jöklarnir bráðna.“ Bráðnandi ísjaðar; vatn drýpur og rennur burt. | – | myndatexti; BRÁÐNA gult |
-| 31 | `skjoldur` – „Síðasta setningin á skildinum er skrifuð til þín:“ Myndavélin rennur niður skjöldinn að síðustu setningunni. | – | myndatexti; TIL ÞÍN gult |
+| 31 | `skjoldur` – „Síðasta setningin á skildinum er til þín:“ Myndavélin rennur niður skjöldinn að síðustu setningunni. | – | myndatexti; TIL ÞÍN gult |
 | 32 | `skjoldur` – „„Aðeins þú veist hvort við gerðum eitthvað.““ Orðin á skildinum lýsast upp eitt af öðru; myndin endar á orðinu „eitthvað“. | – | myndatexti; ÞÚ gult |
 
 ## Raddtexti
@@ -122,9 +122,9 @@ Jökull er ís sem skríður. En Okjökull varð of þunnur til þess. Hann tels
 En hann er bara byrjunin. Talið er að allir jöklar landsins fari sömu leið á næstu tvö hundruð árum.
 [curious] „Bíddu... hvað þýðir talan?“
 Af hverri milljón sameinda í loftinu voru fjögur hundruð og fimmtán koltvíoxíð. Áður en fólk fór að brenna kolum og olíu voru þær um tvö hundruð og áttatíu. Og þeim fjölgar enn.
-„Er þetta ekki gatið á ósonlaginu?“ Nei, Kári. Ósonlagið er sólarvörn jarðarinnar. Þetta er allt annað mál.
+„Er þetta ekki gatið á ósonlaginu?“ Nei, Kári. Ósonlagið er sólarvörn jarðarinnar. Þetta er annað mál.
 Málið er nefnilega að koltvíoxíð er gróðurhúsalofttegund. Sólin hitar jörðina og jörðin sendir varmann út í geim. En gróðurhúsalofttegundir halda hluta hans eftir. Þetta kallast gróðurhúsaáhrif.
 Þær virka eins og sængin þín. Sængin býr ekki til varma, hún heldur bara í hann. Jörðin er þú, lofttegundirnar eru sængin og meira koltvíoxíð er þykkari sæng.
 Hvað heldurðu að myndi gerast ef jörðin hefði enga sæng? ... [excited] Hún yrði eins og frystikista: átján stiga frost að meðaltali!
-Sængin er þá góð. En við erum að gera hana of þykka, og jöklarnir bráðna.
-Síðasta setningin á skildinum er skrifuð til þín: „Aðeins þú veist hvort við gerðum eitthvað.“
+Sængin er góð. En við erum að gera hana of þykka, og jöklarnir bráðna.
+Síðasta setningin á skildinum er til þín: „Aðeins þú veist hvort við gerðum eitthvað.“

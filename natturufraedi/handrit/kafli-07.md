@@ -43,13 +43,13 @@ beina ræðu.
 | Krókur | Í Vestmannaeyjum fara krakkar út á nóttunni með pappakassa... til að bjarga fuglum! |
 | Sögusvið | Heimaey, september. Sóley og Kári eru hjá ömmu. Í myrkrinu flýgur lundapysja úr holunni. |
 | Stigmögnun 1 | Pysjan á að rata á sjóinn eftir tunglsljósinu. En ljósin í bænum rugla hana, og hún lendir á götunni. |
-| Stigmögnun 2 | Þar bíða kettir og bílar. Þannig að Sóley og amma setja pysjuna varlega í pappakassa. |
+| Stigmögnun 2 | Þar bíða kettir og bílar. Sóley og amma setja pysjuna varlega í pappakassa. |
 | Stigmögnun 3 – tala | Sum haustin eru pysjurnar fleiri en fólkið í bænum! En önnur haust koma óvenju fáar. |
-| Spurningin (Sóley) | „Bíddu... af hverju?“ spyr Sóley. |
+| Spurningin (Sóley) | „Bíddu... af hverju?“ |
 | Vendipunktur | Málið er nefnilega að pysjan er hlekkur í fæðukeðju. |
 | Vendipunktur – frumframleiðendur | Neðst eru örsmáir svifþörungar. Þeir nota sólarljós til að búa til fæðu. Þeir eru frumframleiðendur. |
 | Vendipunktur – neytendur | Dýrasvif, agnarlítil krabbadýr, étur þörungana. Sílið, lítill fiskur, étur dýrasvifið og lundinn sílið. Þau eru öll neytendur. |
-| Vendipunktur – rotverur (Kári) | En hvað verður um dauðan fisk? „Hann rotnar bara og hverfur. Oj!“ segir Kári. Nei, Kári, hann hverfur ekki! Rotverur, eins og bakteríur, brjóta fiskinn niður og skila næringarefnunum aftur til þörunganna. |
+| Vendipunktur – rotverur (Kári) | En hvað verður um dauðan fisk? „Hann rotnar bara og hverfur. Oj!“ Nei, Kári, hann hverfur ekki! Rotverur, eins og bakteríur, brjóta fiskinn niður og skila næringarefnunum aftur til þörunganna. |
 | Vendipunktur – líking | Fæðukeðjan er eins og pýramídi í íþróttatíma. Frumframleiðendurnir eru neðsta röðin og bera alla hina. Neytendurnir standa ofan á, og lundinn efstur. |
 | Vendipunktur – spá | Hvað heldurðu að gerist ef ein röðin gefur sig? ... Allir fyrir ofan detta! |
 | Vendipunktur – sílið | Upp úr aldamótum brást sílið, og árum saman komust fáar pysjur upp. |
@@ -61,7 +61,7 @@ English gist, beat by beat:
 - **Sögusvið:** Heimaey, September. Sóley and Kári are staying with Grandma. In the dark, a puffin chick leaves its
   burrow.
 - **Stigmögnun:** The chick is meant to find its way out to sea by the moonlight. But the town lights confuse it, and
-  it lands on the street. Cats and cars are waiting there. So Sóley and Grandma gently put the chick in a cardboard
+  it lands on the street. Cats and cars are waiting there. Sóley and Grandma gently put the chick in a cardboard
   box. Some autumns there are more chicks than people in town! But other autumns unusually few come.
 - **Spurningin:** (Sóley) "Wait… why?"
 - **Vendipunktur:** The thing is, the chick is a link in a food chain. At the bottom are tiny floating algae
@@ -102,10 +102,10 @@ teiknaður mildur (krossar í augum), án sára.
 | 7 | `nott` – „En ljósin í bænum rugla hana,“ Götuljósin og hafnarljósin skína skærar en tunglið; pysjan beygir í átt að bænum. | – | myndatexti; LJÓSIN gult |
 | 8 | `nott` – „og hún lendir á götunni.“ Pysjan lendir mjúklega á blautri götu undir ljósastaur, ringluð en ómeidd. | – | myndatexti; GÖTUNNI gult |
 | 9 | `nott` – „Þar bíða kettir og bílar.“ Kattaraugu glóa á girðingu; bílljós sveipa hægt yfir götuna í fjarska. | – | myndatexti; KETTIR, BÍLAR hvít |
-| 10 | `nott` – „Þannig að Sóley og amma setja pysjuna varlega í pappakassa.“ Sóley í endurskinsvesti tekur pysjuna mjúklega upp með báðum höndum, án þess að halda um vængina, og leggur hana í pappakassa með litlum loftgötum; amma lýsir með vasaljósi; Kári heldur á öðrum tómum kassa. | Sóley – blíð (`smile`); Amma – stolt (`relief`) | myndatexti; VARLEGA gult |
+| 10 | `nott` – „Sóley og amma setja pysjuna varlega í pappakassa.“ Sóley í endurskinsvesti tekur pysjuna mjúklega upp með báðum höndum, án þess að halda um vængina, og leggur hana í pappakassa með litlum loftgötum; amma lýsir með vasaljósi; Kári heldur á öðrum tómum kassa. | Sóley – blíð (`smile`); Amma – stolt (`relief`) | myndatexti; VARLEGA gult |
 | 11 | `bord` – „Sum haustin eru pysjurnar fleiri en fólkið í bænum!“ Teiknuð mynd af bænum: pysjutákn hrúgast upp við hlið mannatákna og verða fleiri. | Kári (innskot) – gapir (`shock`) | slam „FLEIRI PYSJUR EN FÓLK!“ |
 | 12 | `stofa` – „En önnur haust koma óvenju fáar.“ Amma flettir gamalli myndabók: á einni síðu er bara ein pysja. | Amma – alvarleg (`neutral`) | myndatexti; ÓVENJU FÁAR gult |
-| 13 | `stofa` – „„Bíddu... af hverju?“ spyr Sóley.“ Sóley situr á gólfinu við lokaða kassann í dimmu horni og hvíslar. | Sóley – forvitin (`whistle`) | myndatexti „AF HVERJU?“ á lituðum fleti |
+| 13 | `stofa` – „„Bíddu... af hverju?““ Sóley situr á gólfinu við lokaða kassann í dimmu horni og hvíslar. | Sóley – forvitin (`whistle`) | myndatexti „AF HVERJU?“ á lituðum fleti |
 | 14 | `bord` – „Málið er nefnilega að pysjan er hlekkur í fæðukeðju.“ Keðja teiknast; pysjan verður einn hlekkurinn. Tónlistin skiptir um gír hér. | – | spjald; FÆÐUKEÐJU gult |
 | 15 | `haf` – „Neðst eru örsmáir svifþörungar.“ Sólbjart yfirborð sjávar; grænar agnir svífa í vatninu. | – | myndatexti; SVIFÞÖRUNGAR gult |
 | 16 | `haf` – „Þeir nota sólarljós til að búa til fæðu. Þeir eru frumframleiðendur.“ Sólargeislar falla á agnirnar sem ljóma og fjölga sér. | – | spjald; FRUMFRAMLEIÐENDUR gult |
@@ -114,7 +114,7 @@ teiknaður mildur (krossar í augum), án sára.
 | 19 | `haf` – „og lundinn sílið.“ Fullorðinn lundi „flýgur“ neðansjávar og kemur upp með röð af sílum í goggnum. | – | myndatexti; LUNDINN gult |
 | 20 | `bord` – „Þau eru öll neytendur.“ Keðjan á spjaldi: SVIFÞÖRUNGAR → DÝRASVIF → SÍLI → LUNDI; svigi utan um þrjá síðustu hlekkina. | – | spjald; NEYTENDUR gult |
 | 21 | `haf` – „En hvað verður um dauðan fisk?“ Teiknaður fiskur með krossa í augum sígur hægt niður á sandbotninn. | – | myndatexti |
-| 22 | `stofa` – „„Hann rotnar bara og hverfur. Oj!“ segir Kári.“ Kári heldur fyrir nefið og grettir sig. | Kári – ojbara (`pained`) | myndatexti; OJ! hvítt |
+| 22 | `stofa` – „„Hann rotnar bara og hverfur. Oj!““ Kári heldur fyrir nefið og grettir sig. | Kári – ojbara (`pained`) | myndatexti; OJ! hvítt |
 | 23 | `haf` – „Nei, Kári, hann hverfur ekki! Rotverur, eins og bakteríur,“ Á botninum safnast örsmáir, ljómandi punktar utan um fiskinn. | Sóley (innskot) – glettin (`smile`) | spjald; HVERFUR EKKI hvítt; ROTVERUR gult |
 | 24 | `haf` – „brjóta fiskinn niður og skila næringarefnunum aftur til þörunganna.“ Fiskurinn leysist upp í glitrandi agnir sem straumur ber upp að sólbjörtu yfirborðinu, og grænu þörungarnir blómstra. | – | myndatexti; NÆRINGAREFNUNUM gult |
 | 25 | `bord` – „Fæðukeðjan er eins og pýramídi í íþróttatíma.“ Teikning úr íþróttasal: krakkar í íþróttafötum byggja pýramída á þykkum dýnum og kennari stendur hjá og passar. | – | myndatexti; PÝRAMÍDI gult |
@@ -133,13 +133,13 @@ teiknaður mildur (krossar í augum), án sára.
 [excited] Í Vestmannaeyjum fara krakkar út á nóttunni með pappakassa... til að bjarga fuglum!
 Heimaey, september. Sóley og Kári eru hjá ömmu. Í myrkrinu flýgur lundapysja úr holunni.
 Pysjan á að rata á sjóinn eftir tunglsljósinu. En ljósin í bænum rugla hana, og hún lendir á götunni.
-Þar bíða kettir og bílar. Þannig að Sóley og amma setja pysjuna varlega í pappakassa.
+Þar bíða kettir og bílar. Sóley og amma setja pysjuna varlega í pappakassa.
 Sum haustin eru pysjurnar fleiri en fólkið í bænum! En önnur haust koma óvenju fáar.
-[curious] „Bíddu... af hverju?“ spyr Sóley.
+[curious] „Bíddu... af hverju?“
 Málið er nefnilega að pysjan er hlekkur í fæðukeðju.
 Neðst eru örsmáir svifþörungar. Þeir nota sólarljós til að búa til fæðu. Þeir eru frumframleiðendur.
 Dýrasvif, agnarlítil krabbadýr, étur þörungana. Sílið, lítill fiskur, étur dýrasvifið og lundinn sílið. Þau eru öll neytendur.
-En hvað verður um dauðan fisk? „Hann rotnar bara og hverfur. Oj!“ segir Kári. Nei, Kári, hann hverfur ekki! Rotverur, eins og bakteríur, brjóta fiskinn niður og skila næringarefnunum aftur til þörunganna.
+En hvað verður um dauðan fisk? „Hann rotnar bara og hverfur. Oj!“ Nei, Kári, hann hverfur ekki! Rotverur, eins og bakteríur, brjóta fiskinn niður og skila næringarefnunum aftur til þörunganna.
 Fæðukeðjan er eins og pýramídi í íþróttatíma. Frumframleiðendurnir eru neðsta röðin og bera alla hina. Neytendurnir standa ofan á, og lundinn efstur.
 Hvað heldurðu að gerist ef ein röðin gefur sig? ... [excited] Allir fyrir ofan detta!
 Upp úr aldamótum brást sílið, og árum saman komust fáar pysjur upp.

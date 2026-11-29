@@ -40,11 +40,11 @@ beina ræðu.
 | Sögusvið | Skeiðarársandur, nóvember nítján hundruð níutíu og sex. |
 | Stigmögnun 1 | Eldgos undir Vatnajökli hefur brætt ísinn. Í fimm vikur safnast vatnið fyrir undir jöklinum. |
 | Stigmögnun 2 – tala | En jökullinn heldur því ekki lengur. Það brýst fram! Þegar mest lætur streyma um fimmtíu þúsund tonn á sekúndu. Það eru tuttugu Ólympíulaugar á sekúndu! |
-| Stigmögnun 3 | Stórir ísjakar berast með flaumnum. Brúin yfir Gígjukvísl hverfur. |
-| Spurningin – misskilningur (Kári) | „Bíddu... vatn er mjúkt! Hvernig brýtur það brú?“ spyr Kári. |
+| Stigmögnun 3 | Ísjakar berast með flaumnum. Brúin yfir Gígjukvísl hverfur. |
+| Spurningin – misskilningur (Kári) | „Bíddu... vatn er mjúkt! Hvernig brýtur það brú?“ |
 | Vendipunktur | Málið er nefnilega að hratt vatn ber með sér ís, grjót og sand. Ef það rennur tvöfalt hraðar getur það velt sextíu og fjórum sinnum þyngri steinum! |
 | Vendipunktur – rof | Þegar vatn, ís eða vindur flytur efni burt heitir það rof. |
-| Vendipunktur – veðrun (Sóley) | „En hvaðan kemur allt grjótið?“ spyr Sóley. Úr berginu. Vatn í sprungum frýs, þenst út og brýtur bergið í mola. Það heitir veðrun. |
+| Vendipunktur – veðrun (Sóley) | „En hvaðan kemur allt grjótið?“ Úr berginu. Vatn í sprungum frýs, þenst út og brýtur bergið í mola. Það heitir veðrun. |
 | Vendipunktur – spá | Hvað heldurðu að gerist þegar flóðið hægir á sér? ... Það missir farminn! Grjótið og sandurinn setjast. Það sem sest heitir set. |
 | Vendipunktur – líking | Þetta þekkirðu úr skafrenningi. Vindurinn ber snjóinn, en í skjóli við húsið hægir hann á sér og snjórinn sest í skafl. Vindurinn er flóðið, snjórinn er sandurinn og skaflinn er setið. |
 | Afleiðing | Og sandurinn sem þú ferð yfir? Hann er úr seti frá jökulám og hlaupum. |
@@ -56,7 +56,7 @@ English gist, beat by beat:
 - **Stigmögnun:** An eruption under Vatnajökull has melted the ice; for five weeks the water collects under the glacier.
   But the glacier can't hold it any longer. It bursts out! At its peak about 50,000 tonnes a second. That is twenty
   Olympic pools a second!
-  Big icebergs ride the flood. The bridge over Gígjukvísl disappears.
+  Icebergs ride the flood. The bridge over Gígjukvísl disappears.
 - **Spurningin:** (Kári) "Wait… water is soft! How does it break a bridge?"
 - **Vendipunktur:** The thing is, fast water carries ice, rock and sand with it. If it flows twice as fast it can roll
   stones 64 times heavier. When water, ice or wind carries material away, that is *rof* (erosion). (Sóley) "But where
@@ -89,14 +89,14 @@ yfirlag lendir 0–3 römmum á undan orðinu sínu.
 | 7 | `hlaup` – „Það brýst fram!“ Vatnið ryðst undan jökulsporðinum; ísveggur brotnar. | – | sprenging „BÚMM!“ |
 | 8 | `bord` – „Þegar mest lætur streyma um fimmtíu þúsund tonn á sekúndu.“ Teljari rúllar upp; skeiðklukka telur eina sekúndu. | – | slam „50.000 TONN Á SEKÚNDU“ |
 | 9 | `bord` – „Það eru tuttugu Ólympíulaugar á sekúndu!“ Tuttugu sundlaugar í röð tæmast á einu tifi klukkunnar, aftur og aftur. | – | slam „≈ 20 ÓLYMPÍULAUGAR Á SEKÚNDU“ |
-| 10 | `hlaup` – „Stórir ísjakar berast með flaumnum.“ Ísjakar velta og rekast á í brúnum flaumnum. | – | myndatexti; ÍSJAKAR gult |
+| 10 | `hlaup` – „Ísjakar berast með flaumnum.“ Ísjakar velta og rekast á í brúnum flaumnum. | – | myndatexti; ÍSJAKAR gult |
 | 11 | `hlaup` – „Brúin yfir Gígjukvísl hverfur.“ Brúin brestur og hverfur í flauminn; aðeins vatn þar sem hún var. | – | stimpill „HORFIN“ |
-| 12 | `bill` – „„Bíddu... vatn er mjúkt! Hvernig brýtur það brú?“ spyr Kári.“ Í dag: Kári í aftursætinu, með bílbelti, skvettir vatni úr brúsa í lófann og lætur það leka. | Kári – vantrúaður (`grin`) | myndatexti „VATN ER MJÚKT?“ á lituðum fleti |
+| 12 | `bill` – „„Bíddu... vatn er mjúkt! Hvernig brýtur það brú?““ Í dag: Kári í aftursætinu, með bílbelti, skvettir vatni úr brúsa í lófann og lætur það leka. | Kári – vantrúaður (`grin`) | myndatexti „VATN ER MJÚKT?“ á lituðum fleti |
 | 13 | `bord` – „Málið er nefnilega að hratt vatn ber með sér ís, grjót og sand.“ Sneiðmynd af árfarvegi: straumörvar; ísjaki, steinar og sandkorn á ferð með vatninu. Tónlistin skiptir um gír hér. | – | spjald; ÍS, GRJÓT, SAND hvít |
 | 14 | `bord` – „Ef það rennur tvöfalt hraðar“ Hraðamælir fer úr 1× í 2×; straumörvarnar lengjast. | – | slam „2× HRAÐAR“ |
 | 15 | `bord` – „getur það velt sextíu og fjórum sinnum þyngri steinum!“ Lítil vala veltur; við hlið hennar birtist hnefastór hnullungur á vog (um 64 sinnum þyngri). | Kári (innskot) – gapir (`shock`) | slam „64× ÞYNGRI“ |
 | 16 | `bord` – „Þegar vatn, ís eða vindur flytur efni burt heitir það rof.“ Þrjú tákn (vatnsdropi, jökull, vindhviða) bera mola til hægri yfir spjaldið. | – | spjald; ROF gult |
-| 17 | `bill` – „„En hvaðan kemur allt grjótið?“ spyr Sóley.“ Sóley, með bílbelti í aftursætinu, horfir út um gluggann á fjöllin og jökulinn. | Sóley – forvitin (`whistle`) | myndatexti „HVAÐAN?“ á lituðum fleti |
+| 17 | `bill` – „„En hvaðan kemur allt grjótið?““ Sóley, með bílbelti í aftursætinu, horfir út um gluggann á fjöllin og jökulinn. | Sóley – forvitin (`whistle`) | myndatexti „HVAÐAN?“ á lituðum fleti |
 | 18 | `berg` – „Úr berginu. Vatn í sprungum frýs, þenst út“ Nærmynd: vatn lekur inn í sprungu í kletti; hrím læðist yfir; ísinn bólgnar og sprungan gliðnar. | – | myndatexti; FRÝS gult |
 | 19 | `berg` – „og brýtur bergið í mola. Það heitir veðrun.“ Steinflaga springur frá og skoppar niður hlíðina í mörgum molum. | – | sprenging „KRAKK!“; VEÐRUN gult |
 | 20 | `hlaup` – „Hvað heldurðu að gerist þegar flóðið hægir á sér?“ Flóðið breiðir úr sér á sléttum sandinum; straumörvarnar styttast. Ein sekúnda af þögn (spáhlé). | – | myndatexti „HVAÐ HELDURÐU?“ |
@@ -113,14 +113,14 @@ yfirlag lendir 0–3 römmum á undan orðinu sínu.
 ## Raddtexti
 
 [excited] Einu sinni kom flóð undan jökli og hrifsaði brú af hringveginum!
-Skeiðarársandur, nóvember nítján hundruð níutíu og sex.
+Skeiðarár-sandur, nóvember nítján hundruð níutíu og sex.
 Eldgos undir Vatnajökli hefur brætt ísinn. Í fimm vikur safnast vatnið fyrir undir jöklinum.
 En jökullinn heldur því ekki lengur. Það brýst fram! Þegar mest lætur streyma um fimmtíu þúsund tonn á sekúndu. Það eru tuttugu Ólympíulaugar á sekúndu!
-Stórir ísjakar berast með flaumnum. Brúin yfir Gígjukvísl hverfur.
-„Bíddu... vatn er mjúkt! Hvernig brýtur það brú?“ spyr Kári.
+Ísjakar berast með flaumnum. Brúin yfir Gígjukvísl hverfur.
+„Bíddu... vatn er mjúkt! Hvernig brýtur það brú?“
 Málið er nefnilega að hratt vatn ber með sér ís, grjót og sand. Ef það rennur tvöfalt hraðar getur það velt sextíu og fjórum sinnum þyngri steinum!
 Þegar vatn, ís eða vindur flytur efni burt heitir það rof.
-[curious] „En hvaðan kemur allt grjótið?“ spyr Sóley.
+[curious] „En hvaðan kemur allt grjótið?“
 Úr berginu. Vatn í sprungum frýs, þenst út og brýtur bergið í mola. Það heitir veðrun.
 Hvað heldurðu að gerist þegar flóðið hægir á sér? ... [excited] Það missir farminn! Grjótið og sandurinn setjast. Það sem sest heitir set.
 Þetta þekkirðu úr skafrenningi. Vindurinn ber snjóinn, en í skjóli við húsið hægir hann á sér og snjórinn sest í skafl. Vindurinn er flóðið, snjórinn er sandurinn og skaflinn er setið.

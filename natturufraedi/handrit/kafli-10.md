@@ -44,9 +44,9 @@ beina ræðu.
 | Krókur | Sumarið tvö þúsund tuttugu og sex hvarf sólin um hábjartan dag! |
 | Sögusvið | Reykjavík, tólfta ágúst, tólf mínútur í sex. Tunglið hylur alla sólina. |
 | Stigmögnun 1 | Víðast hvar er skýjað. En í heila mínútu verður dimmt eins og um nótt. |
-| Stigmögnun 2 | Sólin kemur aftur. En um jólin er hún bara á lofti í um fjóra tíma á dag. |
+| Stigmögnun 2 | Sólin kemur aftur. En um jólin er hún bara á lofti í um fjóra tíma. |
 | Spurningin (Sóley) | „Bíddu... hver tekur sólina á veturna?“ spyr Sóley. |
-| Spurningin – misskilningur (Kári) | „Á veturna er jörðin lengra frá sólinni,“ segir Kári. Nei, Kári. Jörðin er næst sólinni í byrjun janúar, í miðju skammdeginu! |
+| Spurningin – misskilningur (Kári) | „Á veturna er jörðin lengra frá sólinni.“ Nei, Kári. Jörðin er næst sólinni í byrjun janúar, í miðju skammdeginu! |
 | Spurningin – tala | Þá er hún um fimm milljónum kílómetra nær sólinni en í júlí. En það er eins og að færa sig þrjá sentímetra nær ofni í metra fjarlægð. |
 | Vendipunktur | Málið er nefnilega að jörðin hallar. Ímyndaða prikið sem hún snýst um hallar um tuttugu og þrjár gráður. Það kallast möndulhalli. Í júní hallar norðurhvelið að sólinni, en í desember frá henni. |
 | Vendipunktur – líking | Lýstu með vasaljósi beint niður á gólfið: lítill, bjartur blettur. Hallaðu því: sama ljósið dreifist á stærri blett, og hver punktur fær minna. Vasaljósið er sólin og gólfið er Ísland. Háa sumarsólin lýsir beinna, lága vetrarsólin á ská. |
@@ -58,7 +58,7 @@ English gist, beat by beat:
 - **Krókur:** In the summer of 2026 the sun vanished in broad daylight!
 - **Sögusvið:** Reykjavík, 12 August, twelve minutes to six. The moon covers the whole sun.
 - **Stigmögnun:** It's cloudy almost everywhere. But for a whole minute it gets as dark as night. The sun comes back.
-  But around Christmas it's only up for about four hours a day.
+  But around Christmas it's only up for about four hours.
 - **Spurningin:** (Sóley) "Wait… who takes the sun away in winter?" (Kári) "In winter the Earth is further from the
   sun." No, Kári. The Earth is closest to the sun in early January, in the middle of the dark season! Then it's about
   five million kilometres closer to the sun than in July. But that's like moving three centimetres closer to a
@@ -96,9 +96,9 @@ teiknuð nánast hringlaga (aldrei ýkt sporbaugur, sem myndi sýna misskilning 
 | 4 | `myrkvi` – „Víðast hvar er skýjað.“ Breiðskot yfir bæinn: grá skýjahula; nokkrir andvarpa, lækka gleraugun og líta niður á bæinn. | Kári – vonsvikinn (`pained`) | myndatexti; SKÝJAÐ gult |
 | 5 | `myrkvi` – „En í heila mínútu verður dimmt eins og um nótt.“ Skyndilegt myrkur undir skýjunum; götuljósin kvikna; björt rönd við sjóndeildarhringinn; fuglarnir þagna. Krakkarnir horfa niður á bæinn, ekki á sólina. | Sóley og Kári – undrandi (`shock`) | merki (skeiðklukka) „1 MÍNÚTA“; DIMMT gult |
 | 6 | `myrkvi` – „Sólin kemur aftur.“ Birtan streymir aftur yfir hæðina; fólk fagnar og klappar. | Kári – fagnar (`relief_open`) | myndatexti; AFTUR gult |
-| 7 | `myrkvi` – „En um jólin er hún bara á lofti í um fjóra tíma á dag.“ Sama hæð í desemberútgáfu: snjór, jólaljós, og sólin skríður rétt yfir sjóndeildarhringinn um hádegi; sólarhringsklukka með mjórri gulri sneið. | – | slam „UM 4 TÍMAR“ |
+| 7 | `myrkvi` – „En um jólin er hún bara á lofti í um fjóra tíma.“ Sama hæð í desemberútgáfu: snjór, jólaljós, og sólin skríður rétt yfir sjóndeildarhringinn um hádegi; sólarhringsklukka með mjórri gulri sneið. | – | slam „UM 4 TÍMAR“ |
 | 8 | `myrkvi` – „„Bíddu... hver tekur sólina á veturna?“ spyr Sóley.“ Aftur í ágúst: Sóley tekur af sér sólmyrkvagleraugun með bakið í sólina og hugsar. | Sóley – forvitin (`whistle`) | myndatexti „HVER TEKUR SÓLINA?“ á lituðum fleti |
-| 9 | `myrkvi` – „„Á veturna er jörðin lengra frá sólinni,“ segir Kári.“ Kári teygir hendurnar langt í sundur, eins og fjarlægð. | Kári – viss í sinni sök (`grin`) | myndatexti; LENGRA gult |
+| 9 | `myrkvi` – „„Á veturna er jörðin lengra frá sólinni.““ Kári teygir hendurnar langt í sundur, eins og fjarlægð. | Kári – viss í sinni sök (`grin`) | myndatexti; LENGRA gult |
 | 10 | `bord` – „Nei, Kári. Jörðin er næst sólinni í byrjun janúar,“ Braut jarðar séð ofan frá, nánast hringlaga; jörðin rennur á þann stað þar sem hún er næst sólinni; dagatal á brautinni sýnir JANÚAR. | Kári (innskot) – hissa (`shock`) | spjald; JANÚAR gult |
 | 11 | `himinn` – „í miðju skammdeginu!“ Akureyri um hádegi í byrjun janúar: blátt skammdegisrökkur, sólin í hvarfi bak við fjöllin, ljós í gluggum og roði yfir fjöllunum í suðri. | – | myndatexti; SKAMMDEGINU gult |
 | 12 | `bord` – „Þá er hún um fimm milljónum kílómetra nær sólinni en í júlí.“ Sama nánast hringlaga braut: jörðin í janúar og í júlí; munurinn á fjarlægðunum sést varla. | – | slam „UM 5 MILLJÓNUM KM NÆR“ |
@@ -125,9 +125,9 @@ teiknuð nánast hringlaga (aldrei ýkt sporbaugur, sem myndi sýna misskilning 
 [excited] Sumarið tvö þúsund tuttugu og sex hvarf sólin um hábjartan dag!
 Reykjavík, tólfta ágúst, tólf mínútur í sex. Tunglið hylur alla sólina.
 Víðast hvar er skýjað. En í heila mínútu verður dimmt eins og um nótt.
-Sólin kemur aftur. En um jólin er hún bara á lofti í um fjóra tíma á dag.
+Sólin kemur aftur. En um jólin er hún bara á lofti í um fjóra tíma.
 [curious] „Bíddu... hver tekur sólina á veturna?“ spyr Sóley.
-„Á veturna er jörðin lengra frá sólinni,“ segir Kári.
+„Á veturna er jörðin lengra frá sólinni.“
 Nei, Kári. Jörðin er næst sólinni í byrjun janúar, í miðju skammdeginu!
 Þá er hún um fimm milljónum kílómetra nær sólinni en í júlí. En það er eins og að færa sig þrjá sentímetra nær ofni í metra fjarlægð.
 Málið er nefnilega að jörðin hallar. Ímyndaða prikið sem hún snýst um hallar um tuttugu og þrjár gráður. Það kallast möndulhalli.

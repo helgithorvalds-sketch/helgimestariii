@@ -43,9 +43,9 @@ Línurnar eru skrifaðar í sögulegri nútíð og tala beint við „þig“. S
 | Krókur | Rétt hjá Reykjavík er lofttegund breytt í stein! |
 | Sögusvið | Hellisheiði, tvö þúsund og tólf. Vísindamenn leysa koltvíoxíð upp í vatni og dæla því djúpt niður í basaltið. |
 | Stigmögnun 1 | Talið er að það taki hundruð eða þúsundir ára að verða að steini. |
-| Stigmögnun 2 – spá | En árið eftir bilar dælan í mælingaholunni. Þannig að dælan er hífð upp. Hvað heldurðu að hafi stíflað hana? ... Hvítur steinn! |
+| Stigmögnun 2 – spá | En árið eftir bilar dælan í mælingaholunni. Hún er hífð upp. Hvað heldurðu að hafi stíflað hana? ... Hvítur steinn! |
 | Stigmögnun 3 – tala | Koltvíoxíðið er orðið að steini. Meira en níutíu og fimm prósent á innan við tveimur árum. Ekki þúsund ár... heldur tveir bekkir í skólanum! |
-| Spurningin – misskilningur (Kári) | „Bíddu... fraus það þá bara, eins og vatn verður að klaka?“ spyr Kári. Nei, Kári, þarna niðri er of hlýtt. Og klaki er enn vatn, bara frosið. Það kallast hamskipti. Steinninn er nýtt efni. |
+| Spurningin – misskilningur (Kári) | „Bíddu... fraus það bara, eins og vatn verður að klaka?“ Nei, Kári, þarna niðri er of hlýtt. Og klaki er enn vatn, bara frosið. Það kallast hamskipti. Steinninn er nýtt efni. |
 | Vendipunktur | Málið er nefnilega að allt er búið til úr örsmáum frumeindum. Þær tengjast saman í sameindir. |
 | Vendipunktur – líking | Hugsaðu þér kubbana þína. Frumeindirnar eru kubbarnir og sameindirnar eru byggingarnar. Í hamskiptum færast byggingarnar bara nær eða fjær hver annarri. Í efnabreytingu tekurðu þær í sundur og byggir eitthvað nýtt úr sömu kubbum. |
 | Vendipunktur – basaltið | Í vatninu er koltvíoxíðið enn koltvíoxíð, eins og í sódavatni. En niðri í basaltinu raðast kubbarnir upp á nýtt, með kubbum úr berginu, og verða að hvítum steini. Það er efnabreyting. |
@@ -56,7 +56,7 @@ English gist, beat by beat:
 - **Krókur:** Right next to Reykjavík, a gas is being turned into stone!
 - **Sögusvið:** Hellisheiði, 2012. Scientists dissolve carbon dioxide in water and pump it deep down into the basalt.
 - **Stigmögnun:** It is believed to take hundreds or thousands of years to become stone. But the next year
-  the pump in the monitoring well breaks down. So the pump is hauled up. What do you think clogged it? … White stone!
+  the pump in the monitoring well breaks down. It is hauled up. What do you think clogged it? … White stone!
   The carbon dioxide has turned to stone: more than 95 % in less than two years. Not a thousand years… just two grades
   at school!
 - **Misconception:** (Kári) "Wait… did it just freeze, like water turning to ice?" No, Kári, it's too warm down there. And ice is
@@ -89,14 +89,14 @@ sínu. Starfsfólk á borsvæðinu er alltaf með hjálm og í endurskinsvesti, 
 | 4 | `bord` – „og dæla því djúpt niður í basaltið.“ Vatnið streymir hundruð metra niður borholuna inn í dökkt, holótt basalt, eins og svamp. | – | spjald; BASALTIÐ gult |
 | 5 | `bord` – „Talið er að það taki hundruð eða þúsundir ára að verða að steini.“ Stundaglas snýst aftur og aftur; dagatal flettist í gegnum aldir. | – | slam „HUNDRUÐ EÐA ÞÚSUNDIR ÁRA“ |
 | 6 | `hellisheidi` – „En árið eftir bilar dælan í mælingaholunni.“ Mælingaholan: nál á mæli fellur niður og rautt ljós blikkar á stjórnkassanum. | Vísindamennirnir – áhyggjufullir (`nervous`) | stimpill „BILUÐ“ |
-| 7 | `hellisheidi` – „Þannig að dælan er hífð upp.“ Lítill krani vindur upp langan kapal; dælan kemur upp úr holutoppnum; fólkið stendur í öruggri fjarlægð. | – | myndatexti; HÍFÐ UPP gult |
+| 7 | `hellisheidi` – „Hún er hífð upp.“ Lítill krani vindur upp langan kapal; dælan kemur upp úr holutoppnum; fólkið stendur í öruggri fjarlægð. | – | myndatexti; HÍFÐ UPP gult |
 | 8 | `hellisheidi` – „Hvað heldurðu að hafi stíflað hana?“ Nærmynd: dælan hangir í krananum, í skugga. Ein sekúnda af þögn (spáhlé). | – | myndatexti „HVAÐ HELDURÐU?“ |
 | 9 | `hellisheidi` – „...Hvítur steinn!“ Ljósið fellur á dæluna: hún er þakin hvítri kristallaskán; vísindakona með hanska brýtur af henni flögu. | Vísindamennirnir – undrandi (`shock`) | sprenging „STEINN!“ |
 | 10 | `bord` – „Koltvíoxíðið er orðið að steini.“ Hvíta flagan í stækkun: hvítir kristallar; lítið merki á þeim lýsist sama lit og koltvíoxíðið sem var dælt niður. | – | myndatexti; ORÐIÐ AÐ STEINI gult |
 | 11 | `bord` – „Meira en níutíu og fimm prósent á innan við tveimur árum.“ Súla fyllist upp fyrir 95 %; við hliðina flettist dagatal tvö ár. | – | slam „> 95 % Á < 2 ÁRUM“ |
 | 12 | `eldhus` – „Ekki þúsund ár...“ Í dag: Kári við eldhúsborðið ímyndar sér sjálfan sig með sítt, hvítt skegg að bíða við borholu. | Kári – geispar (`dazed`) | myndatexti; ÞÚSUND ÁR hvítt |
 | 13 | `eldhus` – „heldur tveir bekkir í skólanum!“ Tvær skólatöskur merktar 7. BEKKUR og 8. BEKKUR detta á borðið; skeggið hverfur af Kára. | Sóley – glottir (`grin`) | slam „TVEIR BEKKIR“ |
-| 14 | `eldhus` – „„Bíddu... fraus það þá bara, eins og vatn verður að klaka?“ spyr Kári.“ Kári lyftir glasi með klökum. | Kári – viss í sinni sök (`grin`) | myndatexti „FRAUS ÞAÐ?“ á lituðum fleti |
+| 14 | `eldhus` – „„Bíddu... fraus það bara, eins og vatn verður að klaka?““ Kári lyftir glasi með klökum. | Kári – viss í sinni sök (`grin`) | myndatexti „FRAUS ÞAÐ?“ á lituðum fleti |
 | 15 | `bord` – „Nei, Kári, þarna niðri er of hlýtt.“ Sneiðmynd af borholunni: hitamælir í berginu sýnir notalegan hita; við hliðina er ískaldur hitamælir sem sýnir hvar koltvíoxíð myndi frjósa, langt fyrir neðan. | Kári (innskot) – hissa (`shock`) | myndatexti; OF HLÝTT gult |
 | 16 | `eldhus` – „Og klaki er enn vatn, bara frosið.“ Klakinn í undirskál bráðnar hægt í poll af vatni. | – | myndatexti; ENN VATN gult |
 | 17 | `bord` – „Það kallast hamskipti.“ Þrír reitir með sömu litlu vatnssameindunum. Ís: reglulegt net sem titrar á sínum stað (ekki þéttara en vatnið); vatn: rennur hvert um annað; gufa: langt í sundur. Reitirnir eru ómerktir, eða aðeins merktir KLAKI og VATN. | – | spjald; HAMSKIPTI gult |
@@ -120,9 +120,9 @@ sínu. Starfsfólk á borsvæðinu er alltaf með hjálm og í endurskinsvesti, 
 [excited] Rétt hjá Reykjavík er lofttegund breytt í stein!
 Hellisheiði, tvö þúsund og tólf. Vísindamenn leysa koltvíoxíð upp í vatni og dæla því djúpt niður í basaltið.
 Talið er að það taki hundruð eða þúsundir ára að verða að steini.
-En árið eftir bilar dælan í mælingaholunni. Þannig að dælan er hífð upp. Hvað heldurðu að hafi stíflað hana? ... [excited] Hvítur steinn!
+En árið eftir bilar dælan í mælingaholunni. Hún er hífð upp. Hvað heldurðu að hafi stíflað hana? ... [excited] Hvítur steinn!
 Koltvíoxíðið er orðið að steini. Meira en níutíu og fimm prósent á innan við tveimur árum. Ekki þúsund ár... heldur tveir bekkir í skólanum!
-[curious] „Bíddu... fraus það þá bara, eins og vatn verður að klaka?“ spyr Kári.
+[curious] „Bíddu... fraus það bara, eins og vatn verður að klaka?“
 Nei, Kári, þarna niðri er of hlýtt. Og klaki er enn vatn, bara frosið. Það kallast hamskipti. Steinninn er nýtt efni.
 Málið er nefnilega að allt er búið til úr örsmáum frumeindum. Þær tengjast saman í sameindir.
 Hugsaðu þér kubbana þína. Frumeindirnar eru kubbarnir og sameindirnar eru byggingarnar. Í hamskiptum færast byggingarnar bara nær eða fjær hver annarri. Í efnabreytingu tekurðu þær í sundur og byggir eitthvað nýtt úr sömu kubbum.
