@@ -98,7 +98,7 @@ strítt eða gert grín að.
 | 3 | `eldhus` – „Kári mælir sig við hurðarkarminn.“ Kári stendur beinn við hurðarkarminn; Sóley leggur bók flata ofan á kollinn á honum og dregur strik með blýanti; eldri strik með ártölum fyrir neðan. | Sóley – einbeitt (`stern`) | myndatexti; HURÐARKARMINN gult |
 | 4 | `eldhus` – „Í fyrra var Sóley hærri.“ Nærmynd af karminum: í fyrra er strik Sóleyjar fyrir ofan strik Kára. | – | myndatexti; Í FYRRA hvítt |
 | 5 | `eldhus` – „En nú er Kári næstum búinn að ná henni.“ Þau standa bak í bak; Sóley er bara örlítið hærri. | Sóley – glettin (`grin`) | myndatexti; NÁ HENNI gult |
-| 6 | `eldhus` – „„Ég verð alveg eins og pabbi. Tveir metrar!““ Pabbi Kára kemur inn með innkaupapoka og beygir sig undir hurðarkarminn; Kári bendir á hann. | Pabbi – kíminn (`smile`) | slam „TVEIR METRAR!“ |
+| 6 | `eldhus` – „„Ég verð alveg eins og pabbi. Tveir metrar!““ Pabbi Kára kemur inn með innkaupapoka og beygir sig undir hurðarkarminn; Kári bendir á hann. | Kári – montinn (`grin`); Pabbi – kíminn (`smile`) | slam „TVEIR METRAR!“ |
 | 7 | `eldhus` – „„Bíddu... af hverju byrjaðirðu að stækka núna?“ spyr Sóley.“ Sóley bankar blýantinum í hökuna og horfir á strikin. | Sóley – forvitin (`whistle`) | myndatexti „AF HVERJU NÚNA?“ á lituðum fleti |
 | 8 | `bord` – „Málið er nefnilega að neðan í heilanum er lítill kirtill, heiladingullinn.“ Höfuð Kára í hliðarmynd með húfuna á: útlínur heilans, og neðan í honum lýsist upp lítill, baunarstór kirtill. Tónlistin skiptir um gír hér. | – | spjald; HEILADINGULLINN gult |
 | 9 | `bord` – „Hann sendir hormón, boðefni sem berast með blóðinu.“ Lítil umslagslaga tákn (hormónin) fara úr kirtlinum og berast með rauðum straumi (blóðinu) niður eftir teiknaðri æð. | – | spjald; HORMÓN gult; BOÐEFNI hvítt |
