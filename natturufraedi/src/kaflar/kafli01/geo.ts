@@ -7,8 +7,8 @@ export type K1Light = Extract<Light, "day" | "golden" | "night" | "eruption">;
 
 export const FPS = 30;
 export type V3 = [number, number, number];
-export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
-export const smooth = (x: number) => { const u = clamp01(x); return u * u * (3 - 2 * u); };
+import { clamp01, smooth } from "../../shared/math";
+export { clamp01, smooth };
 export const easeOut = (u: number) => 1 - (1 - clamp01(u)) ** 3;
 
 // ---------------- the place (metres; x east, z south, y up; sea level y = 0) ----------------

@@ -6,7 +6,8 @@
 // pit, with grid lines on its edges) and flat rectangles (a road's bed).
 import * as THREE from "three";
 import { ctex } from "../look/paint";
-import { kmat } from "./batch";
+import { kmat, rp, C } from "./batch";
+import { hh, sm } from "../math";
 import { noise } from "./terrain";
 
 /** a braided river: its centre x, the width its threads wander over, how many; pinch = where a bridge funnels the
@@ -26,8 +27,6 @@ export type SandurOpts = {
   moss?: number;
 };
 
-const hh = (i: number, s: number) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
-const sm = (a: number, b: number, x: number) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 
 /** the plain's shape: height(x, z) (m; 0 on average, the threads' beds ~0.7 m down), wet(x, z) (0..1: in a thread),
  *  WATER_Y the threads' water level, and the threads themselves (centre x at z, half width at z) */
@@ -90,13 +89,11 @@ const glacialWaterTex = () => ctex("kit:glacialWater", 256, 256, (g, r) => {
   g.lineCap = "round";
   for (let i = 0; i < 60; i++) { const x = r() * 256, y = r() * 256, l = 14 + r() * 40; g.strokeStyle = r() > 0.5 ? "rgba(255,255,255,0.9)" : "rgba(150,170,182,0.35)"; g.lineWidth = 2 + r() * 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 3, y + l); g.stroke(); }
 });
-const rp = (t: THREE.Texture) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; return t; };
 /** the sand's material: vertex colours over the painted grain */
 export const sandMat = () => kmat("kit:sandur", () => ({ vertexColors: true, map: rp(blackSandTex()) }));
 /** the threads' water */
 export const glacialWaterMat = () => kmat("kit:glacialWater", () => ({ color: "#6f8a98", map: rp(glacialWaterTex()) }));
 
-const C = (hex: string) => new THREE.Color(hex);
 const SAND = C("#4a4643"), BAR = C("#6c6862"), WET = C("#2b2826"), MOSS = C("#5f6a4e");
 
 /** the plain: a Group with the ground ("ground") and, if it has rivers, their water ("water") */

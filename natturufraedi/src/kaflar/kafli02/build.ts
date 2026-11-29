@@ -4,7 +4,7 @@
 // over Gígjukvísl (spans and piers apart, so world.ts can tear them away), Lómagnúpur and Öræfajökull, and the sea.
 // The car, the cliff and the yard are in sets.ts (re-exported here); the two cutaways in cutaways.ts.
 import * as THREE from "three";
-import { Batch, key, box, quad, slab, V } from "../../shared/kit/batch";
+import { Batch, key, box, quad, slab, V, rp, C, mixC } from "../../shared/kit/batch";
 import { buildSandur, type SandurOpts } from "../../shared/kit/sandur";
 import { buildJokull } from "../../shared/kit/jokull";
 import { polarHill, noise } from "../../shared/kit/terrain";
@@ -13,9 +13,6 @@ import { ctex } from "../../shared/look/paint";
 import { PLAIN, SNOUT, OUTLET, BRIDGE, BRIDGES, RIVERS, ROAD_Z, ROAD_W, roadY, LOG } from "./geo";
 import { mat } from "./sets";
 export { mat, buildCar, buildBerg, buildSkafl } from "./sets";
-const rp = (t: THREE.Texture) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; return t; };
-const C = (hex: string) => new THREE.Color(hex);
-const mixC = (a: string, b: string, t: number) => C(a).lerp(C(b), Math.max(0, Math.min(1, t)));
 
 // ---------------- painted textures ----------------
 /** asphalt, 12 m along x per tile across the 7.2 m road: grey grain, a white dashed centre line, white edge lines */

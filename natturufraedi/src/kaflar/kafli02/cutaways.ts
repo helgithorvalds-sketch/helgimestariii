@@ -5,7 +5,7 @@
 // melt 0..1 (the lake, the lift, the cauldron) every frame. log (row 27): the pit dug beside the road today, its cut
 // face under the road's middle showing the asphalt, the road's gravel and layer on layer of flood sediment.
 import * as THREE from "three";
-import { Batch, key, box, quad, V } from "../../shared/kit/batch";
+import { Batch, key, box, quad, V, rp } from "../../shared/kit/batch";
 import { buildSandur, sandurField } from "../../shared/kit/sandur";
 import { iceMat } from "../../shared/kit/jokull";
 import { ctex } from "../../shared/look/paint";
@@ -14,7 +14,6 @@ import { INK } from "../../shared/look/toon";
 import { mat, plainOpts, roadPiece } from "./build";
 import { SNEID, ICE_CUT as I, LOG, ROAD_Z, roadY, smooth } from "./geo";
 
-const rp = (t: THREE.Texture) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; return t; };
 const wavy = (x: number, seed: number, a: number) => a * (Math.sin(x * 0.013 + seed) + 0.5 * Math.sin(x * 0.041 - 2 * seed));
 
 // ---------------- under the ice ----------------

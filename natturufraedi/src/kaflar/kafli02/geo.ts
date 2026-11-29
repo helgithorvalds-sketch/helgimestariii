@@ -7,9 +7,8 @@ import type { Light } from "../../shared/look/lights";
 
 export const FPS = 30;
 export type V3 = [number, number, number];
-export const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
-export const smooth = (x: number) => { const u = clamp01(x); return u * u * (3 - 2 * u); };
-const hh = (i: number, s: number) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
+import { clamp01, smooth, hh } from "../../shared/math";
+export { clamp01, smooth };
 
 // ---------------- Skeiðarársandur (metres; x east, z south toward the sea, y up; the sand at y = 0) ----------------
 /** the plain as built (the glacier's lobe lies on its north part; the sea beyond z1) */

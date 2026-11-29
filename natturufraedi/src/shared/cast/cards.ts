@@ -121,7 +121,8 @@ export type FxPlace = {
 export type CamInfo = { pos: THREE.Vector3; right: THREE.Vector3; sun: THREE.Vector3 };
 export type Stage = { places: Place[]; fx: FxPlace[] };
 
-export const hh = (i: number, s = 0) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
+import { hh } from "../math";
+export { hh };
 export const q = (v: number, n = 120) => Math.round(v * n) / n;
 /** drawing resolution by distance: [canvas w, h, scale from the 600 x 1000 design] */
 export const tier = (d: number): [number, number, number] =>

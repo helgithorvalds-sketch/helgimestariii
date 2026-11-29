@@ -6,7 +6,8 @@
 // the front (where a river or a flood comes out from under the ice).
 import * as THREE from "three";
 import { ctex } from "../look/paint";
-import { kmat } from "./batch";
+import { kmat, rp, C } from "./batch";
+import { hh, sm } from "../math";
 
 export type JokullOpts = {
   seed: number;
@@ -28,8 +29,6 @@ export type JokullOpts = {
   nu?: number; nv?: number;
 };
 
-const hh = (i: number, s: number) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
-const sm = (a: number, b: number, x: number) => { const u = Math.max(0, Math.min(1, (x - a) / (b - a))); return u * u * (3 - 2 * u); };
 
 /** the tongue's shape: at(a, d) = the ice surface's world point `a` m across from the middle (+ = to the right looking
  *  down the flow) and `d` m back up the glacier from the front; d < 0 and |a| > width / 2 sink into the ground */
@@ -72,11 +71,9 @@ const crevasseTex = () => ctex("kit:crevasse", 512, 512, (g, r) => {
     }
   }
 });
-const rp = (t: THREE.Texture) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; return t; };
 /** the ice's material: vertex colours over the crevasse texture */
 export const iceMat = () => kmat("kit:jokull", () => ({ vertexColors: true, map: rp(crevasseTex()) }));
 
-const C = (hex: string) => new THREE.Color(hex);
 const SNOW = C("#f6f9fc"), FIRN = C("#dde8f1"), BLUE = C("#8fc0dd"), DEEP = C("#5f97c2"), ASH = C("#3f3c3e"), GRIT = C("#77726f");
 
 /** the tongue as one mesh ("ice") in a Group */

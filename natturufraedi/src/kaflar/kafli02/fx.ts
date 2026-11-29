@@ -3,9 +3,9 @@
 // running through ice, the trickle into the cliff's crack, drifting snow. Every drawing is a pure function of its
 // arguments (the card pool caches canvases by key).
 import { Pen, INK } from "../../shared/look/toon";
+import { r1 } from "../../shared/math";
 
 type P2 = [number, number];
-const r1 = (s: number) => { const x = Math.sin(s * 127.1) * 43758.5453; return x - Math.floor(x); };
 
 /** foam lying on the flood (256 x 160, its long side across the card's height = down the flow): a raft of cream
  *  bubbles and torn scraps with a thin ink rim and pale tops */

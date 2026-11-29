@@ -5,6 +5,11 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 import { twoTone } from "../look/shade";
 
 export const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
+/** a colour from hex, and the mix of two (t clamped to 0..1) */
+export const C = (hex: string) => new THREE.Color(hex);
+export const mixC = (a: string, b: string, t: number) => C(a).lerp(C(b), Math.max(0, Math.min(1, t)));
+/** a texture set to repeat, sharp at grazing angles (anisotropy 16) */
+export const rp = (t: THREE.Texture) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; return t; };
 
 /** a material or texture cache key for chapter `ch` ("02".."10"): "k02:grass". The caches (kmat, ctex) are page-wide,
  *  so a key copied into another chapter would hand it this chapter's material in Remotion Studio (review Minor 9).

@@ -4,7 +4,8 @@
 // the frost that creeps over it, the talus below) and the winter yard (snow, the shared red bárujárnshús with snow on
 // its roof, the drift in its lee, a fence, a lamp post, white hills behind).
 import * as THREE from "three";
-import { Batch, kmat, key, box, quad, slab, V } from "../../shared/kit/batch";
+import { Batch, kmat, key, box, quad, slab, V, rp, C, mixC } from "../../shared/kit/batch";
+import { hh } from "../../shared/math";
 import { barujarnshus, WALLS, ROOFS } from "../../shared/kit/houses";
 import { heightfield, polarHill, noise } from "../../shared/kit/terrain";
 import { ctex } from "../../shared/look/paint";
@@ -14,10 +15,6 @@ import { BERG, FLAKE, talusY, flakeOutline, inFlake, SKAFL, HOUSE, DRIFT } from 
 /** a Kafli 2 material (cache key k02:name) */
 export const mat = (name: string, make: () => THREE.MeshLambertMaterialParameters) => kmat(key("02", name), make);
 
-const rp = (t: THREE.Texture) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; return t; };
-const C = (hex: string) => new THREE.Color(hex);
-const mixC = (a: string, b: string, t: number) => C(a).lerp(C(b), Math.max(0, Math.min(1, t)));
-const hh = (i: number, s: number) => { const v = Math.sin(i * 127.1 + s * 311.7) * 43758.5453; return v - Math.floor(v); };
 
 // ---------------- the car ----------------
 /** the car, its origin on the road under its middle, heading +x (its right side +z). Groups: "glass" (the windows,

@@ -4,7 +4,7 @@
 import { Pen } from "../../shared/look/toon";
 
 type P2 = [number, number];
-const r1 = (s: number) => { const x = Math.sin(s * 127.1) * 43758.5453; return x - Math.floor(x); };
+import { r1 } from "../../shared/math";
 
 /** a fire fountain's shapes on its 300 x 1000 canvas for flicker phase ph: the jet's outline (widening upward, a ragged
  *  crown) and its spatter [x, y, r]. Spatter bursts off the crown, never sits inside it: two blobs side by side on the
@@ -158,19 +158,6 @@ export const fxGlints = (p: Pen, seed: number) => {
   }
 };
 
-/** a storm wave breaking on the lava wall (256 x 320): a tall white crown of spray over a curling foot, inked thin;
- *  ph = the burst's phase (0 rising .. 1 falling apart) */
-export const fxBreaker = (p: Pen, ph: number) => {
-  const h = 0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, ph * 1.4)), pts: P2[] = [];
-  for (let i = 0; i <= 18; i++) {
-    const a = Math.PI * (1 + i / 18), r = (i % 2 ? 0.62 : 1) * (0.85 + 0.3 * r1(i + ph * 5));
-    pts.push([128 + Math.cos(a) * 118 * r, 300 + Math.sin(a) * 280 * h * r]);
-  }
-  p.poly(pts, "#e9f2f8", 6);
-  p.poly(pts.map(([x, y]) => [128 + (x - 128) * 0.62, 300 + (y - 300) * 0.7] as P2), "#ffffff", 0);
-  p.poly([[8, 300], [40, 262], [100, 250], [160, 256], [220, 268], [250, 300]], "#cfe2ee", 5);
-  for (let i = 0; i < 7; i++) { const x = 30 + 196 * r1(i + ph * 9), y = 300 - 290 * h * (0.7 + 0.3 * r1(i + 4)); p.ell(x, y, 7 + 5 * r1(i), 9 + 5 * r1(i), "#e9f2f8", 3); }
-};
 /** a rain streak (16 x 128) */
 export const fxRain = (p: Pen) => { p.stroke([[8, 6], [8, 122]], 4, "rgba(225,235,245,0.75)"); };
 /** a whitecap on the storm sea (256 x 96, lying flat) */

@@ -3,13 +3,12 @@
 // crests, along the edges and at the outlet, muddy streaks scrolling down the flow; and the ice riding it: chunks of
 // white, blue and ash-striped ice, big flat slabs and small lumps, tumbling as they go (iceAt).
 import * as THREE from "three";
-import { key, kmat } from "../../shared/kit/batch";
+import { key, kmat, C } from "../../shared/kit/batch";
 import { ctex } from "../../shared/look/paint";
 import { untone } from "../../shared/look/shade";
 import { NOINK } from "../../shared/look/ink";
 import { SNOUT, PLAIN, BRIDGE, ROAD_Z, floodX, floodHalf, floodLevel, iceAt, N_ICE, smooth } from "./geo";
 
-const C = (hex: string) => new THREE.Color(hex);
 /** on-screen targets, pre-inverted through the tone map (the water is unlit: its relief is shaded here toward the key) */
 const MUD = untone("#5f4834"), DEEP = untone("#3b2b1c"), FOAM = untone("#f1e8d8"), SILT = untone("#7a5f44"), SKY = untone("#a9c3dc");
 /** the piers the water piles up against (x) */

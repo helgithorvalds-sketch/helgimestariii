@@ -3,7 +3,7 @@
 // cinder cone and today's red-brown cone with green slopes), the fissure's spatter ramparts and glowing slot, the
 // parametric lava lobe (rebuilt per frame from lavaFront), and Amma's living room. All in metres (story.ts geography).
 import * as THREE from "three";
-import { Batch, kmat, box, quad, V } from "../../shared/kit/batch";
+import { Batch, kmat, box, quad, V, rp, C, mixC } from "../../shared/kit/batch";
 import { barujarnshus, WALLS, ROOFS, concreteMat } from "../../shared/kit/houses";
 import { ctex, rng } from "../../shared/look/paint";
 import { Pen } from "../../shared/look/toon";
@@ -12,7 +12,6 @@ import { LAND_Y, QUAY, ELDFELL, ELDFELL_R, ELDFELL_H, FISSURE, HELGAFELL, HEIMAK
 export { MOLE_W, MOLE_E, MOLE_CREST, QUAY_Z, onMole } from "./geo";
 import { fxWindowView } from "./fx";
 
-const rp = (t: THREE.Texture) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; return t; };
 const blotch = (g: CanvasRenderingContext2D, x: number, y: number, r: number, col: string, a: number) => {
   const gr = g.createRadialGradient(x, y, 0, x, y, r);
   gr.addColorStop(0, `rgba(${col},${a})`); gr.addColorStop(1, `rgba(${col},0)`);
@@ -178,8 +177,6 @@ diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.035, 0.034, 0.038), 0.88 * coole
 export const lavaTodayMat = () => kmat("k1:lavaToday", () => ({ map: rp(lavaTodayTex()) }));
 
 // ---------------- helpers ----------------
-const C = (hex: string) => new THREE.Color(hex);
-const mixC = (a: string, b: string, t: number) => C(a).lerp(C(b), Math.max(0, Math.min(1, t)));
 
 // ---------------- the island, quay, streets ----------------
 /** Heimaey's coastline (x, z), clockwise from the west end of the quay: the harbour's straight quay, the east coast

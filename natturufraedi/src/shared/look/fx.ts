@@ -3,7 +3,7 @@
 import { Pen, INK, shade } from "./toon";
 
 type P2 = [number, number];
-const r1 = (s: number) => { const x = Math.sin(s * 127.1) * 43758.5453; return x - Math.floor(x); };
+import { r1 } from "../math";
 
 /** the erupting water column body (400 x 1600 design): white core, pale blue shading, ragged edges, falling spray at the sides */
 export const fxColumn = (p: Pen, ph: number) => {
@@ -143,4 +143,19 @@ export const fxGlow = (p: Pen) => {
   const g = p.g, gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
   gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.25, "rgba(255,255,255,0.55)"); gr.addColorStop(0.6, "rgba(255,255,255,0.16)"); gr.addColorStop(1, "rgba(255,255,255,0)");
   g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+};
+
+/** a wave breaking on a wall (256 x 320; Kafli 1's storm on the lava, Kafli 2's flood bursting from the ice; moved
+ *  from Kafli 1 on its first reuse): a tall white crown of spray over a curling foot, inked thin;
+ *  ph = the burst's phase (0 rising .. 1 falling apart) */
+export const fxBreaker = (p: Pen, ph: number) => {
+  const h = 0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, ph * 1.4)), pts: P2[] = [];
+  for (let i = 0; i <= 18; i++) {
+    const a = Math.PI * (1 + i / 18), r = (i % 2 ? 0.62 : 1) * (0.85 + 0.3 * r1(i + ph * 5));
+    pts.push([128 + Math.cos(a) * 118 * r, 300 + Math.sin(a) * 280 * h * r]);
+  }
+  p.poly(pts, "#e9f2f8", 6);
+  p.poly(pts.map(([x, y]) => [128 + (x - 128) * 0.62, 300 + (y - 300) * 0.7] as P2), "#ffffff", 0);
+  p.poly([[8, 300], [40, 262], [100, 250], [160, 256], [220, 268], [250, 300]], "#cfe2ee", 5);
+  for (let i = 0; i < 7; i++) { const x = 30 + 196 * r1(i + ph * 9), y = 300 - 290 * h * (0.7 + 0.3 * r1(i + 4)); p.ell(x, y, 7 + 5 * r1(i), 9 + 5 * r1(i), "#e9f2f8", 3); }
 };
