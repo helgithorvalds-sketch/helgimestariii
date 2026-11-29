@@ -5,6 +5,8 @@ import { Pen } from "../../shared/look/toon";
 
 type P2 = [number, number];
 import { r1 } from "../../shared/math";
+// (the steam and smoke drawings moved to shared/look/fx-world.ts on their first reuse, Kafli 4; re-exported here)
+export { fxPuff, steamBillows, fxSteamCol, wispLayers, fxSteamWisp } from "../../shared/look/fx-world";
 
 /** a fire fountain's shapes on its 300 x 1000 canvas for flicker phase ph: the jet's outline (widening upward, a ragged
  *  crown) and its spatter [x, y, r]. Spatter bursts off the crown, never sits inside it: two blobs side by side on the
@@ -113,21 +115,6 @@ export const fxWindowView = (p: Pen) => {
   for (const [x, y, c] of [[420, 640, "#2f5d8f"], [620, 680, "#b8402e"]] as const) { p.poly([[x, y], [x + 70, y], [x + 60, y + 16], [x + 8, y + 16]], c, 4); p.poly([[x + 12, y - 16], [x + 34, y - 16], [x + 34, y], [x + 12, y]], "#f2eee4", 3); }
 };
 
-/** an inked cartoon cloud puff (256 x 224): 4-5 overlapping lobes, flat fill with a lighter crown and a plum outline.
- *  tone 0 = ash (dark grey-violet), 1 = steam (white); the card tint lights it (orange near the fire). `ink` is the
- *  outline width in canvas px: cast.ts sets it from the card's size on screen, so the line weight stays constant. */
-export const fxPuff = (p: Pen, tone: number, seed: number, ink = 8) => {
-  const base = tone > 0.5 ? "#f2f2f6" : "#5d5462", top = tone > 0.5 ? "#ffffff" : "#776c7c";
-  const lobes: [number, number, number][] = [];
-  for (let i = 0; i < 5; i++) {
-    const a = Math.PI * (0.95 + 1.1 * (i / 4)), d = 52 + 14 * r1(seed + i);
-    lobes.push([128 + Math.cos(a) * d * 1.15, 128 + Math.sin(a) * d * 0.75, 40 + 18 * r1(seed + i + 7)]);
-  }
-  lobes.push([128, 140, 66]);
-  for (const [x, y, r] of lobes) p.ell(x, y, r, r * 0.9, base, ink);
-  for (const [x, y, r] of lobes) p.ell(x, y, r - ink * 0.6, r * 0.9 - ink * 0.6, base, 0);
-  for (const [x, y, r] of lobes.slice(0, 3)) p.arc(x, y, r * 0.62, r * 0.55, 200, 290, Math.max(3, ink * 0.8), top); // a light crescent on the upper lobes
-};
 
 /** a length of fire hose lying on the ground (256 x 32), seen from above: grey canvas with dark edges (never the
  *  mustard of the men's oilskin trousers) */
@@ -179,61 +166,6 @@ export const fxJet = (p: Pen, seed: number) => {
   g.fillStyle = "#bfe3f6"; g.fillRect(0, 17, 160, 30);
   g.fillStyle = "#ffffff"; g.fillRect(0, 25, 160, 11);
   for (let i = 0; i < 3; i++) p.dot(20 + 120 * r1(seed + i), 32 + (r1(seed + i + 9) > 0.5 ? 1 : -1) * (20 + 7 * r1(seed + i + 3)), 3 + 2 * r1(seed + i + 5), "#e6f5fc");
-};
-/** a soft steam column (128 x 320), see-through: dense and warm-lit at its foot, thinning to nothing at a lumpy top;
- *  no ink, so neighbouring columns merge into one wall of steam */
-/** the billows of a steam column (x, y, r) on its 128 x 320 canvas: every one stays 10 px inside every edge, so no
- *  billow is ever cut by the card's border (the column thins to a wisp at the top) */
-export const steamBillows = (seed: number): [number, number, number][] => {
-  const out: [number, number, number][] = [];
-  for (let i = 0; i < 9; i++) {
-    const sway = 8 * Math.sin(i * 1.3 + seed), x = 64 + sway;
-    let y = 296 - i * 33 - 6 * r1(seed + i), r = 28 + 10 * r1(seed + i + 4) + i * 1.6;
-    r = Math.min(r, 54 - Math.abs(sway), y - 10, 310 - y);
-    if (r < 6) break;
-    out.push([x, y, r]);
-  }
-  return out;
-};
-export const fxSteamCol = (p: Pen, seed: number) => {
-  const g = p.g;
-  steamBillows(seed).forEach(([x, y, r], i) => { // billows stacked up the column: a bright core, a soft rim, a cool shaded side
-    const a = 0.92 * (1 - i / 11);
-    const gr = g.createRadialGradient(x - r * 0.25, y - r * 0.25, 0, x, y, r);
-    gr.addColorStop(0, `rgba(255,255,255,${a})`); gr.addColorStop(0.55, `rgba(246,248,252,${a * 0.9})`); gr.addColorStop(0.82, `rgba(214,222,236,${a * 0.55})`); gr.addColorStop(1, "rgba(214,222,236,0)");
-    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
-  });
-};
-/** a steam wisp's layers on its 128 x 320 canvas: per strand (three, of different heights) a cool haze and a white strand,
- *  each a filled outline with its blur (px), colour, peak alpha and the y range its alpha fades over (from nothing at the
- *  foot, so a card dipping into the ground or a wall never shows its cut, to nothing at the top). Every point stays two
- *  blur radii inside the canvas (half-widths are clamped near the sides), so no strand is ever cut by the card's edge. */
-export const wispLayers = (seed: number) => {
-  const out: { blur: number; pts: P2[]; rgb: string; a: number; y0: number; y1: number }[] = [];
-  [0, 1, 2].forEach((k) => {
-    const r = (n: number) => r1(seed * 7 + k + n);
-    const x0 = 64 + 14 * (k - 1) + 6 * (r(0) - 0.5), amp = 9 + 5 * r(3), ph = 6.3 * r(5), top = 9 + 5 * r(9), y1 = 24 + 110 * r(11);
-    for (const [blur, wk, a, rgb] of [[6, 1.7, 0.12, "222,230,242"], [2.5, 1, 0.34 - 0.05 * k, "255,255,255"]] as const) {
-      const L: P2[] = [], R: P2[] = [], y0 = 320 - 2 * blur - 1;
-      for (let y = y0; y >= y1; y -= 5) {
-        const v = (y0 - y) / (y0 - y1), x = x0 + amp * v * Math.sin(v * 5.5 + ph) + 3 * Math.sin(v * 13 + ph * 2);
-        const hw = Math.max(0.5, Math.min(wk * (1.5 + top * v ** 0.9), x - 2 * blur - 1, 128 - x - 2 * blur - 1));
-        L.push([x - hw, y]); R.unshift([x + hw, y]);
-      }
-      out.push({ blur, pts: [...L, ...R], rgb, a, y0, y1 });
-    }
-  });
-  return out;
-};
-/** a wisp of steam (128 x 320): thin, swaying, see-through strands that rise from nothing, widen and fade out up high */
-export const fxSteamWisp = (p: Pen, seed: number) => {
-  const g = p.g;
-  for (const { blur, pts, rgb, a, y0, y1 } of wispLayers(seed)) {
-    const gr = g.createLinearGradient(0, y0, 0, y1);
-    gr.addColorStop(0, `rgba(${rgb},0)`); gr.addColorStop(0.22, `rgba(${rgb},${a})`); gr.addColorStop(0.5, `rgba(${rgb},${a * 0.75})`); gr.addColorStop(1, `rgba(${rgb},0)`);
-    g.save(); g.filter = `blur(${blur}px)`; g.fillStyle = gr;
-    g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); g.restore();
-  }
 };
 /** a bulging lobe of kvika (256 x 192): hot orange-yellow, a darker skin cracking over it, inked thin */
 export const fxLobe = (p: Pen, seed: number) => {

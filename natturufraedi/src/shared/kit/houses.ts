@@ -85,13 +85,22 @@ export const wallMat = (col: string) => kmat("kit:wall" + col, () => ({ map: rep
 export const roofMat = (col: string) => kmat("kit:roof" + col, () => ({ map: rep(baruTex()), color: col }));
 export const trimMat = (col: string) => kmat("kit:trim" + col, () => ({ color: col }));
 export const concreteMat = () => kmat("kit:concrete", () => ({ map: rep(concreteTex()) }));
-const glassMat = () => kmat("kit:glass", () => ({ map: windowTex(false) }));
+/** the dark (unlit) windows' material (exported for Kafli 4, whose cold 1930 houses take it for every window) */
+export const glassMat = () => kmat("kit:glass", () => ({ map: windowTex(false) }));
 /** the lit windows' material: emissive (HDR) is set per scene with setWindowGlow */
 export const glassLitMat = () => kmat("kit:glassLit", () => ({ map: windowTex(true), emissive: new THREE.Color(1.0, 0.72, 0.36), emissiveMap: windowGlowTex(), emissiveIntensity: 0 }));
 /** how strongly the lit windows glow (0 by day; ~1.5 at night pushes them over the bloom threshold) */
 export const setWindowGlow = (k: number) => { glassLitMat().emissiveIntensity = k; };
 const doorMat = (col: string) => kmat("kit:door" + col, () => ({ map: doorTex(col) }));
 export const ashMat = () => kmat("kit:ash", () => ({ map: rep(ashTex()), alphaTest: 0.5, side: THREE.DoubleSide }));
+
+/** the top of a house's chimney (on its back slope) in the house's own frame: what barujarnshus builds the chimney to
+ *  (its cap sits on it), and where a chapter's chimney smoke rises from (moved out of barujarnshus on its first reuse,
+ *  Kafli 4's coal smoke) */
+export const chimneyAt = (o: HouseOpts): [number, number, number] => {
+  const { w, d, h, seed } = o, hd = d / 2, rh = hd * (0.5 + 0.12 * rnd(seed, 1));
+  return [(rnd(seed, 5) - 0.5) * w * 0.5, h + rh + 1.0, -hd * 0.25];
+};
 
 /** One bárujárnshús, base centred on the origin at y = 0, front wall (door) facing +z, ridge along x. */
 export const barujarnshus = (o: HouseOpts): THREE.Group => {
@@ -151,7 +160,7 @@ export const barujarnshus = (o: HouseOpts): THREE.Group => {
   row(d, V(-1, 0, 0), V(0, 0, 1), V(-hw, 0, 0), false);
   if (rh > 1.7) for (const s of [-1, 1]) win(0, h + 0.15 + rh * 0.12, V(s, 0, 0), V(0, 0, -s), V(s * hw, 0, 0)); // attic
   // chimney on the back slope
-  const chx = (rnd(seed, 5) - 0.5) * w * 0.5, chz = -hd * 0.25, top = h + rh + 1.0;
+  const [chx, top, chz] = chimneyAt(o);
   b.add(box(V(chx - 0.32, h + rh * 0.5, chz - 0.32), V(chx + 0.32, top, chz + 0.32), 1), C);
   b.add(box(V(chx - 0.4, top, chz - 0.4), V(chx + 0.4, top + 0.12, chz + 0.4)), trimMat("#4a4248"));
   const g = new THREE.Group();
@@ -159,3 +168,27 @@ export const barujarnshus = (o: HouseOpts): THREE.Group => {
   for (const m of ash.build(g, false)) { m.name = "ash"; m.visible = false; }
   return g;
 };
+
+/** builds each house shape (w, d, h, seed) once and stamps it into a Batch as often as asked, in any wall and roof
+ *  colour, its windows optionally in another material (Kafli 4's 1930 town and Akureyri: hundreds of houses; opt-in,
+ *  a chapter that never makes one builds exactly as before). Its ash meshes are left out. */
+export class HouseCache {
+  private shapes = new Map<string, THREE.Mesh[]>();
+  private static W = "#010101"; private static R = "#020202";
+  add(b: Batch, o: HouseOpts, m: THREE.Matrix4, glass?: THREE.Material) {
+    const k = `${o.w}|${o.d}|${o.h}|${o.seed}|${o.trim ?? ""}`;
+    let ms = this.shapes.get(k);
+    if (!ms) {
+      const g = barujarnshus({ ...o, wall: HouseCache.W, roof: HouseCache.R }), list: THREE.Mesh[] = [];
+      g.updateMatrixWorld(true);
+      g.traverse((c) => { const mesh = c as THREE.Mesh; if (mesh.isMesh && mesh.name !== "ash") list.push(mesh); });
+      this.shapes.set(k, (ms = list));
+    }
+    const wS = wallMat(HouseCache.W), rS = roofMat(HouseCache.R), lit = glassLitMat(), dark = glassMat();
+    for (const mesh of ms) {
+      let mat = mesh.material as THREE.Material;
+      if (mat === wS) mat = wallMat(o.wall); else if (mat === rS) mat = roofMat(o.roof); else if (glass && (mat === lit || mat === dark)) mat = glass;
+      b.add(mesh.geometry, mat, new THREE.Matrix4().multiplyMatrices(m, mesh.matrixWorld));
+    }
+  }
+}

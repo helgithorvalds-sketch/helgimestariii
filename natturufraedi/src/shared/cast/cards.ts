@@ -142,6 +142,19 @@ export const card = (cam: CamInfo, id: string, opts: object, draw: (p: Pen, ligh
   return { key: `${id}|${fkey(opts)}|${light}`, x, y, z, scale, mirror, size: [w, h, k], draw: (p) => draw(p, light) };
 };
 
+// ---------------- cards in the world (moved from Kafli 3's cast.ts on their first reuse, Kafli 4) ----------------
+type P3 = readonly [number, number, number];
+/** a world point in a card's own drawing (600 x 1000 design units): the card stands at `at` (its soles), scaled sc,
+ *  turned to the lens about y; so a hand can be put on something in the world */
+export const onCard = (cam: CamInfo, at: P3, sc: number, P: P3): [number, number] => {
+  const yaw = Math.atan2(cam.pos.x - at[0], cam.pos.z - at[2]), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+  return [300 + ((P[0] - at[0]) * rx + (P[2] - at[2]) * rz) / (SU * sc), 975 - (P[1] - at[1]) / (SU * sc)];
+};
+/** a hand on P: the side of the card it is on, and its point */
+export const handOn = (cam: CamInfo, at: P3, sc: number, P: P3) => { const to = onCard(cam, at, sc, P); return { side: (to[0] >= 300 ? 1 : -1) as -1 | 1, to: [q(to[0], 1), q(to[1], 1)] as [number, number] }; };
+/** which way a card on the ground looks: toward a point, as the lens sees it (-1 left, 1 right) */
+export const facingTo = (cam: CamInfo, from: P3, to: P3): -1 | 1 => ((to[0] - from[0]) * cam.right.x + (to[2] - from[2]) * cam.right.z >= 0 ? 1 : -1);
+
 // ---------------- life: blinks ----------------
 const LID = [0.5, 1, 1, 0.5];
 /** eyelid 0 open .. 1 shut: 4-frame blinks every 0.5-2.3 s, seeded per character */

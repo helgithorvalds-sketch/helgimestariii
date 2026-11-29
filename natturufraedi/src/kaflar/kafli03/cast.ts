@@ -8,7 +8,7 @@
 // bundle of duvets in his hands.
 import * as THREE from "three";
 import { drawKari, drawSoley } from "../../shared/cast/recurring";
-import { Stage, CamInfo, card, blob, lidAt, hh, q, SU } from "../../shared/cast/cards";
+import { Stage, CamInfo, card, blob, lidAt, hh, q, handOn, facingTo } from "../../shared/cast/cards";
 import { bodyFront, Outfit, SKINS, Pen, Expr } from "../../shared/look/toon";
 import { BED, LAMP, ROOM } from "../../shared/sets/herbergi";
 import { fxGlow } from "../../shared/look/fx";
@@ -46,16 +46,7 @@ const PLAQUE_KIDS: Outfit[] = [
   { jacket: "#e9b949", anorak: true, noButtons: true, pants: "#2f3a4a", boots: "#2b2d36", hat: "beanie", cap: "#2f4470", hatBand: "#22325a", pompom: "#f4efe3", skin: SKINS[0], build: "teen" },
   { jacket: "#3f7a5a", anorak: true, noButtons: true, pants: "#3b3f52", boots: "#7a3a2a", hat: "hair", hair: "#d8b25a", braids: "#d8b25a", hatBand: "#c8402f", skin: SKINS[1], build: "teen" },
 ];
-/** a world point in a card's own drawing (600 x 1000 design units): the card stands at `at` (its soles), scaled sc,
- *  turned to the lens about y; so a hand can be put on something in the world */
-const onCard = (cam: CamInfo, at: V3, sc: number, P: V3): [number, number] => {
-  const yaw = Math.atan2(cam.pos.x - at[0], cam.pos.z - at[2]), rx = Math.cos(yaw), rz = -Math.sin(yaw);
-  return [300 + ((P[0] - at[0]) * rx + (P[2] - at[2]) * rz) / (SU * sc), 975 - (P[1] - at[1]) / (SU * sc)];
-};
-/** a hand on P: the side of the card it is on, and its point */
-const handOn = (cam: CamInfo, at: V3, sc: number, P: V3) => { const to = onCard(cam, at, sc, P); return { side: (to[0] >= 300 ? 1 : -1) as -1 | 1, to: [q(to[0], 1), q(to[1], 1)] as [number, number] }; };
-/** which way a card on the ground looks: toward a point, as the lens sees it (-1 left, 1 right) */
-const facingTo = (cam: CamInfo, from: V3, to: V3): -1 | 1 => ((to[0] - from[0]) * cam.right.x + (to[2] - from[2]) * cam.right.z >= 0 ? 1 : -1);
+// (onCard, handOn and facingTo moved to shared/cast/cards.ts on their first reuse, Kafli 4)
 
 /** the ring round the stone: each person faces it; a few stern faces among the still ones; no blinks (shared canvases) */
 const ring = (c: Ctx) => {

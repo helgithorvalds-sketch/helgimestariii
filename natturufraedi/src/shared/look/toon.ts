@@ -484,6 +484,14 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
         [cx - 0.48 * W, yb + 0.44 * HH], [cx - 0.6 * W, yb + 0.4 * HH], [cx - 0.55 * W, yb + 0.08 * HH], [cx - 0.42 * W, yb - 0.03 * HH]]
       : [...ellPts(cx, yb - 0.01 * HH, 0.55 * W, 0.15 * HH, 0, 180), ...ellPts(cx, yb - 0.01 * HH, 0.45 * W, 0.04 * HH, 180, 0)];
     p.poly(R(brimPts), shade(col, 0.92), ow);
+  } else if (o.hat === "helmet") {
+    // opt-in (Kafli 4): a bike helmet in `cap`: a shell over the crown with three vents, a dark visor, a chin strap
+    const yb = crown + 0.3 * HH, col = o.cap ?? "#e9b949", dome = R(ellPts(cx, yb, 0.56 * W, 0.4 * HH, 180, 360));
+    for (const s2 of [-1, 1]) p.stroke(R([[cx + s2 * 0.5 * W, yb], [cx + s2 * 0.36 * W, hc + 0.78 * H.b], [cx + s2 * 0.12 * W, hc + 0.98 * H.b]]), 1.6 * u, "#3a3440");
+    p.shadedFill(dome, col, mul(col, SH_FELT), light, 0.56 * W, 0.35);
+    for (const k of [-1, 0, 1]) p.poly(R(ellPts(cx + k * 0.2 * W, yb - (0.22 - 0.05 * Math.abs(k)) * HH, 0.05 * W, 0.09 * HH)), "#3a3440", 0);
+    p.poly(dome, null, ow);
+    p.poly(R([...ellPts(cx, yb, 0.5 * W, 0.07 * HH, 180, 360), ...ellPts(cx, yb + 0.02 * HH, 0.44 * W, 0.04 * HH, 0, 180)]), "#3a3440", ow * 0.7);
   } else if (o.hat === "tophat") {
     const yb = crown + 0.22 * HH, ht = 0.8 * HH, wb = 0.31 * W, wt = 0.33 * W, col = "#2e2a36";
     const body = R([...sag(yb, wb).reverse(), [cx - wt, yb - ht], [cx + wt, yb - ht]]);
