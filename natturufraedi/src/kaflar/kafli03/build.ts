@@ -17,15 +17,17 @@ export const mat = (name: string, make: () => THREE.MeshLambertMaterialParameter
 
 const SCREE = C("#aba497"), PALE = C("#c6bfb1"), DARK = C("#66615f"), MOSS = C("#8a9a5c"), RUST = C("#a77a62"), FAR = C("#8f8a7c");
 
-/** the ground's tint at (x, z): warm grey scree, with large painted patches (crisp-edged, 100-800 m: pale scree
- *  fields on the crown, rust scoria, dark basalt, moss down the flanks), darker on the steep ring and in the gullies'
- *  creases (the small painted shapes come from the macro texture, by world position) */
+/** the ground's tint at (x, z), inside the daylight pack's texture budget (broad tones, sparse accents): scree, paler
+ *  in broad soft fields on the crown, moss coming in down the flanks, darker on the steep ring and in the gullies'
+ *  creases (form, not texture), and the odd rust scoria patch as an accent; every edge a wide blend (100-800 m
+ *  shapes; a knife edge on the polar grid reads as camouflage from the air). The small painted shapes are the macro
+ *  texture's, by world position */
 const groundCol = (x: number, z: number, _y: number, slope: number, seed: number, c: THREE.Color) => {
   const r = Math.hypot(x, z), n1 = noise(x * 0.25 + 13 * seed, z * 0.25), n2 = noise(x * 0.33 - 7 * seed, z * 0.33 + 5), n3 = noise(x * 0.18 + 3, z * 0.18 - 9 * seed);
-  c.copy(SCREE).lerp(PALE, 0.8 * sm(0.35, 0.5, n1) * (1 - sm(500, 1300, r)));
-  c.lerp(RUST, 0.4 * sm(0.75, 0.9, n2));
-  c.lerp(DARK, Math.min(0.7, sm(0.12, 0.3, slope) * 0.5 + 0.35 * sm(-0.75, -0.9, n1)));
-  c.lerp(MOSS, Math.min(0.75, 0.6 * sm(0.3, 0.45, n3) * sm(600, 1400, r) + 0.4 * sm(2000, 4000, r)));
+  c.copy(SCREE).lerp(PALE, 0.6 * sm(-0.2, 1.0, n1) * (1 - sm(500, 1300, r)));
+  c.lerp(RUST, 0.32 * sm(1.05, 1.35, n2));
+  c.lerp(DARK, Math.min(0.6, sm(0.1, 0.32, slope) * 0.5 + 0.2 * sm(-0.4, -1.3, n1)));
+  c.lerp(MOSS, Math.min(0.7, 0.45 * sm(-0.3, 1.1, n3) * sm(600, 1600, r) + 0.4 * sm(2000, 4000, r)));
   c.lerp(FAR, sm(4000, 7000, r) * 0.5);
   return c;
 };
@@ -81,8 +83,12 @@ export function buildOk(o: { seed: number }): THREE.Group {
   return g;
 }
 
-/** Ok's ground: the vertex tint x the rubble (7 m) x the painted macro (300 m and 83 m by world position) */
-const okGround = () => { const m = mat("rubble", () => ({ vertexColors: true, map: rp(rubbleTex()) })); return m.userData.macro ? m : ((m.userData.macro = true), withMacro(m, rp(okMacroTex()), "k03okMacro")); };
+/** the ground's detail fade (the daylight pack): the 7 m rubble gone to its mean by 60 m, the painted macro by 2 km,
+ *  so beyond the subject Ok is broad tone, not texture */
+export const OK_FADE = { micro: [25, 60], macro: [600, 2000] } as const;
+/** Ok's ground: the vertex tint x the rubble (7 m) x the soft painted macro (300 m and 83 m by world position), each
+ *  fading to its mean with distance (OK_FADE) */
+const okGround = () => { const m = mat("rubble", () => ({ vertexColors: true, map: rp(rubbleTex()) })); return m.userData.macro ? m : ((m.userData.macro = true), withMacro(m, rp(okMacroTex()), "k03okMacro", 300, 83, { fade: OK_FADE })); };
 
 /** a faceted boulder of radius r (an icosphere, jittered and squat), its flat facets give the ink its edges */
 const boulder = (r: number, s: number) => {

@@ -44,7 +44,12 @@ Everything in the pilot plan's Global Constraints still holds. These lines resta
     - haze = horizon colour, never white, ≤ 10 % of the frame;
     - texture budget: ground is 2–3 broad tones plus sparse accents; macro α ≤ 0.15; ink rims only on near-lens detail;
     - the subject takes ≥ 25–30 % of the frame height in every non-aerial outdoor shot;
-    - the outdoor key is `sunAz` ±(100–130), `sunEl` 22–32, so lens-facing faces are lit; aerials over flat land use a low key.
+    - the outdoor key is `sunAz` ±(100–130), `sunEl` 22–32, so lens-facing faces are lit; aerials over flat land use a low key
+      (`sunEl` 14–18).
+    - How to opt in (`src/shared/look/`): outdoor shots take a `DAYLIGHT` light (`clearday`, `warmday`, or `mist` for a
+      weather shot); the world passes its `scene` to `applyLook` (the light's ink fog reaches the ink pass) and gives
+      each set a fog far at its horizon; ground materials use `withMacro(…, { fade })` with a macro painted by
+      `budgetMacroTex` (the sandur kit: `daylight: <fade>`); every outdoor shot's lens key is `daylightDof(…)`.
 - **No silent regressions:**
   - Shared-kit and shared-set changes are opt-in.
   - `tools/regress.sh` (Task 0.1a; committed refs in `tests/fixtures/regress/`) must report every finished chapter,

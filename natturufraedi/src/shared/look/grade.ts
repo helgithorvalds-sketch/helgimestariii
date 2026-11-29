@@ -214,12 +214,36 @@ export const GRADE_EVENING: GradeParams = {
   tintS: [0.03, -0.01], tintM: [-0.008, 0.008], tintH: [-0.012, 0.006],
   vig: [0.26, 0.38],
 };
+// The daylight pack (Task 0.3): the keys are near-neutral, so the warmth lives here, in the highlights, with cool
+// shadows against it (the warm / cool split), and the S-curve keeps the mid-key ground from going flat.
+// A clear day: the day curve, a touch warm in the highlights, cool in the shadows, a soft vignette.
+export const GRADE_CLEARDAY: GradeParams = {
+  ky: [0, 0.098, 0.275, 0.59, 0.835, 0.945, 1],
+  sat: [1.0, 1.07, 1.03],
+  tintS: [0.014, -0.002], tintM: [0, 0], tintH: [-0.007, 0.005],
+  vig: [0.14, 0.44],
+};
+// A warm day (August): the gold in the highlights (and a little in the mids), blue-violet shadows, a little more S.
+export const GRADE_WARMDAY: GradeParams = {
+  ky: [0, 0.094, 0.265, 0.585, 0.835, 0.945, 1],
+  sat: [1.0, 1.08, 1.05],
+  tintS: [0.016, -0.002], tintM: [-0.004, 0.004], tintH: [-0.016, 0.012],
+  vig: [0.16, 0.42],
+};
+// A mist: a soft curve (no deep blacks in the fog), a little less colour, a cool shadow tint.
+export const GRADE_MIST: GradeParams = {
+  ky: [0.02, 0.115, 0.285, 0.58, 0.82, 0.935, 1],
+  sat: [0.96, 0.98, 0.96],
+  tintS: [0.014, -0.004], tintM: [0.004, -0.002], tintH: [0, 0],
+  vig: [0.16, 0.42],
+};
 export const GRADES: Record<Light, GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, night: GRADE_NIGHT, eruption: GRADE_ERUPTION, overcast: GRADE_OVERCAST, cabin: GRADE_CABIN,
-  goldenday: GRADE_GOLDENDAY, evening: GRADE_EVENING };
+  goldenday: GRADE_GOLDENDAY, evening: GRADE_EVENING, clearday: GRADE_CLEARDAY, warmday: GRADE_WARMDAY, mist: GRADE_MIST };
 /** One strength (0..1, the effect's `amount`) per preset, set against the NEW world (bridge_world, 2026-10-31): full-strength
  *  presets overshot (day median Y' .59-.67 vs target .571, golden .58 vs .52); day 0.65 / golden 0.45 land at
  *  .54-.62 / ~.52. Re-fit the presets (grade.md 5.C) after the merge and raise these again. */
-export const GRADE_STRENGTH: Record<Light, number> = { day: 1, golden: 1, night: 1, eruption: 1, overcast: 1, cabin: 1, goldenday: 1, evening: 1 };
+export const GRADE_STRENGTH: Record<Light, number> = { day: 1, golden: 1, night: 1, eruption: 1, overcast: 1, cabin: 1, goldenday: 1, evening: 1,
+  clearday: 1, warmday: 1, mist: 1 };
 /** Apply the preset of a light to the effect (only touches uniforms when the light changes). */
 export function gradeFor(fx: GradeEffect, light: Light) {
   const tag = fx as unknown as { _light?: string };

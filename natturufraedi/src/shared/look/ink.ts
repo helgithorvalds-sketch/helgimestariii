@@ -22,6 +22,12 @@
 //     DOF + Bloom + ToneMapping EffectPass: the depth of field then blurs the lines together with the background.
 // Verified in a toy scene with this exact stack (MSAA 4, HalfFloat, DOF/Bloom/Neutral): compiles, no GL errors,
 // measured EW 3.7 / 3.2 / 2.6 / 1.5 / 1.1 px at 3 / 12 / 25 / 90 / 200 m (silhouettes) and 2.3 -> 0.9 px (creases).
+// The daylight pack (Task 0.3), opt-in per frame: a world may put `scene.userData.ink` = { fog, fadeNear, fadeFar,
+// fogStart } (InkFrame; applyLook writes it from a light's inkFog). `fog` is how far fully fogged ink turns to the fog
+// colour (INK_FOG, the pilot's 0.3, tuned on dark night fog; daylight about 0.85, a mist 1.0, so lines dissolve into the
+// haze instead of hatching it); `fogStart` is where the ink starts to fog (INK_FOG_START, the pilot's 60 m; the pack's
+// 0, so ink fogs from the fog's own near, as the land does: a mist 4 m off); the fades override the film's own for
+// that frame. A scene without it draws exactly as before.
 import * as THREE from "three";
 import { Pass } from "postprocessing";
 
@@ -45,6 +51,14 @@ export type InkOptions = {
   fadeNear?: number; // m: start of the far fade-out
   fadeFar?: number; // m: lines gone
 };
+
+/** what a world may put on scene.userData.ink for a frame: the ink's fog tint, its far fade (m), and where (m) it
+ *  starts to take the fog (never before the fog's own near) */
+export type InkFrame = { fog?: number; fadeNear?: number; fadeFar?: number; fogStart?: number };
+/** how far fully fogged ink moves toward the fog colour when a frame sets nothing (the pilot's, tuned on night fog) */
+export const INK_FOG = 0.3;
+/** ink stays pure black up to here (m) when a frame sets nothing (the pilot's) */
+export const INK_FOG_START = 60;
 
 const DEF: Required<InkOptions> = {
   // round 2 (reviewer: "world outlines ~1.5x thicker, pure black on every silhouette"): widths x1.5 (creases follow
@@ -234,10 +248,13 @@ export class InkPass extends Pass {
   private fsCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   private quad: THREE.Mesh;
   private clearCol = new THREE.Color();
+  /** the film's own fades (the constructor's, or set()'s): a frame without scene.userData.ink gets these back */
+  private fades: { fadeNear: number; fadeFar: number };
 
   constructor(scene: THREE.Scene, camera: THREE.PerspectiveCamera, options: InkOptions = {}) {
     super("InkPass");
     const o = { ...DEF, ...options };
+    this.fades = { fadeNear: o.fadeNear, fadeFar: o.fadeFar };
     this.world = scene;
     this.cam = camera;
     this.cam.layers.enable(NOINK); // the main render still shows the NOINK layer (and its shadows)
@@ -283,12 +300,12 @@ export class InkPass extends Pass {
       creaseScale: { value: o.creaseScale }, depthLo: { value: o.depthLo }, depthHi: { value: o.depthHi },
       cosLo: { value: Math.cos((o.angleLo * Math.PI) / 180) }, cosHi: { value: Math.cos((o.angleHi * Math.PI) / 180) },
       concaveGain: { value: o.concaveGain }, farOpacity: { value: o.farOpacity },
-      fadeNear: { value: o.fadeNear }, fadeFar: { value: o.fadeFar }, strength: { value: o.strength }, useMain: { value: 0 }, pxScale: { value: 1 }, fogRange: { value: new THREE.Vector2(0, 0) }, fogStart: { value: 60 },
+      fadeNear: { value: o.fadeNear }, fadeFar: { value: o.fadeFar }, strength: { value: o.strength }, useMain: { value: 0 }, pxScale: { value: 1 }, fogRange: { value: new THREE.Vector2(0, 0) }, fogStart: { value: INK_FOG_START },
     });
     this.compMat = fs(COMP_FRAG, {
       inputBuffer: { value: null }, tMask: { value: this.maskRT.texture }, tNormal: { value: this.rt.texture },
       texel: { value: texel }, inkColor: { value: new THREE.Color(o.color) }, debug: { value: 0 },
-      fogColor: { value: new THREE.Color() }, fogInk: { value: 0.3 },
+      fogColor: { value: new THREE.Color() }, fogInk: { value: INK_FOG },
     });
     this.copyMat = fs(COPY_FRAG, { tSrc: { value: this.tmpRT.texture } });
     this.quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), this.maskMat);
@@ -303,9 +320,17 @@ export class InkPass extends Pass {
       ["creaseScale", "creaseScale"], ["depthLo", "depthLo"], ["depthHi", "depthHi"], ["concaveGain", "concaveGain"],
       ["farOpacity", "farOpacity"], ["fadeNear", "fadeNear"], ["fadeFar", "fadeFar"], ["strength", "strength"]];
     for (const [k, n] of map) if (options[k] !== undefined) u[n].value = options[k];
+    if (options.fadeNear !== undefined) this.fades.fadeNear = options.fadeNear;
+    if (options.fadeFar !== undefined) this.fades.fadeFar = options.fadeFar;
     if (options.angleLo !== undefined) u.cosLo.value = Math.cos((options.angleLo * Math.PI) / 180);
     if (options.angleHi !== undefined) u.cosHi.value = Math.cos((options.angleHi * Math.PI) / 180);
     if (options.color !== undefined) (this.compMat.uniforms.inkColor.value as THREE.Color).set(options.color);
+  }
+
+  /** the ink fog and fades the last frame drew with */
+  get frameState(): Required<InkFrame> {
+    const u = this.maskMat.uniforms;
+    return { fog: this.compMat.uniforms.fogInk.value as number, fadeNear: u.fadeNear.value as number, fadeFar: u.fadeFar.value as number, fogStart: u.fogStart.value as number };
   }
 
   override setDepthTexture(depthTexture: THREE.Texture) {
@@ -344,8 +369,11 @@ export class InkPass extends Pass {
     renderer.shadowMap.autoUpdate = shadowAuto;
     renderer.setClearColor(this.clearCol, clearAlpha);
 
-    // 2) edge mask
+    // 2) edge mask (this frame's ink fog and fades: the scene's, else the defaults)
     const u = this.maskMat.uniforms, e = cam.projectionMatrix.elements;
+    const fr = scene.userData.ink as InkFrame | undefined;
+    u.fadeNear.value = fr?.fadeNear ?? this.fades.fadeNear; u.fadeFar.value = fr?.fadeFar ?? this.fades.fadeFar;
+    this.compMat.uniforms.fogInk.value = fr?.fog ?? INK_FOG; u.fogStart.value = fr?.fogStart ?? INK_FOG_START;
     u.cNear.value = cam.near; u.cFar.value = cam.far; u.p00.value = e[0]; u.p11.value = e[5];
     const fog = scene.fog as THREE.Fog | null;
     if (fog && (fog as THREE.Fog).isFog) { (u.fogRange.value as THREE.Vector2).set(fog.near, fog.far); (this.compMat.uniforms.fogColor.value as THREE.Color).copy(fog.color); }

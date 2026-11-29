@@ -83,7 +83,7 @@ const hikers = (c: Ctx) => {
       const s = 170 + 110 * hh(i, 31), p = hikePath(s), side = (hh(i, 32) - 0.5) * 40, drift = (c.t * 1.2 + 30 * hh(i, 33)) % 30 - 15;
       const x = p[0] - Math.sin(2.42) * (side + drift), z = p[2] + Math.cos(2.42) * (side + drift), w = 10 + 18 * hh(i, 34);
       if (Math.hypot(x - c.cam.pos.x, z - c.cam.pos.z) < 14 + w / 2) continue; // never a veil over the lens
-      c.out.fx.push({ key: `mist${i % 3}`, cw: 512, ch: 192, draw: (pp) => fxMist(pp, i % 3), x, y: p[1] + 0.4 + 2.5 * hh(i, 35), z, w, h: w * 0.36, mode: "soft", opacity: 0.55 * c.st.mist, tint: [1.0, 0.97, 0.92] });
+      c.out.fx.push({ key: `mist${i % 3}`, cw: 512, ch: 192, draw: (pp) => fxMist(pp, i % 3), x, y: p[1] + 0.4 + 2.5 * hh(i, 35), z, w, h: w * 0.36, mode: "soft", opacity: 0.55 * c.st.mist, tint: [0.94, 0.97, 1.0] }); // (the mist light's blue-grey)
     }
     const sp = c.cam.pos, sd = c.cam.sun;
     c.out.fx.push({ key: "glow", cw: 256, ch: 256, draw: fxGlow, x: sp.x + sd.x * 60, y: sp.y + sd.y * 60, z: sp.z + sd.z * 60, w: 70, h: 70, mode: "add", tint: [0.55, 0.38, 0.16], opacity: 0.8 * c.st.mist });

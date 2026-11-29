@@ -5,8 +5,17 @@
 type C3 = [number, number, number];
 /** every light a shot can ask for (Geysir uses day / golden; Heimaey adds night and the eruption; Kafli 2 adds the
  *  overcast winter day and the daylight inside a car; Kafli 3 adds the golden August afternoon on Ok and the evening
- *  in Sóley's room) */
-export type Light = "day" | "golden" | "night" | "eruption" | "overcast" | "cabin" | "goldenday" | "evening";
+ *  in Sóley's room; the daylight pack (Task 0.3) adds the clear day, the warm day and the mist: DAYLIGHT) */
+export type Light = "day" | "golden" | "night" | "eruption" | "overcast" | "cabin" | "goldenday" | "evening" | "clearday" | "warmday" | "mist";
+/** the daylight pack's presets (Task 0.3, the plan's Daylight look rules), for every daylight world to opt into:
+ *  - a near-neutral key (|r - b| <= 0.08: the warmth goes in the grade's highlights, never in the albedo multiply);
+ *  - the shade lifted to >= [0.40, 0.40, 0.48], so a shadow on warm ground reads as shadow, not navy paint;
+ *  - the fog is the sky's horizon stop, a mid-saturated blue (luma <= 0.8, saturation >= 0.15): never white;
+ *  - inkFog: fully fogged ink turns ~85 % to the fog (the mist's 100 %), so lines dissolve into the haze;
+ *  - albedo saturation ~1 (no boost that turns warm grey to brown).
+ *  A world gives them a fog far at its horizon (full fog only there), depth of field on every outdoor shot (rig.ts
+ *  daylightDof) and a low key (el 14-18) on aerials over flat land. Kafli 1 and Geysir never use them. */
+export const DAYLIGHT: readonly Light[] = ["clearday", "warmday", "mist"];
 export type LightPreset = {
   az: number; el: number;
   lit: C3; shade: C3; lift: C3; lambert: number; sideK: number; term: number;      // world two-tone (shade.ts)
@@ -17,6 +26,9 @@ export type LightPreset = {
   bias: number; normalBias: number;
   /** character card gain (cardshade CARD_K.uGain; Geysir leaves it at 1.03): night faces sit lower than day faces */
   charGain?: number;
+  /** the daylight pack: how far fully fogged ink turns to the fog colour (ink.ts InkFrame.fog; unset = the pilot's
+   *  0.3). applyLook hands it to the ink through scene.userData.ink when a world passes its scene */
+  inkFog?: number;
 };
 export const LIGHTS: Record<Light, LightPreset> = {
   day: {
@@ -104,6 +116,40 @@ export const LIGHTS: Record<Light, LightPreset> = {
     sunCol: "#ffcf96", sunI: 2.2, sky: "#5a6aa0", ground: "#6a4a3a", hemiI: 0.45,
     bias: -0.0004, normalBias: 0.02, charGain: 0.97,
   },
+  // ---- the daylight pack (Task 0.3): see DAYLIGHT ----
+  // a clear day (Kafli 2's sandur, today and 1996): a near-neutral sun from beside the lens, the shade a lifted cool
+  // grey-blue, a mid haze-blue horizon that the far land fades into; ink dissolves into it
+  clearday: {
+    az: 115, el: 28,
+    lit: [1.5, 1.48, 1.44], shade: [0.43, 0.44, 0.55], lift: [0.04, 0.05, 0.09], lambert: 0.35, sideK: 0.86, term: 0.2,
+    charTint: [1.0, 0.96, 0.94], charShade: 0.88, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.92, 0.92, 0.98],
+    blob: [0.6, 0.6, 0.68], actorShadow: false,
+    top: "#3a78cc", hor: "#9fb4d4", skyCurve: [0.0, 0.5, 0.6], fog: "#9fb4d4", fogNear: 400, fogFar: 12000, sunDisc: "#000000",
+    sunCol: "#fff6ec", sunI: 2.8, sky: "#dcecff", ground: "#8c8a86", hemiI: 0.55,
+    bias: -0.00025, normalBias: 0.015, inkFog: 0.85,
+  },
+  // a warm day (Kafli 3's August afternoon on Ok): the same near-neutral key (the gold is the grade's), the shade
+  // lifted, a haze-blue horizon (saturated enough that the grade never takes it to a pale band)
+  warmday: {
+    az: 115, el: 26,
+    lit: [1.53, 1.49, 1.46], shade: [0.44, 0.44, 0.54], lift: [0.05, 0.05, 0.1], lambert: 0.35, sideK: 0.86, term: 0.18,
+    charTint: [1.0, 0.95, 0.9], charShade: 0.88, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.9, 0.9, 0.98],
+    blob: [0.6, 0.58, 0.66], actorShadow: false,
+    top: "#3f78c8", hor: "#a0b3d2", skyCurve: [0.0, 0.5, 0.6], fog: "#a0b3d2", fogNear: 600, fogFar: 40000, sunDisc: "#000000",
+    sunCol: "#fff2e2", sunI: 3.0, sky: "#d8e2f0", ground: "#8c8a86", hemiI: 0.5,
+    bias: -0.00025, normalBias: 0.015, inkFog: 0.85,
+  },
+  // mist on a mountainside (Kafli 3, row 1): soft light from everywhere (lit and shade close, no hard shadows), a
+  // blue-grey mist that is also the sky; the ink goes wholly into it, so the land and the far end of a line dissolve
+  mist: {
+    az: 60, el: 40,
+    lit: [1.15, 1.13, 1.1], shade: [0.78, 0.78, 0.82], lift: [0.05, 0.05, 0.07], lambert: 0.25, sideK: 0.92, term: 0.4,
+    charTint: [0.96, 0.97, 1.0], charShade: 0.92, charGrad: 0.05, bodyGrad: 0.14, sideTint: [0.94, 0.95, 1.0],
+    blob: [0.72, 0.72, 0.78], actorShadow: false,
+    top: "#b2bdce", hor: "#a3afc2", skyCurve: [0.0, 0.5, 0.6], fog: "#a3afc2", fogNear: 4, fogFar: 90, sunDisc: "#000000",
+    sunCol: "#eef2f8", sunI: 1.2, sky: "#dfe5ee", ground: "#9a9a98", hemiI: 0.8,
+    bias: -0.0004, normalBias: 0.02, charGain: 0.98, inkFog: 1.0,
+  },
 };
 
 /** world-only look per light (sky stops by elevation in degrees, river colours, cloud palette). All colours are
@@ -183,5 +229,29 @@ export const LOOK: Record<Light, WorldLook> = {
     cloud: { lit: "#566ea6", mid: "#3a4e84", shade: "#22305e" },
     bounce: [0.07, 0.04, 0.02],
     sat: 1.05,
+  },
+  clearday: {
+    // the haze-blue horizon (= the fog) climbing to a clean blue overhead; the day's water and clouds
+    sky: { c: ["#9fb4d4", "#8daed9", "#6d9cdb", "#5289d5", "#3a74c8"], e: [0, 3, 8, 16, 40] },
+    water: { near: "#22a7b6", mid: "#167fb2", far: "#1a5596", crest: "#7ddfe8", trough: "#0e4a80", glint: "#ffffff", shade: [0.5, 0.56, 0.72] },
+    cloud: { lit: "#fbf8f1", mid: "#e1e5f3", shade: "#c3cbe9" },
+    bounce: [0.02, 0.015, 0.0],
+    sat: 1.04,
+  },
+  warmday: {
+    // a haze-blue horizon (= the fog), a clean blue from ~10 deg up; cream clouds, lavender undersides
+    sky: { c: ["#a0b3d2", "#8eaad7", "#749eda", "#5a8bd5", "#3f78c8"], e: [0, 3, 9, 18, 42] },
+    water: { near: "#2a7fa8", mid: "#22689a", far: "#7a94b0", crest: "#bfe2ee", trough: "#164a78", glint: "#fff1d6", shade: [0.48, 0.52, 0.72] },
+    cloud: { lit: "#fff4e2", mid: "#ecdcd0", shade: "#b6b4d6" },
+    bounce: [0.02, 0.012, 0.0],
+    sat: 1.0,
+  },
+  mist: {
+    // the mist is the sky: the fog's blue-grey at the horizon, a touch lighter overhead
+    sky: { c: ["#a3afc2", "#a6b2c5", "#aab5c8", "#adb8ca", "#b0bbcc"], e: [0, 6, 15, 30, 60] },
+    water: { near: "#7d8f9c", mid: "#6b7d8b", far: "#93a1ad", crest: "#e8eef2", trough: "#56687a", glint: "#f2f5f8", shade: [0.7, 0.74, 0.84] },
+    cloud: { lit: "#dde2ea", mid: "#c8cfda", shade: "#b0b9c8" },
+    bounce: [0, 0, 0],
+    sat: 0.95,
   },
 };

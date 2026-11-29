@@ -51,9 +51,9 @@ describe("kafli02 sampler timeline", () => {
     expect(SHOTS.find((s) => s.row === 21)!.set).toBe("botn");
     expect(SHOTS.filter((s) => s.scene === "bill").every((s) => s.inside)).toBe(true);
   });
-  it("lights: day for hlaup, jokull and sandur, the new overcast-winter for skafl", () => {
+  it("lights: the daylight pack's clear day for hlaup, jokull, sandur and berg, the overcast winter for skafl", () => {
     for (const s of SHOTS) {
-      if (s.scene === "hlaup" || s.scene === "jokull" || s.scene === "sandur") expect(s.light, `${s.scene}`).toBe("day");
+      if (s.scene === "hlaup" || s.scene === "jokull" || s.scene === "sandur" || s.scene === "berg") expect(s.light, `${s.scene}`).toBe("clearday");
       if (s.scene === "skafl") expect(s.light).toBe("overcast");
     }
   });

@@ -8,11 +8,14 @@
 // shadow camera at the shot's focus; skyDome and cloudCard are the sky's dome and its painted cloud cards, and
 // placeClouds sets the cards out in frame along a shot's heading (moved from Kafli 2's world.ts on its first reuse,
 // Kafli 3).
+// The daylight pack (Task 0.3), opt-in: a world that hands applyLook its scene gets the light's ink fog (and any fades
+// it asks for) onto scene.userData.ink for the ink pass, and daylightDof is the outdoor lens (simplify with depth of
+// field, not with fog): cInf 8 on a ground-level shot's subject, a tilt-shift 6 on an aerial.
 import * as THREE from "three";
 import type { LightPreset, WorldLook } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
 import { CARD_K, CARD_GAIN } from "./cardshade";
-import { NOINK } from "./ink";
+import { NOINK, type InkFrame } from "./ink";
 import { cloudHD } from "./paint";
 
 const SKY_VERT = "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
@@ -31,9 +34,11 @@ export const skyMaterial = () => new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false,
 });
 
-/** what applyLook also sets: a skyMaterial's stops (WorldLook.sky, tone-map inverted), and a fog's colour (the preset's)
- *  and range (fogRange, default the preset's fogNear / fogFar) */
-export type LookTargets = { sky?: THREE.ShaderMaterial; fog?: THREE.Fog; fogRange?: readonly [number, number] };
+/** what applyLook also sets: a skyMaterial's stops (WorldLook.sky, tone-map inverted), a fog's colour (the preset's)
+ *  and range (fogRange, default the preset's fogNear / fogFar), and (the daylight pack) the scene's ink frame: the
+ *  light's inkFog, fogging from the fog's own near (fogStart 0), with the world's `ink` on top; nothing for a light
+ *  without one and no `ink` */
+export type LookTargets = { sky?: THREE.ShaderMaterial; fog?: THREE.Fog; fogRange?: readonly [number, number]; scene?: THREE.Scene; ink?: Omit<InkFrame, "fog"> };
 
 /** a light preset and a world look onto the shared uniforms for this frame (once per frame, before the render) */
 export function applyLook(L: LightPreset, K: WorldLook, to: LookTargets = {}) {
@@ -52,7 +57,18 @@ export function applyLook(L: LightPreset, K: WorldLook, to: LookTargets = {}) {
     untone(L.fog, to.fog.color);
     [to.fog.near, to.fog.far] = to.fogRange ?? [L.fogNear, L.fogFar];
   }
+  if (to.scene) {
+    const fr: InkFrame = { ...(L.inkFog === undefined ? {} : { fog: L.inkFog, fogStart: 0 }), ...to.ink };
+    to.scene.userData.ink = Object.keys(fr).length ? fr : undefined;
+  }
 }
+
+/** the daylight pack's outdoor lens (the plan's Daylight look rules): cInf on a ground-level shot's subject (6-10)
+ *  and an aerial's tilt-shift */
+export const DAYLIGHT_DOF = { ground: 8, aerial: 6 } as const;
+/** a timeline lens key (shared/timeline.ts Dof) for an outdoor daylight shot from frame f, focused on `focus` */
+export const daylightDof = (f: number, focus: (f: number) => [number, number, number], kind: keyof typeof DAYLIGHT_DOF = "ground", cInf: number = DAYLIGHT_DOF[kind]) =>
+  ({ f, cInf, focus });
 
 /** the sky dome: a sphere of skyMaterial (radius 3500 m; a world moves it onto the camera every frame), drawn first
  *  (renderOrder -1), never culled, never inked */

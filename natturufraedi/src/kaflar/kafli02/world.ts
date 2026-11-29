@@ -3,8 +3,8 @@
 // cut under the ice; the pit under the road; the slow water's bed; the cliff; the winter yard. update(id, f, cam, scene) poses everything
 // for shot `id` at frame f (the pilot's World contract): which set is on stage, the flood, the bridge breaking, the
 // cliff's frost, ice and flake, the drift, the melt under the ice; the light rig (shared/look/rig.ts: the key frozen
-// per shot, the preset on the hemisphere and the sun, applyLook's two-tone, cards, sky and fog); then the cast and
-// effect cards (cast.ts).
+// per shot, the preset on the hemisphere and the sun, applyLook's two-tone, cards, sky and fog, and the daylight pack's
+// ink fog on the scene); then the cast and effect cards (cast.ts).
 import * as THREE from "three";
 import { V } from "../../shared/kit/batch";
 import { setWindowGlow } from "../../shared/kit/houses";
@@ -21,18 +21,24 @@ import { Flood, FloodIce } from "./flood";
 import { stage } from "./cast";
 
 /** which set a shot is on */
-type Where = "plain" | "air" | "sneid" | "bill" | "berg" | "skafl" | "log" | "botn";
+export type Where = "plain" | "air" | "sneid" | "bill" | "berg" | "skafl" | "log" | "botn";
 const where = (s: ShotDef): Where => (s.set === "sneid" ? "sneid" : s.set === "log" ? "log" : s.set === "botn" ? "botn" : s.scene === "jokull" ? "air"
   : s.scene === "bill" ? "bill" : s.scene === "berg" ? "berg" : s.scene === "skafl" ? "skafl" : "plain");
-/** fog distances (m) per set: close enough that the far ice, hills and sand haze off toward the day fog, as the pilot's */
-const FOG: Record<Where, [number, number]> = { plain: [300, 6000], air: [1200, 9000], sneid: [350, 2400], bill: [400, 6000], berg: [60, 700], skafl: [35, 360], log: [200, 4000], botn: [300, 6000] };
+/** the farthest land the plain draws (m): its edge, the sea's and Öræfajökull's */
+export const HORIZON = 12000;
+/** the sets whose haze is weather (the drifting snow), and the one inside the car: the daylight haze rule is not theirs */
+export const WEATHER: readonly Where[] = ["skafl"], INDOOR: readonly Where[] = ["bill"];
+/** fog distances (m) per set. The daylight pack's haze rule: the fog is the sky's horizon colour and it is full only at
+ *  the horizon (far >= HORIZON, or the set's far clip), so the land keeps its colour and depth comes from the lens's
+ *  blur, not a pale band; the drifting snow keeps its close white-out */
+export const FOG: Record<Where, [number, number]> = { plain: [500, 12000], air: [2500, 18000], sneid: [900, 7000], bill: [400, 6000], berg: [200, 4000], skafl: [35, 360], log: [300, 6000], botn: [500, 12000] };
 /** the lens's near / far planes per set */
-const CLIP: Record<Where, [number, number]> = { plain: [0.3, 12000], air: [25, 18000], sneid: [2, 7000], bill: [0.05, 8000], berg: [0.05, 4000], skafl: [0.1, 4000], log: [0.1, 6000], botn: [0.1, 12000] };
+export const CLIP: Record<Where, [number, number]> = { plain: [0.3, 12000], air: [25, 18000], sneid: [2, 7000], bill: [0.05, 8000], berg: [0.05, 4000], skafl: [0.1, 4000], log: [0.1, 6000], botn: [0.1, 12000] };
 /** the clouds in frame: bearings from the shot's heading (degrees), distances (m) and heights above the horizon
  *  (degrees, seen from the lens) */
 const CLOUDS: [number, number, number][] = [[-13, 2100, 12], [-4, 2800, 16], [7, 1700, 9], [15, 2500, 14]];
 /** contact blob colour (linear multiply) per light */
-const CONTACT = { day: [0.2, 0.21, 0.33], overcast: [0.45, 0.48, 0.6] } as Record<string, [number, number, number]>;
+const CONTACT = { day: [0.2, 0.21, 0.33], clearday: [0.3, 0.31, 0.42], overcast: [0.45, 0.48, 0.6] } as Record<string, [number, number, number]>;
 
 export class World {
   root = new THREE.Group();
@@ -126,7 +132,7 @@ export class World {
     const Rr = w === "bill" ? 3 : w === "berg" ? 9 : w === "botn" ? 12 : w === "air" ? 320 : THREE.MathUtils.clamp(dist * 1.1 + 10, 14, 320);
     aimSun(this.sun, L, focus, sunDir, Rr);
     const fog = FOG[w], clear = s.clear ?? 1;
-    applyLook(L, K, { sky: this.skyMat, fog: this.fog, fogRange: [fog[0] * clear, fog[1] * clear] });
+    applyLook(L, K, { sky: this.skyMat, fog: this.fog, fogRange: [fog[0] * clear, fog[1] * clear], scene });
     this.sky.position.copy(cam.position);
     scene.fog = this.fog; scene.background = null;
     untone(s.light === "overcast" ? "#7d8f9c" : "#5b7d96", (this.sea.material as THREE.MeshBasicMaterial).color);

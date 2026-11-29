@@ -25,11 +25,13 @@ describe("X1: the default key per scene", () => {
       expect(k.el, name).toBeLessThanOrEqual(32);
     }
   });
-  it("the sampler shots take the table's key (no per-shot override), the set's own before the scene's", () => {
+  it("the sampler shots take the table's key, the set's own before the scene's; the aerials over the flat sand (rows 3, 20) only lower it (the daylight pack's low key)", () => {
     for (const s of SHOTS) {
+      const k = KEYS[s.set ?? s.scene];
       expect(s.sunAz, `shot ${s.id}`).toBeUndefined();
+      if (s.row === 3 || s.row === 20) { expect(keyOf(s), `shot ${s.id}`).toEqual({ az: k.az, el: 16 }); continue; }
       expect(s.sunEl, `shot ${s.id}`).toBeUndefined();
-      expect(keyOf(s), `shot ${s.id}`).toEqual(KEYS[s.set ?? s.scene]);
+      expect(keyOf(s), `shot ${s.id}`).toEqual(k);
     }
     const s: ShotDef = { id: 1, a: 0, b: 20, scene: "hlaup", light: "day", sunAz: 30, sunEl: 5 };
     expect(keyOf(s)).toEqual({ az: 30, el: 5 }); // a real shot may still set its own

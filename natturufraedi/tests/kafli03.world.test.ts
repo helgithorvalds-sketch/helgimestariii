@@ -51,20 +51,20 @@ describe("kafli03 sampler timeline", () => {
     expect(SHOTS.find((s) => s.row === 29)!.set).toBe("jadar");
     expect(SHOTS.find((s) => s.row === 1)!.mist).toBeGreaterThan(0);
   });
-  it("lights: the new golden day on Ok and its plaque, the new interior evening in the room", () => {
+  it("lights: the daylight pack's warm day on Ok and its plaque (the mist on the slope, row 1), the interior evening in the room", () => {
     for (const s of SHOTS) {
-      if (s.scene === "ok" || s.scene === "skjoldur") expect(s.light, `shot ${s.id}`).toBe("goldenday");
+      if (s.scene === "ok" || s.scene === "skjoldur") expect(s.light, `shot ${s.id}`).toBe(s.row === 1 ? "mist" : "warmday");
       if (s.scene === "herbergi") expect(s.light, `shot ${s.id}`).toBe("evening");
     }
   });
-  it("outdoor keys come from beside or behind the lens's shoulder (az 100-130, el 22-32); the sampler takes the table's", () => {
+  it("outdoor keys come from beside or behind the lens's shoulder (az 100-130, el 22-32); the sampler takes the table's, the aerials over the shield (rows 3, 7, 9) only lowered to el 16", () => {
     for (const k of ["ok", "skjoldur", "jadar"] as const) {
       expect(Math.abs(KEYS[k].az), k).toBeGreaterThanOrEqual(100);
       expect(Math.abs(KEYS[k].az), k).toBeLessThanOrEqual(130);
       expect(KEYS[k].el, k).toBeGreaterThanOrEqual(22);
       expect(KEYS[k].el, k).toBeLessThanOrEqual(32);
     }
-    for (const s of SHOTS) expect(keyOf(s)).toEqual(KEYS[s.set ?? s.scene]);
+    for (const s of SHOTS) expect(keyOf(s), `row ${s.row}`).toEqual([3, 7, 9].includes(s.row!) ? { ...KEYS[s.set ?? s.scene], el: 16 } : KEYS[s.set ?? s.scene]);
   });
 });
 

@@ -3,9 +3,11 @@
 // Langjökull far off (3), the ceremony (4), the ice cap before (7) and its last patches (9), the melting edge (29);
 // the plaque on its stone (5, 6, 31); Sóley's room (12, 16, 21, 22 thermal, 28). Task 3.2 replaces this with the real
 // timeline from the narration's words (shared/timeline.ts), keeping the world's contract (geo.ts, re-exported here).
-// Cameras use the shared grammar (shared/camera.ts): every hold creeps in.
+// Cameras use the shared grammar (shared/camera.ts): every hold creeps in. Ok and its plaque are in the daylight pack
+// (Task 0.3: the warm day, the mist on the slope, depth of field on every outdoor shot, a low key on the aerials).
 import { cameras, dolly, pushK, zoom, type Key } from "../../shared/camera";
 import { lookups, type Dof, type Timeline as ChapterTimeline } from "../../shared/timeline";
+import { daylightDof } from "../../shared/look/rig";
 import { ShotDef, stateOf, V3, STONE, PLAQUE, EDGE, HERB_AT, hikePath, ICE, okHeight } from "./geo";
 export * from "./geo";
 
@@ -24,25 +26,26 @@ const onPlaque = (u: number, v: number, d: number): V3 => {
 };
 
 export function build(): Timeline {
+  // the aerials over Ok's flat shield (3, 7, 9) take a low key (el 16), so its gullies and brow model
   const ROWS: Row[] = [
     // 1: a line of people in dark coats walks up the grey rubble slope in the fog
-    { row: 1, scene: "ok", light: "goldenday", mist: 1 },
+    { row: 1, scene: "ok", light: "mist", mist: 1 },
     // 3: wide over Ok's top: the crater and its lake, the stone with its ring of people, Langjökull white far off
-    { row: 3, scene: "ok", light: "goldenday", clear: 2.6 },
+    { row: 3, scene: "ok", light: "warmday", sunEl: 16 },
     // 4: about a hundred people in a ring round the big stone; two kids carry the copper plaque to it
-    { row: 4, scene: "ok", light: "goldenday", walk: [0.55, 0.66] },
+    { row: 4, scene: "ok", light: "warmday", walk: [0.55, 0.66] },
     // 7: Ok before: a thick white ice cap on its top; arrows show the ice creeping out under its own weight
-    { row: 7, scene: "ok", light: "goldenday", ice: [1, 1], arrows: [1, 1], clear: 2.2 },
+    { row: 7, scene: "ok", light: "warmday", ice: [1, 1], arrows: [1, 1], sunEl: 16 },
     // 9: a few grey patches of ice left on the rubble
-    { row: 9, scene: "ok", light: "goldenday", ice: [0.07, 0.065], clear: 2.2 },
+    { row: 9, scene: "ok", light: "warmday", ice: [0.07, 0.065], sunEl: 16 },
     // 29: a melting edge of ice; water drips off it and runs away
-    { row: 29, scene: "ok", set: "jadar", light: "goldenday" },
+    { row: 29, scene: "ok", set: "jadar", light: "warmday" },
     // 5: over the stone and its plaque: behind it only grey rubble where the ice lay
-    { row: 5, scene: "skjoldur", light: "goldenday" },
+    { row: 5, scene: "skjoldur", light: "warmday" },
     // 6: close on the plaque: its bottom line, 415 ppm, lights up
-    { row: 6, scene: "skjoldur", light: "goldenday", lit: [0.3, 1] },
+    { row: 6, scene: "skjoldur", light: "warmday", lit: [0.3, 1] },
     // 31: the last sentence's words light up one by one
-    { row: 31, scene: "skjoldur", light: "goldenday", words: [3, 4.6] },
+    { row: 31, scene: "skjoldur", light: "warmday", words: [3, 4.6] },
     // 12: today: Sóley on her bed with her tablet and the plaque's photo
     { row: 12, scene: "herbergi", light: "evening" },
     // 16: Kári points up at the ceiling, sure of himself
@@ -94,15 +97,18 @@ export function build(): Timeline {
     28: (f) => dolly(R([-0.55, 1.2, 1.5]), R([-0.42, 0.88, -1.2]), pushK(f, sh(28).a, 0.003), { fov: 46 }),
   };
   const CAMS: Record<number, Key[]> = Object.fromEntries(SHOTS.map((s) => [s.id, [{ f: s.a, s: C[s.row!] }]]));
-  // ---- lens: blur on the close-ups and in the room ----
+  // ---- lens: every shot (the daylight pack outdoors: simplify with depth of field, not fog; aerials a tilt-shift) ----
+  const look = (row: number) => (f: number) => C[row](f).look;
   const DOF: Dof[] = [
-    { f: 0, cInf: 0 },
-    { f: sh(4).a, cInf: 3, focus: () => add(S, [2.0, 1.0, 2.2]) },
-    { f: sh(7).a, cInf: 0 },
-    { f: sh(29).a, cInf: 3, focus: () => add(EDGE, [-0.1, 0.34, 0.05]) },
-    { f: sh(5).a, cInf: 0 },
-    { f: sh(6).a, cInf: 4, focus: () => onPlaque(0, 0.86, 0) },
-    { f: sh(31).a, cInf: 4, focus: () => onPlaque(0, 0.7, 0) },
+    daylightDof(sh(1).a, () => add(hk, [0, 1.3, 0]), "ground", 7),          // the leader and the line behind him
+    daylightDof(sh(3).a, look(3), "aerial"),
+    daylightDof(sh(4).a, () => add(S, [2.0, 1.0, 2.2])),                     // the kids and the plaque
+    daylightDof(sh(7).a, look(7), "aerial"),
+    daylightDof(sh(9).a, look(9), "aerial"),
+    daylightDof(sh(29).a, () => add(EDGE, [-0.1, 0.34, 0.05]), "ground", 7), // the lip
+    daylightDof(sh(5).a, () => onPlaque(0, 0.2, 0)),                         // the stone and its plaque
+    daylightDof(sh(6).a, () => onPlaque(0, 0.86, 0), "ground", 7),
+    daylightDof(sh(31).a, () => onPlaque(0, 0.7, 0), "ground", 7),
     { f: sh(12).a, cInf: 7, focus: () => R([-0.58, 1.0, -1.3]) },
     { f: sh(16).a, cInf: 6, focus: () => R([0.32, 1.3, -0.42]) },
     { f: sh(21).a, cInf: 7, focus: () => R([-1.02, 0.95, -1.52]) },

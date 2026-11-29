@@ -4,8 +4,10 @@
 // duvets and Kári's bundle. update(id, f, cam, scene) poses everything for shot `id` at frame f (the pilot's World
 // contract): which set is on stage, the ice cap's size, where the plaque is and which of its words are lit, the
 // room's lamps, the duvets; the light rig (shared/look/rig.ts: the key frozen per shot, the preset on the hemisphere
-// and the sun, applyLook's two-tone, cards, sky and fog; the thermal camera's cold blue over it in row 22); then the
-// cast and effect cards (cast.ts).
+// and the sun, applyLook's two-tone, cards, sky and fog, and the daylight pack's ink fog on the scene; the thermal
+// camera's cold blue over it in row 22); then the cast and effect cards (cast.ts). Ok is in the daylight pack: its
+// fog is the sky's horizon, full only at the horizon; the mist (row 1) is the mist light, whose fog swallows the land
+// and the ink with it.
 import * as THREE from "three";
 import { V } from "../../shared/kit/batch";
 import { LIGHTS, LOOK } from "../../shared/look/lights";
@@ -20,17 +22,23 @@ import { plaqueFaceTex, plaqueLitTex } from "./paint";
 import { stage, SPOTS, KID_SCALE } from "./cast";
 
 /** which set a shot is on */
-type Where = "ok" | "air" | "mist" | "skjoldur" | "jadar" | "herbergi";
+export type Where = "ok" | "air" | "mist" | "skjoldur" | "jadar" | "herbergi";
 const where = (s: ShotDef): Where => (s.scene === "herbergi" ? "herbergi" : s.set === "jadar" ? "jadar" : s.scene === "skjoldur" ? "skjoldur"
   : (s.mist ?? 0) > 0 ? "mist" : s.row === 7 || s.row === 9 || s.row === 3 ? "air" : "ok");
-/** fog distances (m) per set: close, so the far rubble and the ridges haze toward the warm horizon; the mist thick */
-const FOG: Record<Where, [number, number]> = { ok: [120, 4200], air: [900, 9000], mist: [10, 150], skjoldur: [90, 3600], jadar: [30, 1500], herbergi: [60, 300] };
+/** the farthest land the world draws (m): the far highland's outer ring */
+export const HORIZON = 40000;
+/** the set whose haze is weather (the mist), and the room: the daylight haze rule is not theirs */
+export const WEATHER: readonly Where[] = ["mist"], INDOOR: readonly Where[] = ["herbergi"];
+/** fog distances (m) per set. The daylight pack's haze rule: the fog is the sky's horizon colour, full only at the
+ *  horizon (far >= HORIZON, or the set's far clip), so Ok and the highland keep their colour and depth comes from the
+ *  lens's blur, not a pale band. The mist is thick: the slope and the line's far end dissolve into it */
+export const FOG: Record<Where, [number, number]> = { ok: [700, 40000], air: [3000, 60000], mist: [4, 90], skjoldur: [500, 40000], jadar: [300, 20000], herbergi: [60, 300] };
 /** the lens's near / far planes per set */
-const CLIP: Record<Where, [number, number]> = { ok: [0.2, 45000], air: [4, 60000], mist: [0.2, 5000], skjoldur: [0.05, 45000], jadar: [0.05, 20000], herbergi: [0.05, 60] };
+export const CLIP: Record<Where, [number, number]> = { ok: [0.2, 45000], air: [4, 60000], mist: [0.2, 5000], skjoldur: [0.05, 45000], jadar: [0.05, 20000], herbergi: [0.05, 60] };
 /** the clouds in frame: bearings from the shot's heading (degrees), distances (m), heights above the horizon (degrees) */
 const CLOUDS: CloudSpot[] = [[-14, 2300, 13], [-5, 3000, 17], [6, 1900, 10], [16, 2700, 15]];
 /** contact blob colour (linear multiply) per light */
-const CONTACT: Record<string, [number, number, number]> = { goldenday: [0.24, 0.22, 0.36], evening: [0.3, 0.28, 0.4] };
+const CONTACT: Record<string, [number, number, number]> = { goldenday: [0.24, 0.22, 0.36], warmday: [0.3, 0.29, 0.42], mist: [0.5, 0.5, 0.58], evening: [0.3, 0.28, 0.4] };
 /** the ice cap in 2019 (rows with no ice of their own): the last patches */
 const REMNANT = 0.05;
 /** the thermal camera (row 22): everything cold is a dim blue-violet, grey-scale albedo; the warm things glow over it */
@@ -47,9 +55,6 @@ export class World {
   private ok: THREE.Group; private far: THREE.Group; private ice: THREE.Mesh; private stone: THREE.Group; private plaque: THREE.Object3D; private plaqueFace: THREE.Mesh;
   private edge: THREE.Group; private room: THREE.Group; private herb: THREE.Group; private cocoons: THREE.Group[] = []; private bundle: THREE.Group;
   private cards: Cards;
-  /** the mist's far wall (row 1): a fog-coloured plane across the view ~70 m out, so the land far down the slope is
-   *  gone into the mist (and keeps no ink lines there; it writes depth, which the ink pass respects) */
-  private mistWall = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ fog: false, transparent: true, opacity: 0.94 }));
 
   constructor() {
     const R = this.root;
@@ -80,7 +85,6 @@ export class World {
     this.herb.add(this.room);
     for (let n = 1; n <= 5; n++) { const c = buildCocoon({ seed: SEED, n }); c.position.set(...SPOTS.cocoon); c.visible = false; this.herb.add(c); this.cocoons.push(c); }
     this.bundle = buildBundle({ seed: SEED }); this.bundle.visible = false; this.herb.add(this.bundle);
-    this.mistWall.layers.set(NOINK); this.mistWall.visible = false; R.add(this.mistWall);
     this.cards = new Cards(R);
   }
 
@@ -129,17 +133,7 @@ export class World {
     aimSun(this.sun, L, focus, sunDir, Rr);
     const fog = FOG[w], clear = s.clear ?? 1, th = st.thermal;
     applyLook(th ? { ...L, lit: THERMAL.lit, shade: THERMAL.shade } : L, th ? { ...K, sat: 0, bounce: [0, 0, 0] } : K,
-      { sky: this.skyMat, fog: this.fog, fogRange: [fog[0] * clear, fog[1] * clear] });
-    if (w === "mist") { // the mist: paler than the haze, and the sky is the mist too
-      this.fog.color.lerp(new THREE.Color(0.8, 0.78, 0.74), 0.6);
-      const su = this.skyMat.uniforms; for (let i = 0; i < 5; i++) su["c" + i].value.copy(this.fog.color).multiplyScalar(1 + 0.04 * i);
-    }
-    this.mistWall.visible = w === "mist";
-    if (w === "mist") {
-      const fwd = V(0, 0, -1).applyQuaternion(cam.quaternion);
-      this.mistWall.position.copy(cam.position).addScaledVector(fwd, 72); this.mistWall.quaternion.copy(cam.quaternion); this.mistWall.scale.set(260, 200, 1);
-      (this.mistWall.material as THREE.MeshBasicMaterial).color.copy(this.fog.color);
-    }
+      { sky: this.skyMat, fog: this.fog, fogRange: [fog[0] * clear, fog[1] * clear], scene });
     const view = this.room.getObjectByName("view") as THREE.Mesh;
     (view.material as THREE.MeshBasicMaterial).color.set(th ? THERMAL.view : "#ffffff");
     this.sky.position.copy(cam.position); this.sky.visible = outdoors;

@@ -3,13 +3,14 @@
 // the plain) carved into it. buildSandur makes it one graded heightfield (densest at its focus, so a close-up has the
 // detail and an aerial the reach), vertex-coloured black sand with grey gravel bars, dark wet sand along the threads
 // and optional moss, on a painted black-sand texture; and the threads' milky glacial water. Opt-in: holes (a cutaway
-// pit, with grid lines on its edges) and flat rectangles (a road's bed).
+// pit, with grid lines on its edges), flat rectangles (a road's bed), and the daylight pack (`daylight`: the texture
+// budget's soft macro, sandMacroSoft, and the grain and the macro fading to their means with distance).
 import * as THREE from "three";
 import { ctex } from "../look/paint";
 import { kmat, rp, C } from "./batch";
 import { hh, sm } from "../math";
 import { noise } from "./terrain";
-import { withMacro } from "../look/macro";
+import { withMacro, budgetMacroTex, type MacroFade } from "../look/macro";
 
 /** a braided river: its centre x, the width its threads wander over, how many; pinch = where a bridge funnels the
  *  threads together (they close in to within `half` of the centre at z, over `reach` m either side) */
@@ -26,6 +27,8 @@ export type SandurOpts = {
   flat?: [number, number, number, number][];
   /** grey-green moss on the sand away from the water (0..1) */
   moss?: number;
+  /** the daylight pack (Task 0.3): the sand's soft macro (sandMacroSoft) and this distance fade (shared/look/macro.ts) */
+  daylight?: MacroFade;
 };
 
 
@@ -114,11 +117,25 @@ const macroTex = () => ctex("kit:sandMacro2", 1024, 1024, (g, r) => {
   for (let i = 0; i < 20; i++) shape(r() * 1024, r() * 1024, 22 + r() * 60, 16 + r() * 40, r() * 3, "rgba(150,172,118,0.38)", "rgba(70,86,56,0.55)"); // moss
   for (let i = 0; i < 9000; i++) { g.fillStyle = r() > 0.5 ? "rgba(255,255,255,0.12)" : "rgba(40,40,44,0.12)"; g.fillRect(r() * 1024, r() * 1024, 3, 3); }
 });
+/** the sand's large-scale look inside the daylight pack's texture budget (1024 x 1024, the same 300 m / 83 m tiling):
+ *  broad soft tones, no rims: pale gravel bars along the flow, damp hollows, a little grey-green moss */
+export const sandMacroSoft = () => budgetMacroTex("kit:sandMacroSoft2", "#d6d3d0", [
+  { n: 30, rx: [60, 150], ry: [16, 40], rgb: [255, 253, 248], alpha: 0.15, turn: 0.35 }, // gravel bars, along the flow
+  { n: 30, rx: [40, 120], ry: [30, 80], rgb: [40, 40, 46], alpha: 0.15 },                 // damp hollows
+  { n: 16, rx: [30, 80], ry: [24, 60], rgb: [96, 140, 70], alpha: 0.13 },                 // moss
+], 0.06);
 /** the sand's material: vertex colours (the damp along the threads) x the painted grain (6 m) x the macro look (300 m and 83 m,
- *  by world position, so a far coarse grid never smears it) */
+ *  by world position, so a far coarse grid never smears it); with `daylight`, the soft macro and the fade */
 export const sandMat = (() => {
   let m: THREE.MeshLambertMaterial | null = null;
-  return () => {
+  const day = new Map<string, THREE.MeshLambertMaterial>();
+  return (daylight?: MacroFade) => {
+    if (daylight) {
+      const k = `kit:sandurDay|${daylight.micro.join(",")}|${daylight.macro.join(",")}`;
+      let d = day.get(k);
+      if (!d) { d = withMacro(kmat(k, () => ({ vertexColors: true, map: rp(blackSandTex()) })), rp(sandMacroSoft()), "sandMacroSoft", 300, 83, { fade: daylight }); day.set(k, d); }
+      return d;
+    }
     if (m) return m;
     m = withMacro(kmat("kit:sandur2", () => ({ vertexColors: true, map: rp(blackSandTex()) })), rp(macroTex()), "sandMacro2"); // (shared/look/macro.ts)
     return m;
@@ -153,7 +170,7 @@ export function buildSandur(o: SandurOpts): THREE.Group {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
   geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
-  const g = new THREE.Group(), ground = new THREE.Mesh(geo, sandMat());
+  const g = new THREE.Group(), ground = new THREE.Mesh(geo, sandMat(o.daylight));
   ground.name = "ground"; ground.receiveShadow = true; ground.matrixAutoUpdate = false;
   g.add(ground);
   // the threads' water: a ribbon along each thread over the part of its bed under water, an ink-dark rim at its edges

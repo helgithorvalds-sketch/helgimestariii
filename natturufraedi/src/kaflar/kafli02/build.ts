@@ -31,16 +31,18 @@ export const asphaltMat = () => mat("asphalt", () => ({ map: rp(asphaltTex()) })
 export const gravelMat = () => mat("gravel", () => ({ map: rp(gravelTex()) }));
 
 // ---------------- the plain and the glacier ----------------
+/** the sand's detail fade (the daylight pack): the 6 m grain gone to its mean by 60 m, the painted macro by 2 km */
+export const SAND_FADE = { micro: [25, 60], macro: [600, 2000] } as const;
 /** the plain's sand: the three rivers (Gígjukvísl's funnelled to its bridge), the road's bed kept flat between the
  *  bridges, the pit beside the road and the slow water's cut left open (their sets, or their lids, fill them); bounds
- *  overridable (a cutaway's top) */
+ *  overridable (a cutaway's top); in the daylight pack (soft macro, SAND_FADE) */
 export const plainOpts = (seed: number, bounds?: Partial<SandurOpts>): SandurOpts => {
   const gaps = [...BRIDGES].sort((a, b) => a[0] - b[0]), flat: [number, number, number, number][] = [];
   let x = PLAIN.x0;
   for (const [a, b] of gaps) { flat.push([x, a, ROAD_Z - 7, ROAD_Z + 7]); x = b; }
   flat.push([x, PLAIN.x1, ROAD_Z - 7, ROAD_Z + 7]);
   return {
-    seed, x0: PLAIN.x0, x1: PLAIN.x1, z0: PLAIN.z0, z1: PLAIN.z1, cell: 2.5, grow: 0.03, focus: [0, 0], moss: 0.3, flat,
+    seed, x0: PLAIN.x0, x1: PLAIN.x1, z0: PLAIN.z0, z1: PLAIN.z1, cell: 2.5, grow: 0.03, focus: [0, 0], moss: 0.3, flat, daylight: SAND_FADE,
     rivers: RIVERS.map((r) => ({ ...r, pinch: { z: ROAD_Z, half: r.x === 0 ? 70 : 60 } })),
     holes: [[LOG.x - LOG.half, LOG.x + LOG.half, ROAD_Z - LOG.pit, ROAD_Z + LOG.back],
       [BOTN.at[0] - BOTN.half, BOTN.at[0] + BOTN.half, BOTN.at[2] - BOTN.back, BOTN.at[2]], [BOTN.at[0] - BOTN.W, BOTN.at[0] + BOTN.W, BOTN.at[2], BOTN.at[2] + BOTN.front]],

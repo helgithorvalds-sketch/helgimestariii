@@ -2,6 +2,7 @@
 // grey-scale so the vertex colours tint it), the far highland's grain, the dirty old ice of the last patches, and the
 // copper plaque: its engraved face and, per state, the mask of the words that light up. Cache keys "k03:...".
 import { ctex } from "../../shared/look/paint";
+import { budgetMacroTex } from "../../shared/look/macro";
 import { key } from "../../shared/kit/batch";
 import { PLAQUE_LINES } from "./geo";
 
@@ -16,15 +17,16 @@ const stone = (g: CanvasRenderingContext2D, r: () => number, x: number, y: numbe
   g.closePath();
 };
 
-/** Ok's rubble (1024 x 1024, a 7 m tile): frost-shattered basalt, big stones and small, each with a lit top and a dark
- *  ink rim, grit between, yellow-green and rust lichen, a few moss cushions. Grey-scale-ish (the vertex colours tint
- *  the large-scale bands: scree, moss, scoria) */
+/** Ok's rubble (1024 x 1024, a 7 m tile): frost-shattered basalt, big stones and small, each with a lit top and a soft
+ *  dark rim (alpha <= 0.2: the texture budget's near-lens ink; the ground fades it to its mean by 60 m), grit between,
+ *  yellow-green and rust lichen, a few moss cushions. Grey-scale-ish (the vertex colours tint the large-scale bands:
+ *  scree, moss, scoria) */
 export const rubbleTex = () => ctex(K("rubble"), 1024, 1024, (g, r) => {
   g.fillStyle = "#cbc8c2"; g.fillRect(0, 0, 1024, 1024);
   for (let i = 0; i < 9000; i++) { const c = 140 + r() * 100; g.fillStyle = `rgba(${c},${c - 4},${c - 8},0.55)`; g.fillRect(r() * 1024, r() * 1024, 2 + r() * 3, 2 + r() * 3); } // grit
   for (let i = 0; i < 26; i++) { // moss cushions
     const x = r() * 1024, y = r() * 1024, R = 18 + r() * 40;
-    wrap((ox, oy) => { stone(g, r, x + ox, y + oy, R, 0.7); g.fillStyle = "rgba(150,168,104,0.75)"; g.fill(); g.strokeStyle = "rgba(70,84,48,0.7)"; g.lineWidth = 2; g.stroke(); });
+    wrap((ox, oy) => { stone(g, r, x + ox, y + oy, R, 0.7); g.fillStyle = "rgba(150,168,104,0.75)"; g.fill(); g.strokeStyle = "rgba(70,84,48,0.2)"; g.lineWidth = 2; g.stroke(); });
   }
   const sizes = [[34, 60], [18, 34], [9, 18]] as const, counts = [24, 90, 260];
   sizes.forEach(([a, b], si) => {
@@ -33,7 +35,7 @@ export const rubbleTex = () => ctex(K("rubble"), 1024, 1024, (g, r) => {
       wrap((ox, oy) => {
         stone(g, r, x + ox, y + oy, R, fl);
         g.fillStyle = `rgb(${c},${c - 3},${c - 6})`; g.fill();
-        g.strokeStyle = "rgba(34,26,36,0.42)"; g.lineWidth = si === 2 ? 1.2 : 1.9; g.stroke();
+        g.strokeStyle = "rgba(34,26,36,0.2)"; g.lineWidth = si === 2 ? 1.2 : 1.9; g.stroke();
         g.fillStyle = "rgba(255,250,240,0.28)"; g.beginPath(); g.ellipse(x + ox - R * 0.2, y + oy - R * 0.25 * fl, R * 0.5, R * 0.28 * fl, -0.2, 0, 7); g.fill();
         if (si < 2 && r() > 0.55) { g.fillStyle = r() > 0.5 ? "rgba(214,206,96,0.75)" : "rgba(214,124,64,0.6)"; g.beginPath(); g.ellipse(x + ox + R * 0.15, y + oy, R * 0.3, R * 0.2, r() * 3, 0, 7); g.fill(); } // lichen
       });
@@ -41,28 +43,16 @@ export const rubbleTex = () => ctex(K("rubble"), 1024, 1024, (g, r) => {
   });
 });
 
-/** Ok's large-scale look (1024 x 1024, sampled by world position at 300 m and 83 m: shared/look/macro.ts): painted,
- *  hard-edged flat shapes with a darker rim, a multiplier over the vertex colours (1 = the palest): pale scree tongues
- *  down the slope, dark basalt rubble fields, moss and lichen cushions, rust-red scoria */
-export const okMacroTex = () => ctex(K("okMacro"), 1024, 1024, (g, r) => {
-  g.fillStyle = "#c6c4c0"; g.fillRect(0, 0, 1024, 1024);
-  const shape = (x: number, y: number, rx: number, ry: number, a: number, fill: string, rim: string) => {
-    const n = 9 + Math.floor(r() * 6), k = Array.from({ length: n }, () => 0.7 + 0.55 * r());
-    wrap((ox, oy) => {
-      g.beginPath();
-      for (let i = 0; i <= n; i++) {
-        const t = ((i % n) / n) * Math.PI * 2, px = Math.cos(t) * rx * k[i % n], py = Math.sin(t) * ry * k[i % n];
-        g.lineTo(x + ox + px * Math.cos(a) - py * Math.sin(a), y + oy + px * Math.sin(a) + py * Math.cos(a));
-      }
-      g.closePath(); g.fillStyle = fill; g.fill(); g.strokeStyle = rim; g.lineWidth = 1.2; g.stroke();
-    });
-  };
-  for (let i = 0; i < 30; i++) shape(r() * 1024, r() * 1024, 40 + r() * 110, 14 + r() * 30, (r() - 0.5) * 3, "rgba(255,252,244,0.32)", "rgba(80,74,70,0.22)"); // pale scree
-  for (let i = 0; i < 26; i++) shape(r() * 1024, r() * 1024, 26 + r() * 80, 18 + r() * 50, r() * 3, "rgba(58,56,60,0.2)", "rgba(28,24,30,0.25)"); // dark basalt
-  for (let i = 0; i < 22; i++) shape(r() * 1024, r() * 1024, 14 + r() * 46, 10 + r() * 30, r() * 3, "rgba(152,178,104,0.42)", "rgba(66,84,44,0.32)"); // moss
-  for (let i = 0; i < 12; i++) shape(r() * 1024, r() * 1024, 20 + r() * 60, 14 + r() * 36, r() * 3, "rgba(206,124,86,0.3)", "rgba(110,56,38,0.25)"); // scoria
-  for (let i = 0; i < 9000; i++) { g.fillStyle = r() > 0.5 ? "rgba(255,255,255,0.12)" : "rgba(40,36,40,0.12)"; g.fillRect(r() * 1024, r() * 1024, 3, 3); }
-});
+/** Ok's large-scale look (1024 x 1024, sampled by world position at 300 m and 83 m: shared/look/macro.ts), inside the
+ *  daylight pack's texture budget: soft flat shapes, alpha <= 0.15 and no rims, a multiplier over the vertex colours'
+ *  broad bands (1 = the palest): pale scree tongues down the slope, dark basalt rubble fields, a little moss, and the
+ *  odd rust scoria patch as an accent */
+export const okMacroTex = () => budgetMacroTex(K("okMacroSoft"), "#c4c5c8", [ // (a neutral-cool base: no warmth added to the scree)
+  { n: 30, rx: [50, 140], ry: [14, 40], rgb: [255, 252, 246], alpha: 0.15, turn: 1.5 }, // pale scree
+  { n: 26, rx: [30, 90], ry: [20, 56], rgb: [58, 56, 62], alpha: 0.14 },                // dark basalt
+  { n: 16, rx: [18, 50], ry: [12, 32], rgb: [112, 146, 86], alpha: 0.12 },              // moss
+  { n: 6, rx: [20, 50], ry: [14, 30], rgb: [190, 120, 88], alpha: 0.1 },                // scoria (sparse)
+]);
 
 /** boulders (512 x 512, a 1.5 m tile): dark basalt with a fine grain and cracks, lichen rosettes in rust, yellow-green
  *  and grey-white */

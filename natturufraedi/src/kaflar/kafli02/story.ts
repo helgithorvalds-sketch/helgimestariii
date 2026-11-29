@@ -3,9 +3,11 @@
 // bed, the cut under the ice, the pit under the road) and the rows the world stages on its own (the ice wall breaking,
 // the flood slowing, Sóley at her window), so every set and every row's element has a still for the look review. Task 2.2 replaces this with the real
 // timeline from the narration's words (shared/timeline.ts), keeping the world's contract (geo.ts, re-exported here).
-// Cameras use the shared grammar (shared/camera.ts): every hold creeps in.
+// Cameras use the shared grammar (shared/camera.ts): every hold creeps in. The outdoor shots are in the daylight pack
+// (Task 0.3: the clear day, depth of field on every outdoor shot, a low key on the aerials over the flat sand).
 import { cameras, dolly, pushK, zoom, type Key } from "../../shared/camera";
 import { lookups, type Dof, type Timeline as ChapterTimeline } from "../../shared/timeline";
+import { daylightDof } from "../../shared/look/rig";
 import { ShotDef, stateOf, V3, carOf, FLAKE, SKAFL, SNEID, LOG, BOTN, OUTLET, SNOUT } from "./geo";
 export * from "./geo";
 
@@ -17,32 +19,33 @@ export const SAMPLE = 20;
 const add = (p: V3, d: V3): V3 => [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
 
 export function build(): Timeline {
-  // keys: each scene's default (geo KEYS: from beside or behind the lens's shoulder, so what faces it is lit)
+  // keys: each scene's default (geo KEYS: from beside or behind the lens's shoulder, so what faces it is lit); the two
+  // aerials over the flat sand take a low key (el 16) so the plain has light and shade to model it
   const ROWS: Row[] = [
     // 1: the hook: the brown flood bursting out of the arch in the white snout, bergs in it, the black sand either side
-    { row: 1, scene: "hlaup", light: "day", flood: [1, 1], clear: 0.6 },
+    { row: 1, scene: "hlaup", light: "clearday", flood: [1, 1] },
     // 2 / 11: the flood slams into the steel bridge; a span tips and drops, a pier leans; backlit spray
-    { row: 2, scene: "hlaup", set: "bru", light: "day", flood: [1, 1], bridge: [0.45, 0.6], clear: 0.7 },
+    { row: 2, scene: "hlaup", set: "bru", light: "clearday", flood: [1, 1], bridge: [0.45, 0.6] },
     // 3: Vatnajökull from the air (1996): white ice above, black sand below, the road a line across with its bridges
-    { row: 3, scene: "jokull", light: "day" },
+    { row: 3, scene: "jokull", light: "clearday", sunEl: 16 }, // (a low key over the flat sand: its swells and braids model)
     // 4-6: the cut under the ice: the eruption glowing at the bed, the cauldron steaming, the lake lifting the shelf
-    { row: 5, scene: "jokull", set: "sneid", light: "day", melt: [0.62, 0.66], crack: [0.4, 0.45] },
+    { row: 5, scene: "jokull", set: "sneid", light: "clearday", melt: [0.62, 0.66], crack: [0.4, 0.45] },
     // 12: today, in the cabin: Kári, belted, pours water into his palm; Sóley watches; window light
     { row: 12, scene: "bill", inside: true, light: "cabin" },
     // 18-19: the cliff: water in the crack round a flake, frost creeping from it, the ice swelling; raking light
-    { row: 18, scene: "berg", light: "day", frost: [0.55, 0.6], ice: [0.6, 0.65] },
+    { row: 18, scene: "berg", light: "clearday", frost: [0.55, 0.6], ice: [0.6, 0.65] },
     // 23-24: winter, drifting snow across the yard to the red house; the drift in its lee
     { row: 24, scene: "skafl", light: "overcast", drift: [0.75, 0.78], wind: 1 },
     // 26: today, the car crosses the wide black sand, the glacier white far off
-    { row: 26, scene: "sandur", light: "day" },
+    { row: 26, scene: "sandur", light: "clearday" },
     // 27: down through the road: layer on layer of sediment under the asphalt
-    { row: 27, scene: "sandur", set: "log", light: "day" },
+    { row: 27, scene: "sandur", set: "log", light: "clearday" },
     // 7: the water bursts out: blocks break off the cliff's lip over the arch and fall into the flood
-    { row: 7, scene: "hlaup", light: "day", flood: [1, 1], wall: [0.25, 0.55] },
+    { row: 7, scene: "hlaup", light: "clearday", flood: [1, 1], wall: [0.25, 0.55] },
     // 20: the flood slows and spreads out over the flat sand
-    { row: 20, scene: "hlaup", light: "day", flood: [1, 1], slow: [0.45, 0.65] },
+    { row: 20, scene: "hlaup", light: "clearday", flood: [1, 1], slow: [0.45, 0.65], sunEl: 16 },
     // 21: it drops its load: a cut through the plain across a slow channel, stones and sand settling onto the bed
-    { row: 21, scene: "hlaup", set: "botn", light: "day" },
+    { row: 21, scene: "hlaup", set: "botn", light: "clearday" },
     // 17: Sóley, belted, looks up and out of her window at the glacier (the car staged where it is nearest)
     { row: 17, scene: "bill", inside: true, light: "cabin", carX: 200 },
   ];
@@ -81,12 +84,22 @@ export function build(): Timeline {
     17: (f) => { const c = car(17, f); return dolly([c[0] - 0.15, c[1] + 1.3, c[2] + 0.7], [c[0] - 1.35, c[1] + 1.12, c[2] - 0.84], pushK(f, sh(17).a, 0.003), { fov: 40 }); },
   };
   const CAMS: Record<number, Key[]> = Object.fromEntries(SHOTS.map((s) => [s.id, [{ f: s.a, s: C[s.row!] }]]));
-  // ---- lens: blur on the close-ups only ----
+  // ---- lens: every shot (the daylight pack: simplify with depth of field, not fog): the cabin's close-ups, and each
+  // outdoor shot on its subject (its camera's target unless named), the aerials a tilt-shift ----
+  const look = (row: number) => (f: number) => C[row](f).look;
   const DOF: Dof[] = [
-    { f: 0, cInf: 0 },
+    daylightDof(sh(1).a, () => [OUTLET.x + 10, 8, SNOUT.z + 40]),          // the arch and the flood bursting out of it
+    daylightDof(sh(2).a, look(2)),                                         // the truss
+    daylightDof(sh(3).a, look(3), "aerial"),
+    daylightDof(sh(5).a, look(5), "ground", 7),                            // the cut under the ice
     { f: sh(12).a, cInf: 9, focus: (f) => add(car(12, f), [-1.24, 1.1, 0.2]) },
-    { f: sh(18).a, cInf: 3, focus: () => FLAKE.c },
-    { f: sh(24).a, cInf: 0 },
+    daylightDof(sh(18).a, () => FLAKE.c, "ground", 7),
+    daylightDof(sh(24).a, look(24), "ground", 7),                          // the house and its drift
+    daylightDof(sh(26).a, (f) => add(car(26, f), [0, 1.0, 0.4])),          // the car
+    daylightDof(sh(27).a, look(27), "ground", 7),                          // the cut face under the road
+    daylightDof(sh(7).a, look(7), "ground", 6),                            // the arch and the lip over it (the near flood a soft mass)
+    daylightDof(sh(20).a, look(20), "aerial"),
+    daylightDof(sh(21).a, look(21), "ground", 7),                          // the cut through the slow channel
     { f: sh(17).a, cInf: 9, focus: (f) => add(car(17, f), [-1.24, 1.15, -0.37]) },
   ];
   return { SHOTS, TOTAL, XFADE: {}, FLASHES: [], BEATS: {}, CAMS, DOF, KICKS: [] };
