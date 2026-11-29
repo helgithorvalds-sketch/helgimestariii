@@ -41,12 +41,14 @@ after the fire (burning Kolbjörn, killing Skeggi's sons, beheading Skeggi) is c
 | 2 | build | Gísli býr þar með pabba sínum, systurinni Þórdísi og bróðurnum Þorkeli, en þegar Bárður eltist við Þórdísi drepur Gísli hann. | Family line-up at the farm, each with a name card (pabbi, Þórdís, Þorkell); Bárður (yellow) leaning on the fence winking at Þórdís; Gísli's spear; Bárður falls behind a stone wall (no gore). Vats visible through the storehouse door. |
 | 3 | build | Þorkell var vinur Bárðar og fer í fússi til Hólmgöngu-Skeggja, sem lætur skera út dónalegar tréstyttur af Gísla honum til háðungar. | Þorkell (orange) stomps off past the vats, slams the gate; boat to Saxa; Skeggi (brown, huge beard) laughing; a woodcarver chipping two silly wooden figures that look like Gísli (comic, not explicit). |
 | 4 | build | Í einvíginu montar Skeggi sig af sverðinu sínu, Gunnloga, en Gísli heggur af honum fótinn. Skeggi gengur á tréfæti upp frá því. | Duel square of hazel poles on Saxa; Skeggi swings and poses with his sword; Gísli's spear strike (cut away before contact); Skeggi hopping comically on a wooden peg leg. Insert: back home, the vats in the dark. |
-| 5 | build | En synir Skeggja hefna sín, og um miðja nótt koma sextíu menn að Stokkum og kveikja í húsinu þar sem fjölskyldan sefur. | Night: a long line of torches snaking down the valley (big number = many torches); torches pressed to the turf wall; inside the storehouse the family asleep beside the vats; orange glow growing. |
+| 5 | build | En synir Skeggja hefna sín, og á miðri nóttu koma sextíu menn að Stokkum og kveikja í húsinu þar sem fjölskyldan sefur. | Night: a long line of torches snaking down the valley (big number = many torches); torches pressed to the turf wall; inside the storehouse the family asleep beside the vats; orange glow growing. |
 | 6 | build | Inni standa tvö ker af súrri mysu, svo þau dýfa geitaskinnum í kerin og slökkva eldinn, ekki einu sinni heldur þrisvar. | Gísli wakes, sees the vats; dunks a goat skin into the whey; beats the flames; flames die → flare → die again; a big "×3" counter can pop on screen with each knock-down. |
 | 7 | turn | Þau brjóta gat á vegginn og sleppa. Síðan er pabbinn kallaður Þorbjörn súr, og þess vegna heitir hetjan okkar Gísli Súrsson. | Gísli kicks through the back wall; the family slips out into the smoke up the mountainside; the empty vat steams; father's card updates to **Þorbjörn SÚR**; Gísli's card updates to **Gísli SÚRSSON** (callback to the hook). |
 | 8 | payoff / cliffhanger | Þau hefna sín og sigla til Íslands. Þar ætla fjórir menn að sverjast í fóstbræðralag, en einn kippir að sér hendinni. | Ship with a square sail crossing a grey sea (a small vat lashed on deck); flat-topped Icelandic mountains; four men kneeling under a turf arch propped by a tall spear; four hands come together — one (dark red) yanks back; freeze + "Framhald…". |
 
 ## Hosted narration (Higgsfield media, for the assembler)
+
+> Block 5 was re-recorded (same voice, model and settings): the faceless-video script validator rejects the Icelandic preposition "um" as English filler, so "um miðja nótt" became "á miðri nóttu". New take: 8.45 s of speech, Whisper large-v3 similarity 0.91. `rodd/ord-timar.json` still holds the old block-5 timings.
 
 | Block | URL |
 |---|---|
@@ -54,7 +56,7 @@ after the fire (burning Kolbjörn, killing Skeggi's sons, beheading Skeggi) is c
 | 2 | https://d2ol7oe51mr4n9.cloudfront.net/user_34vsSReFkdGCAGhtasiRFYvLczn/570a8c48-2abc-421b-b009-e8371a82222b.mp3 |
 | 3 | https://d2ol7oe51mr4n9.cloudfront.net/user_34vsSReFkdGCAGhtasiRFYvLczn/d00ed978-26db-422c-b68e-59e27fcebfb6.mp3 |
 | 4 | https://d2ol7oe51mr4n9.cloudfront.net/user_34vsSReFkdGCAGhtasiRFYvLczn/a9173181-7e7a-4040-b775-845d4afeee3c.mp3 |
-| 5 | https://d2ol7oe51mr4n9.cloudfront.net/user_34vsSReFkdGCAGhtasiRFYvLczn/4cb63202-a5e0-4ee5-9456-0f5d398ea4a5.mp3 |
+| 5 | https://d2ol7oe51mr4n9.cloudfront.net/user_34vsSReFkdGCAGhtasiRFYvLczn/d5549a6c-113f-4041-a6f6-576704a72a26.mp3 |
 | 6 | https://d2ol7oe51mr4n9.cloudfront.net/user_34vsSReFkdGCAGhtasiRFYvLczn/a0cd5f2f-4ecf-495f-97cd-c53ba0f67b71.mp3 |
 | 7 | https://d2ol7oe51mr4n9.cloudfront.net/user_34vsSReFkdGCAGhtasiRFYvLczn/78f88f88-8e3f-444d-8641-3feb4abe6fb8.mp3 |
 | 8 | https://d2ol7oe51mr4n9.cloudfront.net/user_34vsSReFkdGCAGhtasiRFYvLczn/a44464ca-7859-48b5-8553-22bb8b93853d.mp3 |
