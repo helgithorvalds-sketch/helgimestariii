@@ -1,21 +1,22 @@
 // Kafli 1's timeline (story.ts) and overlay cues (cues.ts) are built from words.json: every shot boundary, story
 // beat and overlay cue is a word onset minus a 0-3 frame lead, so the picture follows the narration exactly. The
-// shifted fixture proves it: move every word by +1.0 s and every word-anchored frame moves by exactly +30.
+// shifted fixture proves it: move every word by +1.0 s and every word-anchored frame moves by exactly +30. The anchor
+// snapshot pins which occurrence of each word every anchor resolves to (tests/helpers/chapter.ts, as every chapter's).
 import { describe, it, expect } from "vitest";
 import words from "../src/kaflar/kafli01/words.json";
 import { build as buildStory, SHOTS, TOTAL, TAIL, is3D, FPS, TL, camAt, boatsFor, HARBOUR_MOUTH } from "../src/kaflar/kafli01/story";
-import { build as buildCues, CUES, captions, PAUSE_Q } from "../src/kaflar/kafli01/cues";
-import { captionTop } from "../src/kaflar/kafli01/Overlays";
+import { build as buildCues, CUES, CAPTIONS, captions, PAUSE_Q } from "../src/kaflar/kafli01/cues";
+import { captionTop, SLAMS } from "../src/kaflar/kafli01/Overlays";
 import { kvikaColumn } from "../src/kaflar/kafli01/boards";
 import { passengers, wakeSpots } from "../src/kaflar/kafli01/deck";
 import { Fleet } from "../src/shared/kit/boats";
 import { frameOf, wordAt, type Word } from "../src/shared/timing";
+import { anchorsMatchSnapshot, captionsFit, shiftedFixture } from "./helpers/chapter";
 import PIPELINE from "../pipeline.json";
 
 const W = words as Word[];
 // Task 6's scene set (handrit/kafli-01.md, Skotlisti)
 const SCENES = ["stofa", "nott", "hofn", "hraun", "slongur", "idag", "bord"];
-const shift = (ws: Word[], s: number): Word[] => ws.map((w) => ({ ...w, start: w.start + s, end: w.end + s }));
 const at = (ws: Word[], word: string, nth: number) => frameOf(wordAt(ws, word, nth));
 
 describe("kafli01 timeline", () => {
@@ -150,37 +151,23 @@ describe("kafli01 cues", () => {
   });
 });
 
+describe("kafli01 anchors and caption fit", () => {
+  it("every shot, cue and beat anchor resolves to the word it was written for (the committed snapshot)", async () => {
+    await anchorsMatchSnapshot("./fixtures/kafli01-anchors.json", SHOTS, CUES, W, TL.BEATS);
+  });
+  it("every caption chunk and slam fits 1000 px, but the four slams the approved pilot sized by hand (Ruling 2)", () => {
+    captionsFit(CAPTIONS, Object.values(SLAMS), ["2 cm Á ÁRI", "1000 °C", "6 MILLJÓNIR TONNA", "+2,2 km²"]);
+  });
+});
+
 describe("kafli01 shifted fixture (+1.0 s)", () => {
-  const S = shift(W, 1.0);
-  it("every word-anchored shot boundary, beat and flash moves by exactly +30 frames", () => {
-    const A = buildStory(W), B = buildStory(S);
-    expect(B.SHOTS.length).toBe(A.SHOTS.length);
+  it("every word-anchored shot boundary, beat, flash, camera and lens key, kick, cue and caption moves by exactly +30 frames", () => {
+    const { A, B } = shiftedFixture(W, { story: buildStory, cues: buildCues, captions });
     A.SHOTS.forEach((s, i) => {
-      expect(B.SHOTS[i].a, `shot ${s.id} a`).toBe(i ? s.a + 30 : 0);
-      expect(B.SHOTS[i].b, `shot ${s.id} b`).toBe(s.b + 30);
-      if (s.fissureAt !== undefined) expect(B.SHOTS[i].fissureAt).toBe(s.fissureAt + 30);
-    });
-    expect(B.TOTAL).toBe(A.TOTAL + 30);
-    expect(B.FLASHES).toEqual(A.FLASHES.map((f) => f + 30));
-    for (const k of Object.keys(A.BEATS)) expect(B.BEATS[k].f, k).toBe(A.BEATS[k].f + 30);
-    for (const id of Object.keys(A.CAMS)) expect(B.CAMS[+id].map((k) => k.f), `cams ${id}`).toEqual(A.CAMS[+id].map((k) => (k.f ? k.f + 30 : 0)));
-    expect(B.DOF.map((d) => d.f)).toEqual(A.DOF.map((d) => (d.f ? d.f + 30 : 0)));
-    expect(B.KICKS).toEqual(A.KICKS.map(([f, g]) => [f + 30, g]));
-    A.SHOTS.forEach((s, i) => {
+      if (s.fissureAt !== undefined) expect(B.SHOTS[i].fissureAt, `shot ${s.id} fissureAt`).toBe(s.fissureAt + 30);
       if (s.frontCool) expect(B.SHOTS[i].frontCool, `shot ${s.id} frontCool`).toEqual(s.frontCool.map((f) => f + 30));
       if (s.outline) expect(B.SHOTS[i].outline, `shot ${s.id} outline`).toEqual(s.outline.map((f) => f + 30));
       if (s.gap !== undefined) expect(B.SHOTS[i].gap, `shot ${s.id} gap`).toBe(s.gap + 30);
     });
-  });
-  it("every cue's a and b move by exactly +30 frames", () => {
-    const A = buildCues(W), B = buildCues(S);
-    expect(B.length).toBe(A.length);
-    A.forEach((c, i) => {
-      expect(B[i].id).toBe(c.id);
-      expect(B[i].a, c.id).toBe(c.a + 30);
-      expect(B[i].b, c.id).toBe(c.b + 30);
-    });
-    const ca = captions(W), cb = captions(S);
-    expect(cb.map((c) => [c.text, c.a - 30, c.b - 30])).toEqual(ca.map((c) => [c.text, c.a, c.b]));
   });
 });

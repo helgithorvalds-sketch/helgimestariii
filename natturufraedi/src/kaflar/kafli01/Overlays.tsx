@@ -16,6 +16,17 @@ import { shotAt } from "./story";
 import { CAPTIONS, cue, type K1Chunk } from "./cues";
 import { BoardStakes, BoardMap, BoardPlates, BoardLavaLamp, BoardCooling } from "./boards";
 
+/** the slams by cue id (tests/kafli01.story.test.ts checks each text fits 1000 px at its size, Review Focus 4) */
+export const SLAMS = {
+  "slam-hose": { text: "BRUNASLÖNGUR?!", top: 170, size: 106, rot: -5 },
+  "slam-2cm": { text: "2 cm Á ÁRI", top: 200, size: 190, rot: -4 },
+  "slam-1000": { text: "1000 °C", top: 190, size: 240, rot: 4, col: "#ff6a2a", sub: "SJÓÐANDI VATN: 100 °C" },
+  "slam-6m": { text: "6 MILLJÓNIR TONNA", top: 190, size: 118, rot: -4, col: "#ffffff", sub: "≈ 2400 ÓLYMPÍULAUGAR", subSize: 56 },
+  "slam-100m": { text: "100 m", top: 230, size: 250, rot: 5 },
+  "slam-area": { text: "+2,2 km²", top: 200, size: 210, rot: -4, sub: "≈ 300 FÓTBOLTAVELLIR" },
+};
+const SlamAt: React.FC<{ f: number; id: keyof typeof SLAMS }> = ({ f, id }) => <Slam f={f} a={cue(id).a} b={cue(id).b} {...SLAMS[id]} />;
+
 /** caption top (px): lower on the boards, so the diagrams keep the middle of the frame */
 export const captionTop = (f: number) => (shotAt(f).scene === "bord" ? 1610 : 1390);
 
@@ -45,18 +56,18 @@ export const Overlays: React.FC = () => {
       {s.row !== undefined && s.row >= 12 && s.row <= 14 && <BoardPlates f={f} />}
       {(s.row === 15 || s.row === 16) && <BoardLavaLamp f={f} />}
       {(s.row === 20 || s.row === 21) && <BoardCooling f={f} />}
-      <Slam f={f} a={cue("slam-hose").a} b={cue("slam-hose").b} text="BRUNASLÖNGUR?!" top={170} size={106} rot={-5} />
+      <SlamAt f={f} id="slam-hose" />
       <Badge f={f} a={cue("badge-jan").a} b={cue("badge-jan").b} text="JANÚAR 1973" icon="calendar" digit="23" />
       <Badge f={f} a={cue("badge-clock").a} b={cue("badge-clock").b} text="01:55" icon="clock" />
       <Burst f={f} a={cue("burst-bumm").a} text="BÚMM!" />
-      <Slam f={f} a={cue("slam-2cm").a} b={cue("slam-2cm").b} text="2 cm Á ÁRI" top={200} size={190} rot={-4} />
-      <Slam f={f} a={cue("slam-1000").a} b={cue("slam-1000").b} text="1000 °C" top={190} size={240} rot={4} col="#ff6a2a" sub="SJÓÐANDI VATN: 100 °C" />
+      <SlamAt f={f} id="slam-2cm" />
+      <SlamAt f={f} id="slam-1000" />
       <Burst f={f} a={cue("cool-snap").a} text="STORKNAR!" size={150} col="#e4e0da" />
       <Badge f={f} a={months.a} b={months.b} text="FEB → JÚLÍ" icon="calendar" digit="" />
-      <Slam f={f} a={cue("slam-6m").a} b={cue("slam-6m").b} text="6 MILLJÓNIR TONNA" top={190} size={118} rot={-4} col="#ffffff" sub="≈ 2400 ÓLYMPÍULAUGAR" subSize={56} />
-      <Slam f={f} a={cue("slam-100m").a} b={cue("slam-100m").b} text="100 m" top={230} size={250} rot={5} />
+      <SlamAt f={f} id="slam-6m" />
+      <SlamAt f={f} id="slam-100m" />
       <Stamp f={f} a={cue("stamp-saved").a} b={cue("stamp-saved").b} text="BJARGAÐ!" />
-      <Slam f={f} a={cue("slam-area").a} b={cue("slam-area").b} text="+2,2 km²" top={200} size={210} rot={-4} sub="≈ 300 FÓTBOLTAVELLIR" />
+      <SlamAt f={f} id="slam-area" />
       {field ? <FieldCaption f={f} c={field} top={top} /> : <Captions f={f} chunks={CAPTIONS} top={top} />}
     </AbsoluteFill>
   );

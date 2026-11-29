@@ -1,56 +1,21 @@
 // Timeline of Kafli 1 (Heimaey 1973): the Skotlisti (handrit/kafli-01.md) as shots timed to the narration's word
-// onsets (words.json), story beats, white flashes and the camera grammar of the Geysir short: hard cuts on the word,
-// smootherstep glides of 18-40 f, every hold creeps in, 7-frame sign-flipping kicks on impacts, 4-5 deg rolls on drama,
-// lens blur on close-ups only. Nothing here is typed in as a frame number: build(words) derives every boundary, beat and
-// camera key from a word (frameOf(wordAt(words, word, nth)) - lead), so a re-timed narration re-times the film.
+// onsets (words.json), story beats, white flashes, and its cameras in the shared camera grammar (shared/camera.ts:
+// hard cuts on the word, smootherstep glides, every hold creeps in, kicks on impacts, rolls on drama), lens blur on
+// close-ups only. Nothing here is typed in as a frame number: build(words) derives every boundary, beat and camera key
+// from a word (shared/timeline.ts: frameOf(wordAt(words, word, nth)) - lead), so a re-timed narration re-times the film.
 // 3D shots render the Heimaey world; "bord" shots are flat explainer boards (Overlays.tsx) with no 3D layer.
 // The world's contract (geography, eruption, boats, ShotDef, stateOf) lives in geo.ts and is re-exported from here.
 import words from "./words.json";
-import PIPELINE from "../../../pipeline.json";
-import { frameOf, wordAt, type Word } from "../../shared/timing";
+import { type Word } from "../../shared/timing";
+import { at, cameras, dolly, pushK, rolled, zoom, type Key, type Shot } from "../../shared/camera";
+import { anchors, lookups, shotsOf, type Beat, type Dof, type Timeline as ChapterTimeline } from "../../shared/timeline";
 import {
-  FPS, V3, clamp01, LAND_Y, ELDFELL, STOFA, FISSURE, lavaFront, lavaLobe, flankAt, hoseCrew,
+  FPS, V3, LAND_Y, ELDFELL, STOFA, FISSURE, lavaFront, lavaLobe, flankAt, hoseCrew,
   boatsAt, ShotDef, stateOf, WIN, WIN_AMMA, HOLD_LAMP, HOLD_AMMA, PHOTO, SOLEY_SPOT, KARI_SPOT, AMMA_SOFA, MOLE_W, MOLE_CREST, onMole,
 } from "./geo";
 export * from "./geo";
+export { TAIL } from "../../shared/timeline";
 
-/** cuts and beats land this many frames before their word (the captions' lead) */
-export const CUT = 2;
-/** frames the picture holds after the last word ends (pipeline.json, shared with voice.py and handrit_check.py) */
-export const TAIL = PIPELINE.tail;
-
-// ---------------- camera grammar (as the Geysir short's story.ts) ----------------
-export type Cam = { pos: V3; look: V3; fov: number; roll: number };
-type Shot = Partial<Cam> & { pos: V3; look: V3 };
-type Key = { f: number; dur?: number; cut?: boolean; s: (f: number) => Shot };
-export const glide = (u: number) => { const x = clamp01(u); return x * x * x * (x * (6 * x - 15) + 10); };
-const mixc = (a: Cam, b: Cam, k: number): Cam => ({
-  pos: a.pos.map((v, i) => v + (b.pos[i] - v) * k) as V3, look: a.look.map((v, i) => v + (b.look[i] - v) * k) as V3,
-  fov: a.fov + (b.fov - a.fov) * k, roll: a.roll + (b.roll - a.roll) * k,
-});
-const full = (c: Shot): Cam => ({ fov: 40, roll: 0, ...c });
-const run = (keys: Key[], f: number) => {
-  let cur = full(keys[0].s(f));
-  for (let i = 1; i < keys.length; i++) {
-    const k = keys[i];
-    if (f < k.f) break;
-    cur = k.cut ? full(k.s(f)) : mixc(cur, full(k.s(f)), glide((f - k.f) / (k.dur ?? 24)));
-  }
-  return cur;
-};
-/** push-in factor since f0 (subject grows ~rate per frame; punch raises it for n frames with 8 f soft edges) */
-const pushK = (f: number, f0: number, rate: number, punch = 0, n = 35) => {
-  const x = Math.max(0, f - f0);
-  let s = rate * x;
-  if (punch > rate) for (let i = 0; i < Math.min(x, n); i++) s += (punch - rate) * Math.max(0, Math.min(1, (i + 0.5) / 8, (n - i - 0.5) / 8));
-  return Math.exp(-s);
-};
-const dolly = (pos: V3, look: V3, k: number, rest: Partial<Cam> = {}): Shot =>
-  ({ pos: [look[0] + (pos[0] - look[0]) * k, look[1] + (pos[1] - look[1]) * k, look[2] + (pos[2] - look[2]) * k], look, ...rest });
-const zoom = (pos: V3, look: V3, fov: number, k: number, rest: Partial<Cam> = {}): Shot =>
-  ({ pos, look, fov: (360 / Math.PI) * Math.atan(Math.tan((fov * Math.PI) / 360) * k), ...rest });
-const rolled = (s: (f: number) => Shot, roll: number) => (f: number): Shot => ({ ...s(f), roll });
-const at = (p: V3, d: V3): V3 => [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
 /** a point in the west flank's frame for front distance D: u along the lobe axis (toward the harbour) from flankAt(D, k),
  *  v out from the wall's foot toward the town, y absolute */
 const flankPt = (D: number, k: number) => { const fl = flankAt(D, k); return (u: number, v: number, y: number): V3 => [fl.x + fl.ax * u + fl.ox * v, y, fl.z + fl.az * u + fl.oz * v]; };
@@ -59,19 +24,12 @@ const AX = (() => { const { ax, az } = lavaLobe(200); return [ax, az] as const; 
 const tipAt = (D: number): V3 => { const t = lavaLobe(D).tip; return [t[0], LAND_Y, t[1]]; };
 
 // ---------------- the timeline ----------------
-type Anchor = { word: string; nth: number; lead: number };
-export type Beat = Anchor & { f: number };
-export type Dof = { f: number; dur?: number; cInf: number; focus?: (f: number) => V3 };
 type Row = Omit<ShotDef, "id" | "a" | "b"> & { at?: [string, number] };
-export type Timeline = {
-  SHOTS: ShotDef[]; TOTAL: number; XFADE: Record<number, number>; FLASHES: number[]; BEATS: Record<string, Beat>;
-  CAMS: Record<number, Key[]>; DOF: Dof[]; KICKS: [number, number][];
-};
+export type Timeline = ChapterTimeline<ShotDef>;
 
 /** the whole timeline from a word list (seconds): shots, beats, flashes, cameras, lens, kicks */
 export function build(W: Word[]): Timeline {
-  const A = (word: string, nth = 0, lead = CUT) => frameOf(wordAt(W, word, nth)) - lead;
-  const beat = (word: string, nth = 0, lead = CUT): Beat => ({ word, nth, lead, f: A(word, nth, lead) });
+  const { A, beat, TOTAL } = anchors(W);
   const BEATS: Record<string, Beat> = {
     tear: beat("rifnar"), photo: beat("tólf"), alive: beat("ára"), dread: beat("dauðhrædd"), bumm: beat("brunaslöngur"),
     war: beat("stríð"), mime: beat("slökktuð"), kariShock: beat("ekki", 1),
@@ -80,8 +38,6 @@ export function build(W: Word[]): Timeline {
     still: beat("enn"), hug: beat("stríðið"),
   };
   const B = (k: string) => BEATS[k].f;
-  const lastEnd = Math.round(W[W.length - 1].end * FPS);
-  const TOTAL = lastEnd + TAIL;
 
   // ---- the Skotlisti, row by row (row 5 takes two shots: the street, then Amma at her window) ----
   const D1 = lavaFront(0.975), Dstop = lavaFront(1);
@@ -119,11 +75,7 @@ export function build(W: Word[]): Timeline {
     { row: 30, at: ["við", 2], scene: "stofa", light: "day", sunAz: 120, sunEl: 40 },
     { row: 31, at: ["og", 7], scene: "idag", light: "day", sunAz: 100, sunEl: 32, clear: 2.6 },
   ];
-  const SHOTS: ShotDef[] = ROWS.map(({ at: an, ...r }, i) => {
-    const a = an ? A(an[0], an[1]) : 0;
-    return { ...r, id: i + 1, a, b: 0, ...(an ? { anchor: { word: an[0], nth: an[1], lead: CUT } } : {}) };
-  });
-  SHOTS.forEach((s, i) => (s.b = i < SHOTS.length - 1 ? SHOTS[i + 1].a : TOTAL));
+  const SHOTS: ShotDef[] = shotsOf(ROWS, A, TOTAL);
   const id = (row: number, k = 0) => SHOTS.filter((s) => s.row === row)[k].id;
   const sh = (row: number, k = 0) => SHOTS[id(row, k) - 1];
 
@@ -271,41 +223,8 @@ export function build(W: Word[]): Timeline {
 export const TL = build(words as Word[]);
 export const { SHOTS, TOTAL, XFADE, FLASHES, BEATS } = TL;
 
-export const shotAt = (f: number) => SHOTS.find((s) => f >= s.a && f < s.b) ?? SHOTS[SHOTS.length - 1];
+export const { shotAt, layersAt, dofAt } = lookups(TL);
+export const { camAt, kickAt } = cameras(TL.CAMS, TL.KICKS);
 export const is3D = (id: number) => SHOTS[id - 1].scene !== "bord";
-export const layersAt = (f: number): { id: number; alpha: number }[] => {
-  for (const s of SHOTS) {
-    const x = XFADE[s.id];
-    if (x && f >= s.a - x / 2 && f < s.a + x / 2) return [{ id: s.id - 1, alpha: 1 }, { id: s.id, alpha: (f - (s.a - x / 2) + 1) / (x + 1) }];
-  }
-  return [{ id: shotAt(f).id, alpha: 1 }];
-};
 /** story state of shot `id` at frame f */
 export const stateAt = (id: number, f: number) => stateOf(SHOTS[id - 1], f);
-
-/** impact kicks: image offset flips sign every frame and decays over 7 f */
-export const kickAt = (f: number) => {
-  let a = 0;
-  for (const [f0, g] of TL.KICKS) {
-    const n = f - f0;
-    if (n >= 0 && n < 7) a += g * (n % 2 ? -1 : 1) * (1 - n / 7) ** 1.5;
-  }
-  return a;
-};
-export const camAt = (id: number, f: number): Cam => {
-  const keys = TL.CAMS[id];
-  if (!keys?.length) throw new Error(`shot ${id} has no camera (board shots are flat)`);
-  const c = run(keys, f), a = kickAt(f);
-  if (!a) return c;
-  const d: V3 = [c.look[0] - c.pos[0], c.look[1] - c.pos[1], c.look[2] - c.pos[2]];
-  const L = Math.hypot(...d), h = Math.hypot(d[0], d[2]) || 1;
-  const m = (3 / 640) * Math.tan((c.fov * Math.PI) / 360) * L * a;
-  return { ...c, look: [c.look[0] - (d[2] / h) * m, c.look[1] + 0.6 * m, c.look[2] + (d[0] / h) * m], roll: c.roll + a * 0.004 };
-};
-export const dofAt = (f: number) => {
-  const D = TL.DOF;
-  let i = 0; while (i + 1 < D.length && f >= D[i + 1].f) i++;
-  const d = D[i], p = D[Math.max(0, i - 1)];
-  const k = d.dur ? Math.min(1, (f - d.f) / d.dur) : 1;
-  return { cInf: p.cInf + (d.cInf - p.cInf) * k, focus: d.focus };
-};

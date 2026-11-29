@@ -3,15 +3,16 @@
 // living room, and the two small sets (her window in 1973, the boat's hold), plus the yellow new-land outline and the
 // 100 m gap ruler. update(id, f, cam, scene) poses everything for shot `id` at frame f (the Geysir World contract): which
 // era and props are visible, the light rig (camera-relative sun / moon, or the orange key from the fire in the
-// eruption), the two-tone and card uniforms, then the cast and effect cards.
+// eruption), the two-tone and card uniforms with the sky and fog (shared/look/rig.ts applyLook), then the cast and
+// effect cards.
 import * as THREE from "three";
 import { V, kmat } from "../../shared/kit/batch";
 import { setWindowGlow } from "../../shared/kit/houses";
 import { Fleet } from "../../shared/kit/boats";
 import { cloudHD } from "../../shared/look/paint";
 import { LIGHTS, LOOK, Light, LightPreset } from "../../shared/look/lights";
-import { TONE, CHAR, untone } from "../../shared/look/shade";
-import { CARD_K } from "../../shared/look/cardshade";
+import { untone } from "../../shared/look/shade";
+import { applyLook, skyMaterial } from "../../shared/look/rig";
 import { NOINK } from "../../shared/look/ink";
 import { Cards, CamInfo } from "../../shared/cast/cards";
 import { FPS, SHOTS, ShotDef, camAt, stateAt, LAND_Y, ELDFELL, FISSURE, LAVA_STOP, V3, lavaLobe, clamp01, boatsFor, CALM_BASIN } from "./story";
@@ -62,19 +63,7 @@ export class World {
   constructor() {
     const R = this.root;
     // ---- sky (5 stops by elevation), stars ----
-    this.skyMat = new THREE.ShaderMaterial({
-      uniforms: { c0: { value: new THREE.Color() }, c1: { value: new THREE.Color() }, c2: { value: new THREE.Color() },
-        c3: { value: new THREE.Color() }, c4: { value: new THREE.Color() }, e: { value: new THREE.Vector4() } },
-      vertexShader: "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
-      fragmentShader: `uniform vec3 c0, c1, c2, c3, c4; uniform vec4 e; varying vec3 vP;
-        void main(){ float el = asin(clamp(normalize(vP).y, -1.0, 1.0));
-          vec3 c = mix(c0, c1, smoothstep(0.0, e.x, el));
-          c = mix(c, c2, smoothstep(e.x, e.y, el));
-          c = mix(c, c3, smoothstep(e.y, e.z, el));
-          c = mix(c, c4, smoothstep(e.z, e.w, el));
-          gl_FragColor = vec4(c, 1.0); }`,
-      side: THREE.BackSide, depthWrite: false, fog: false,
-    });
+    this.skyMat = skyMaterial();
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(3500, 48, 24), this.skyMat);
     this.sky.renderOrder = -1; this.sky.frustumCulled = false; this.sky.layers.set(NOINK);
     R.add(this.sky);
@@ -232,19 +221,14 @@ export class World {
     const sc = this.sun.shadow.camera;
     sc.left = -Rr; sc.right = Rr; sc.top = Rr; sc.bottom = -Rr; sc.near = 400; sc.far = 1500; sc.updateProjectionMatrix();
     this.sun.shadow.bias = L.bias; this.sun.shadow.normalBias = L.normalBias * (Rr / 12);
-    TONE.uLitCol.value.set(...lerp3(L.lit, STORM.lit, st.storm)); TONE.uShadeCol.value.set(...lerp3(L.shade, STORM.shade, st.storm)); TONE.uShadeLift.value.set(...L.lift);
-    TONE.uLambert.value = L.lambert; TONE.uSideK.value = L.sideK; TONE.uTerm.value = L.term; TONE.uBounce.value.set(...K.bounce); TONE.uSat.value = K.sat;
-    CHAR.uCharTint.value.set(...L.charTint); CHAR.uCharShade.value = L.charShade; CHAR.uGrad.value = L.charGrad;
-    CHAR.uBodyGrad.value = L.bodyGrad; CHAR.uSideTint.value.set(...L.sideTint);
-    CARD_K.uGain.value = L.charGain ?? 1.03;
+    // the two-tone, the cards, the sky stops and the fog, through the storm's grey where there is one
+    applyLook({ ...L, lit: lerp3(L.lit, STORM.lit, st.storm), shade: lerp3(L.shade, STORM.shade, st.storm) }, K,
+      { sky: this.skyMat, fog: this.fog, fogRange: FOG[s.light] });
     // ---- sky, stars, fog, sea, clouds ----
     const su = this.skyMat.uniforms;
-    K.sky.c.forEach((h, i) => { untone(h, su["c" + i].value); if (st.storm) su["c" + i].value.lerp(untone(STORM.sky[i], new THREE.Color()), st.storm); });
-    const e = K.sky.e.map((deg) => THREE.MathUtils.degToRad(deg));
-    su.e.value.set(e[1], e[2], e[3], e[4]);
+    if (st.storm) K.sky.c.forEach((_, i) => su["c" + i].value.lerp(untone(STORM.sky[i], new THREE.Color()), st.storm));
     this.sky.position.copy(cam.position); this.stars.position.copy(cam.position);
     this.stars.visible = lit && !indoors;
-    untone(L.fog, this.fog.color); [this.fog.near, this.fog.far] = FOG[s.light];
     if (st.storm) { this.fog.color.lerp(untone(STORM.fog, new THREE.Color()), st.storm); this.fog.near = STORM.fogNear; this.fog.far = STORM.fogFar; }
     this.fog.near *= s.clear ?? 1; this.fog.far *= s.clear ?? 1;
     this.calm.visible = st.storm > 0; if (st.storm) untone("#93a9b4", (this.calm.material as THREE.MeshBasicMaterial).color);

@@ -1,0 +1,618 @@
+{
+ "composition": "Kafli01",
+ "fps": 30,
+ "total": 2674,
+ "shots": [
+  {
+   "id": 1,
+   "a": 0,
+   "b": 101,
+   "row": 1,
+   "scene": "slongur",
+   "light": "golden"
+  },
+  {
+   "id": 2,
+   "a": 101,
+   "b": 165,
+   "row": 2,
+   "scene": "slongur",
+   "light": "golden",
+   "anchor": "vopnin#0"
+  },
+  {
+   "id": 3,
+   "a": 165,
+   "b": 240,
+   "row": 3,
+   "scene": "nott",
+   "light": "night",
+   "anchor": "heimaey#0"
+  },
+  {
+   "id": 4,
+   "a": 240,
+   "b": 319,
+   "row": 4,
+   "scene": "stofa",
+   "light": "day",
+   "anchor": "amma#0"
+  },
+  {
+   "id": 5,
+   "a": 319,
+   "b": 375,
+   "row": 5,
+   "scene": "nott",
+   "light": "eruption",
+   "anchor": "um#0"
+  },
+  {
+   "id": 6,
+   "a": 375,
+   "b": 411,
+   "row": 5,
+   "scene": "nott",
+   "light": "eruption",
+   "set": "window",
+   "anchor": "rétt#0"
+  },
+  {
+   "id": 7,
+   "a": 411,
+   "b": 492,
+   "row": 6,
+   "scene": "hofn",
+   "light": "eruption",
+   "anchor": "nær#0"
+  },
+  {
+   "id": 8,
+   "a": 492,
+   "b": 589,
+   "row": 7,
+   "scene": "hofn",
+   "light": "eruption",
+   "set": "hold",
+   "anchor": "amma#1"
+  },
+  {
+   "id": 9,
+   "a": 589,
+   "b": 657,
+   "row": 8,
+   "scene": "hraun",
+   "light": "night",
+   "anchor": "en#0"
+  },
+  {
+   "id": 10,
+   "a": 657,
+   "b": 767,
+   "row": 9,
+   "scene": "bord",
+   "light": "day",
+   "anchor": "engin#0"
+  },
+  {
+   "id": 11,
+   "a": 767,
+   "b": 864,
+   "row": 10,
+   "scene": "stofa",
+   "light": "day",
+   "anchor": "bíddu#0"
+  },
+  {
+   "id": 12,
+   "a": 864,
+   "b": 946,
+   "row": 11,
+   "scene": "bord",
+   "light": "day",
+   "anchor": "málið#0"
+  },
+  {
+   "id": 13,
+   "a": 946,
+   "b": 1079,
+   "row": 12,
+   "scene": "bord",
+   "light": "day",
+   "anchor": "það#0"
+  },
+  {
+   "id": 14,
+   "a": 1079,
+   "b": 1136,
+   "row": 13,
+   "scene": "bord",
+   "light": "day",
+   "anchor": "um#1"
+  },
+  {
+   "id": 15,
+   "a": 1136,
+   "b": 1211,
+   "row": 14,
+   "scene": "bord",
+   "light": "day",
+   "anchor": "jafnhratt#0"
+  },
+  {
+   "id": 16,
+   "a": 1211,
+   "b": 1315,
+   "row": 15,
+   "scene": "bord",
+   "light": "day",
+   "anchor": "upp#0"
+  },
+  {
+   "id": 17,
+   "a": 1315,
+   "b": 1437,
+   "row": 16,
+   "scene": "bord",
+   "light": "day",
+   "anchor": "hún#0"
+  },
+  {
+   "id": 18,
+   "a": 1437,
+   "b": 1502,
+   "row": 17,
+   "scene": "stofa",
+   "light": "day",
+   "anchor": "af#1"
+  },
+  {
+   "id": 19,
+   "a": 1502,
+   "b": 1563,
+   "row": 18,
+   "scene": "stofa",
+   "light": "day",
+   "anchor": "hraun#0"
+  },
+  {
+   "id": 20,
+   "a": 1563,
+   "b": 1673,
+   "row": 19,
+   "scene": "hraun",
+   "light": "night",
+   "anchor": "það#1"
+  },
+  {
+   "id": 21,
+   "a": 1673,
+   "b": 1756,
+   "row": 20,
+   "scene": "bord",
+   "light": "day",
+   "anchor": "hvað#0"
+  },
+  {
+   "id": 22,
+   "a": 1756,
+   "b": 1838,
+   "row": 21,
+   "scene": "bord",
+   "light": "day",
+   "anchor": "það#3"
+  },
+  {
+   "id": 23,
+   "a": 1838,
+   "b": 1947,
+   "row": 22,
+   "scene": "slongur",
+   "light": "golden",
+   "anchor": "þannig#0"
+  },
+  {
+   "id": 24,
+   "a": 1947,
+   "b": 2007,
+   "row": 23,
+   "scene": "slongur",
+   "light": "golden",
+   "anchor": "sex#0"
+  },
+  {
+   "id": 25,
+   "a": 2007,
+   "b": 2122,
+   "row": 24,
+   "scene": "hraun",
+   "light": "golden",
+   "anchor": "fremsta#0"
+  },
+  {
+   "id": 26,
+   "a": 2122,
+   "b": 2172,
+   "row": 25,
+   "scene": "hraun",
+   "light": "golden",
+   "anchor": "það#4"
+  },
+  {
+   "id": 27,
+   "a": 2172,
+   "b": 2223,
+   "row": 26,
+   "scene": "hofn",
+   "light": "golden",
+   "anchor": "en#2"
+  },
+  {
+   "id": 28,
+   "a": 2223,
+   "b": 2311,
+   "row": 27,
+   "scene": "idag",
+   "light": "day",
+   "anchor": "eyjan#0"
+  },
+  {
+   "id": 29,
+   "a": 2311,
+   "b": 2413,
+   "row": 28,
+   "scene": "stofa",
+   "light": "day",
+   "anchor": "og#6"
+  },
+  {
+   "id": 30,
+   "a": 2413,
+   "b": 2527,
+   "row": 29,
+   "scene": "idag",
+   "light": "day",
+   "anchor": "hraunið#3"
+  },
+  {
+   "id": 31,
+   "a": 2527,
+   "b": 2596,
+   "row": 30,
+   "scene": "stofa",
+   "light": "day",
+   "anchor": "við#2"
+  },
+  {
+   "id": 32,
+   "a": 2596,
+   "b": 2674,
+   "row": 31,
+   "scene": "idag",
+   "light": "day",
+   "anchor": "og#7"
+  }
+ ],
+ "flash": [
+  130,
+  134
+ ],
+ "xfade": [
+  [
+   314,
+   324
+  ],
+  [
+   2168,
+   2176
+  ],
+  [
+   2218,
+   2228
+  ]
+ ],
+ "planned": [
+  [
+   347,
+   351
+  ]
+ ],
+ "cues": [
+  {
+   "kind": "slam",
+   "id": "slam-hose",
+   "word": "brunaslöngur#0",
+   "lead": 2,
+   "a": 130,
+   "b": 165
+  },
+  {
+   "kind": "badge",
+   "id": "badge-jan",
+   "word": "nítján#0",
+   "lead": 2,
+   "a": 187,
+   "b": 240
+  },
+  {
+   "kind": "badge",
+   "id": "badge-clock",
+   "word": "um#0",
+   "lead": 2,
+   "a": 319,
+   "b": 347
+  },
+  {
+   "kind": "burst",
+   "id": "burst-bumm",
+   "word": "rifnar#0",
+   "lead": 2,
+   "a": 347,
+   "b": 382
+  },
+  {
+   "kind": "board",
+   "id": "stakes",
+   "word": "engin#0",
+   "lead": 2,
+   "a": 657,
+   "b": 767
+  },
+  {
+   "kind": "board",
+   "id": "x-hofn",
+   "word": "höfn#0",
+   "lead": 2,
+   "a": 664,
+   "b": 767
+  },
+  {
+   "kind": "board",
+   "id": "x-fiskur",
+   "word": "fiskur#0",
+   "lead": 2,
+   "a": 698,
+   "b": 767
+  },
+  {
+   "kind": "board",
+   "id": "x-baer",
+   "word": "bær#1",
+   "lead": 2,
+   "a": 737,
+   "b": 767
+  },
+  {
+   "kind": "board",
+   "id": "map",
+   "word": "málið#0",
+   "lead": 2,
+   "a": 864,
+   "b": 946
+  },
+  {
+   "kind": "board",
+   "id": "map-iceland",
+   "word": "ísland#0",
+   "lead": 2,
+   "a": 902,
+   "b": 946
+  },
+  {
+   "kind": "board",
+   "id": "map-rift",
+   "word": "rifna#0",
+   "lead": 2,
+   "a": 924,
+   "b": 946
+  },
+  {
+   "kind": "board",
+   "id": "plates",
+   "word": "það#0",
+   "lead": 2,
+   "a": 946,
+   "b": 1211
+  },
+  {
+   "kind": "board",
+   "id": "plates-boundary",
+   "word": "flekaskilum#0",
+   "lead": 2,
+   "a": 961,
+   "b": 1211
+  },
+  {
+   "kind": "board",
+   "id": "plates-names",
+   "word": "tveir#0",
+   "lead": 2,
+   "a": 993,
+   "b": 1211
+  },
+  {
+   "kind": "board",
+   "id": "plates-apart",
+   "word": "færast#0",
+   "lead": 2,
+   "a": 1039,
+   "b": 1211
+  },
+  {
+   "kind": "board",
+   "id": "ruler",
+   "word": "tvo#0",
+   "lead": 2,
+   "a": 1083,
+   "b": 1211
+  },
+  {
+   "kind": "slam",
+   "id": "slam-2cm",
+   "word": "tvo#0",
+   "lead": 2,
+   "a": 1083,
+   "b": 1136
+  },
+  {
+   "kind": "board",
+   "id": "toe",
+   "word": "táneglurnar#0",
+   "lead": 2,
+   "a": 1156,
+   "b": 1211
+  },
+  {
+   "kind": "board",
+   "id": "kari-laugh",
+   "word": "þér#0",
+   "lead": 2,
+   "a": 1180,
+   "b": 1211
+  },
+  {
+   "kind": "board",
+   "id": "lamp",
+   "word": "upp#0",
+   "lead": 2,
+   "a": 1211,
+   "b": 1437
+  },
+  {
+   "kind": "board",
+   "id": "lamp-rift",
+   "word": "rifuna#0",
+   "lead": 2,
+   "a": 1222,
+   "b": 1437
+  },
+  {
+   "kind": "board",
+   "id": "lamp-rise",
+   "word": "rís#0",
+   "lead": 2,
+   "a": 1237,
+   "b": 1437
+  },
+  {
+   "kind": "board",
+   "id": "lamp-kvika",
+   "word": "kvika#0",
+   "lead": 2,
+   "a": 1245,
+   "b": 1437
+  },
+  {
+   "kind": "board",
+   "id": "lamp-in",
+   "word": "hún#0",
+   "lead": 2,
+   "a": 1315,
+   "b": 1437
+  },
+  {
+   "kind": "board",
+   "id": "tag-lettari",
+   "word": "léttari#0",
+   "lead": 2,
+   "a": 1322,
+   "b": 1437
+  },
+  {
+   "kind": "board",
+   "id": "tag-berg",
+   "word": "bergið#0",
+   "lead": 2,
+   "a": 1342,
+   "b": 1437
+  },
+  {
+   "kind": "board",
+   "id": "tag-vax",
+   "word": "vaxið#0",
+   "lead": 2,
+   "a": 1391,
+   "b": 1437
+  },
+  {
+   "kind": "slam",
+   "id": "slam-1000",
+   "word": "þúsund#0",
+   "lead": 2,
+   "a": 1627,
+   "b": 1673
+  },
+  {
+   "kind": "board",
+   "id": "cool",
+   "word": "hvað#0",
+   "lead": 2,
+   "a": 1673,
+   "b": 1838
+  },
+  {
+   "kind": "board",
+   "id": "cool-hover",
+   "word": "kólnar#0",
+   "lead": 2,
+   "a": 1712,
+   "b": 1756
+  },
+  {
+   "kind": "burst",
+   "id": "cool-snap",
+   "word": "storknar#0",
+   "lead": 2,
+   "a": 1764,
+   "b": 1799
+  },
+  {
+   "kind": "board",
+   "id": "cool-rock",
+   "word": "grjóti#0",
+   "lead": 2,
+   "a": 1810,
+   "b": 1838
+  },
+  {
+   "kind": "badge",
+   "id": "badge-months",
+   "word": "mánuðum#0",
+   "lead": 2,
+   "a": 1909,
+   "b": 1947
+  },
+  {
+   "kind": "slam",
+   "id": "slam-6m",
+   "word": "sex#0",
+   "lead": 2,
+   "a": 1947,
+   "b": 2007
+  },
+  {
+   "kind": "slam",
+   "id": "slam-100m",
+   "word": "hundrað#0",
+   "lead": 2,
+   "a": 2141,
+   "b": 2172
+  },
+  {
+   "kind": "stamp",
+   "id": "stamp-saved",
+   "word": "bjargast#0",
+   "lead": 2,
+   "a": 2189,
+   "b": 2223
+  },
+  {
+   "kind": "slam",
+   "id": "slam-area",
+   "word": "þrjú#1",
+   "lead": 2,
+   "a": 2254,
+   "b": 2311
+  }
+ ]
+}

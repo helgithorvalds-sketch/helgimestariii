@@ -6,6 +6,14 @@ import { twoTone } from "../look/shade";
 
 export const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
 
+/** a material or texture cache key for chapter `ch` ("02".."10"): "k02:grass". The caches (kmat, ctex) are page-wide,
+ *  so a key copied into another chapter would hand it this chapter's material in Remotion Studio (review Minor 9).
+ *  Kafli 1's keys predate it and stay "k1:...". */
+export const key = (ch: string, name: string) => {
+  if (!/^\d\d$/.test(ch)) throw new Error(`key: the chapter is its two-digit number ("02"), not ${JSON.stringify(ch)}`);
+  return `k${ch}:${name}`;
+};
+
 const mats = new Map<string, THREE.Material>();
 /** cached two-tone Lambert material by key (the same key always returns the same material, so batches merge by it) */
 export const kmat = (key: string, make: () => THREE.MeshLambertMaterialParameters): THREE.MeshLambertMaterial => {

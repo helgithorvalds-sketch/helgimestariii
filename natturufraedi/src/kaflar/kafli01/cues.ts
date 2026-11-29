@@ -4,9 +4,11 @@
 // the boards time every reveal inside them from their own cues.
 import words from "./words.json";
 import { captionChunks, frameOf, wordAt, type Chunk, type Word } from "../../shared/timing";
+import { captionDefaults, type Anchor } from "../../shared/timeline";
 import { FPS } from "./geo";
 
-export type Cue = { kind: "slam" | "burst" | "stamp" | "badge" | "flash" | "board"; id: string; word: string; nth: number; lead: number; a: number; b: number };
+/** a cue starts on [word, nth] `lead` frames early, and ends on the word `until` names or after a fixed run */
+export type Cue = { kind: "slam" | "burst" | "stamp" | "badge" | "flash" | "board"; id: string; word: string; nth: number; lead: number; a: number; b: number; until?: Anchor };
 /** [kind, id, word, nth, lead, until]: until = [word, nth, lead] the cue ends on, or a run in frames */
 type Spec = [Cue["kind"], string, string, number, number, [string, number, number] | number];
 const L = 2; // the house lead: as the captions
@@ -66,7 +68,8 @@ export function build(W: Word[]): Cue[] {
   const A = (w: string, nth: number, lead: number) => frameOf(wordAt(W, w, nth)) - lead;
   return SPECS.map(([kind, id, word, nth, lead, until]) => {
     const a = A(word, nth, lead);
-    return { kind, id, word, nth, lead, a, b: typeof until === "number" ? a + until : A(...until) };
+    if (typeof until === "number") return { kind, id, word, nth, lead, a, b: a + until };
+    return { kind, id, word, nth, lead, a, b: A(...until), until: { word: until[0], nth: until[1], lead: until[2] } };
   });
 }
 export const CUES = build(words as Word[]);
@@ -95,7 +98,7 @@ export type K1Chunk = Chunk & { field?: boolean };
 export function captions(W: Word[]): K1Chunk[] {
   const clean = W.map((w) => ({ ...w, word: w.word.replace(/[„“”"]/g, "") }));
   const hlIdx = new Set(YELLOW.map(([w, n]) => wordAt(W, w, n).i));
-  const ch: K1Chunk[] = captionChunks(clean, new Set(), FPS, { noOverlap: true, hlIdx });
+  const ch: K1Chunk[] = captionChunks(clean, new Set(), FPS, { ...captionDefaults, hlIdx });
   // row 10: "af hverju rifnar jörðin bara si svona?" -> one held question on a coloured field
   const q0 = frameOf(wordAt(W, "af", 0)) - 2, q1 = frameOf(wordAt(W, "málið", 0)) - 2;
   const inQ = (c: Chunk) => c.a >= q0 && c.a < q1;

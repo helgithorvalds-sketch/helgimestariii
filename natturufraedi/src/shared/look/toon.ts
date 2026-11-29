@@ -37,7 +37,8 @@ export type Outfit = {
   /** no row of buttons down the front (jumpers, anoraks) */
   noButtons?: boolean;
   /** hat "hair" cut low as a fringe (front view): its scallops lift at the centre instead of dipping, and the brows,
-   *  which land on the hair, are soft dark-hair strokes with the inner ends raised, so the face never reads cross */
+   *  which land on the hair, are soft dark-hair strokes with the inner ends raised, so the face never reads cross,
+   *  but for a frown (`stern`: fringeBrow) */
   fringe?: boolean;
 };
 type P2 = [number, number];
@@ -269,6 +270,13 @@ const FACE: Record<Expr, { eye: [EyeK, EyeK]; brow: [number, number]; mouth: Mou
   lick: { eye: ["dot", "dot"], brow: [0, -1], mouth: "lick" },
   curious: { eye: ["dot", "dot"], brow: [-4, -1], mouth: "o" }, // open eyes, inner brows up: a question, not a frown
 };
+/** a fringe brow's [inner, outer] end heights in u (+ = down): the higher end lifted 1.5 u, the inner end the higher
+ *  one, so the brow slants up toward the nose; a frown (the inner end pulled down, dI > 0, below the outer: stern)
+ *  keeps its slant down toward the nose. dI > dO alone is no frown: smile [0, -1] and whistle [-2, -4] keep the lift. */
+export const fringeBrow = (expr: Expr): [number, number] => {
+  const [dI, dO] = FACE[expr].brow, up = Math.min(dI, dO) - 1.5, down = Math.max(dI, dO);
+  return dI > 0 && dI > dO ? [down, up] : [up, down];
+};
 const halfLid = (k: EyeK): EyeK => (k === "dot" || k === "small" ? "lid" : k === "lid" ? "slit" : k === "shock" ? "shockHalf" : k);
 const eyeKind = (k: EyeK, lid: number): EyeK =>
   lid >= 1 && k !== "happy" && k !== "squeeze" && k !== "spiral" ? "dash" : lid > 0 ? halfLid(k) : k;
@@ -337,7 +345,7 @@ const faceFront = (p: Pen, cx: number, cy: number, W: number, expr: Expr, facing
     eye(p, kind, x, ey, u, side, look, skin, lookY);
     const [dI, dO] = F.brow, by = ey - (brim ? 17 : 20) * u;
     if (kind === "shock" || kind === "shockHalf") p.arc(x, by - 6 * u, 9 * u, 3 * u, 200, 340, 4 * u);
-    else if (fringe) taper(p, [x - side * 8 * u, by + (Math.min(dI, dO) - 1.5) * u], [x + side * 8 * u, by + Math.max(dI, dO) * u], 3.6 * u, 2 * u, shade(fringe, 0.45));
+    else if (fringe) { const [yI, yO] = fringeBrow(expr); taper(p, [x - side * 8 * u, by + yI * u], [x + side * 8 * u, by + yO * u], 3.6 * u, 2 * u, shade(fringe, 0.45)); }
     else taper(p, [x - side * 8.5 * u, by + dI * u], [x + side * 8.5 * u, by + dO * u], 5 * u, 2.5 * u);
   }
   const mx = cx + 8 * u * facing, my = cy + 20 * u;

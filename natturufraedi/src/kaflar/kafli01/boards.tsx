@@ -1,58 +1,24 @@
 // Kafli 1's explainer boards: flat inked diagrams in the Geysir short's board style (plum ink #241726, flat fills,
-// yellow arrows and tags, Plus Jakarta Sans labels), on the night-blue of the explanations. Every reveal is timed from
-// its cue in cues.ts, so it lands 0-3 frames before its word. Labels use only words the narration speaks (plus the
-// two plate names and the lamp mapping the approved Skotlisti asks for). Content stays inside y 300-1560: slams and
-// bursts own the top, the captions sit at 1610.
+// yellow arrows and tags, Plus Jakarta Sans labels; the parts in shared/overlays/board.tsx), on the night-blue of the
+// explanations. Every reveal is timed from its cue in cues.ts, so it lands 0-3 frames before its word. Labels use only
+// words the narration speaks (plus the two plate names and the lamp mapping the approved Skotlisti asks for). Content
+// stays inside y 300-1560: slams and bursts own the top, the captions sit at 1610.
 //   BoardStakes   (row 9)      no harbour, no fish… no town: three tiles crossed out on their words
 //   BoardMap      (row 11)     Iceland's volcanic belts; the eastern belt runs out to Heimaey
 //   BoardPlates   (rows 12-14) two plates pull apart, a ruler in the gap, a toenail growing as fast
 //   BoardLavaLamp (rows 15-16) kvika rises into the rift; the lava lamp beside it, mapping labelled
 //   BoardCooling  (rows 20-21) 1000 °C kvika, a drop held over it through the pause … it solidifies into rock
-import React, { useLayoutEffect, useRef } from "react";
+import React from "react";
 import { AbsoluteFill, Easing, interpolate } from "remotion";
 import { DISPLAY } from "../../fonts";
 import { INK, YEL, cl, ease, lin } from "../../shared/overlays/util";
-import { Pen } from "../../shared/look/toon";
+import { BOARD_BG, Tag, Arrow, PenPic, pop, sh } from "../../shared/overlays/board";
 import { drawKari } from "../../shared/cast/recurring";
 import { cue } from "./cues";
 
-const NAVY = "linear-gradient(#1d2b57, #0d1430)";
 const RED = "#e8473f", ORANGE = "#ff8a1e", KV = "#ffb02e", ROCK = "#6b4a52", ROCK_D = "#4a3340", GRASS = "#86a947";
 const c = (id: string) => cue(id);
-const sh = (s: number) => `0 ${s}px 0 ${INK}`;
-const pop = (f: number, a: number, n = 7) => ease(f, a, a + n);
 const clamp01 = (x: number) => Math.max(0, Math.min(1, x));
-
-/** a label in a rounded pill (white or yellow), centred on (x, y), popped in at a */
-const Tag: React.FC<{ f: number; a: number; x: number; y: number; text: string; size?: number; bg?: string; col?: string; rot?: number }> = ({ f, a, x, y, text, size = 46, bg = "#fff", col = INK, rot = 0 }) => {
-  const k = pop(f, a);
-  if (k <= 0) return null;
-  return (
-    <div style={{ position: "absolute", left: x, top: y, transform: `translate(-50%, -50%) rotate(${rot}deg) scale(${k})` }}>
-      <div style={{ whiteSpace: "nowrap", background: bg, border: `8px solid ${INK}`, borderRadius: 22, padding: "8px 26px", boxShadow: sh(8),
-        fontFamily: DISPLAY, fontWeight: 800, fontSize: size, lineHeight: 1.05, color: col, textAlign: "center" }}>{text}</div>
-    </div>
-  );
-};
-/** a fat inked arrow from (x0, y0) to (x1, y1), drawn on over [a, a + 8] */
-const Arrow: React.FC<{ f: number; a: number; x0: number; y0: number; x1: number; y1: number; w?: number; col?: string }> = ({ f, a, x0, y0, x1, y1, w = 22, col = YEL }) => {
-  const k = interpolate(f, [a, a + 8], [0, 1], { ...cl, easing: Easing.out(Easing.cubic) });
-  if (k <= 0) return null;
-  const L = Math.hypot(x1 - x0, y1 - y0), ang = (Math.atan2(y1 - y0, x1 - x0) * 180) / Math.PI, l = L * k, hw = w * 1.35, hl = w * 1.6;
-  const d = `M 0 ${-w / 2} L ${Math.max(0, l - hl)} ${-w / 2} L ${Math.max(0, l - hl)} ${-hw} L ${l} 0 L ${Math.max(0, l - hl)} ${hw} L ${Math.max(0, l - hl)} ${w / 2} L 0 ${w / 2} Z`;
-  return <g transform={`translate(${x0} ${y0}) rotate(${ang})`}><path d={d} fill={col} stroke={INK} strokeWidth={8} strokeLinejoin="round" /></g>;
-};
-/** draws a Pen picture (the cast's ink style) on a canvas inside a board */
-const PenPic: React.FC<{ w: number; h: number; k: number; draw: (p: Pen) => void; dep: string; style?: React.CSSProperties }> = ({ w, h, k, draw, dep, style }) => {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useLayoutEffect(() => {
-    const g = ref.current!.getContext("2d")!;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(k, 0, 0, k, 0, 0);
-    draw(new Pen(g));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [dep, w, h, k]);
-  return <canvas ref={ref} width={w} height={h} style={{ width: w, height: h, ...style }} />;
-};
 
 // ---------------- row 9: Engin höfn, enginn fiskur… enginn bær ----------------
 const IconHarbour: React.FC = () => (
@@ -103,7 +69,7 @@ export const BoardStakes: React.FC<{ f: number }> = ({ f }) => {
   const a = c("stakes").a, xs = [c("x-hofn").a, c("x-fiskur").a, c("x-baer").a];
   const icons = [IconHarbour, IconFish, IconTown], gloom = lin(f, xs[2] + 4, xs[2] + 20);
   return (
-    <AbsoluteFill style={{ background: NAVY }}>
+    <AbsoluteFill style={{ background: BOARD_BG }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
         {icons.map((Icon, i) => {
           const k = pop(f, a + i * 3, 8) * 1.12, y = 440 + i * 430, x = xs[i], cross = lin(f, x, x + 5), gone = lin(f, x + 3, x + 12);
@@ -158,7 +124,7 @@ export const BoardMap: React.FC<{ f: number }> = ({ f }) => {
   const P = proj(960, 60, 520), coast = COAST.map(P), belts = BELTS.map((b) => b.map(P)), he = P(HEIMAEY);
   const draw = lin(f, rift, rift + 14), ping = (f - rift) % 24;
   return (
-    <AbsoluteFill style={{ background: NAVY }}>
+    <AbsoluteFill style={{ background: BOARD_BG }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, transform: `scale(${(0.8 + 0.2 * k) * boost})`, transformOrigin: "540px 880px", opacity: Math.min(1, k * 1.5) }}>
         {[0, 1, 2, 3, 4, 5].map((i) => <path key={i} d={`M 0 ${470 + i * 150} q 90 -16 180 0 t 180 0 t 180 0 t 180 0 t 180 0 t 180 0`} fill="none" stroke="#2c3f75" strokeWidth={5} />)}
         <path d={pathOf(coast.map(([x, y]) => [x + 10, y + 14]), true)} fill={INK} opacity={0.5} />
@@ -249,7 +215,7 @@ export const BoardPlates: React.FC<{ f: number }> = ({ f }) => {
   // it reads as the land surface, not as two plants standing on the crust), torn in two along the boundary
   const ground = top - 2, P = proj(480, 300, ground - 322), coast = COAST.map(P), flat = `translate(0 ${ground}) scale(1 0.5) translate(0 ${-ground})`;
   return (
-    <AbsoluteFill style={{ background: NAVY, overflow: "hidden" }}>
+    <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
         <defs>
           <clipPath id="isL"><rect x={-200} y={0} width={740} height={1920} /></clipPath>
@@ -361,7 +327,7 @@ export const BoardLavaLamp: React.FC<{ f: number }> = ({ f }) => {
   const mix = (p: number, q: number) => p + (q - p) * m;
   const [ax, ay0] = S(640, 1300), [, ay1] = S(640, 760);
   return (
-    <AbsoluteFill style={{ background: NAVY, overflow: "hidden" }}>
+    <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
         <defs><clipPath id="riftPanel"><rect x={0} y={top - 300} width={1080} height={1520 - top + 300} /></clipPath></defs>
         <g transform={`translate(${dx} ${dy}) translate(540 ${top}) scale(${sc}) translate(-540 ${-top})`}>
@@ -405,7 +371,7 @@ export const BoardCooling: React.FC<{ f: number }> = ({ f }) => {
   // the pool: kvika bubbling, then a snap to grey rock with cracks
   const pool = "M 110 1010 Q 120 1240 330 1270 L 650 1270 Q 860 1240 870 1010 Z";
   return (
-    <AbsoluteFill style={{ background: NAVY, overflow: "hidden", transform: `translate(${shake}px, ${-shake}px)` }}>
+    <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden", transform: `translate(${shake}px, ${-shake}px)` }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
         <defs>
           <radialGradient id="kvGlow" cx="0.5" cy="0.3" r="0.7"><stop offset="0" stopColor="#fff0a0" /><stop offset="0.45" stopColor={KV} /><stop offset="1" stopColor="#e8431f" /></radialGradient>
