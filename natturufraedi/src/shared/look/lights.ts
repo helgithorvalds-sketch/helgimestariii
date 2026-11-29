@@ -4,9 +4,9 @@
 // Field names follow lighting.md 9.1 exactly (the CHAR and POST agents read them); values are tuned on renders.
 type C3 = [number, number, number];
 /** every light a shot can ask for (Geysir uses day / golden; Heimaey adds night and the eruption; Kafli 2 adds the
- *  overcast winter day and the daylight inside a car; Kafli 3 adds the golden August afternoon on Ok and the evening
- *  in Sóley's room; the daylight pack (Task 0.3) adds the clear day, the warm day and the mist: DAYLIGHT) */
-export type Light = "day" | "golden" | "night" | "eruption" | "overcast" | "cabin" | "goldenday" | "evening" | "clearday" | "warmday" | "mist";
+ *  overcast winter day and the daylight inside a car; Kafli 3 adds the evening in Sóley's room; the daylight pack
+ *  (Task 0.3) adds the clear day, the warm day (Kafli 3's August on Ok) and the mist: DAYLIGHT) */
+export type Light = "day" | "golden" | "night" | "eruption" | "overcast" | "cabin" | "evening" | "clearday" | "warmday" | "mist";
 /** the daylight pack's presets (Task 0.3, the plan's Daylight look rules), for every daylight world to opt into:
  *  - a near-neutral key (|r - b| <= 0.08: the warmth goes in the grade's highlights, never in the albedo multiply);
  *  - the shade lifted to >= [0.40, 0.40, 0.48], so a shadow on warm ground reads as shadow, not navy paint;
@@ -94,22 +94,11 @@ export const LIGHTS: Record<Light, LightPreset> = {
     sunCol: "#fff3e0", sunI: 2.0, sky: "#e8e0d4", ground: "#8a7a68", hemiI: 0.7,
     bias: -0.0004, normalBias: 0.02, charGain: 1.0,
   },
-  // an August afternoon in the highlands (Kafli 3, Ok): the sun still well up (20-30 deg) but warm, between the day and
-  // the sunset presets; lit faces cream-gold, shade a clean blue so forms split warm / cool; a warm haze on the horizon
-  goldenday: {
-    az: 115, el: 26,
-    lit: [1.62, 1.38, 1.06], shade: [0.27, 0.28, 0.43], lift: [0.05, 0.05, 0.12], lambert: 0.35, sideK: 0.84, term: 0.16,
-    charTint: [1.0, 0.9, 0.8], charShade: 0.86, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.86, 0.85, 0.98],
-    blob: [0.62, 0.56, 0.6], actorShadow: false,
-    top: "#3f78c8", hor: "#e6d8c4", skyCurve: [0.0, 0.5, 0.6], fog: "#a9b7c8", fogNear: 40, fogFar: 400, sunDisc: "#000000",
-    sunCol: "#ffdcae", sunI: 3.0, sky: "#d8e2f0", ground: "#a08a72", hemiI: 0.5,
-    bias: -0.00025, normalBias: 0.015,
-  },
   // evening in a room (Kafli 3, Sóley's room; Kafli 5 and 10 reuse it): the key is the warm lamp, the shade the cool
   // blue dusk through the window, so faces and furniture split warm / cool; the cast throw shadows on the walls
   evening: {
     az: 110, el: 32,
-    lit: [1.46, 1.12, 0.74], shade: [0.32, 0.32, 0.56], lift: [0.04, 0.04, 0.1], lambert: 0.4, sideK: 0.84, term: 0.2,
+    lit: [1.46, 1.12, 0.74], shade: [0.26, 0.26, 0.48], lift: [0.04, 0.04, 0.1], lambert: 0.4, sideK: 0.84, term: 0.2,
     charTint: [1.0, 0.86, 0.72], charShade: 0.84, charGrad: 0.09, bodyGrad: 0.24, sideTint: [0.78, 0.8, 1.0],
     blob: [0.55, 0.5, 0.6], actorShadow: true,
     top: "#1d2a5a", hor: "#3e4f86", skyCurve: [0.0, 0.5, 0.6], fog: "#2c3156", fogNear: 40, fogFar: 200, sunDisc: "#000000",
@@ -211,15 +200,6 @@ export const LOOK: Record<Light, WorldLook> = {
     cloud: { lit: "#fbf8f1", mid: "#e1e5f3", shade: "#c3cbe9" },
     bounce: [0.06, 0.04, 0.02],
     sat: 1.0,
-  },
-  goldenday: {
-    // a clear August sky: a warm haze on the horizon (the highlands' dust and the low sun), clean blue from ~10 deg up;
-    // cream-gold clouds with lavender undersides
-    sky: { c: ["#e2d6c6", "#c6cfdc", "#97b6de", "#6497d6", "#3f78c8"], e: [0, 3, 9, 18, 42] },
-    water: { near: "#2a7fa8", mid: "#22689a", far: "#7a94b0", crest: "#bfe2ee", trough: "#164a78", glint: "#fff1d6", shade: [0.48, 0.52, 0.72] },
-    cloud: { lit: "#fff2dc", mid: "#f0d6c6", shade: "#b4b0d6" },
-    bounce: [0.03, 0.015, 0.0],
-    sat: 1.14,
   },
   evening: {
     // indoors: the sky only shows through the window as its painted view; a warm bounce off the floor and the bed on

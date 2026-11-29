@@ -11,6 +11,7 @@ import { spanPose, BRIDGE, BREAK_SPANS, iceAt, N_ICE, flakeAt, talusY, stateOf, 
   settleAt, botnBed, N_GRAIN, BOTN, FACES } from "../src/kaflar/kafli02/geo";
 import { seatBottle } from "../src/shared/look/toon";
 import { KARI } from "../src/shared/cast/recurring";
+import { describeDaylightChapter } from "./helpers/daylight";
 
 /** the scene ids of the Skotlisti table in handrit/kafli-02.md (column "Á skjá": the backticked id first) */
 const skotlistiScenes = () => {
@@ -208,4 +209,9 @@ describe("kafli02 cut under the ice", () => {
     expect(sneidLift(x, -600, 1)).toBeLessThan(0.02 * I.lift);
     expect(sneidLift(x, -1500, 1)).toBeLessThan(1e-3);
   });
+});
+
+describeDaylightChapter({
+  nn: "02", story: async () => (await import("../src/kaflar/kafli02/story")) as never, world: async () => (await import("../src/kaflar/kafli02/world")) as never,
+  indoor: (s) => s.scene === "bill", aerial: [3, 20], exempt: (s) => s.scene === "skafl",
 });

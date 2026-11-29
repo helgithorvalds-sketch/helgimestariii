@@ -17,7 +17,7 @@ export const SEED = 3;
 // ---------------- Ok (metres; x east, z south, y up; the summit's crown at y ~ 0) ----------------
 /** the shield's slope (rise per metre) r m from the top: a gentle crown, a steeper scree ring below it (where the
  *  hikers climb), the long lower shield, and the highland plateau it stands on */
-const slopeAt = (r: number) => 0.02 + 0.33 * sm(430, 700, r) * (1 - sm(1250, 1650, r)) + 0.085 * sm(1300, 2600, r) * (1 - sm(5200, 7600, r));
+const slopeAt = (r: number) => 0.02 + 0.29 * sm(430, 700, r) * (1 - sm(1250, 1650, r)) + 0.085 * sm(1300, 2600, r) * (1 - sm(5200, 7600, r));
 const STEP = 10, NPROF = 2400;
 const PROF = (() => { const out = new Float64Array(NPROF + 1); let h = 0; for (let i = 1; i <= NPROF; i++) { h -= slopeAt((i - 0.5) * STEP) * STEP; out[i] = h; } return out; })();
 /** the shield's height r m from the top (no lumps, gullies or crater) */
@@ -25,6 +25,14 @@ export const okProfile = (r: number) => { const x = Math.min(r, (NPROF - 1) * ST
 /** the crater on the top: its middle, radius and depth; its lake's level */
 export const CRATER = { x: 190, z: -250, r: 165, depth: 24 };
 export const LAKE_Y = okProfile(Math.hypot(CRATER.x, CRATER.z)) - CRATER.depth + 9;
+/** the bed the ice cap lies on: the shield, the crown's mounds and the crater, without the gullies and the rubble (the
+ *  ice fills those, so the cap's surface is a smooth dome) */
+export const okBed = (x: number, z: number) => {
+  const r = Math.hypot(x, z), d = Math.hypot(x - CRATER.x, z - CRATER.z) / CRATER.r;
+  let h = okProfile(r) + 7 * noise(x * 0.011 + 4, z * 0.011 - 2) * (1 - sm(500, 1000, r));
+  if (d < 1) h -= CRATER.depth * (1 - d * d) ** 1.4;
+  return h + 9 * Math.exp(-(((d - 1.04) / 0.16) ** 2));
+};
 /** Ok's ground at (x, z): the shield, rubble mounds on the crown, radial gullies down the flanks (V-shaped, so their
  *  creases take the ink), the crater bowl and its sharp rim */
 /** the bearing (from the top) of the spur the hikers climb (HIKE.th) */
@@ -32,16 +40,20 @@ const HIKE_TH = 2.42;
 export const okHeight = (x: number, z: number) => {
   const r = Math.hypot(x, z), th = Math.atan2(z, x);
   let h = okProfile(r);
-  h += 2.2 * noise(x * 0.9, z * 0.9) * sm(0, 120, r) + 0.6 * noise(x * 3.1 + 7, z * 3.1);
-  h += 7 * noise(x * 0.011 + 4, z * 0.011 - 2) * (1 - sm(500, 1000, r));
-  const env = sm(750, 1900, r) * (1 - sm(5500, 8000, r)), ph = th * 6.5 + 1.1 * Math.sin(r * 0.0016) + 0.3 * Math.sin(th * 17);
-  h -= env * (16 * (1 - Math.abs(Math.sin(ph))) ** 2 + 5 * (1 - Math.abs(Math.sin(ph * 2.3 + 1))) ** 3);
-  // the spur the hikers climb: a rounded crest down the flank along the path's bearing
+  // the spur the hikers climb: along the path's bearing the rubble and the gullies smooth out, so the slope climbs at
+  // a steady 17 degrees (no brow hides the line); a rounded crest along it
   const along = x * Math.cos(HIKE_TH) + z * Math.sin(HIKE_TH), across = -x * Math.sin(HIKE_TH) + z * Math.cos(HIKE_TH);
-  h += 3.5 * Math.exp(-((across / 26) ** 2)) * sm(700, 950, along) * (1 - sm(1450, 1800, along));
+  const spur = Math.exp(-((across / 60) ** 2)) * sm(850, 1050, along) * (1 - sm(1500, 1750, along));
+  // the rubble's lumps, only where the mesh is fine enough to carry them: further out its rings sample the sines
+  // too sparsely and they alias into radial stripes (rows 3, 7-9); the macro and the vertex tint take over there
+  h += 2.2 * noise(x * 0.9, z * 0.9) * sm(0, 120, r) * (1 - 0.92 * spur) * (1 - sm(220, 420, r)); // (no finer term: its 10-25 m waves alias on the rings)
+  h += 7 * noise(x * 0.011 + 4, z * 0.011 - 2) * (1 - sm(500, 1000, r));
+  const env = sm(750, 1900, r) * (1 - sm(5500, 8000, r)) * (1 - spur), ph = th * 6.5 + 1.1 * Math.sin(r * 0.0016) + 0.3 * Math.sin(th * 17);
+  h -= env * 22 * (1 - Math.abs(Math.sin(ph))) ** 2; // (V-creases: the ink takes them; no finer ones, whose low-sun shadows streak)
+  h += 3.5 * Math.exp(-((across / 26) ** 2)) * spur;
   const d = Math.hypot(x - CRATER.x, z - CRATER.z) / CRATER.r;
   if (d < 1) h -= CRATER.depth * (1 - d * d) ** 1.4;
-  h += 3.5 * Math.exp(-(((d - 1.05) / 0.18) ** 2));
+  h += 9 * Math.exp(-(((d - 1.04) / 0.16) ** 2)); // the rim, raised: it reads (and takes ink) from the air
   return h;
 };
 
@@ -49,7 +61,7 @@ export const okHeight = (x: number, z: number) => {
 /** the cap as it was (Okjökull in the 1980s, about 3 km2): its middle, radius (m) and the thickness scale (m) */
 export const ICE = { cx: 110, cz: -170, R: 1050, H: 58 };
 /** the hollows where the ice lasts longest (north-facing, in the crater's lee): [x, z, radius] */
-const HOLLOWS: [number, number, number][] = [[230, -390, 170], [-180, -470, 150], [470, -150, 130], [-300, -120, 120], [60, -640, 130], [260, 170, 100]];
+export const HOLLOWS: [number, number, number][] = [[420, -480, 150], [-180, -470, 150], [470, -150, 130], [-300, -120, 120], [60, -640, 130], [260, 170, 100]];
 const lasts = (x: number, z: number) => HOLLOWS.reduce((a, [hx, hz, hr]) => a + Math.exp(-((x - hx) ** 2 + (z - hz) ** 2) / (hr * hr)), 0);
 /** the ice's thickness (m) at (x, z) when the cap is at size k (1 = the thick cap, 0 = gone): the dome thins from its
  *  edge in as k falls, the thin parts going first, so what is left last is a few patches in the hollows */
@@ -57,7 +69,7 @@ export const iceThick = (x: number, z: number, k: number) => {
   if (k <= 0) return 0;
   const r = Math.hypot(x - ICE.cx, z - ICE.cz) / ICE.R;
   if (r >= 1.3) return 0;
-  const dome = Math.max(0, 1 - r * r) ** 0.35; // (a thick cap with steep margins: it ends in a low wall, not a feather)
+  const dome = Math.max(0, 1 - r * r) ** 0.55; // (a convex dome that still ends in a low wall at its margin, not a feather)
   const keep = 0.75 * dome + (0.08 * noise(x * 0.12 + 11, z * 0.12) + 0.05 * noise(x * 0.4, z * 0.4 + 5)) * (0.4 + 0.6 * dome)
     + 0.06 * Math.max(-1, Math.min(1, -(z - ICE.cz) / ICE.R)) + 0.58 * lasts(x, z);
   return ICE.H * Math.max(0, keep - (1 - Math.min(1, k)) * 1.15);
@@ -133,8 +145,12 @@ export const kidsAt = (walk: number, press: number) => {
   const a: V3 = [plaque[0] + px * 0.5 - fx * back, 0, plaque[2] + pz * 0.5 - fz * back], b: V3 = [plaque[0] - px * 0.5 - fx * back, 0, plaque[2] - pz * 0.5 - fz * back];
   a[1] = okHeight(a[0], a[2]); b[1] = okHeight(b[0], b[2]);
   // the plaque's face: toward where they walk (the people ahead see it) until they turn it onto the stone
-  const fxx = (dx / L) * (1 - p) + nx * p, fzz = (dz / L) * (1 - p) + nz * p, fl = Math.hypot(fxx, fzz) || 1;
-  return { a, b, plaque, face: [fxx / fl, fzz / fl] as [number, number] };
+  const fxx = (dx / L) * (1 - p) + nx * p, fzz = (dz / L) * (1 - p) + nz * p, fl = Math.hypot(fxx, fzz) || 1, face: [number, number] = [fxx / fl, fzz / fl];
+  // their hands: one on each of its side edges, each kid's on the edge nearer them
+  const rx = face[1], rz = -face[0], e1: V3 = [plaque[0] + rx * PLAQUE.w / 2, plaque[1], plaque[2] + rz * PLAQUE.w / 2], e2: V3 = [plaque[0] - rx * PLAQUE.w / 2, plaque[1], plaque[2] - rz * PLAQUE.w / 2];
+  const near = (k: V3, e: V3) => Math.hypot(k[0] - e[0], k[2] - e[2]);
+  const hands: [V3, V3] = near(a, e1) + near(b, e2) <= near(a, e2) + near(b, e1) ? [e1, e2] : [e2, e1];
+  return { a, b, plaque, face, hands };
 };
 
 /** the plaque's words ("Bréf til framtíðarinnar", Andri Snær Magnason), line by line as engraved: the title, the
@@ -153,9 +169,20 @@ export const PLAQUE_LINES: { text: string; kind: "title" | "body" | "last" | "da
 export const LAST_SENTENCE = PLAQUE_LINES.filter((l) => l.kind === "last").flatMap((l) => l.text.split(" "));
 
 // ---------------- the far land, the melting edge, the room ----------------
-/** Langjökull to the north-east, its white dome long and low on the horizon: its middle, radius and top (y; brought
- *  in to ~11 km and scaled down with it, so the haze leaves it white) */
-export const LANGJOKULL = { at: [8600, -700, -11400] as V3, R: 3200, top: -330 };
+/** the far highland's ground at (x, z) (buildFar's; beyond Ok's own mesh): the shield's foot running on out, rolling
+ *  hills on it */
+export const farHeight = (x: number, z: number, seed = SEED) => {
+  const r = Math.hypot(x, z);
+  return okProfile(Math.min(r, 12000)) - 0.004 * Math.max(0, r - 12000) + sm(7200, 12000, r) * (28 * noise(x * 0.0021 + seed, z * 0.0021) + 10 * noise(x * 0.008, z * 0.008 - seed));
+};
+/** Langjökull to the north-east (~18 km): a big convex ice dome sitting on the highland, its foot sunk into it all
+ *  round (so it never floats), its top well over the land; middle, radius and top (y) */
+export const LANGJOKULL = (() => {
+  const x = 11800, z = -15400, R = 6200;
+  let foot = Infinity;
+  for (let a = 0; a < Math.PI * 2; a += Math.PI / 24) foot = Math.min(foot, farHeight(x + Math.cos(a) * R * 1.02, z + Math.sin(a) * R * 1.02));
+  return { at: [x, foot - 30, z] as V3, R, top: farHeight(x, z) + 820 }; // (its top about Ok's own height, as from the summit: a band on the sky, not a disc seen from above)
+})();
 /** the melting edge's close-up (row 29): a patch's lip of dirty ice on the rubble, north of the crater */
 export const EDGE: V3 = [-150, okHeight(-150, -560), -560];
 /** where Sóley's room (shared set herbergi) stands in the world, far from the mountain */
@@ -166,7 +193,9 @@ export type Faces = { soley: Expr; kari?: Expr; tablet?: boolean; point?: boolea
 /** who is in the room and how they look for Skotlisti row `row`, k = 0..1 through the shot */
 export const FACES = (row: number, k: number): Faces => {
   switch (row) {
-    case 12: return { soley: "whistle", tablet: true, soleyY: 1.2 }; // "Bíddu... hvað þýðir talan?": she looks down at the plaque
+    // "Bíddu... hvað þýðir talan?": forvitin (the Skotlisti's `whistle` has shut dash eyes and reads sleepy on her tablet;
+    // `curious` keeps its round "o" mouth with open eyes and raised inner brows, as Kafli 2's row 17 did)
+    case 12: return { soley: "curious", tablet: true, soleyY: 0.5 };
     case 16: return { soley: "smile", kari: "grin", point: true, soleyLook: 1, kariLook: -1 }; // sure of himself, pointing up
     case 21: return { soley: "smile_closed" };
     case 22: return { soley: "smile_closed" };
@@ -188,6 +217,8 @@ export type ShotDef = {
   set?: "jadar";
   /** the ice cap's size over the shot (0 = none, 2019; 1 = the thick cap; rows 7-9) */
   ice?: [number, number];
+  /** the ceremony's people (the ring, the two kids with the plaque) are on stage (rows 3-4, 2019) */
+  crowd?: boolean;
   /** the creep arrows' strength over the shot (0..1) */
   arrows?: [number, number];
   /** the kids' walk to the stone and their press of the plaque onto it (0..1, row 4) */

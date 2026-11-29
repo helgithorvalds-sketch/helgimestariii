@@ -77,7 +77,7 @@ export function buildHerbergi(o: HerbergiOpts): THREE.Group {
   const seed = o.seed ?? 3, g = new THREE.Group(), b = new Batch(), b0 = new Batch(), { x0, x1, z0, z1, h } = ROOM;
   g.name = "herbergi";
   g.userData.glow = { lamp: o.lamp ? 1 : 0, ceiling: 0, fairy: 1 } as Glow;
-  const wall = M("wall", () => ({ map: tiled(plasterTex()), color: "#86a0bd" }));
+  const wall = M("wall", () => ({ map: tiled(plasterTex()), color: "#6a82a0" }));
   const ceil = M("ceiling", () => ({ map: tiled(plasterTex()), color: "#efe6d6" }));
   const white = M("trim", () => ({ color: "#f3efe6" }));
   const oak = M("oak", () => ({ color: "#b07a4a" })), oakD = M("oakD", () => ({ color: "#8a5a36" }));

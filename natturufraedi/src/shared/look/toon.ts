@@ -589,6 +589,10 @@ export type FrontOpts = {
   seatbelt?: { col: string; side: -1 | 1 };
   /** opt-in (Kafli 3): paints the held tablet's screen (prop "tablet") into the box [x0, y0, x1, y1] (design units) */
   screen?: (p: Pen, box: [number, number, number, number]) => void;
+  /** opt-in (Kafli 3, row 16): the right arm straight up beside the head, the index finger pointing at the ceiling */
+  point?: number;
+  /** opt-in (Kafli 3): hands on given points of the card (design units), e.g. on the edges of something carried */
+  reach?: Reach[];
   /** canvas angle the key light comes FROM (painted crescent + thick outline side) */
   light?: number; facing?: -1 | 0 | 1; seed?: number;
 };
@@ -598,9 +602,35 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
   p.stroke([a, b], w, col);
 };
 
+/** a hand on a point (FrontOpts.reach): which side's arm, and the point (design units) */
+export type Reach = { side: -1 | 1; to: P2 };
+/** an arm from shoulder S to the point `to`: the elbow bent out (away from the body, a little down) when the point is
+ *  nearer than the arm is long */
+export const reachArm = (S: P2, to: P2, side: number, u: number, HH: number): [P2, P2, P2] => {
+  const L = 0.95 * HH, dx = to[0] - S[0], dy = to[1] - S[1], d = Math.hypot(dx, dy) || 1;
+  const bend = 0.6 * Math.sqrt(Math.max(0, (L / 2) ** 2 - (d / 2) ** 2));
+  let px = -dy / d, py = dx / d;
+  if (px * side < 0) { px = -px; py = -py; }
+  return [S, [(S[0] + to[0]) / 2 + px * bend + side * 3 * u, (S[1] + to[1]) / 2 + py * bend], to];
+};
+/** the pointing arm (FrontOpts.point): from the right shoulder S out past the head and straight up, its fist level
+ *  with the crown */
+const pointArm = (S: P2, tcx: number, Ta: number, HH: number, u: number): [P2, P2, P2] =>
+  [S, [tcx + 1.12 * Ta + 10 * u, S[1] - 0.48 * HH], [tcx + 1.16 * Ta + 14 * u, S[1] - 1.08 * HH]];
+/** the pointing finger's tip above the fist */
+const fingerTip = (h: P2, u: number): P2 => [h[0] - 2 * u, h[1] - 18 * u];
+/** design-space (600 x 1000) points of the pointing pose for bodyFront(o, { mode: "stand", point, seed, facing }): the
+ *  fist, the finger's tip and the head's crown (a world can aim the point at a lamp) */
+export const pointTip = (o: Outfit, seed = 1, facing: -1 | 0 | 1 = 0) => {
+  const Bd = BUILD[o.build ?? "adult"], H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
+  const chin = 975 - Bd.legs * HH - Bd.torso * HH, Ta = ((Bd.tw / 2) * W) / 1.06, tcx = 300 + 3 * u * facing;
+  const hand = pointArm([tcx + 0.85 * Ta, chin + 0.12 * HH], tcx, Ta, HH, u)[2];
+  return { hand, tip: fingerTip(hand, u), crown: chin - HH };
+};
+
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave,
-    light = DEF_LIGHT, facing = 0, seed = 1, lookY = 0, hug, nod = 0, seatbelt, screen } = opts;
+    light = DEF_LIGHT, facing = 0, seed = 1, lookY = 0, hug, nod = 0, seatbelt, screen, point, reach } = opts;
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
@@ -662,7 +692,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   // rifle at the order: butt by the right hip, held by the hanging right hand, muzzle past the crown
   const R0: P2 = [300 + 47 * u, torsoBot + 0.12 * HH], R1: P2 = [300 + 64 * u, crown - 0.32 * HH];
   const rifle = !!o.rifle && (mode === "march" || mode === "stand" || mode === "stroll");
-  type Arm = { pts: [P2, P2, P2]; front: boolean };
+  type Arm = { pts: [P2, P2, P2]; front: boolean; finger?: boolean };
   const arms: Arm[] = [];
   if (hug && mode !== "sit" && mode !== "fall") {
     const S = sh(hug), F = sh(-hug);
@@ -671,7 +701,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   } else if (mode === "sit" && Array.isArray(prop) && prop[0] === "bottle") { // pouring into the other hand (opt-in)
     const P = seatPour(tcx, T.a, chin, HH, u, prop[1]);
     arms.push({ pts: [sh(-1), P.elbowL, P.palm], front: true }, { pts: [sh(1), P.elbowR, P.handR], front: true });
-  } else if (mode === "sit" && (prop === "photo" || prop === "tablet")) for (const side of [-1, 1]) { const S = sh(side); arms.push({ pts: [S, [tcx + side * (1.0 * T.a + 2 * u), S[1] + 0.42 * HH], [tcx + side * 0.28 * T.a, S[1] + 0.31 * HH]], front: true }); }
+  } else if (mode === "sit" && prop === "tablet") for (const side of [-1, 1]) { // gripping the tablet's bezel at its sides
+    const S = sh(side); arms.push({ pts: [S, [tcx + side * (1.0 * T.a + 2 * u), S[1] + 0.42 * HH], [tcx + side * 37 * u, S[1] + 0.31 * HH - 14 * u]], front: true });
+  } else if (mode === "sit" && prop === "photo") for (const side of [-1, 1]) { const S = sh(side); arms.push({ pts: [S, [tcx + side * (1.0 * T.a + 2 * u), S[1] + 0.42 * HH], [tcx + side * 0.28 * T.a, S[1] + 0.31 * HH]], front: true }); }
   else if (mode === "sit") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
   else if (mode === "fall") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
   else {
@@ -703,7 +735,13 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       arms.push({ pts: [S, E, Hd], front: true });
     } else arms.push({ pts: hang(1, sw), front: false });
   }
-  const drawArm = (a: Arm) => { p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol); p.dot(a.pts[2][0], a.pts[2][1], 5.5 * u); };
+  // opt-in poses (Task 3.1 round 1): the right arm up, pointing (`point`); hands on given points (`reach`)
+  if (point !== undefined && mode !== "sit" && arms.length) arms[arms.length - 1] = { pts: pointArm(sh(1), tcx, T.a, HH, u), front: false, finger: true };
+  if (reach) for (const r of reach) { const i = r.side < 0 ? 0 : arms.length - 1; if (arms[i]) arms[i] = { pts: reachArm(sh(r.side), r.to, r.side, u, HH), front: true }; }
+  const drawArm = (a: Arm) => {
+    p.stroke(curve(a.pts[0], a.pts[1], a.pts[2]), 5.2 * u, armCol); p.dot(a.pts[2][0], a.pts[2][1], 5.5 * u);
+    if (a.finger) { const t = fingerTip(a.pts[2], u); p.stroke([a.pts[2], t], 3.8 * u, INK); p.dot(t[0], t[1], 2.2 * u); }
+  };
   // behind the body: rifle, sword, arms
   if (rifle) {
     p.band([R0, R1], "#7a4b2a", 5 * u, 1.5 * u, "round");
@@ -799,7 +837,7 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       p.dot(hx, hy, 5.5 * u); p.dot(arms[0].pts[2][0], arms[0].pts[2][1], 5.5 * u);
     } else if (prop === "tablet" && a === arms[arms.length - 1]) {
       // a tablet held up at the chest in both hands, tipped a little toward the lens: dark bezel, the screen inside
-      const cx2 = (arms[0].pts[2][0] + hx) / 2, cy2 = hy - 16 * u, w2 = 36 * u, h2 = 27 * u;
+      const cx2 = (arms[0].pts[2][0] + hx) / 2, cy2 = hy - 2 * u, w2 = 36 * u, h2 = 27 * u; // (the hands grip its sides)
       p.poly(rrect(cx2 - w2, cy2 - h2, cx2 + w2, cy2 + h2, 5 * u), "#2a2c34", 2.6 * u);
       const box: [number, number, number, number] = [cx2 - w2 + 5 * u, cy2 - h2 + 5 * u, cx2 + w2 - 5 * u, cy2 + h2 - 5 * u];
       const scr = rrect(box[0], box[1], box[2], box[3], 1.5 * u);

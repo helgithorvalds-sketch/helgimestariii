@@ -1,17 +1,18 @@
 // Kafli 3's people and effects per shot, as card placements (shared/cast/cards.ts). On Ok in 2019: the line of hikers
-// in dark coats climbing in the fog (side view, marching), the ring of about a hundred people round the stone (grown-ups
-// and children, solemn), the two kids carrying the plaque to it (stern); the mist drifting over the slope. Ok before:
+// in dark coats climbing toward the lens out of the fog (front view, solemn), the ring of about a hundred people round
+// the stone (grown-ups and children, solemn; only in the shots that ask for the ceremony), the two kids carrying the
+// plaque to it with their hands on its edges (stern); the mist drifting over the slope. Ok before:
 // the arrows on the ice cap. The melting edge: drips off its lip, glints. In Sóley's room: Sóley on her bed with her
 // tablet (the plaque's photo on its screen), wrapped in duvets, seen through the thermal camera (her card recoloured
 // hot, the heat leaking from the duvet), sweating under the pile; Kári pointing up at the ceiling, laughing with a
-// bundle of duvets in his arms.
+// bundle of duvets in his hands.
 import * as THREE from "three";
 import { drawKari, drawSoley } from "../../shared/cast/recurring";
-import { Stage, CamInfo, card, blob, lidAt, hh, q } from "../../shared/cast/cards";
+import { Stage, CamInfo, card, blob, lidAt, hh, q, SU } from "../../shared/cast/cards";
 import { bodyFront, Outfit, SKINS, Pen, Expr } from "../../shared/look/toon";
 import { BED, LAMP, ROOM } from "../../shared/sets/herbergi";
 import { fxGlow } from "../../shared/look/fx";
-import { fxArrow, fxHeat, fxHeatWisp, fxDrip, fxGlint, fxMist, fxSweat } from "./fx";
+import { fxArrow, fxHeat, fxHeatRim, fxHeatWisp, fxDrip, fxGlint, fxMist, fxSweat } from "./fx";
 import { ShotDef, stateAt, crowd, kidsAt, hikerAt, N_HIKERS, hikePath, arrowAt, N_ARROWS, STONE, EDGE, HERB_AT, FACES, FPS, okHeight, type V3 } from "./story";
 import { COCOON } from "./props";
 import { lipFront } from "./build";
@@ -45,6 +46,14 @@ const PLAQUE_KIDS: Outfit[] = [
   { jacket: "#e9b949", anorak: true, noButtons: true, pants: "#2f3a4a", boots: "#2b2d36", hat: "beanie", cap: "#2f4470", hatBand: "#22325a", pompom: "#f4efe3", skin: SKINS[0], build: "teen" },
   { jacket: "#3f7a5a", anorak: true, noButtons: true, pants: "#3b3f52", boots: "#7a3a2a", hat: "hair", hair: "#d8b25a", braids: "#d8b25a", hatBand: "#c8402f", skin: SKINS[1], build: "teen" },
 ];
+/** a world point in a card's own drawing (600 x 1000 design units): the card stands at `at` (its soles), scaled sc,
+ *  turned to the lens about y; so a hand can be put on something in the world */
+const onCard = (cam: CamInfo, at: V3, sc: number, P: V3): [number, number] => {
+  const yaw = Math.atan2(cam.pos.x - at[0], cam.pos.z - at[2]), rx = Math.cos(yaw), rz = -Math.sin(yaw);
+  return [300 + ((P[0] - at[0]) * rx + (P[2] - at[2]) * rz) / (SU * sc), 975 - (P[1] - at[1]) / (SU * sc)];
+};
+/** a hand on P: the side of the card it is on, and its point */
+const handOn = (cam: CamInfo, at: V3, sc: number, P: V3) => { const to = onCard(cam, at, sc, P); return { side: (to[0] >= 300 ? 1 : -1) as -1 | 1, to: [q(to[0], 1), q(to[1], 1)] as [number, number] }; };
 /** which way a card on the ground looks: toward a point, as the lens sees it (-1 left, 1 right) */
 const facingTo = (cam: CamInfo, from: V3, to: V3): -1 | 1 => ((to[0] - from[0]) * cam.right.x + (to[2] - from[2]) * cam.right.z >= 0 ? 1 : -1);
 
@@ -57,14 +66,14 @@ const ring = (c: Ctx) => {
     blob(c.out, p.at[0], p.at[1], p.at[2], c.contact, sc);
   }
 };
-/** the two kids with the plaque (stern, looking at the stone) */
+/** the two kids with the plaque (stern, looking at the stone), each with a hand on its nearer edge */
 const kids = (c: Ctx) => {
-  const k = kidsAt(c.st.walk, c.st.press);
+  const k = kidsAt(c.st.walk, c.st.press), SC = 0.98;
   [k.a, k.b].forEach((at, i) => {
     const o = PLAQUE_KIDS[i], fc = facingTo(c.cam, at, STONE.at), lid = lidAt(c.f, 70 + i), walking = c.st.walk > 0 && c.st.walk < 0.98;
-    const ph = walking ? q((c.t * 1.6 + i * 0.5) % 1, 8) : 0;
-    c.out.places.push(card(c.cam, `pkid${i}`, { fc, lid, ph }, (pp, light) => bodyFront(pp, o, { mode: walking ? "stroll" : "stand", phase: ph, expr: "stern", seed: 60 + i, light, facing: fc, look: fc, blink: lid }), at[0], at[1], at[2], 0.98));
-    blob(c.out, at[0], at[1], at[2], c.contact, 0.98);
+    const ph = walking ? q((c.t * 1.6 + i * 0.5) % 1, 8) : 0, hand = handOn(c.cam, at, SC, k.hands[i]);
+    c.out.places.push(card(c.cam, `pkid${i}`, { fc, lid, ph, hand }, (pp, light) => bodyFront(pp, o, { mode: walking ? "stroll" : "stand", phase: ph, expr: "stern", seed: 60 + i, light, facing: fc, look: fc, blink: lid, reach: [hand] }), at[0], at[1], at[2], SC));
+    blob(c.out, at[0], at[1], at[2], c.contact, SC);
   });
 };
 /** the hikers in single file, climbing toward the lens (front view, solemn, some looking down at their feet), mist
@@ -117,30 +126,38 @@ const edge = (c: Ctx) => {
 // ---------------- Sóley's room ----------------
 /** where they are in the room (the set's frame; world = HERB_AT + this): Sóley on the bed's edge (rows 12, 16), the
  *  cocoon on the bed (rows 21-28), Kári in the middle of the room (16), Kári by the bed with more duvets (28) */
+/** Kári's bundle of duvets in row 28 (the room's frame): in front of him at his waist */
+export const BUNDLE_AT: V3 = [-0.16, 0.74, -0.72];
 export const SPOTS = { soleyBed: [-0.58, BED.top, -1.3] as V3, cocoon: [-1.02, BED.top, -1.52] as V3, kariStand: [0.32, 0, -0.42] as V3, kariPile: [0.02, 0, -0.96] as V3 };
 export const KID_SCALE = 0.95;
 const W = (l: V3): V3 => [HERB_AT[0] + l[0], HERB_AT[1] + l[1], HERB_AT[2] + l[2]];
-/** the plaque's photo on Sóley's tablet: grey sky and rubble, the stone, the copper plaque with its lines */
+/** the plaque's photo on Sóley's tablet: a sky band, grey rubble, the dark stone, and the copper plaque big on it
+ *  (over 40 % of the screen) with its lines and its bright bottom line, 415 ppm */
 const plaquePhoto = (p: Pen, [x0, y0, x1, y1]: [number, number, number, number]) => {
-  const w = x1 - x0, h = y1 - y0;
-  p.poly([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], "#a9b8c6", 0);
-  p.poly([[x0, y0 + h * 0.72], [x1, y0 + h * 0.66], [x1, y1], [x0, y1]], "#7d7872", 0);
-  p.ell(x0 + w * 0.5, y0 + h * 0.68, w * 0.4, h * 0.42, "#5f5c60", 1.5);
-  p.poly([[x0 + w * 0.36, y0 + h * 0.36], [x0 + w * 0.64, y0 + h * 0.36], [x0 + w * 0.64, y0 + h * 0.82], [x0 + w * 0.36, y0 + h * 0.82]], "#c47a46", 1.5);
-  for (let k = 0; k < 6; k++) p.stroke([[x0 + w * 0.4, y0 + h * (0.44 + k * 0.06)], [x0 + w * (0.6 - (k % 2) * 0.04), y0 + h * (0.44 + k * 0.06)]], 1, "#3a1c0e");
+  const w = x1 - x0, h = y1 - y0, X = (k: number) => x0 + w * k, Y = (k: number) => y0 + h * k;
+  p.poly([[x0, y0], [x1, y0], [x1, Y(0.3)], [x0, Y(0.3)]], "#8fb4dc", 0);                    // sky
+  p.poly([[x0, Y(0.3)], [x1, Y(0.26)], [x1, y1], [x0, y1]], "#9a9ea4", 0);                     // grey rubble
+  p.poly([[X(0.08), y1], [X(0.12), Y(0.2)], [X(0.5), Y(0.06)], [X(0.88), Y(0.18)], [X(0.94), y1]], "#5d5f66", 1.2); // the stone
+  p.poly([[X(0.27), Y(0.16)], [X(0.73), Y(0.16)], [X(0.73), Y(0.94)], [X(0.27), Y(0.94)]], "#b8784c", 1.6);         // the plaque
+  for (let k = 0; k < 7; k++) p.stroke([[X(0.33), Y(0.27 + k * 0.08)], [X(0.67 - (k % 3) * 0.04), Y(0.27 + k * 0.08)]], 1.1, "#4a2412");
+  p.stroke([[X(0.33), Y(0.86)], [X(0.67), Y(0.86)]], 2.6, "#ffe27a");                         // its bottom line, lit
 };
-/** Sóley seen through the thermal camera: her drawing, recoloured by heat (white-hot face, orange, red, violet at the
- *  edges), luminance kept so the ink still reads */
+/** Sóley seen through the thermal camera: her drawing recoloured by heat (the hue of a ramp: yellow at her face's
+ *  middle, orange, red, magenta at her edges; the luminance her own, so the ink still reads), then a white-hot core
+ *  screened over her face */
 const thermal = (p: Pen, draw: (p: Pen) => void) => {
   draw(p);
-  const g = p.g, cv = g.canvas, m = g.getTransform(), tmp = document.createElement("canvas");
-  tmp.width = cv.width; tmp.height = cv.height;
-  const t = tmp.getContext("2d")!, hx = m.a * 300 + m.e, hy = m.d * 600 + m.f, R = m.a * 330;
-  const gr = t.createRadialGradient(hx, hy, 0, hx, hy, R);
-  for (const [s, col] of [[0, "#ffe14a"], [0.32, "#ff9a1a"], [0.58, "#ff3a1a"], [0.82, "#d0105a"], [1, "#5a1a9a"]] as const) gr.addColorStop(s, col);
-  t.fillStyle = gr; t.fillRect(0, 0, tmp.width, tmp.height);
-  t.globalCompositeOperation = "destination-in"; t.drawImage(cv, 0, 0);
-  g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = "color"; g.drawImage(tmp, 0, 0); g.restore();
+  const g = p.g, cv = g.canvas, m = g.getTransform(), hx = m.a * 300 + m.e, hy = m.d * 600 + m.f, R = m.a * 330;
+  const layer = (stops: readonly (readonly [number, string])[], op: GlobalCompositeOperation, r: number) => {
+    const tmp = document.createElement("canvas"); tmp.width = cv.width; tmp.height = cv.height;
+    const t = tmp.getContext("2d")!, gr = t.createRadialGradient(hx, hy, 0, hx, hy, r);
+    for (const [k, col] of stops) gr.addColorStop(k, col);
+    t.fillStyle = gr; t.fillRect(0, 0, tmp.width, tmp.height);
+    t.globalCompositeOperation = "destination-in"; t.drawImage(cv, 0, 0);
+    g.save(); g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = op; g.drawImage(tmp, 0, 0); g.restore();
+  };
+  layer([[0, "#ffe14a"], [0.3, "#ff9a1a"], [0.56, "#ff3a1a"], [0.8, "#d0105a"], [1, "#5a1a9a"]], "color", R);
+  layer([[0, "rgba(255,246,192,0.95)"], [0.55, "rgba(255,230,120,0.5)"], [1, "rgba(255,200,80,0)"]], "screen", m.a * 120);
 };
 const room = (c: Ctx, s: ShotDef) => {
   const row = s.row ?? 12, w = FACES(row, c.st.k), ls = lidAt(c.f, 21), lk = lidAt(c.f, 34), cocoon = row >= 21;
@@ -153,8 +170,11 @@ const room = (c: Ctx, s: ShotDef) => {
   // Kári: pointing up at the ceiling (16), or laughing with a bundle of duvets in his arms (28)
   if (w.kari) {
     const kp = W(row === 28 ? SPOTS.kariPile : SPOTS.kariStand), kl = w.kariLook ?? -1;
-    c.out.places.push(card(c.cam, "kari", { e: w.kari, b: lk, pt: !!w.point, cr: !!w.carry }, (pp, light) =>
-      drawKari(pp, w.kari!, { facing: kl > 0 ? 1 : -1, look: kl, light, blink: lk, ...(w.point ? { wave: 0.2, lookY: -1.5 } : {}), ...(w.carry ? { hug: -1 as const } : {}) }), kp[0], kp[1], kp[2], KID_SCALE));
+    // carrying: both hands on the bundle's two ends (world.ts poses it at BUNDLE_AT)
+    const bc = W(BUNDLE_AT), rx = Math.cos(Math.atan2(c.cam.pos.x - kp[0], c.cam.pos.z - kp[2])), rz = -Math.sin(Math.atan2(c.cam.pos.x - kp[0], c.cam.pos.z - kp[2]));
+    const carry = [handOn(c.cam, kp, KID_SCALE, [bc[0] - rx * 0.3, bc[1] - 0.02, bc[2] - rz * 0.3]), handOn(c.cam, kp, KID_SCALE, [bc[0] + rx * 0.3, bc[1] - 0.02, bc[2] + rz * 0.3])];
+    c.out.places.push(card(c.cam, "kari", { e: w.kari, b: lk, pt: !!w.point, cr: w.carry ? carry : 0 }, (pp, light) =>
+      drawKari(pp, w.kari!, { facing: kl > 0 ? 1 : -1, look: kl, light, blink: lk, ...(w.point ? { point: 1, lookY: -1.5 } : {}), ...(w.carry ? { reach: carry } : {}) }), kp[0], kp[1], kp[2], KID_SCALE));
     blob(c.out, kp[0], kp[1], kp[2], c.contact, KID_SCALE);
   }
   // the lamp's warm pool and the fairy lights' sparks (the room is lit by them)
@@ -171,10 +191,13 @@ const room = (c: Ctx, s: ShotDef) => {
   }
   // the thermal camera: the body's heat glowing through the duvet, wisps of it leaking out round the collar and the edges
   if (th) {
-    c.out.fx.push({ key: "heat", cw: 256, ch: 256, draw: fxHeat, x: sp[0], y: sp[1] + 0.22, z: sp[2] + 0.42, w: 0.95, h: 0.75, mode: "add", opacity: 0.75 });
-    for (let i = 0; i < 6; i++) {
-      const u = (c.t * 0.35 + i / 6) % 1, a = -1.2 + 2.4 * hh(i, 51), r = 0.18 + 0.32 * hh(i, 52), ph = q((c.t * 0.5 + hh(i, 53)) % 1, 6);
-      c.out.fx.push({ key: `wisp${ph}`, cw: 256, ch: 384, draw: (pp) => fxHeatWisp(pp, ph), x: sp[0] + Math.sin(a) * r, y: sp[1] + COCOON.h * (0.4 + 0.6 * hh(i, 54)) + 0.35 * u, z: sp[2] + Math.cos(a) * r * 0.8, w: 0.22, h: 0.34, mode: "add", opacity: 0.55 * Math.sin(Math.PI * u) });
+    // the body's heat through the duvet: a wide magenta-red ramp over the cocoon, orange-yellow nearer her
+    c.out.fx.push({ key: "heatR", cw: 256, ch: 256, draw: fxHeatRim, x: sp[0], y: sp[1] + 0.2, z: sp[2] + 0.5, w: 1.5, h: 1.1, mode: "add", opacity: 0.85 });
+    c.out.fx.push({ key: "heat", cw: 256, ch: 256, draw: fxHeat, x: sp[0], y: sp[1] + 0.3, z: sp[2] + 0.52, w: 0.8, h: 0.62, mode: "add", opacity: 0.7 });
+    // and it leaks out slowly: wisps rising from the collar and the duvet's edges
+    for (let i = 0; i < 7; i++) {
+      const u = (c.t * 0.3 + i / 7) % 1, a = -1.3 + 2.6 * hh(i, 51), r = i < 2 ? 0.08 : 0.28 + 0.3 * hh(i, 52), ph = q((c.t * 0.5 + hh(i, 53)) % 1, 6);
+      c.out.fx.push({ key: `wisp${ph}`, cw: 256, ch: 384, draw: (pp) => fxHeatWisp(pp, ph), x: sp[0] + Math.sin(a) * r, y: sp[1] + (i < 2 ? COCOON.h + 0.25 : COCOON.h * (0.3 + 0.5 * hh(i, 54))) + 0.4 * u, z: sp[2] + Math.cos(a) * r * 0.8 + 0.1, w: 0.35, h: 0.6, mode: "add", opacity: 0.8 * Math.sin(Math.PI * u) });
     }
   }
 };
@@ -184,7 +207,8 @@ export const stage = (s: ShotDef, id: number, f: number, cam: CamInfo, up: THREE
   const out: Stage = { places: [], fx: [] }, st = stateAt(id, f), c: Ctx = { cam, up, t: f / FPS, f, out, contact, st };
   if (s.scene === "herbergi") room(c, s);
   if (s.scene === "ok" && s.set !== "jadar") {
-    if (st.ice < 0.1) { if (s.row === 1) hikers(c); else { ring(c); kids(c); } }
+    if (s.row === 1) hikers(c);
+    if (s.crowd) { ring(c); kids(c); }
     if (st.arrows > 0) arrows(c);
   }
   if (s.set === "jadar") edge(c);

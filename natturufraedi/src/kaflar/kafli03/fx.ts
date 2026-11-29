@@ -18,6 +18,13 @@ export const fxHeat = (p: Pen) => {
   g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
 };
 
+/** the heat's outer ramp (256 x 256): red in the middle to magenta and violet at its rim, fading out */
+export const fxHeatRim = (p: Pen) => {
+  const g = p.g, gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, "rgba(255,70,40,0.9)"); gr.addColorStop(0.45, "rgba(230,30,90,0.7)"); gr.addColorStop(0.8, "rgba(130,20,140,0.35)"); gr.addColorStop(1, "rgba(60,10,120,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+};
+
 /** heat leaking out (256 x 384): a wavy red-orange plume, fading upward */
 export const fxHeatWisp = (p: Pen, ph: number) => {
   const g = p.g;

@@ -26,6 +26,10 @@ export const fadedGround = (d: number, fade: MacroFade, s: { micro: number; micr
   return mix(s.microMean, s.micro, km) * mix(s.macroMean, s.macro, kM) * (0.7 + 0.8 * mix(s.macroMean, s.macro2, kM));
 };
 
+/** the daylight fade every chapter's ground uses (Kafli 2's sand, Kafli 3's Ok): the near map gone to its mean by 60 m,
+ *  the macro by 2 km */
+export const DAYLIGHT_FADE: MacroFade = { micro: [25, 60], macro: [600, 2000] };
+
 /** m's colour x the macro texture at `tile` m x (0.7 + 0.8 x itself at `tile2` m); `tag` names the program; with
  *  `fade` (the daylight pack) the near map and the macro go to their means with distance */
 export function withMacro<T extends THREE.MeshLambertMaterial>(m: T, tex: THREE.Texture, tag: string, tile = 300, tile2 = 83, o: { fade?: MacroFade } = {}): T {

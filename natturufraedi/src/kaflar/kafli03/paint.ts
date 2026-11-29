@@ -17,30 +17,53 @@ const stone = (g: CanvasRenderingContext2D, r: () => number, x: number, y: numbe
   g.closePath();
 };
 
-/** Ok's rubble (1024 x 1024, a 7 m tile): frost-shattered basalt, big stones and small, each with a lit top and a soft
- *  dark rim (alpha <= 0.2: the texture budget's near-lens ink; the ground fades it to its mean by 60 m), grit between,
- *  yellow-green and rust lichen, a few moss cushions. Grey-scale-ish (the vertex colours tint the large-scale bands:
- *  scree, moss, scoria) */
-export const rubbleTex = () => ctex(K("rubble"), 1024, 1024, (g, r) => {
-  g.fillStyle = "#cbc8c2"; g.fillRect(0, 0, 1024, 1024);
-  for (let i = 0; i < 9000; i++) { const c = 140 + r() * 100; g.fillStyle = `rgba(${c},${c - 4},${c - 8},0.55)`; g.fillRect(r() * 1024, r() * 1024, 2 + r() * 3, 2 + r() * 3); } // grit
-  for (let i = 0; i < 26; i++) { // moss cushions
-    const x = r() * 1024, y = r() * 1024, R = 18 + r() * 40;
-    wrap((ox, oy) => { stone(g, r, x + ox, y + oy, R, 0.7); g.fillStyle = "rgba(150,168,104,0.75)"; g.fill(); g.strokeStyle = "rgba(70,84,48,0.2)"; g.lineWidth = 2; g.stroke(); });
-  }
-  const sizes = [[34, 60], [18, 34], [9, 18]] as const, counts = [24, 90, 260];
-  sizes.forEach(([a, b], si) => {
+/** an angular shard round (x, y): 4-6 corners, sharp, of radius about R, turned at random */
+const shard = (g: CanvasRenderingContext2D, r: () => number, x: number, y: number, R: number) => {
+  const n = 4 + Math.floor(r() * 3), a0 = r() * 6.283;
+  g.beginPath();
+  for (let i = 0; i < n; i++) { const t = a0 + (i / n) * 6.283 + (r() - 0.5) * 0.9, k = 0.6 + 0.55 * r(); g.lineTo(x + Math.cos(t) * R * k, y + Math.sin(t) * R * k * 0.8); }
+  g.closePath();
+};
+/** Ok's rubble (1024 x 1024, a 7 m tile): frost-shattered basalt scree, angular shards of very mixed size packed edge
+ *  to edge, low in value contrast; a finer gravel between them; a dark rim (alpha <= 0.12) only on the big ones; the
+ *  odd muted lichen. Grey-scale (the vertex colours tint it). The ground fades it to its mean by 60 m */
+export const rubbleTex = () => ctex(K("rubble2"), 1024, 1024, (g, r) => {
+  g.fillStyle = "#b4b5b7"; g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 14000; i++) { const c = 150 + r() * 60; g.fillStyle = `rgba(${c},${c},${c + 2},0.6)`; shard(g, r, r() * 1024, r() * 1024, 1.5 + r() * 3); g.fill(); } // gravel
+  const sizes = [[30, 52], [16, 30], [8, 16]] as const, counts = [40, 160, 520];
+  sizes.forEach(([lo, hi], si) => {
     for (let i = 0; i < counts[si]; i++) {
-      const x = r() * 1024, y = r() * 1024, R = a + r() * (b - a), c = 150 + r() * 70, fl = 0.55 + 0.35 * r();
+      const x = r() * 1024, y = r() * 1024, R = lo + r() * (hi - lo), c = 158 + r() * 46, lichen = si < 2 && r() > 0.8;
       wrap((ox, oy) => {
-        stone(g, r, x + ox, y + oy, R, fl);
-        g.fillStyle = `rgb(${c},${c - 3},${c - 6})`; g.fill();
-        g.strokeStyle = "rgba(34,26,36,0.2)"; g.lineWidth = si === 2 ? 1.2 : 1.9; g.stroke();
-        g.fillStyle = "rgba(255,250,240,0.28)"; g.beginPath(); g.ellipse(x + ox - R * 0.2, y + oy - R * 0.25 * fl, R * 0.5, R * 0.28 * fl, -0.2, 0, 7); g.fill();
-        if (si < 2 && r() > 0.55) { g.fillStyle = r() > 0.5 ? "rgba(214,206,96,0.75)" : "rgba(214,124,64,0.6)"; g.beginPath(); g.ellipse(x + ox + R * 0.15, y + oy, R * 0.3, R * 0.2, r() * 3, 0, 7); g.fill(); } // lichen
+        shard(g, r, x + ox, y + oy, R);
+        g.fillStyle = `rgb(${c},${c + 1},${c + 4})`; g.fill();
+        if (si === 0) { g.strokeStyle = "rgba(34,30,40,0.12)"; g.lineWidth = 1.6; g.stroke(); }
+        if (lichen) { g.fillStyle = r() > 0.5 ? "rgba(176,168,120,0.4)" : "rgba(168,128,104,0.35)"; g.beginPath(); g.ellipse(x + ox, y + oy, R * 0.3, R * 0.22, r() * 3, 0, 7); g.fill(); }
       });
     }
   });
+});
+
+/** wet pebbles at the melting edge (1024 x 1024, a 0.9 m tile): rounded stones of mixed grey packed close, dark wet
+ *  gaps, a small wet glint on each */
+export const pebbleTex = () => ctex(K("pebbles"), 1024, 1024, (g, r) => {
+  g.fillStyle = "#3e4045"; g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 900; i++) {
+    const x = r() * 1024, y = r() * 1024, R = 10 + r() * 34 * r(), c = 95 + r() * 80, tone = r();
+    wrap((ox, oy) => {
+      g.fillStyle = tone > 0.93 ? `rgb(${c + 12},${c - 2},${c - 8})` : `rgb(${c},${c + 2},${c + 8})`;
+      g.beginPath(); g.ellipse(x + ox, y + oy, R, R * (0.6 + 0.3 * tone), tone * 3, 0, 7); g.fill();
+      g.strokeStyle = "rgba(20,18,24,0.35)"; g.lineWidth = 1.4; g.stroke();
+      g.fillStyle = "rgba(255,255,255,0.5)"; g.beginPath(); g.ellipse(x + ox - R * 0.3, y + oy - R * 0.3, R * 0.22, R * 0.12, -0.5, 0, 7); g.fill();
+    });
+  }
+});
+
+/** the trickle's water (256 x 512, along v): a blue-grey film with flecks of foam and long glints running down it */
+export const trickleTex = () => ctex(K("trickle"), 256, 512, (g, r) => {
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, 256, 512);
+  for (let i = 0; i < 70; i++) { const x = 30 + r() * 196, y = r() * 512, l = 10 + r() * 40; g.strokeStyle = `rgba(255,255,255,${0.6 + 0.4 * r()})`; g.lineWidth = 2 + r() * 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 6, y + l); g.stroke(); }
+  for (let i = 0; i < 160; i++) { g.fillStyle = "rgba(150,170,190,0.45)"; g.fillRect(30 + r() * 196, r() * 512, 3, 6); }
 });
 
 /** Ok's large-scale look (1024 x 1024, sampled by world position at 300 m and 83 m: shared/look/macro.ts), inside the
@@ -54,27 +77,27 @@ export const okMacroTex = () => budgetMacroTex(K("okMacroSoft"), "#c4c5c8", [ //
   { n: 6, rx: [20, 50], ry: [14, 30], rgb: [190, 120, 88], alpha: 0.1 },                // scoria (sparse)
 ]);
 
-/** boulders (512 x 512, a 1.5 m tile): dark basalt with a fine grain and cracks, lichen rosettes in rust, yellow-green
- *  and grey-white */
-export const boulderTex = () => ctex(K("boulder"), 512, 512, (g, r) => {
-  g.fillStyle = "#8d8a88"; g.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 5000; i++) { const c = 90 + r() * 90; g.fillStyle = `rgba(${c},${c - 2},${c - 4},0.5)`; g.fillRect(r() * 512, r() * 512, 2, 2); }
-  g.strokeStyle = "rgba(36,28,38,0.55)"; g.lineCap = "round";
-  for (let i = 0; i < 14; i++) { const x = r() * 512, y = r() * 512; g.lineWidth = 1.5 + r() * 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 120, y + (r() - 0.5) * 120); g.stroke(); }
-  for (let i = 0; i < 46; i++) {
-    const x = r() * 512, y = r() * 512, R = 6 + r() * 22, col = ["rgba(214,128,62,0.8)", "rgba(196,196,92,0.8)", "rgba(226,224,214,0.75)"][i % 3];
-    wrap((ox, oy) => { stone(g, r, x + ox, y + oy, R, 0.8); g.fillStyle = col; g.fill(); g.strokeStyle = "rgba(60,50,40,0.35)"; g.lineWidth = 1.2; g.stroke(); }, 512, 512);
+/** boulders (512 x 512, a 1.5 m tile): grey basalt with a fine grain and a few fine cracks, 10 muted lichen rosettes
+ *  (desaturated rust, ochre, grey-green) */
+export const boulderTex = () => ctex(K("boulder2"), 512, 512, (g, r) => {
+  g.fillStyle = "#8e9094"; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 6000; i++) { const c = 110 + r() * 70; g.fillStyle = `rgba(${c},${c + 1},${c + 4},0.45)`; g.fillRect(r() * 512, r() * 512, 2, 2); }
+  g.strokeStyle = "rgba(36,30,40,0.35)"; g.lineCap = "round";
+  for (let i = 0; i < 8; i++) { const x = r() * 512, y = r() * 512; g.lineWidth = 1 + r(); g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 90, y + (r() - 0.5) * 90); g.stroke(); }
+  for (let i = 0; i < 10; i++) {
+    const x = r() * 512, y = r() * 512, R = 8 + r() * 18, col = ["rgba(160,116,92,0.5)", "rgba(170,154,100,0.5)", "rgba(140,156,130,0.5)"][i % 3];
+    wrap((ox, oy) => { for (let k = 0; k < 5; k++) { g.fillStyle = col; g.beginPath(); g.ellipse(x + ox + (r() - 0.5) * R, y + oy + (r() - 0.5) * R, R * 0.4, R * 0.3, r() * 3, 0, 7); g.fill(); } }, 512, 512);
   }
 });
 
-/** the far highland (512 x 512, a 60 m tile): grey-brown gravel flats, moss, darker lava fields, as soft flat shapes */
-export const highlandTex = () => ctex(K("highland"), 512, 512, (g, r) => {
-  g.fillStyle = "#bdb8ae"; g.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 60; i++) {
-    const x = r() * 512, y = r() * 512, R = 14 + r() * 50, col = ["rgba(140,150,104,0.45)", "rgba(110,104,100,0.4)", "rgba(220,214,200,0.35)"][i % 3];
-    wrap((ox, oy) => { stone(g, r, x + ox, y + oy, R, 0.6); g.fillStyle = col; g.fill(); }, 512, 512);
-  }
-  for (let i = 0; i < 4000; i++) { g.fillStyle = r() > 0.5 ? "rgba(255,255,255,0.18)" : "rgba(40,36,40,0.16)"; g.fillRect(r() * 512, r() * 512, 2, 2); }
+/** the big stone close up (1024 x 1024, a 0.5 m tile): basalt grain, small vesicles, fine cracks, a little muted lichen */
+export const stoneFaceTex = () => ctex(K("stoneFace"), 1024, 1024, (g, r) => {
+  g.fillStyle = "#87898e"; g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 40000; i++) { const c = 100 + r() * 80; g.fillStyle = `rgba(${c},${c + 1},${c + 5},0.5)`; g.fillRect(r() * 1024, r() * 1024, 2, 2); }
+  for (let i = 0; i < 260; i++) { const x = r() * 1024, y = r() * 1024, R = 2 + r() * 5; g.fillStyle = "rgba(40,38,46,0.6)"; g.beginPath(); g.ellipse(x, y, R, R * 0.8, 0, 0, 7); g.fill(); g.fillStyle = "rgba(230,230,236,0.35)"; g.beginPath(); g.ellipse(x - 1, y - 1.5, R * 0.6, R * 0.3, 0, 0, 7); g.fill(); }
+  g.strokeStyle = "rgba(30,26,36,0.4)"; g.lineCap = "round";
+  for (let i = 0; i < 10; i++) { let x = r() * 1024, y = r() * 1024; g.lineWidth = 1.5 + r() * 1.5; g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (r() - 0.5) * 60; y += 10 + r() * 30; g.lineTo(x, y); } g.stroke(); }
+  for (let i = 0; i < 6; i++) { const x = r() * 1024, y = r() * 1024, R = 20 + r() * 40; for (let k = 0; k < 7; k++) { g.fillStyle = ["rgba(160,116,92,0.4)", "rgba(170,154,100,0.4)", "rgba(140,156,130,0.4)"][i % 3]; g.beginPath(); g.ellipse(x + (r() - 0.5) * R, y + (r() - 0.5) * R, R * 0.35, R * 0.25, r() * 3, 0, 7); g.fill(); } }
 });
 
 /** old dirty glacier ice (512 x 512, a 3 m tile): grey-white with grit bands, cryoconite holes and blue cracks */
@@ -115,30 +138,36 @@ export const PLAQUE_ROWS = { last: [0.675, 0.725], ppm: 0.86 };
 
 /** the engraved face (880 x 1160): warm copper with a darker rim, verdigris creeping in from the edges, the screw
  *  heads at the corners, a raised border, the letters cut in (dark fill, a light lower edge) */
-export const plaqueFaceTex = () => ctex(K("plaqueFace"), PW, PH, (g, r) => {
+export const plaqueFaceTex = () => ctex(K("plaqueFace2"), PW, PH, (g, r) => {
   const grd = g.createLinearGradient(0, 0, PW, PH);
-  grd.addColorStop(0, "#9a6444"); grd.addColorStop(0.3, "#c08a5e"); grd.addColorStop(0.42, "#e0b68a"); grd.addColorStop(0.55, "#9a623e"); grd.addColorStop(1, "#7a4a30");
+  grd.addColorStop(0, "#8e5a3c"); grd.addColorStop(0.32, "#b07a52"); grd.addColorStop(0.45, "#c9966a"); grd.addColorStop(0.6, "#94603e"); grd.addColorStop(1, "#6e4430");
   g.fillStyle = grd; g.fillRect(0, 0, PW, PH);
-  for (let i = 0; i < 3000; i++) { g.fillStyle = r() > 0.5 ? "rgba(255,220,170,0.12)" : "rgba(80,30,10,0.1)"; g.fillRect(r() * PW, r() * PH, 2, 2); } // brushed grain
-  for (let i = 0; i < 40; i++) { // verdigris from the edges
-    const e = i % 4, x = e === 0 ? r() * 40 : e === 1 ? PW - r() * 40 : r() * PW, y = e === 2 ? r() * 40 : e === 3 ? PH - r() * 40 : r() * PH;
-    g.fillStyle = "rgba(96,170,140,0.35)"; g.beginPath(); g.ellipse(x, y, 10 + r() * 30, 6 + r() * 20, r() * 3, 0, 7); g.fill();
+  for (let i = 0; i < 260; i++) { const y = r() * PH; g.fillStyle = r() > 0.5 ? "rgba(255,226,186,0.07)" : "rgba(60,26,10,0.07)"; g.fillRect(0, y, PW, 1 + r() * 2); } // brushed, across
+  for (let i = 0; i < 3000; i++) { g.fillStyle = r() > 0.5 ? "rgba(255,220,170,0.1)" : "rgba(80,30,10,0.1)"; g.fillRect(r() * PW, r() * PH, 2, 2); }
+  // oxidised toward the edges: a darker rim, and verdigris creeping in from them and blooming in the field
+  const ox = g.createRadialGradient(PW / 2, PH / 2, PH * 0.3, PW / 2, PH / 2, PH * 0.72);
+  ox.addColorStop(0, "rgba(40,20,10,0)"); ox.addColorStop(1, "rgba(40,20,10,0.5)");
+  g.fillStyle = ox; g.fillRect(0, 0, PW, PH);
+  for (let i = 0; i < 70; i++) {
+    const e = i % 5, x = e === 0 ? r() * 60 : e === 1 ? PW - r() * 60 : e === 4 ? 80 + r() * (PW - 160) : r() * PW, y = e === 2 ? r() * 60 : e === 3 ? PH - r() * 60 : e === 4 ? 80 + r() * (PH - 160) : r() * PH;
+    g.fillStyle = e === 4 ? "rgba(86,160,132,0.22)" : "rgba(86,166,138,0.45)"; g.beginPath(); g.ellipse(x, y, 8 + r() * 26, 5 + r() * 16, r() * 3, 0, 7); g.fill();
   }
-  g.strokeStyle = "#6e3a1e"; g.lineWidth = 10; g.strokeRect(34, 34, PW - 68, PH - 68);
-  g.strokeStyle = "rgba(255,214,170,0.5)"; g.lineWidth = 3; g.strokeRect(42, 42, PW - 84, PH - 84);
+  g.strokeStyle = "#5a2e18"; g.lineWidth = 10; g.strokeRect(34, 34, PW - 68, PH - 68);
+  g.strokeStyle = "rgba(255,214,170,0.45)"; g.lineWidth = 3; g.strokeRect(42, 42, PW - 84, PH - 84);
   for (const [x, y] of [[70, 70], [PW - 70, 70], [70, PH - 70], [PW - 70, PH - 70]]) {
-    g.fillStyle = "#8a4c2a"; g.beginPath(); g.arc(x, y, 16, 0, 7); g.fill();
-    g.strokeStyle = "#3a1e10"; g.lineWidth = 3; g.stroke(); g.beginPath(); g.moveTo(x - 9, y); g.lineTo(x + 9, y); g.stroke();
+    g.fillStyle = "#7a4428"; g.beginPath(); g.arc(x, y, 16, 0, 7); g.fill();
+    g.strokeStyle = "#2a140a"; g.lineWidth = 3; g.stroke(); g.beginPath(); g.moveTo(x - 9, y); g.lineTo(x + 9, y); g.stroke();
   }
   g.textBaseline = "alphabetic";
   for (const L of layout(g)) {
     g.font = font(L.size, L.kind);
-    for (const w of L.words) {
-      g.fillStyle = "rgba(255,226,190,0.55)"; g.fillText(w.w, w.x + 1.5, L.y + 2.5); // the cut's lit lower edge
-      g.fillStyle = "#3a1c0e"; g.fillText(w.w, w.x, L.y);
+    for (const w of L.words) { // cut in: the lit lower lip, the shadowed upper wall, then the floor of the cut
+      g.fillStyle = "rgba(255,228,192,0.7)"; g.fillText(w.w, w.x + 3, L.y + 3.5);
+      g.fillStyle = "#1c0c06"; g.fillText(w.w, w.x - 1.5, L.y - 1.5);
+      g.fillStyle = "#3e1e0e"; g.fillText(w.w, w.x, L.y);
     }
   }
-  g.strokeStyle = "rgba(58,28,14,0.6)"; g.lineWidth = 3; // rules round the title and above the date
+  g.strokeStyle = "rgba(40,18,8,0.65)"; g.lineWidth = 3; // the rule under the title
   g.beginPath(); g.moveTo(180, 226); g.lineTo(PW - 180, 226); g.stroke();
 });
 

@@ -176,59 +176,12 @@ describe("depth of field outdoors (rig.ts daylightDof)", () => {
 });
 
 // ---------------- the chapters that opt in ----------------
-type Shot = { id: number; a: number; b: number; light: Light; scene: string; set?: string; row?: number };
-type Chapter = {
-  nn: string; SHOTS: Shot[]; dofAt: (f: number) => { cInf: number; focus?: unknown }; keyOf: (s: never) => { az: number; el: number };
-  indoor: (s: Shot) => boolean; weather: (s: Shot) => boolean; aerial: number[];
-};
-const chapters = async (): Promise<Chapter[]> => {
-  fakeCanvas();
-  const k2 = await import("../src/kaflar/kafli02/story"), k3 = await import("../src/kaflar/kafli03/story");
-  return [
-    { nn: "02", SHOTS: k2.SHOTS as Shot[], dofAt: k2.dofAt, keyOf: k2.keyOf as never, indoor: (s) => s.scene === "bill", weather: (s) => s.scene === "skafl", aerial: [3, 20] },
-    { nn: "03", SHOTS: k3.SHOTS as Shot[], dofAt: k3.dofAt, keyOf: k3.keyOf as never, indoor: (s) => s.scene === "herbergi", weather: (s) => s.row === 1, aerial: [3, 7, 9] },
-  ];
-};
+// (each chapter's world test calls tests/helpers/daylight.ts describeDaylightChapter: Kafli 2 and 3 do)
 
-describe("Kafli 2 and 3 opt in", () => {
-  it("every outdoor sunlit shot takes a daylight preset (the overcast winter yard keeps its own)", async () => {
-    for (const ch of await chapters()) for (const s of ch.SHOTS) {
-      if (ch.indoor(s) || (ch.nn === "02" && s.scene === "skafl")) continue;
-      expect(DAYLIGHT, `Kafli ${ch.nn} shot ${s.id} (row ${s.row})`).toContain(s.light);
-    }
-  });
-  it("Kafli 3's mist (row 1) is the mist light: its ink dissolves into the fog (no mist wall)", async () => {
-    const k3 = (await chapters())[1];
-    expect(k3.SHOTS.find((s) => s.row === 1)!.light).toBe("mist");
-  });
-  it("outdoor sampler shots have depth of field, cInf 6-10 on their subject; aerials about 6", async () => {
-    for (const ch of await chapters()) for (const s of ch.SHOTS) {
-      if (ch.indoor(s)) continue;
-      for (const f of [s.a, Math.floor((s.a + s.b) / 2), s.b - 1]) {
-        const d = ch.dofAt(f), tag = `Kafli ${ch.nn} shot ${s.id} (row ${s.row}) frame ${f}`;
-        expect(d.focus, tag).toBeDefined();
-        if (ch.aerial.includes(s.row!)) { expect(d.cInf, tag).toBeGreaterThanOrEqual(5.5); expect(d.cInf, tag).toBeLessThanOrEqual(6.5); }
-        else { expect(d.cInf, tag).toBeGreaterThanOrEqual(6); expect(d.cInf, tag).toBeLessThanOrEqual(10); }
-      }
-    }
-  });
-  it("aerials over flat land take a low key (el 14-18) from the side (|az| 100-130)", async () => {
-    for (const ch of await chapters()) for (const s of ch.SHOTS.filter((x) => ch.aerial.includes(x.row!))) {
-      const k = ch.keyOf(s as never), tag = `Kafli ${ch.nn} row ${s.row}`;
-      expect(k.el, tag).toBeGreaterThanOrEqual(14); expect(k.el, tag).toBeLessThanOrEqual(18);
-      expect(Math.abs(k.az), tag).toBeGreaterThanOrEqual(100); expect(Math.abs(k.az), tag).toBeLessThanOrEqual(130);
-    }
-  });
-  it("haze rule: full fog only at the horizon (fog far >= the farthest land the set draws), except in weather shots", async () => {
-    fakeCanvas();
-    const w2 = await import("../src/kaflar/kafli02/world"), w3 = await import("../src/kaflar/kafli03/world");
-    for (const [nn, W] of [["02", w2], ["03", w3]] as const) {
-      for (const [set, [, far]] of Object.entries(W.FOG)) {
-        if ((W.WEATHER as readonly string[]).includes(set) || (W.INDOOR as readonly string[]).includes(set)) continue;
-        expect(far, `Kafli ${nn} ${set}`).toBeGreaterThanOrEqual(Math.min(W.HORIZON, (W.CLIP as Record<string, [number, number]>)[set][1]));
-      }
-    }
-    expect(w3.FOG.mist[1], "the mist itself stays thick").toBeLessThanOrEqual(120);
+describe("the shared ground fade (macro.ts DAYLIGHT_FADE)", () => {
+  it("one daylight fade for every chapter: the near map gone by 60 m, the macro by 2 km", async () => {
+    const { DAYLIGHT_FADE } = await import("../src/shared/look/macro");
+    expect(DAYLIGHT_FADE).toEqual({ micro: [25, 60], macro: [600, 2000] });
   });
 });
 

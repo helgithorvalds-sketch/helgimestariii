@@ -46,18 +46,6 @@ describe("light presets", () => {
     expect(B.shade[2]).toBeLessThan(B.shade[0] + 0.05);      // shade is not the outdoor navy
     expect(B.actorShadow).toBe(false);
   });
-  it("golden day (Kafli 3, Ok in August): a warm afternoon key between day and the sunset, a blue sky over a warm haze", () => {
-    const G = (LIGHTS as Record<string, typeof LIGHTS.day>).goldenday, D = LIGHTS.day, S = LIGHTS.golden;
-    expect(G, "goldenday preset").toBeDefined();
-    const warmth = (c: readonly number[]) => c[0] / c[2];
-    expect(warmth(G.lit)).toBeGreaterThan(warmth(D.lit));   // warmer than noon
-    expect(warmth(G.lit)).toBeLessThan(warmth(S.lit));      // not the orange sunset
-    expect(G.el).toBeGreaterThan(S.el);                     // the sun still well up
-    expect(G.shade[2]).toBeGreaterThan(G.shade[0]);         // blue shade
-    const sky = (LOOK as Record<string, typeof LOOK.day>).goldenday.sky.c;
-    expect(warmth([new THREE.Color(sky[0]).r, 0, new THREE.Color(sky[0]).b])).toBeGreaterThan(1); // warm horizon haze
-    expect(new THREE.Color(sky[4]).b).toBeGreaterThan(new THREE.Color(sky[4]).r);                 // blue overhead
-  });
   it("interior evening (Kafli 3 room, reused by 5 and 10): a warm lamp key, a cool dusk shade, shadows from the cast", () => {
     const E = (LIGHTS as Record<string, typeof LIGHTS.day>).evening, D = LIGHTS.day;
     expect(E, "evening preset").toBeDefined();

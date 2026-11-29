@@ -19,7 +19,7 @@ import { SHOTS, ShotDef, camAt, stateAt, SEED, keyOf, kidsAt, HERB_AT, FACES } f
 import { buildOk, buildIceCap, setIceCap, buildStone, buildEdge, buildFar, mat } from "./build";
 import { buildCocoon, buildBundle } from "./props";
 import { plaqueFaceTex, plaqueLitTex } from "./paint";
-import { stage, SPOTS, KID_SCALE } from "./cast";
+import { stage, SPOTS, BUNDLE_AT } from "./cast";
 
 /** which set a shot is on */
 export type Where = "ok" | "air" | "mist" | "skjoldur" | "jadar" | "herbergi";
@@ -38,11 +38,35 @@ export const CLIP: Record<Where, [number, number]> = { ok: [0.2, 45000], air: [4
 /** the clouds in frame: bearings from the shot's heading (degrees), distances (m), heights above the horizon (degrees) */
 const CLOUDS: CloudSpot[] = [[-14, 2300, 13], [-5, 3000, 17], [6, 1900, 10], [16, 2700, 15]];
 /** contact blob colour (linear multiply) per light */
-const CONTACT: Record<string, [number, number, number]> = { goldenday: [0.24, 0.22, 0.36], warmday: [0.3, 0.29, 0.42], mist: [0.5, 0.5, 0.58], evening: [0.3, 0.28, 0.4] };
+const CONTACT: Record<string, [number, number, number]> = { warmday: [0.3, 0.29, 0.42], mist: [0.5, 0.5, 0.58], evening: [0.3, 0.28, 0.4] };
 /** the ice cap in 2019 (rows with no ice of their own): the last patches */
 const REMNANT = 0.05;
 /** the thermal camera (row 22): everything cold is a dim blue-violet, grey-scale albedo; the warm things glow over it */
-const THERMAL = { lit: [0.34, 0.24, 0.78] as [number, number, number], shade: [0.16, 0.1, 0.46] as [number, number, number], view: "#3a2a7a" };
+const THERMAL = { lit: [0.16, 0.12, 0.42] as [number, number, number], shade: [0.07, 0.05, 0.2] as [number, number, number], view: "#1c1240" };
+/** a plain white map: in the thermal view the room's prints are gone (a thermal camera sees heat, not patterns) */
+const WHITE = (() => { const t = new THREE.DataTexture(new Uint8Array([255, 255, 255, 255]), 1, 1); t.needsUpdate = true; return t; })();
+/** the far ink (the daylight pack's per-frame ink frame): on the wide shots the lines reach Langjökull's outline */
+const FAR_INK = { fadeNear: 9000, fadeFar: 26000 };
+
+/** the plaque's face: the engraved copper, the lit words as an HDR emissive (the bloom catches it; set per draw), and a
+ *  brushed sheen: a warm streak of reflected light across the metal that slides as the lens moves (its own program) */
+const plaqueMat = () => {
+  const m = mat("plaqueFace2", () => ({ map: plaqueFaceTex(), emissive: new THREE.Color(1.0, 0.72, 0.36), emissiveMap: plaqueLitTex(0, 0), emissiveIntensity: 0 }));
+  if (m.userData.sheen) return m;
+  m.userData.sheen = true;
+  const prev = m.onBeforeCompile, k0 = m.customProgramCacheKey.bind(m);
+  m.onBeforeCompile = (sh, rr) => {
+    prev(sh, rr);
+    sh.fragmentShader = sh.fragmentShader.replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+{
+  vec3 rf = reflect(-normalize(vViewPosition), normalize(normal));
+  float sheen = smoothstep(0.2, 0.0, abs(rf.x * 0.72 + rf.y * 0.69 + 0.05));
+  totalEmissiveRadiance += vec3(1.0, 0.62, 0.34) * diffuseColor.rgb * sheen * 0.55;
+}`);
+  };
+  m.customProgramCacheKey = () => k0() + "|sheen";
+  return m;
+};
 
 export class World {
   root = new THREE.Group();
@@ -71,7 +95,7 @@ export class World {
     this.plaqueFace = this.stone.getObjectByName("plaqueFace") as THREE.Mesh;
     // the plaque's face: the engraved copper, and the lit words as an HDR emissive (the bloom catches it); set per draw
     // from its own state, so two layers of a crossfade keep theirs
-    this.plaqueFace.material = mat("plaqueFace", () => ({ map: plaqueFaceTex(), emissive: new THREE.Color(1.0, 0.72, 0.36), emissiveMap: plaqueLitTex(0, 0), emissiveIntensity: 0 }));
+    this.plaqueFace.material = plaqueMat();
     this.plaqueFace.onBeforeRender = () => {
       const m = this.plaqueFace.material as THREE.MeshLambertMaterial, u = this.plaqueFace.userData as { lit: number; words: number };
       m.emissiveMap = plaqueLitTex(u.lit, u.words); // (always a map, black when nothing is lit: no recompile)
@@ -86,6 +110,15 @@ export class World {
     for (let n = 1; n <= 5; n++) { const c = buildCocoon({ seed: SEED, n }); c.position.set(...SPOTS.cocoon); c.visible = false; this.herb.add(c); this.cocoons.push(c); }
     this.bundle = buildBundle({ seed: SEED }); this.bundle.visible = false; this.herb.add(this.bundle);
     this.cards = new Cards(R);
+  }
+
+  /** the thermal view (row 22): every map in the room and the cocoons swapped for plain white while it lasts */
+  private saved = new Map<THREE.MeshLambertMaterial, THREE.Texture | null>(); private thermalOn = false;
+  private thermalMaps(on: boolean) {
+    if (on === this.thermalOn) return;
+    this.thermalOn = on;
+    if (on) this.herb.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshLambertMaterial; if ((o as THREE.Mesh).isMesh && m?.map && !this.saved.has(m)) { this.saved.set(m, m.map); m.map = WHITE; } });
+    else { for (const [m, t] of this.saved) m.map = t; this.saved.clear(); }
   }
 
   private shotSun(id: number, s: ShotDef) {
@@ -123,9 +156,10 @@ export class World {
       this.cocoons.forEach((cc, i) => (cc.visible = i + 1 === n));
       this.room.getObjectByName("duvet")!.visible = n === 0; // her duvet is round her
       this.bundle.visible = !!fc.carry;
-      if (fc.carry) { const [x, , z] = SPOTS.kariPile; this.bundle.position.set(x - 0.18, 0.78 * KID_SCALE, z + 0.24); this.bundle.rotation.set(0, 0.3, 0.1); }
+      if (fc.carry) { this.bundle.position.set(...BUNDLE_AT); this.bundle.rotation.set(0, 0.3, 0.06); }
       setHerbergi(this.room, { lamp: st.thermal ? 1.6 : 1, fairy: 1, ceiling: 0.55 });
     }
+    this.thermalMaps(inside && st.thermal);
     // ---- light rig ----
     const sunDir = this.shotSun(id, s);
     lightRig(L, this.hemi, this.sun);
@@ -133,7 +167,7 @@ export class World {
     aimSun(this.sun, L, focus, sunDir, Rr);
     const fog = FOG[w], clear = s.clear ?? 1, th = st.thermal;
     applyLook(th ? { ...L, lit: THERMAL.lit, shade: THERMAL.shade } : L, th ? { ...K, sat: 0, bounce: [0, 0, 0] } : K,
-      { sky: this.skyMat, fog: this.fog, fogRange: [fog[0] * clear, fog[1] * clear], scene });
+      { sky: this.skyMat, fog: this.fog, fogRange: [fog[0] * clear, fog[1] * clear], scene, ...(w === "air" || w === "ok" || w === "skjoldur" ? { ink: FAR_INK } : {}) });
     const view = this.room.getObjectByName("view") as THREE.Mesh;
     (view.material as THREE.MeshBasicMaterial).color.set(th ? THERMAL.view : "#ffffff");
     this.sky.position.copy(cam.position); this.sky.visible = outdoors;
@@ -144,7 +178,7 @@ export class World {
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0), up = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 1);
     const info: CamInfo = { pos: cam.position, right, sun: sunDir };
-    this.cards.render(stage(s, id, f, info, up, CONTACT[s.light] ?? CONTACT.goldenday), cam, L.actorShadow);
+    this.cards.render(stage(s, id, f, info, up, CONTACT[s.light] ?? CONTACT.warmday), cam, L.actorShadow);
     return focus;
   }
 }

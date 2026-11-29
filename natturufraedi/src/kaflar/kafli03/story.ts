@@ -31,11 +31,15 @@ export function build(): Timeline {
     // 1: a line of people in dark coats walks up the grey rubble slope in the fog
     { row: 1, scene: "ok", light: "mist", mist: 1 },
     // 3: wide over Ok's top: the crater and its lake, the stone with its ring of people, Langjökull white far off
-    { row: 3, scene: "ok", light: "warmday", sunEl: 16 },
+    { row: 3, scene: "ok", light: "warmday", sunEl: 16, crowd: true },
     // 4: about a hundred people in a ring round the big stone; two kids carry the copper plaque to it
-    { row: 4, scene: "ok", light: "warmday", walk: [0.55, 0.66] },
+    { row: 4, scene: "ok", light: "warmday", walk: [0.55, 0.66], crowd: true },
+    // 4, later: at the stone, the plaque turned to its face and pressed onto it, their hands on its edges
+    { row: 4, scene: "ok", light: "warmday", walk: [1, 1], press: [0.45, 0.62], crowd: true },
     // 7: Ok before: a thick white ice cap on its top; arrows show the ice creeping out under its own weight
     { row: 7, scene: "ok", light: "warmday", ice: [1, 1], arrows: [1, 1], sunEl: 16 },
+    // 8: the ice thins fast (time-lapse): mid-way, its margin pulled back, the arrows fading
+    { row: 8, scene: "ok", light: "warmday", ice: [0.45, 0.35], arrows: [0.6, 0.4], sunEl: 16 },
     // 9: a few grey patches of ice left on the rubble
     { row: 9, scene: "ok", light: "warmday", ice: [0.07, 0.065], sunEl: 16 },
     // 29: a melting edge of ice; water drips off it and runs away
@@ -59,7 +63,9 @@ export function build(): Timeline {
   ];
   const SHOTS: ShotDef[] = ROWS.map((r, i) => ({ ...r, id: i + 1, a: i * SAMPLE, b: (i + 1) * SAMPLE }));
   const TOTAL = SHOTS.length * SAMPLE;
-  const sh = (row: number) => SHOTS.find((s) => s.row === row)!;
+  const sh = (row: number) => SHOTS.find((s) => s.row === row)!, press = SHOTS.find((s) => s.row === 4 && s.press)!;
+  /** a shot's camera in C: its row's, or (row 4 at the press) 40 */
+  const camOf = (s: ShotDef) => (s.press ? 40 : s.row!);
 
   // ---- cameras ----
   const S = STONE.at, th = 2.42, left: V3 = [Math.sin(th), 0, -Math.cos(th)], n = PLAQUE.n;
@@ -71,15 +77,18 @@ export function build(): Timeline {
     //    near ones' heads against it, the far ones fading where the slope falls away into it
     1: (f) => zoom(eye(hk[0] + left[0] * 1.0, hk[2] + left[2] * 1.0, 1.05), add(hk2, [0, 1.7, 0]), 38, pushK(f, sh(1).a, 0.002), { roll: 0.06 }),
     // 3: high from the south-west over the top: the crater and its lake, the stone and its ring, Langjökull beyond
-    3: (f) => zoom(eye(-520, 600, 190), [230, -230, -360], 40, pushK(f, sh(3).a, 0.0015)),
+    3: (f) => zoom([-640, 330, 640], [170, -40, -230], 40, pushK(f, sh(3).a, 0.0015)),
     // 4: inside the ring, north-west of the stone, up on a rock: the stone big at the left, the two kids coming at us
     //    with the plaque between them, the ring's far side behind them
     4: (f) => zoom(eye(S[0] - 2.9, S[2] - 1.9, 3.3), add(S, [2.0, 0.55, 2.15]), 38, pushK(f, sh(4).a, 0.002)),
     // 7 / 9: from the air, far to the south-west: the cap (or its patches) on the top, the dark flanks under it
     7: (f) => zoom([ICE.cx - 2300, 1250, ICE.cz + 2600], [ICE.cx + 60, -30, ICE.cz - 80], 46, pushK(f, sh(7).a, 0.0015)),
+    8: (f) => zoom([ICE.cx - 2300, 1250, ICE.cz + 2600], [ICE.cx + 60, -30, ICE.cz - 80], 46, pushK(f, sh(8).a, 0.0015)),
     9: (f) => zoom([ICE.cx - 2300, 1250, ICE.cz + 2600], [ICE.cx + 60, -30, ICE.cz - 80], 46, pushK(f, sh(9).a, 0.0015)),
+    // 4 at the press: south-east of the stone's face, the kids either side pressing the plaque onto it
+    40: (f) => dolly(add(PLAQUE.at, [n[0] * 3.4 + 0.7, 0.45, n[2] * 3.4]), add(PLAQUE.at, [n[0] * 0.3, -0.15, n[2] * 0.3]), pushK(f, press.a, 0.003), { fov: 42 }),
     // 29: low and close on the lip: the drips off it, the trickle running toward us
-    29: (f) => dolly(add(EDGE, [0.55, 1.35, 1.75]), add(EDGE, [-0.15, 0.3, -0.25]), pushK(f, sh(29).a, 0.003), { fov: 42 }),
+    29: (f) => dolly(add(EDGE, [0.5, 0.78, 1.95]), add(EDGE, [-0.1, 0.22, 0.3]), pushK(f, sh(29).a, 0.003), { fov: 42 }),
     // 5: risen over the stone: its top and the plaque low in the frame, the bare rubble beyond where the ice lay
     5: (f) => zoom(onPlaque(0, -1.4, 1.6), [S[0] - n[0] * 30, S[1] - 4, S[2] - n[2] * 30], 50, pushK(f, sh(5).a, 0.002)),
     // 6: close on the plaque's foot: the date and 415 ppm
@@ -96,14 +105,16 @@ export function build(): Timeline {
     // 28: back in the room: the pile of duvets on the bed, Kári by it with another bundle
     28: (f) => dolly(R([-0.55, 1.2, 1.5]), R([-0.42, 0.88, -1.2]), pushK(f, sh(28).a, 0.003), { fov: 46 }),
   };
-  const CAMS: Record<number, Key[]> = Object.fromEntries(SHOTS.map((s) => [s.id, [{ f: s.a, s: C[s.row!] }]]));
+  const CAMS: Record<number, Key[]> = Object.fromEntries(SHOTS.map((s) => [s.id, [{ f: s.a, s: C[camOf(s)] }]]));
   // ---- lens: every shot (the daylight pack outdoors: simplify with depth of field, not fog; aerials a tilt-shift) ----
   const look = (row: number) => (f: number) => C[row](f).look;
   const DOF: Dof[] = [
     daylightDof(sh(1).a, () => add(hk, [0, 1.3, 0]), "ground", 7),          // the leader and the line behind him
     daylightDof(sh(3).a, look(3), "aerial"),
     daylightDof(sh(4).a, () => add(S, [2.0, 1.0, 2.2])),                     // the kids and the plaque
+    daylightDof(press.a, () => PLAQUE.at),                                     // the plaque between their hands
     daylightDof(sh(7).a, look(7), "aerial"),
+    daylightDof(sh(8).a, look(8), "aerial"),
     daylightDof(sh(9).a, look(9), "aerial"),
     daylightDof(sh(29).a, () => add(EDGE, [-0.1, 0.34, 0.05]), "ground", 7), // the lip
     daylightDof(sh(5).a, () => onPlaque(0, 0.2, 0)),                         // the stone and its plaque
