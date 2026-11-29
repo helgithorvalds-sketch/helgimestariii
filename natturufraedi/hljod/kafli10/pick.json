@@ -4,14 +4,14 @@
  "pause_after": [
   [
    "ekki#0",
-   1.0
+   0.5
   ]
  ],
  "splices": [
   {
    "after": "ekki#0",
    "at_sample": 3347569,
-   "samples": 48000,
+   "samples": 24000,
    "sample_rate": 48000,
    "fade": 192
   }
