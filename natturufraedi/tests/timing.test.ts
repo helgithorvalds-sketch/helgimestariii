@@ -19,6 +19,22 @@ describe("timing", () => {
     const c = captionChunks(geysirWords, GEYSIR_HL);
     for (let k = 0; k < c.length - 1; k++) expect(c[k].b - c[k + 1].a).toBeLessThanOrEqual(5);
   });
+  it("noOverlap (opt-in) clamps each chunk's b to the next chunk's a and changes nothing else", () => {
+    const d = captionChunks(geysirWords, GEYSIR_HL), c = captionChunks(geysirWords, GEYSIR_HL, 30, { noOverlap: true });
+    expect(captionChunks(geysirWords, GEYSIR_HL, 30, {})).toEqual(d); // empty options = the Geysir default
+    expect(c.length).toBe(d.length);
+    expect(d.some((x, k) => k < d.length - 1 && x.b > d[k + 1].a)).toBe(true); // the default does overlap somewhere
+    c.forEach((x, k) => {
+      expect({ ...x, b: 0 }).toEqual({ ...d[k], b: 0 });
+      expect(x.b).toBe(k < c.length - 1 ? Math.min(d[k].b, d[k + 1].a) : d[k].b);
+      if (k < c.length - 1) expect(x.b).toBeLessThanOrEqual(c[k + 1].a);
+    });
+  });
+  it("hlIdx (opt-in) highlights a chunk by word index, not by text", () => {
+    const ws = ["hraun", "er", "ekki", "eldur,", "þið", "ekki", "bara."].map((word, i) => ({ i, word, start: i * 0.6, end: i * 0.6 + 0.4 }));
+    const c = captionChunks(ws, new Set(), 30, { hlIdx: new Set([2]) });
+    expect(c.map((x) => [x.text, x.hl])).toEqual([["hraun", false], ["er ekki", true], ["eldur", false], ["þið ekki", false], ["bara", false]]);
+  });
   it("norm strips punctuation and lowercases", () => {
     expect(norm("Þrýstingurinn,")).toBe("þrýstingurinn");
   });

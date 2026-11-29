@@ -5,22 +5,31 @@ export type Chunk = { text: string; a: number; b: number; hl: boolean }; // fram
 /** lowercase, keeping only a-z, Icelandic letters and digits */
 export const norm = (w: string): string => w.toLowerCase().replace(/[^a-záéíóúýþæöð0-9]/g, "");
 
+/** Opt-in chunking options (the defaults reproduce the Geysir chunks exactly):
+ *  - noOverlap: clamp each chunk's end to the next chunk's start (a one-word chunk stretched to its 6-frame minimum
+ *    otherwise runs up to 5 frames into the next one);
+ *  - hlIdx: also highlight chunks holding a word with one of these indices (Word.i), for a word form that must be
+ *    yellow in one sentence and white in another. */
+export type ChunkOpts = { noOverlap?: boolean; hlIdx?: ReadonlySet<number> };
+
 /** Groups words into caption chunks: tiny words stick to the next one; `hl` marks chunks holding a highlight word. */
-export function captionChunks(words: Word[], highlight: ReadonlySet<string>, fps = 30): Chunk[] {
+export function captionChunks(words: Word[], highlight: ReadonlySet<string>, fps = 30, opts: ChunkOpts = {}): Chunk[] {
   const out: Chunk[] = [];
-  let cur: { ws: string[]; a: number } | null = null;
+  let cur: { ws: string[]; hi: boolean; a: number } | null = null;
   words.forEach((w, k) => {
     const fA = Math.round(w.start * fps) - 2, nxt = words[k + 1], short = norm(w.word).length <= 3 && !/[.!?,:]$/.test(w.word);
-    if (!cur) cur = { ws: [], a: fA };
+    if (!cur) cur = { ws: [], hi: false, a: fA };
     cur.ws.push(w.word);
+    if (opts.hlIdx?.has(w.i)) cur.hi = true;
     const len = cur.ws.join(" ").length;
     if (!(short && len < 9 && nxt)) {
       const end = nxt ? Math.min(Math.round(nxt.start * fps) - 2, Math.round(w.end * fps) + 10) : Math.round(w.end * fps) + 18;
       const text = cur.ws.join(" ").replace(/[.,:]+$/g, "").replace(/\.\.\.$/, "…");
-      out.push({ text, a: cur.a, b: Math.max(end, cur.a + 6), hl: cur.ws.some((x) => highlight.has(norm(x))) });
+      out.push({ text, a: cur.a, b: Math.max(end, cur.a + 6), hl: cur.hi || cur.ws.some((x) => highlight.has(norm(x))) });
       cur = null;
     }
   });
+  if (opts.noOverlap) for (let k = 0; k < out.length - 1; k++) out[k].b = Math.min(out[k].b, out[k + 1].a);
   return out;
 }
 
