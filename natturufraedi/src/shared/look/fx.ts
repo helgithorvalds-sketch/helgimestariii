@@ -136,3 +136,11 @@ export const fxCrownGold = (p: Pen) => {
   p.poly([[20, 140], [180, 140], [190, 40], [140, 90], [100, 20], [60, 90], [10, 40]], "#ffd23f", 7);
   for (const x of [55, 100, 145]) p.dot(x, 118, 10, "#e8473f");
 };
+
+/** a soft round glow (256 x 256) for additive halos: white core, smooth fall-off (moved from Kafli 1 on its first
+ *  reuse, Kafli 2) */
+export const fxGlow = (p: Pen) => {
+  const g = p.g, gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
+  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.25, "rgba(255,255,255,0.55)"); gr.addColorStop(0.6, "rgba(255,255,255,0.16)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+};

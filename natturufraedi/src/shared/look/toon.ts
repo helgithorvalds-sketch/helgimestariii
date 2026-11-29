@@ -583,6 +583,9 @@ export type FrontOpts = {
   lookY?: number; hug?: -1 | 1;
   /** opt-in: the head bows toward the floor (0..1): the face slides down the head, the crown shows more */
   nod?: number;
+  /** opt-in (Kafli 2, in the car): a seat belt in this colour over the torso: the shoulder strap from above the
+   *  shoulder on `side` (-1 canvas left, 1 right) down across the chest to the buckle at the other hip, and a lap belt */
+  seatbelt?: { col: string; side: -1 | 1 };
   /** canvas angle the key light comes FROM (painted crescent + thick outline side) */
   light?: number; facing?: -1 | 0 | 1; seed?: number;
 };
@@ -594,7 +597,7 @@ const footStroke = (p: Pen, a: P2, b: P2, w: number, col: string) => {
 
 export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
   const { phase = 0, expr = "neutral", mode = "march", look = 0, blink = false, lift = 60, prop = null, tilt = 0, headTilt = 0, wave,
-    light = DEF_LIGHT, facing = 0, seed = 1, lookY = 0, hug, nod = 0 } = opts;
+    light = DEF_LIGHT, facing = 0, seed = 1, lookY = 0, hug, nod = 0, seatbelt } = opts;
   const Bd = BUILD[o.build ?? "adult"], skin = o.skin ?? SKIN, two = Math.PI * 2, lid = lidOf(blink);
   const H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
   const tall = (1 + Bd.torso + Bd.legs) * HH, sole = 975;
@@ -757,6 +760,12 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     });
     if (o.sash) { const s = facing || 1; p.poly([[tcx + s * 0.55 * T.a, torsoBot - 0.3 * HH], [tcx + s * 0.75 * T.a, torsoBot + 0.05 * HH], [tcx + s * 0.45 * T.a, torsoBot + 0.02 * HH]], o.sash, 1.6 * u); }
     p.inkRing(tp, ow, thick);
+  }
+  if (seatbelt) { // over the torso, under the hands
+    const s = seatbelt.side, hipY2 = torsoBot - 0.13 * HH, buckle: P2 = [tcx - s * 0.72 * T.a, hipY2];
+    p.band([[tcx - 1.12 * T.a, hipY2 + 0.01 * HH], [tcx + 1.12 * T.a, hipY2 + 0.01 * HH]], seatbelt.col, 7.5 * u, 1.4 * u);
+    p.band([[tcx + s * 1.3 * T.a, chin - 0.16 * HH], [tcx + s * 0.86 * T.a, chin + 0.05 * HH], buckle], seatbelt.col, 8 * u, 1.5 * u);
+    p.poly(rrect(buckle[0] - 7 * u, buckle[1] - 5 * u, buckle[0] + 7 * u, buckle[1] + 5 * u, 2 * u), "#c9ced4", 1.4 * u);
   }
   // in front of the body: hands holding props
   for (const a of arms) if (a.front) {

@@ -1,0 +1,235 @@
+// Kafli 2's two cake-slice cutaways (spec 7.5: science diagrams live inside the world), each a set off the plain.
+// sneid (rows 4-6): Vatnajökull cut open over the eruption: layered basalt with the magma chamber and its dike glowing
+// (HDR emissive, so the bloom catches it), the cavity melted into the ice over the vent, the cauldron sagging in the
+// surface above it, the meltwater running along the bed into the lake that lifts the ice shelf. setSneid poses it for
+// melt 0..1 (the lake, the lift, the cauldron) every frame. log (row 27): the pit dug beside the road today, its cut
+// face under the road's middle showing the asphalt, the road's gravel and layer on layer of flood sediment.
+import * as THREE from "three";
+import { Batch, key, box, quad, V } from "../../shared/kit/batch";
+import { buildSandur, sandurField } from "../../shared/kit/sandur";
+import { iceMat } from "../../shared/kit/jokull";
+import { ctex } from "../../shared/look/paint";
+import { twoTone, untone } from "../../shared/look/shade";
+import { INK } from "../../shared/look/toon";
+import { mat, plainOpts, roadPiece } from "./build";
+import { SNEID, ICE_CUT as I, LOG, ROAD_Z, roadY, smooth } from "./geo";
+
+const rp = (t: THREE.Texture) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 16; return t; };
+const wavy = (x: number, seed: number, a: number) => a * (Math.sin(x * 0.013 + seed) + 0.5 * Math.sin(x * 0.041 - 2 * seed));
+
+// ---------------- under the ice ----------------
+/** layered basalt (canvas px per m: kx across, ky down from the bed's top): lava flows in dark grey-browns, thin red
+ *  scoria between them, ink lines; `magma` adds the chamber and its dike up to the bed under the vent */
+const paintBed = (g: CanvasRenderingContext2D, W: number, H: number, x0: number, kx: number, ky: number, seed: number, magma: boolean, glow = false) => {
+  if (!glow) {
+    const flows = ["#4f4744", "#5d5450", "#463f3e", "#57504b", "#4b4442", "#625955"];
+    let y = 0, i = 0;
+    while (y < H) {
+      const th = (10 + 9 * Math.abs(Math.sin(i * 7.1 + seed))) * ky, top = (x: number) => y + wavy(x / kx + x0, seed + i, 1.2 * ky);
+      g.fillStyle = flows[i % flows.length]; g.beginPath(); g.moveTo(0, top(0));
+      for (let x = 0; x <= W; x += 16) g.lineTo(x, top(x));
+      g.lineTo(W, H); g.lineTo(0, H); g.closePath(); g.fill();
+      g.strokeStyle = "rgba(150,70,50,0.55)"; g.lineWidth = 1.2 * ky; g.beginPath(); for (let x = 0; x <= W; x += 16) g.lineTo(x, top(x) + 0.8 * ky); g.stroke();
+      g.strokeStyle = INK; g.lineWidth = 0.35 * ky; g.beginPath(); for (let x = 0; x <= W; x += 16) g.lineTo(x, top(x)); g.stroke();
+      y += th; i++;
+    }
+    for (let k = 0; k < 900; k++) { const v = Math.sin(k * 12.9898 + seed) * 43758.5453, u = v - Math.floor(v), w = Math.sin(k * 78.233) * 12345.678, q = w - Math.floor(w); g.fillStyle = u > 0.5 ? "rgba(255,240,230,0.18)" : "rgba(20,16,16,0.25)"; g.fillRect(u * W, q * H, 3, 3); }
+  } else { g.fillStyle = "#000000"; g.fillRect(0, 0, W, H); }
+  if (!magma) return;
+  // the chamber (an ellipse) and the dike from it up to the bed under the vent
+  const cx = (I.vent - x0) * kx, cy = -I.chamber[0] * ky, rx = I.chamber[1] * kx, ry = I.chamber[2] * ky;
+  const dike: [number, number][] = [];
+  for (let k = 0; k <= 12; k++) { const t = k / 12, y = cy - ry * 0.8 - t * (cy - ry * 0.8), w = (3 + 4 * (1 - t)) * kx; dike.push([cx + 2 * kx * Math.sin(t * 7) - w, y]); dike.unshift([cx + 2 * kx * Math.sin(t * 7) + w, y]); }
+  const shape = (pad: number) => { g.beginPath(); g.ellipse(cx, cy, rx + pad, ry + pad, 0, 0, Math.PI * 2); g.moveTo(dike[0][0] + pad, dike[0][1]); dike.forEach(([x, y]) => g.lineTo(x + (x > cx ? pad : -pad), y)); g.closePath(); };
+  // the colour map paints the magma dark (the light adds nothing to it); the glow map is its brightness, grey-scale,
+  // which the material's orange emissive turns into hot kvika (the core over the bloom's threshold)
+  const tone = (c: string, glowGrey: string) => (glow ? glowGrey : c);
+  g.fillStyle = tone("#3a1610", "#7a7a7a"); shape(0); g.fill();
+  if (!glow) { g.strokeStyle = INK; g.lineWidth = 0.9 * ky; shape(0); g.stroke(); }
+  g.fillStyle = tone("#4a1c10", "#b4b4b4"); g.beginPath(); g.ellipse(cx, cy, rx * 0.78, ry * 0.68, 0, 0, Math.PI * 2); g.fill();
+  g.fillStyle = tone("#5a2412", "#ffffff"); g.beginPath(); g.ellipse(cx - rx * 0.1, cy - ry * 0.1, rx * 0.45, ry * 0.36, 0, 0, Math.PI * 2); g.fill();
+  for (let k = 0; k < 7; k++) { g.fillStyle = tone("#6a2a14", "#ffffff"); g.beginPath(); g.arc(cx + (k - 3) * rx * 0.22, cy + Math.sin(k * 2.1) * ry * 0.35, (1.2 + (k % 3)) * kx, 0, 7); g.fill(); }
+};
+const BED_KX = 6, BED_KY = 6;
+const bedTex = (seed: number) => ctex(key("02", "sneidBed" + seed), I.half * 2 * BED_KX, I.bed * BED_KY, (g) => paintBed(g, I.half * 2 * BED_KX, I.bed * BED_KY, -I.half, BED_KX, BED_KY, seed, true));
+const bedGlowTex = (seed: number) => ctex(key("02", "sneidGlow" + seed), I.half * 2 * BED_KX / 4, I.bed * BED_KY / 4, (g) => paintBed(g, I.half * 2 * BED_KX / 4, I.bed * BED_KY / 4, -I.half, BED_KX / 4, BED_KY / 4, seed, true, true));
+const bedSideTex = (seed: number) => ctex(key("02", "sneidBedSide" + seed), 1024, I.bed * 3, (g) => paintBed(g, 1024, I.bed * 3, 0, 3, 3, seed + 5, false));
+/** the ice's cut face (512 x 512, 40 m a tile): white with pale blue bands and grey ash lines (the old snow layers) */
+const iceLayerTex = () => ctex(key("02", "iceLayers"), 512, 512, (g, r) => {
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, 512, 512);
+  for (let y = 0; y < 512; y += 10 + r() * 26) {
+    const c = r() > 0.75 ? "rgba(70,66,70,0.55)" : r() > 0.4 ? "rgba(150,196,228,0.5)" : "rgba(205,228,244,0.6)", w = 2 + r() * 6;
+    g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let x = 0; x <= 512; x += 16) g.lineTo(x, y + 3 * Math.sin(x * 0.0245 * 2 + y)); g.stroke();
+  }
+});
+const magmaMat = () => mat("magma", () => ({ color: "#ff7a1e", emissive: new THREE.Color(3.4, 1.2, 0.3), emissiveIntensity: 1 }));
+const waterMat = () => mat("meltwater", () => ({ color: "#3f93d6" }));
+
+/** the ice top's height at (x, z) for melt m: a gentle swell, the cauldron sagging over the vent, the shelf lifted */
+export const sneidTop = (x: number, z: number, m: number) =>
+  I.ice + 1.5 * Math.sin(x * 0.02) * Math.sin(z * 0.017) - I.sag * m * Math.exp(-((x - I.vent) ** 2 + (z + 18) ** 2) / (2 * 42 ** 2)) + sneidLift(x, m);
+/** how far the ice's foot is lifted off the bed at x for melt m: the shelf over the lake, and the meltwater's channel
+ *  from the cavity to it */
+export const sneidLift = (x: number, m: number) => {
+  const end = I.lake0 + (I.lake1 - I.lake0) * m ** 0.7;
+  const shelf = I.lift * m * smooth((x - I.lake0) / 22) * (1 - smooth((x - end - 10) / 40));
+  const chan = 2.6 * Math.min(1, m * 3) * smooth((x - I.vent - I.cavR * 0.4) / 8) * (1 - smooth((x - end) / 20));
+  return Math.max(shelf, chan);
+};
+/** the cavity's roof over the vent at x (0 outside it) for melt m */
+const cavRoof = (x: number, m: number) => { const R = I.cavR * (0.55 + 0.45 * m), u = (x - I.vent) / R; return u * u >= 1 ? 0 : I.cavH * (0.45 + 0.55 * m) * Math.sqrt(1 - u * u); };
+
+/** graded lines from a to b, densest at c */
+const graded = (a: number, b: number, c: number, cell: number, grow: number) => {
+  const out = new Set<number>([a, b]);
+  for (let x = c; x < b; x += cell + grow * Math.abs(x - c)) out.add(x);
+  for (let x = c; x > a; x -= cell + grow * Math.abs(x - c)) out.add(x);
+  return [...out].sort((p, q) => p - q);
+};
+
+/** the cut under the ice (SNEID): "iceTop", "iceFront", "cave", "lake", "chan", "vent" are posed by setSneid */
+export function buildSneid(o: { seed: number }): THREE.Group {
+  const g = new THREE.Group(), s = o.seed, b = new Batch();
+  g.position.set(...SNEID);
+  // the bed: its painted middle (with the magma) and plain sides; its top under the ice (the cavity's floor)
+  const bedMid = twoTone(new THREE.MeshLambertMaterial({ map: bedTex(s), emissive: new THREE.Color(2.6, 0.92, 0.2), emissiveMap: bedGlowTex(s) }));
+  b.add(quad(V(-I.half, -I.bed, 0), V(I.half, -I.bed, 0), V(I.half, 0, 0), V(-I.half, 0, 0)), bedMid);
+  const side = mat("sneidSide" + s, () => ({ map: rp(bedSideTex(s)) }));
+  for (const [a, c] of [[-I.wide, -I.half], [I.half, I.wide]]) b.add(quad(V(a, -I.bed, 0), V(c, -I.bed, 0), V(c, 0, 0), V(a, 0, 0), c / (1024 / 3), 1, a / (1024 / 3), 0), side);
+  b.add(quad(V(-I.wide, 0, 0), V(I.wide, 0, 0), V(I.wide, 0, -I.depth), V(-I.wide, 0, -I.depth), 40, 60), mat("sneidFloor", () => ({ color: "#4a4342" })));
+  b.build(g);
+  // the ice's top (a graded grid over the whole block) and its cut face (a strip along the front row), both posed by setSneid
+  const xs = graded(-I.wide, I.wide, 20, 4, 0.03), zs = graded(-I.depth, 0, 0, 5, 0.06), nx = xs.length;
+  const top = new THREE.BufferGeometry(), tp = new Float32Array(nx * zs.length * 3), tu = new Float32Array(nx * zs.length * 2), tc = new Float32Array(nx * zs.length * 3), ti: number[] = [];
+  const c = new THREE.Color();
+  zs.forEach((z, j) => xs.forEach((x, i) => {
+    const k = j * nx + i; tp.set([x, 0, z], k * 3); tu.set([x / 80, z / 80], k * 2);
+    c.set("#f6f9fc").lerp(new THREE.Color("#d6e4ef"), 0.5 + 0.5 * Math.sin(x * 0.011 + s) * Math.sin(z * 0.009)); tc.set([c.r, c.g, c.b], k * 3);
+  }));
+  for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, bb = a + 1, cc = a + nx, d = cc + 1; ti.push(a, cc, bb, bb, cc, d); }
+  top.setAttribute("position", new THREE.BufferAttribute(tp, 3)); top.setAttribute("uv", new THREE.BufferAttribute(tu, 2)); top.setAttribute("color", new THREE.BufferAttribute(tc, 3)); top.setIndex(ti);
+  const iceTop = new THREE.Mesh(top, iceMat());
+  iceTop.name = "iceTop"; iceTop.receiveShadow = true; iceTop.castShadow = true; iceTop.userData = { nx, xs, zs };
+  const fr = new THREE.BufferGeometry(), fp = new Float32Array(nx * 2 * 3), fu = new Float32Array(nx * 2 * 2), fc = new Float32Array(nx * 2 * 3), fi: number[] = [];
+  for (let i = 0; i < nx - 1; i++) { const a = i * 2; fi.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  const old = new THREE.Color("#7fb4dc"), young = new THREE.Color("#f2f7fb"); // old blue ice at the bed, white firn on top
+  for (let i = 0; i < nx; i++) { fc.set([old.r, old.g, old.b], i * 6); fc.set([young.r, young.g, young.b], i * 6 + 3); }
+  fr.setAttribute("position", new THREE.BufferAttribute(fp, 3)); fr.setAttribute("uv", new THREE.BufferAttribute(fu, 2)); fr.setAttribute("color", new THREE.BufferAttribute(fc, 3)); fr.setIndex(fi);
+  const iceFront = new THREE.Mesh(fr, mat("iceLayers", () => ({ map: rp(iceLayerTex()), vertexColors: true })));
+  iceFront.name = "iceFront"; iceFront.receiveShadow = true; iceFront.userData = { xs };
+  g.add(iceTop, iceFront);
+  // the cavity over the vent: a half-tube of deep blue ice into the block, its back wall; the glowing vent mound
+  const cave = new THREE.Group(); cave.name = "cave"; cave.position.set(I.vent, 0, 0);
+  const tube = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 30, 28, 1, true, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).translate(0, 0, -15), new THREE.MeshBasicMaterial({ color: untone("#1f4e78"), side: THREE.BackSide }));
+  const back = new THREE.Mesh(new THREE.CircleGeometry(1, 28, 0, Math.PI).translate(0, 0, -30), new THREE.MeshBasicMaterial({ color: untone("#163352") }));
+  cave.add(tube, back);
+  g.add(cave);
+  const vent = new THREE.Mesh(new THREE.ConeGeometry(11, 7, 20).translate(0, 3.5, -12), magmaMat());
+  vent.name = "vent"; vent.position.set(I.vent, -1, 0);
+  g.add(vent);
+  // the meltwater: the channel along the bed and the lake under the shelf (unit boxes, scaled by setSneid)
+  for (const nm of ["chan", "lake"]) { const w = new THREE.Mesh(box(V(0, 0, -I.depth), V(1, 1, 0.02)), waterMat()); w.name = nm; w.receiveShadow = true; g.add(w); }
+  setSneid(g, 0);
+  return g;
+}
+
+/** poses the cut under the ice for melt m (0..1): the cauldron, the cavity, the channel, the lake and the lifted shelf */
+export function setSneid(g: THREE.Object3D, m: number) {
+  const ud = g.userData as { m?: number };
+  if (ud.m !== undefined && Math.abs(ud.m - m) < 1e-4) return;
+  ud.m = m;
+  const top = g.getObjectByName("iceTop") as THREE.Mesh, front = g.getObjectByName("iceFront") as THREE.Mesh;
+  const { nx, xs, zs } = top.userData as { nx: number; xs: number[]; zs: number[] };
+  const tp = top.geometry.attributes.position as THREE.BufferAttribute;
+  zs.forEach((z, j) => xs.forEach((x, i) => tp.setY(j * nx + i, sneidTop(x, z, m))));
+  tp.needsUpdate = true; top.geometry.computeVertexNormals(); top.geometry.computeBoundingSphere();
+  const fp = front.geometry.attributes.position as THREE.BufferAttribute, fu = front.geometry.attributes.uv as THREE.BufferAttribute;
+  xs.forEach((x, i) => {
+    const y0 = Math.max(sneidLift(x, m), cavRoof(x, m)), y1 = sneidTop(x, 0, m);
+    fp.setXYZ(i * 2, x, y0, 0); fp.setXYZ(i * 2 + 1, x, y1, 0); fu.setXY(i * 2, x / 40, y0 / 40); fu.setXY(i * 2 + 1, x / 40, y1 / 40);
+  });
+  fp.needsUpdate = true; fu.needsUpdate = true; front.geometry.computeVertexNormals(); front.geometry.computeBoundingSphere();
+  const cave = g.getObjectByName("cave")!, R = I.cavR * (0.55 + 0.45 * m), H = I.cavH * (0.45 + 0.55 * m);
+  cave.scale.set(R, H, 1);
+  const end = I.lake0 + (I.lake1 - I.lake0) * m ** 0.7, lake = g.getObjectByName("lake")!, chan = g.getObjectByName("chan")!;
+  lake.position.set(I.lake0 + 4, 0, 0); lake.scale.set(Math.max(0.01, end - I.lake0 - 4), Math.max(0.01, I.lift * m * 0.97), 1); lake.visible = m > 0.02;
+  const c0 = I.vent + 0.45 * R; // the meltwater leaves the cavity past the vent
+  chan.position.set(c0, 0, 0); chan.scale.set(Math.max(0.01, end - c0), Math.max(0.01, 2.4 * Math.min(1, m * 3)), 1); chan.visible = m > 0.02;
+}
+
+// ---------------- under the road ----------------
+/** the sediment under the road (y from the sand's top, m; top to bottom): name, base colour, its stones (size m, how
+ *  many per m², their colour), an ink line under it */
+const LAYERS: [number, string, number, number, string][] = [
+  [-0.8, "#3b3836", 0.05, 6, "#6a6560"], [-1.9, "#6e6a64", 0.09, 7, "#9b958c"], [-2.6, "#45413e", 0.02, 4, "#6d6862"], [-2.75, "#c9bf9b", 0, 0, ""],
+  [-4.6, "#5d5853", 0.24, 1.6, "#8d867c"], [-5.4, "#3a3735", 0.04, 5, "#615c58"], [-6.9, "#77726b", 0.1, 6, "#a39d93"], [-7.3, "#8a7d6b", 0, 0, ""],
+  [-9.5, "#55504b", 0.42, 0.5, "#857e74"], [-11, "#403c3a", 0.04, 5, "#635e5a"], [-15, "#6a655f", 0.12, 5, "#968f86"],
+];
+/** the cut face: road (asphalt over its gravel bed, from ROAD_Y down to the sand) then the layers; kx px per m across,
+ *  ky px per m down from `top` (m above the sand) */
+const paintLog = (g: CanvasRenderingContext2D, W: number, H: number, kx: number, ky: number, top: number, road: boolean, seed: number) => {
+  let r = seed * 9301 + 49297; const rnd = () => { r = (r * 16807) % 2147483647; return (r - 1) / 2147483646; };
+  const Y = (y: number) => (top - y) * ky;
+  g.fillStyle = "#6a655f"; g.fillRect(0, 0, W, H);
+  let above = 0;
+  if (road) {
+    g.fillStyle = "#9a968e"; g.fillRect(0, Y(top), W, Y(0) - Y(top));
+    for (let k = 0; k < W * 0.15; k++) { const x = rnd() * W, y = Y(top) + rnd() * (Y(0) - Y(top)), s = (0.03 + 0.05 * rnd()) * kx; g.fillStyle = rnd() > 0.5 ? "#7b766f" : "#b5b0a6"; g.beginPath(); g.moveTo(x - s, y); g.lineTo(x, y - s * 0.8); g.lineTo(x + s, y + s * 0.3); g.closePath(); g.fill(); }
+    g.fillStyle = "#3d3e42"; g.fillRect(0, 0, W, Y(top - 0.13));
+    g.strokeStyle = INK; g.lineWidth = 0.05 * ky; g.beginPath(); g.moveTo(0, Y(top - 0.13)); g.lineTo(W, Y(top - 0.13)); g.moveTo(0, Y(0)); g.lineTo(W, Y(0)); g.stroke();
+  }
+  for (const [bot, col, size, per, stone] of LAYERS) {
+    const yt = (x: number) => Y(above) + wavy(x / kx, seed + bot, 0.08 * ky), yb = (x: number) => Y(bot) + wavy(x / kx, seed + bot + 1, 0.1 * ky);
+    g.fillStyle = col; g.beginPath(); g.moveTo(0, yt(0)); for (let x = 0; x <= W; x += 12) g.lineTo(x, yt(x)); for (let x = W; x >= 0; x -= 12) g.lineTo(x, yb(x)); g.closePath(); g.fill();
+    if (per) for (let k = 0; k < (W / kx) * (above - bot) * per; k++) { // its stones: rounded, inked, a pale top
+      const x = rnd() * W, s = size * (0.5 + rnd()) * kx, y = yt(x) + s + rnd() * Math.max(1, yb(x) - yt(x) - 2 * s);
+      g.fillStyle = stone; g.beginPath(); g.ellipse(x, y, s, s * (0.6 + 0.3 * rnd()), rnd() * 3, 0, 7); g.fill();
+      if (s > 4) { g.strokeStyle = INK; g.lineWidth = Math.max(1, s * 0.12); g.stroke(); g.fillStyle = "rgba(255,255,255,0.22)"; g.beginPath(); g.ellipse(x - s * 0.25, y - s * 0.3, s * 0.4, s * 0.25, 0, 0, 7); g.fill(); }
+    }
+    for (let k = 0; k < (W / kx) * (above - bot) * 30; k++) { g.fillStyle = rnd() > 0.5 ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.15)"; g.fillRect(rnd() * W, yt(0) + rnd() * (yb(0) - yt(0)), 2, 2); }
+    g.strokeStyle = INK; g.lineWidth = 0.05 * ky; g.beginPath(); for (let x = 0; x <= W; x += 12) g.lineTo(x, yb(x)); g.stroke();
+    above = bot;
+  }
+};
+const LOG_K = 64;
+const logFaceTex = (seed: number) => ctex(key("02", "logFace" + seed), LOG.half * 2 * LOG_K, Math.round((roadY(LOG.x) + 0.03 + LOG.depth) * LOG_K), (g) =>
+  paintLog(g, LOG.half * 2 * LOG_K, Math.round((roadY(LOG.x) + 0.03 + LOG.depth) * LOG_K), LOG_K, LOG_K, roadY(LOG.x) + 0.03, true, seed));
+const logWallTex = (seed: number) => ctex(key("02", "logWall" + seed), 1024, (0.3 + LOG.depth) * 40, (g) => paintLog(g, 1024, (0.3 + LOG.depth) * 40, 40, 40, 0.3, false, seed));
+
+/** the pit's lid: the plain's sand (same seed) and the road's north half over the pit, for every shot but the one down
+ *  in it */
+export function buildLid(o: { seed: number }): THREE.Group {
+  const g = new THREE.Group(), x0 = LOG.x - LOG.half, x1 = LOG.x + LOG.half, b = new Batch();
+  g.add(buildSandur(plainOpts(o.seed, { x0, x1, z0: ROAD_Z - LOG.pit, z1: ROAD_Z, cell: 1, grow: 0, focus: [LOG.x, ROAD_Z], holes: [], rivers: [] })));
+  roadPiece(b, x0, x1, -1);
+  b.build(g);
+  return g;
+}
+
+/** the pit beside the road (LOG): the block's sand top (the plain's sand, same seed), its cut face under the road's
+ *  middle, the pit's three other walls (their top edges on the sand), its floor */
+export function buildLog(o: { seed: number }): THREE.Group {
+  const g = new THREE.Group(), s = o.seed, x0 = LOG.x - LOG.half, x1 = LOG.x + LOG.half, b = new Batch();
+  // (no rivers come near the pit, so its sand is the plain's without their water sheets)
+  g.add(buildSandur(plainOpts(s, { x0, x1, z0: ROAD_Z, z1: ROAD_Z + LOG.back, cell: 1, grow: 0, focus: [LOG.x, ROAD_Z], holes: [], rivers: [] })));
+  const top = roadY(LOG.x) + 0.03, F = sandurField(plainOpts(s));
+  b.add(quad(V(x1, -LOG.depth, ROAD_Z), V(x0, -LOG.depth, ROAD_Z), V(x0, top, ROAD_Z), V(x1, top, ROAD_Z)), twoTone(new THREE.MeshLambertMaterial({ map: logFaceTex(s) })));
+  // the walls: strips whose tops follow the sand (they face into the pit)
+  const wallM = mat("logWall" + s, () => ({ map: rp(logWallTex(s)) }));
+  const wall = (pa: [number, number], pb: [number, number]) => {
+    const n = 24, pos: number[] = [], uv: number[] = [], idx: number[] = [];
+    for (let k = 0; k <= n; k++) {
+      const x = pa[0] + ((pb[0] - pa[0]) * k) / n, z = pa[1] + ((pb[1] - pa[1]) * k) / n, d = Math.hypot(x - pa[0], z - pa[1]), h = F.height(x, z);
+      pos.push(x, -LOG.depth, z, x, h, z); uv.push(d / 25.6, 0, d / 25.6, (LOG.depth + h) / (LOG.depth + 0.3));
+    }
+    for (let k = 0; k < n; k++) { const a = k * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+    b.add(geo, wallM);
+  };
+  const zp = ROAD_Z - LOG.pit;
+  wall([x0, ROAD_Z], [x0, zp]); wall([x0, zp], [x1, zp]); wall([x1, zp], [x1, ROAD_Z]);
+  b.add(box(V(x0, -LOG.depth - 0.5, zp), V(x1, -LOG.depth, ROAD_Z)), mat("logFloor", () => ({ color: "#4a4643" })));
+  b.build(g);
+  return g;
+}

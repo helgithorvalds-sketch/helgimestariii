@@ -63,13 +63,6 @@ export const fxAshFlake = (p: Pen, seed: number) => {
 /** a glowing lava bomb (96 x 96) */
 export const fxBomb = (p: Pen) => { p.ell(48, 48, 30, 34, "#ff8a1e", 6); p.ell(42, 42, 14, 16, "#fff0a0", 0); };
 
-/** a soft round glow (256 x 256) for additive halos: white core, smooth fall-off */
-export const fxGlow = (p: Pen) => {
-  const g = p.g, gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.25, "rgba(255,255,255,0.55)"); gr.addColorStop(0.6, "rgba(255,255,255,0.16)"); gr.addColorStop(1, "rgba(255,255,255,0)");
-  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
-};
-
 /** a length of hose-water jet (160 x 64), pointing right: pale blue rope with a white core and a few flying drops.
  *  No ink rim, so overlapping lengths along the arc read as one continuous jet. */
 export const fxSpray = (p: Pen, seed: number) => {

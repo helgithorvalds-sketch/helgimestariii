@@ -10,7 +10,8 @@ import { bodyFront, Outfit } from "../../shared/look/toon";
 import { AMMA_UNG, SEEDS } from "../../shared/cast/recurring";
 import { card, lidAt, hh, Stage, CamInfo } from "../../shared/cast/cards";
 import { WIN, WIN_AMMA } from "./geo";
-import { fxBomb, fxGlow, fxFountain, fxAshFlake } from "./fx";
+import { fxGlow } from "../../shared/look/fx";
+import { fxBomb, fxFountain, fxAshFlake } from "./fx";
 
 /** the window hole in the wall (z across, y up; relative to WIN) */
 const WZ = 0.62, WY0 = 1.0, WY1 = 2.15;

@@ -11,7 +11,7 @@ import { AMMA_UNG, SEEDS } from "../../shared/cast/recurring";
 import { card, lidAt, Stage, CamInfo } from "../../shared/cast/cards";
 import { HOLD, HOLD_AMMA, HOLD_LAMP } from "./geo";
 import { FLOTTAFOLK } from "./folk";
-import { fxGlow } from "./fx";
+import { fxGlow } from "../../shared/look/fx";
 
 const rp = (t: THREE.Texture) => { t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; };
 /** tarred plank sides: dark brown boards with seams and a few lighter worn ones */

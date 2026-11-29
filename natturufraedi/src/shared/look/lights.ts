@@ -63,10 +63,10 @@ export const LIGHTS: Record<Light, LightPreset> = {
   // the light and blue-grey in the shade
   overcast: {
     az: 40, el: 30,
-    lit: [1.2, 1.23, 1.32], shade: [0.6, 0.66, 0.82], lift: [0.05, 0.06, 0.1], lambert: 0.3, sideK: 0.9, term: 0.35,
+    lit: [1.02, 1.05, 1.12], shade: [0.55, 0.61, 0.78], lift: [0.05, 0.06, 0.1], lambert: 0.3, sideK: 0.9, term: 0.35,
     charTint: [0.94, 0.96, 1.02], charShade: 0.9, charGrad: 0.05, bodyGrad: 0.16, sideTint: [0.9, 0.93, 1.0],
     blob: [0.7, 0.72, 0.8], actorShadow: false,
-    top: "#9ea9b7", hor: "#dfe3e8", skyCurve: [0.0, 0.5, 0.6], fog: "#d6dce3", fogNear: 30, fogFar: 340, sunDisc: "#000000",
+    top: "#7b889a", hor: "#c3c9d1", skyCurve: [0.0, 0.5, 0.6], fog: "#c1c8d1", fogNear: 30, fogFar: 340, sunDisc: "#000000",
     sunCol: "#eef2ff", sunI: 1.6, sky: "#e6ebf2", ground: "#b8bcc4", hemiI: 0.7,
     bias: -0.0004, normalBias: 0.02, charGain: 0.98,
   },
@@ -118,7 +118,7 @@ export const LOOK: Record<Light, WorldLook> = {
   },
   overcast: {
     // a pale grey dome, a touch bluer overhead; grey glacial water; flat grey-white clouds
-    sky: { c: ["#e2e5e9", "#d6dbe1", "#c5ccd5", "#b3bcc7", "#a1abb8"], e: [0, 3, 8, 16, 40] },
+    sky: { c: ["#c3c9d1", "#b1bac5", "#9da8b6", "#8a97a7", "#7b889a"], e: [0, 3, 8, 16, 40] },
     water: { near: "#7d8f9c", mid: "#6b7d8b", far: "#93a1ad", crest: "#e8eef2", trough: "#56687a", glint: "#f2f5f8", shade: [0.7, 0.74, 0.84] },
     cloud: { lit: "#eef0f3", mid: "#d5dae0", shade: "#b6bec9" },
     bounce: [0, 0, 0],
