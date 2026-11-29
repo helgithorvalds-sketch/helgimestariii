@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# Test for tools/render_chunks.sh: renders GlyphTest (60 frames) in 30-frame chunks, then re-runs it to prove the
+# resume path (valid chunks are skipped, nothing re-renders) and that a partial or corrupt chunk is re-rendered.
+# Run from natturufraedi/: bash tests/test_render_chunks.sh
+# Needs the render env of Ruling 5 (REMOTION_BROWSER, REMOTION_TMP); the script itself passes --gl=swangle.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+out="$tmp/glyph"
+fail() { echo "FAIL: $*"; exit 1; }
+run() { bash tools/render_chunks.sh GlyphTest "$out" "$@" 2>&1 | tee "$tmp/log" || fail "render_chunks.sh exited non-zero"; }
+frames() { ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of default=nw=1:nk=1 "$1"; }
+has() { grep -q -- "$1" "$tmp/log" || fail "expected '$1' in the output"; }
+hasnt() { ! grep -q -- "$1" "$tmp/log" || fail "did not expect '$1' in the output"; }
+sums() { md5sum "$out"/chunk-*.mp4; }
+
+echo "== 1. first run: 2 chunks + picture.mp4"
+run 30
+[ -f "$out/chunk-0.mp4" ] && [ -f "$out/chunk-30.mp4" ] || fail "missing chunk files"
+[ "$(ls "$out"/chunk-*.mp4 | wc -l)" -eq 2 ] || fail "expected exactly 2 chunks"
+[ "$(frames "$out/chunk-0.mp4")" -eq 30 ] || fail "chunk-0 is not 30 frames"
+[ "$(frames "$out/chunk-30.mp4")" -eq 30 ] || fail "chunk-30 is not 30 frames"
+[ "$(frames "$out/picture.mp4")" -eq 60 ] || fail "picture.mp4 is not 60 frames"
+has "render chunk-0"
+has "render chunk-30"
+
+echo "== 2. re-run: both chunks skipped, nothing rendered"
+before=$(sums)
+run 30
+has "skip chunk-0"
+has "skip chunk-30"
+hasnt "render chunk"
+[ "$(sums)" = "$before" ] || fail "a chunk file changed on the re-run"
+[ "$(frames "$out/picture.mp4")" -eq 60 ] || fail "picture.mp4 is not 60 frames after the re-run"
+
+echo "== 3. partial chunk (a valid mp4 with 10 of its 30 frames) is re-rendered"
+ffmpeg -v error -y -i "$out/chunk-30.mp4" -frames:v 10 -c copy "$tmp/short.mp4"
+mv "$tmp/short.mp4" "$out/chunk-30.mp4"
+run 30
+has "skip chunk-0"
+has "render chunk-30"
+[ "$(frames "$out/chunk-30.mp4")" -eq 30 ] || fail "chunk-30 was not restored to 30 frames"
+[ "$(frames "$out/picture.mp4")" -eq 60 ] || fail "picture.mp4 is not 60 frames after the partial chunk"
+
+echo "== 4. corrupt chunk (truncated mid-file, as after a killed render) is re-rendered"
+head -c 4000 "$out/chunk-0.mp4" > "$tmp/cut.mp4"
+mv "$tmp/cut.mp4" "$out/chunk-0.mp4"
+run 30
+has "render chunk-0"
+has "skip chunk-30"
+[ "$(frames "$out/chunk-0.mp4")" -eq 30 ] || fail "chunk-0 was not restored to 30 frames"
+[ "$(frames "$out/picture.mp4")" -eq 60 ] || fail "picture.mp4 is not 60 frames after the corrupt chunk"
+! ls "$out"/*.part.mp4 >/dev/null 2>&1 || fail "a .part file was left behind"
+
+echo "== 5. a chunk size that does not divide the total: last chunk is the remainder"
+out="$tmp/glyph45"
+run 45
+[ "$(frames "$out/chunk-0.mp4")" -eq 45 ] || fail "chunk-0 is not 45 frames"
+[ "$(frames "$out/chunk-45.mp4")" -eq 15 ] || fail "chunk-45 is not the 15-frame remainder"
+[ "$(frames "$out/picture.mp4")" -eq 60 ] || fail "picture.mp4 is not 60 frames"
+
+echo "PASS test_render_chunks"
