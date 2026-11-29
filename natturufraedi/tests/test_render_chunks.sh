@@ -15,6 +15,18 @@ frames() { ffprobe -v error -select_streams v:0 -count_frames -show_entries stre
 has() { grep -q -- "$1" "$tmp/log" || fail "expected '$1' in the output"; }
 hasnt() { ! grep -q -- "$1" "$tmp/log" || fail "did not expect '$1' in the output"; }
 sums() { md5sum "$out"/chunk-*.mp4; }
+# a run expected to fail, with $1 as the tile checker (render_chunks.sh's TILE_CHECK seam)
+run_fails() {
+  local chk=$1; shift
+  if TILE_CHECK="$chk" bash tools/render_chunks.sh GlyphTest "$out" "$@" > "$tmp/log" 2>&1; then cat "$tmp/log"; fail "render_chunks.sh exited 0"; fi
+  cat "$tmp/log"
+}
+# fake checkers: one that calls every freshly rendered .part tiled (exit 1), one that crashes on a fresh .part only and
+# one that always crashes (exit 3); finished chunks pass the first two
+printf '#!/usr/bin/env bash\ncase "$1" in *.part.mp4) echo "tiled $2 0.10 (fake)"; exit 1;; *) exit 0;; esac\n' > "$tmp/tiled_part.sh"
+printf '#!/usr/bin/env bash\ncase "$1" in *.part.mp4) echo "fake checker crashed" >&2; exit 3;; *) exit 0;; esac\n' > "$tmp/broken_part.sh"
+printf '#!/usr/bin/env bash\necho "fake checker crashed" >&2\nexit 3\n' > "$tmp/broken.sh"
+chmod +x "$tmp/tiled_part.sh" "$tmp/broken_part.sh" "$tmp/broken.sh"
 
 echo "== 1. first run: 2 chunks + picture.mp4"
 run 30
@@ -76,14 +88,41 @@ has "render chunk-0"
 has "skip chunk-30"
 python3 tools/tile_check.py "$out/chunk-0.mp4" > /dev/null || fail "chunk-0 is still tiled"
 
-echo "== 7. a chunk size that does not divide the total: last chunk is the remainder"
+echo "== 7. a freshly rendered chunk that comes out tiled is deleted, never promoted, and the run fails"
+rm "$out/chunk-30.mp4"
+run_fails "$tmp/tiled_part.sh" 30
+has "render chunk-30"
+has "came out with tiled frames"
+[ ! -e "$out/chunk-30.part.mp4" ] || fail "the tiled .part was kept"
+[ ! -e "$out/chunk-30.mp4" ] || fail "a tiled chunk was promoted"
+
+echo "== 8. a checker that crashes after a render stops the run: the .part is kept, not called tiled, not promoted"
+run_fails "$tmp/broken_part.sh" 30
+has "render chunk-30"
+has "tile_check failed (exit 3)"
+hasnt "came out with tiled frames"
+[ -e "$out/chunk-30.part.mp4" ] || fail "the .part was deleted on a checker error"
+[ ! -e "$out/chunk-30.mp4" ] || fail "a chunk was promoted without a check"
+
+echo "== 9. a checker that crashes on a finished chunk stops the run before anything is rendered or deleted"
+before=$(md5sum "$out/chunk-0.mp4")
+run_fails "$tmp/broken.sh" 30
+has "tile_check failed (exit 3)"
+hasnt "render chunk"
+[ "$(md5sum "$out/chunk-0.mp4")" = "$before" ] || fail "chunk-0 changed on a checker error"
+run 30  # the real checker: chunk-30 is rendered, the stale .part cleared
+has "skip chunk-0"
+has "render chunk-30"
+! ls "$out"/*.part.mp4 >/dev/null 2>&1 || fail "a .part file was left behind"
+
+echo "== 10. a chunk size that does not divide the total: last chunk is the remainder"
 out="$tmp/glyph45"
 run 45
 [ "$(frames "$out/chunk-0.mp4")" -eq 45 ] || fail "chunk-0 is not 45 frames"
 [ "$(frames "$out/chunk-45.mp4")" -eq 15 ] || fail "chunk-45 is not the 15-frame remainder"
 [ "$(frames "$out/picture.mp4")" -eq 60 ] || fail "picture.mp4 is not 60 frames"
 
-echo "== 8. if remotion cannot list the compositions (here: no browser), the script fails loudly, renders nothing"
+echo "== 11. if remotion cannot list the compositions (here: no browser), the script fails loudly, renders nothing"
 if REMOTION_BROWSER=/nonexistent/chrome bash tools/render_chunks.sh GlyphTest "$tmp/nobrowser" 30 > "$tmp/log" 2>&1; then fail "exit 0 without a browser"; fi
 has "remotion compositions failed"
 hasnt "render chunk"

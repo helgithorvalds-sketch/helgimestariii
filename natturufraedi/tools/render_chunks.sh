@@ -16,7 +16,7 @@
 # - Joined with ffmpeg -f concat -c copy; picture.mp4 must decode to TOTAL frames or the script fails.
 #
 # Env (Ruling 5, CPU-only container): REMOTION_GL (default swangle), REMOTION_BROWSER (browser executable),
-# REMOTION_TMP (bundle temp dir).
+# REMOTION_TMP (bundle temp dir). TILE_CHECK: the tile checker to run instead of tools/tile_check.py (a test seam).
 set -euo pipefail
 
 usage="usage: render_chunks.sh <comp> <outdir> [chunk=300]"
@@ -40,8 +40,19 @@ frames() {
   ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of default=nw=1:nk=1 "$1" \
     2>/dev/null || true
 }
-# no frame of chunk file $1 (starting at film frame $2) is a repeated-tile mosaic
-untiled() { python3 tools/tile_check.py "$1" "$2" > /dev/null; }
+# the tile check on chunk file $1 (first film frame $2): returns 0 when no frame is tiled and 1 when some are (listed on
+# stderr). Any other exit is the checker failing (no python3 or numpy, ffmpeg cannot read the file ...): that is never
+# taken for tiled frames; the run stops with the checker's code and leaves the file where it is.
+if [[ -n ${TILE_CHECK:-} ]]; then checker=("$TILE_CHECK"); else checker=(python3 tools/tile_check.py); fi
+tiles() {
+  local out rc=0
+  out=$("${checker[@]}" "$1" "$2" 2>&1) || rc=$?
+  case $rc in
+    0) return 0 ;;
+    1) tail -n 20 <<< "$out" >&2; return 1 ;;
+    *) tail -n 20 <<< "$out" >&2; echo "tile_check failed (exit $rc) on $(basename "$1")" >&2; exit "$rc" ;;
+  esac
+}
 
 # remotion's warnings go to stderr: keep them out of the log unless the call fails, then show them and stop
 err=$(mktemp)
@@ -62,7 +73,7 @@ for ((a = 0; a < total; a += chunk)); do
   want=$((b - a + 1))
   file="$outdir/chunk-$a.mp4"
   echo "file 'chunk-$a.mp4'" >> "$list"
-  if [[ -f $file && $(frames "$file") == "$want" ]] && untiled "$file" "$a"; then
+  if [[ -f $file && $(frames "$file") == "$want" ]] && tiles "$file" "$a"; then
     echo "skip chunk-$a ($want frames ok)"
     continue
   fi
@@ -75,8 +86,7 @@ for ((a = 0; a < total; a += chunk)); do
     --timeout=240000 --concurrency=1 "${flags[@]}"
   got=$(frames "$part")
   [[ $got == "$want" ]] || { echo "chunk-$a rendered $got frames, expected $want" >&2; exit 1; }
-  if ! tiles=$(python3 tools/tile_check.py "$part" "$a"); then
-    echo "$tiles" | tail -n 20 >&2
+  if ! tiles "$part" "$a"; then # (a checker failure has already stopped the run, keeping the .part)
     rm -f "$part"
     echo "chunk-$a came out with tiled frames (browser capture fault); re-run to render it again" >&2
     exit 1

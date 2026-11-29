@@ -4,16 +4,25 @@
 The fault repeats one 780 x 380 tile (195 x 95 at the 270 x 480 the check works at), so a tiled frame equals itself
 shifted down by the tile height AND shifted across by the tile width. The score is the larger of the two best mean
 |frame - frame shifted| (down 60..140 px, across 150..240 px): near 0 for a tiled frame, well above it for a real one
-(Kafli01 picture: 235 tiled frames score <= 1.9, busy tiles highest; real frames >= 6.6, an empty board popping in). A near-uniform frame (a white flash, an empty board popping in) repeats itself
-too and is not counted: grey std < 3 (low-contrast lava frames, std ~5, are still checked).
+(Kafli01 picture: its 235 tiled frames score <= 1.9, busy tiles highest; real frames score >= 6.6, the lowest being a
+board just popping in). A near-uniform frame (a white flash, an empty board) repeats itself too and is not counted:
+grey std < 3 (low-contrast lava frames, std ~5, are still checked).
 
-Usage: tile_check.py <video.mp4> [first_frame=0]  -> prints "tiled <frame> <score>" per bad frame and a summary;
-exit 1 when any frame is tiled. Frame numbers are offset by first_frame (for a chunk that starts mid-film).
+Usage: tile_check.py <video.mp4> [first_frame=0]  -> prints "tiled <frame> <score>" per bad frame and a summary.
+Frame numbers are offset by first_frame (for a chunk that starts mid-film).
+Exit codes: 0 = no tiled frame, 1 = tiled frames found (and only that), 2 = the check itself failed (bad arguments,
+numpy missing, ffmpeg could not decode the file ...), with "tile_check: error: ..." on stderr. Callers act on 1 only.
 """
 import subprocess
 import sys
 
-import numpy as np
+try:
+    import numpy as np
+except ImportError as e:  # numpy missing must not read as "tiled" (exit 1)
+    if __name__ == "__main__":
+        print(f"tile_check: error: {e}", file=sys.stderr)
+        sys.exit(2)
+    raise
 
 W, H = 270, 480
 DOWN, ACROSS = range(60, 141), range(150, 241)
@@ -42,6 +51,8 @@ def main(argv):
         return 2
     first = int(argv[1]) if len(argv) > 1 else 0
     scores = tile_scores(argv[0])
+    if not len(scores):
+        raise ValueError(f"no frames decoded from {argv[0]}")
     bad = [i for i, v in enumerate(scores) if v < LIMIT]
     for i in bad:
         print(f"tiled {first + i} {scores[i]:.2f}")
@@ -51,4 +62,10 @@ def main(argv):
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    try:
+        code = main(sys.argv[1:])
+    except Exception as e:  # every failure of the check exits 2, never 1 ("tiled")
+        detail = (e.stderr or b"").decode(errors="replace").strip() if isinstance(e, subprocess.CalledProcessError) else ""
+        print(f"tile_check: error: {e}" + (f": {detail}" if detail else ""), file=sys.stderr)
+        code = 2
+    sys.exit(code)

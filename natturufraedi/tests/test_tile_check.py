@@ -41,3 +41,33 @@ def test_tiled_frames_are_caught_and_others_are_not(tmp_path):
     assert s[3] >= tile_check.LIMIT
     assert s[4] < tile_check.LIMIT  # a tiled low-contrast frame is still caught
     assert s[5] >= tile_check.LIMIT  # repeating in one direction only is not the fault
+
+
+TOOL = str(Path(__file__).resolve().parents[1] / "tools" / "tile_check.py")
+
+
+def _run(*args, env=None):
+    return subprocess.run([sys.executable, TOOL, *args], capture_output=True, text=True, env=env)
+
+
+def test_exit_1_means_tiled_frames_and_nothing_else(tmp_path):
+    rng = np.random.default_rng(2)
+    real = rng.integers(0, 255, (1920, 1080)).astype(np.float64)
+    clean = _run(_video(tmp_path, [real, real]))
+    assert clean.returncode == 0, clean.stderr
+    tiled = _run(_video(tmp_path, [np.tile(real[600:980, 100:880], (6, 2))[:1920, :1080]]))
+    assert tiled.returncode == 1 and "tiled 0" in tiled.stdout
+
+
+def test_any_error_exits_2_with_a_message(tmp_path):
+    bad = tmp_path / "not-a-video.mp4"
+    bad.write_bytes(b"\x00 not an mp4")
+    r = _run(str(bad))  # ffmpeg cannot decode it
+    assert r.returncode == 2 and "tile_check: error" in r.stderr
+    r = _run(str(bad), "not-a-number")  # bad first_frame
+    assert r.returncode == 2 and "tile_check: error" in r.stderr
+    fake = tmp_path / "fakemods"  # numpy missing: an import that fails
+    fake.mkdir()
+    (fake / "numpy.py").write_text("raise ImportError('No module named numpy (test)')\n")
+    r = _run(str(bad), env={**__import__("os").environ, "PYTHONPATH": str(fake)})
+    assert r.returncode == 2 and "tile_check: error" in r.stderr
