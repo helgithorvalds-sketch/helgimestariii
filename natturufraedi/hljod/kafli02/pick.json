@@ -4,14 +4,14 @@
  "pause_after": [
   [
    "sér#1",
-   1.0
+   0.61
   ]
  ],
  "splices": [
   {
    "after": "sér#1",
    "at_sample": 2761211,
-   "samples": 48000,
+   "samples": 29280,
    "sample_rate": 48000,
    "fade": 192
   }

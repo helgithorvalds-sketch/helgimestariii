@@ -253,6 +253,20 @@ PIPE = json.loads((ROOT / "pipeline.json").read_text())
 # the word each chapter's "Hvað heldurðu …?" question ends on (the plan's "Pause" line per chapter)
 PAUSE_WORD = {"02": "sér", "03": "sæng", "04": "bremsurnar", "05": "sjái", "06": "hana", "07": "sig",
               "08": "mikið", "09": "spil", "10": "ekki"}
+# picked voices the controller holds unchanged until the user answers on length (ledger Ruling 12): Kafli 09's pause
+# is still the old 1.0 s insert (1.52 s of silence). strict: the xfail must go when 09 is re-picked.
+HELD = {"09": "held (Ruling 12): pause not yet re-picked to 1.0 s of silence"}
+PAUSE_SILENCE, PAUSE_TOL = 1.0, 0.05  # seconds of silence at the pause in voice.wav (the pilot's measures 1.02)
+
+
+def _pause_silence(folder):
+    """seconds of silence (voice.quiet_run: 10 ms frames under -40 dBFS) around the pause spliced into voice.wav:
+    the take's natural silence after the word plus the inserted digital silence"""
+    import voice
+    x, sr = voice.read_wav(folder / "voice.wav")
+    splice, = json.loads((folder / "pick.json").read_text(encoding="utf-8"))["splices"]
+    a, b = voice.quiet_run(x, sr, splice["at_sample"] + splice["samples"] // 2)
+    return b - a
 
 
 def _md(nn):
@@ -266,10 +280,17 @@ def test_chapter_script_passes_strict(nn):
     assert check(_md(nn), strict=True) == []
 
 
-@pytest.mark.parametrize("nn", CHAPTERS)
+def test_the_pilot_pause_measures_about_one_second():
+    """the measure the chapter test uses: Kafli 1 inserted 0.62 s into 0.40 s of natural silence"""
+    assert _pause_silence(K1) == pytest.approx(1.02, abs=0.011)
+
+
+@pytest.mark.parametrize("nn", [pytest.param(nn, marks=pytest.mark.xfail(reason=HELD[nn], strict=True))
+                                if nn in HELD else nn for nn in CHAPTERS])
 def test_chapter_lengths(nn):
     """the picked voice is the script as it stands, ends by TOTAL <= 2700 with the pause in, and has exactly one
-    pause: 1.0 s after the chapter's "Hvað heldurðu …?" question"""
+    pause after the chapter's "Hvað heldurðu …?" question, where voice.wav is silent for 1.0 ± 0.05 s (the take's own
+    silence plus the inserted seconds, which are therefore under 1.0)"""
     import voice
     from handrit_check import raddtexti, word_count
     words_path = ROOT / "src" / "kaflar" / f"kafli{nn}" / "words.json"
@@ -290,7 +311,9 @@ def test_chapter_lengths(nn):
 
     assert len(pick["pause_after"]) == 1 and len(pick["splices"]) == 1
     (ref, seconds), = pick["pause_after"]
-    assert seconds == 1.0
+    assert 0 < seconds < PAUSE_SILENCE
+    silence = _pause_silence(folder)
+    assert silence == pytest.approx(PAUSE_SILENCE, abs=PAUSE_TOL), (ref, seconds, silence)
     assert ref.partition("#")[0] == PAUSE_WORD[nn]
     w = voice.word_at(words, ref)
     assert w["word"].endswith("?"), w
