@@ -89,22 +89,31 @@ const glacialWaterTex = () => ctex("kit:glacialWater", 256, 256, (g, r) => {
   g.lineCap = "round";
   for (let i = 0; i < 60; i++) { const x = r() * 256, y = r() * 256, l = 14 + r() * 40; g.strokeStyle = r() > 0.5 ? "rgba(255,255,255,0.9)" : "rgba(150,170,182,0.35)"; g.lineWidth = 2 + r() * 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 3, y + l); g.stroke(); }
 });
-/** the sand's large-scale look (1024 x 1024, a 600 m tile, sampled by world position): soft charcoal with paler gravel
- *  bars, darker damp hollows and grey-green moss; a multiplier over the vertex colours (1 = the palest bars) */
-const macroTex = () => ctex("kit:sandMacro", 1024, 1024, (g, r) => {
+/** the sand's large-scale look (1024 x 1024, a 300 m tile, sampled by world position, plus a second octave of itself):
+ *  painted, not blurred: hard-edged flat shapes at alpha .3-.4 with a darker 1-2 px rim, the way the pilot paints its
+ *  grounds: paler gravel bars along the flow, darker damp hollows, grey-green moss; a multiplier over the vertex
+ *  colours (1 = the palest bars) */
+const macroTex = () => ctex("kit:sandMacro2", 1024, 1024, (g, r) => {
   g.fillStyle = "#a6a6a8"; g.fillRect(0, 0, 1024, 1024);
-  const wrap = (x: number, y: number, fn: (x: number, y: number) => void) => { for (const ox of [-1024, 0, 1024]) for (const oy of [-1024, 0, 1024]) fn(x + ox, y + oy); };
-  const blob = (x: number, y: number, rx: number, ry: number, a: number, col: string, alpha: number) => wrap(x, y, (X, Y) => {
-    g.save(); g.translate(X, Y); g.rotate(a); g.scale(1, ry / rx);
-    const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, `rgba(${col},${alpha})`); gr.addColorStop(0.6, `rgba(${col},${alpha * 0.7})`); gr.addColorStop(1, `rgba(${col},0)`);
-    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill(); g.restore();
-  });
-  for (let i = 0; i < 40; i++) blob(r() * 1024, r() * 1024, 40 + r() * 130, 12 + r() * 40, (r() - 0.5) * 0.8, "255,255,255", 0.55); // gravel bars, along the flow
-  for (let i = 0; i < 30; i++) blob(r() * 1024, r() * 1024, 30 + r() * 90, 20 + r() * 60, r() * 3, "70,70,74", 0.45); // damp hollows
-  for (let i = 0; i < 22; i++) blob(r() * 1024, r() * 1024, 25 + r() * 70, 18 + r() * 50, r() * 3, "150,170,120", 0.55); // moss
+  /** a lumpy closed outline (n points round an ellipse, radius jittered), drawn at every wrap so the tile repeats */
+  const shape = (x: number, y: number, rx: number, ry: number, a: number, fill: string, rim: string) => {
+    const n = 9 + Math.floor(r() * 6), k = Array.from({ length: n }, () => 0.72 + 0.5 * r());
+    for (const ox of [-1024, 0, 1024]) for (const oy of [-1024, 0, 1024]) {
+      g.beginPath();
+      for (let i = 0; i <= n; i++) {
+        const t = (i % n) / n * Math.PI * 2, px = Math.cos(t) * rx * k[i % n], py = Math.sin(t) * ry * k[i % n];
+        const X = x + ox + px * Math.cos(a) - py * Math.sin(a), Y = y + oy + px * Math.sin(a) + py * Math.cos(a);
+        if (i) g.lineTo(X, Y); else g.moveTo(X, Y);
+      }
+      g.closePath(); g.fillStyle = fill; g.fill(); g.strokeStyle = rim; g.lineWidth = 1.5; g.stroke();
+    }
+  };
+  for (let i = 0; i < 34; i++) shape(r() * 1024, r() * 1024, 50 + r() * 120, 12 + r() * 30, (r() - 0.5) * 0.7, "rgba(255,255,255,0.36)", "rgba(70,70,76,0.45)"); // gravel bars, along the flow
+  for (let i = 0; i < 26; i++) shape(r() * 1024, r() * 1024, 30 + r() * 80, 20 + r() * 50, r() * 3, "rgba(60,60,66,0.34)", "rgba(30,30,34,0.5)"); // damp hollows
+  for (let i = 0; i < 20; i++) shape(r() * 1024, r() * 1024, 22 + r() * 60, 16 + r() * 40, r() * 3, "rgba(150,172,118,0.38)", "rgba(70,86,56,0.55)"); // moss
   for (let i = 0; i < 9000; i++) { g.fillStyle = r() > 0.5 ? "rgba(255,255,255,0.12)" : "rgba(40,40,44,0.12)"; g.fillRect(r() * 1024, r() * 1024, 3, 3); }
 });
-/** the sand's material: vertex colours (the damp along the threads) x the painted grain (6 m) x the macro look (600 m,
+/** the sand's material: vertex colours (the damp along the threads) x the painted grain (6 m) x the macro look (300 m and 83 m,
  *  by world position, so a far coarse grid never smears it) */
 export const sandMat = (() => {
   let m: THREE.MeshLambertMaterial | null = null;
@@ -118,9 +127,10 @@ export const sandMat = (() => {
       sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vSandW;")
         .replace("#include <begin_vertex>", "#include <begin_vertex>\nvSandW = (modelMatrix * vec4(transformed, 1.0)).xz;");
       sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vSandW; uniform sampler2D sandMacro;")
-        .replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb *= texture2D(sandMacro, vSandW / 600.0).rgb;");
+        .replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb *= texture2D(sandMacro, vSandW / 300.0).rgb * (0.7 + 0.8 * texture2D(sandMacro, vSandW.yx / 83.0 + 0.37).rgb);");
     };
-    m.customProgramCacheKey = () => "twoTone5_1.000|sandMacro1";
+    const k0 = m.customProgramCacheKey.bind(m); // on top of twoTone's key, whatever it is
+    m.customProgramCacheKey = () => k0() + "|sandMacro2";
     return m;
   };
 })();

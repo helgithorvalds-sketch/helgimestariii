@@ -10,7 +10,7 @@ import { buildJokull } from "../../shared/kit/jokull";
 import { polarHill, noise } from "../../shared/kit/terrain";
 import { concreteMat } from "../../shared/kit/houses";
 import { ctex } from "../../shared/look/paint";
-import { PLAIN, SNOUT, OUTLET, BRIDGE, BRIDGES, RIVERS, ROAD_Z, ROAD_W, roadY, LOG } from "./geo";
+import { PLAIN, SNOUT, OUTLET, PORTAL, BRIDGE, BRIDGES, RIVERS, ROAD_Z, ROAD_W, roadY, LOG, BOTN } from "./geo";
 import { mat } from "./sets";
 export { mat, buildCar, buildBerg, buildSkafl } from "./sets";
 
@@ -32,7 +32,8 @@ export const gravelMat = () => mat("gravel", () => ({ map: rp(gravelTex()) }));
 
 // ---------------- the plain and the glacier ----------------
 /** the plain's sand: the three rivers (Gígjukvísl's funnelled to its bridge), the road's bed kept flat between the
- *  bridges, and the pit beside the road left open (the log cutaway fills it); bounds overridable (the cutaway's top) */
+ *  bridges, the pit beside the road and the slow water's cut left open (their sets, or their lids, fill them); bounds
+ *  overridable (a cutaway's top) */
 export const plainOpts = (seed: number, bounds?: Partial<SandurOpts>): SandurOpts => {
   const gaps = [...BRIDGES].sort((a, b) => a[0] - b[0]), flat: [number, number, number, number][] = [];
   let x = PLAIN.x0;
@@ -41,7 +42,8 @@ export const plainOpts = (seed: number, bounds?: Partial<SandurOpts>): SandurOpt
   return {
     seed, x0: PLAIN.x0, x1: PLAIN.x1, z0: PLAIN.z0, z1: PLAIN.z1, cell: 2.5, grow: 0.03, focus: [0, 0], moss: 0.3, flat,
     rivers: RIVERS.map((r) => ({ ...r, pinch: { z: ROAD_Z, half: r.x === 0 ? 70 : 60 } })),
-    holes: [[LOG.x - LOG.half, LOG.x + LOG.half, ROAD_Z - LOG.pit, ROAD_Z + LOG.back]],
+    holes: [[LOG.x - LOG.half, LOG.x + LOG.half, ROAD_Z - LOG.pit, ROAD_Z + LOG.back],
+      [BOTN.at[0] - BOTN.half, BOTN.at[0] + BOTN.half, BOTN.at[2] - BOTN.back, BOTN.at[2]], [BOTN.at[0] - BOTN.W, BOTN.at[0] + BOTN.W, BOTN.at[2], BOTN.at[2] + BOTN.front]],
     ...bounds,
   };
 };
@@ -52,7 +54,7 @@ export function buildPlain(o: { seed: number }): THREE.Group {
   const g = new THREE.Group(), sand = buildSandur(plainOpts(o.seed));
   sand.name = "sand"; g.add(sand);
   g.add(buildJokull({ seed: o.seed, front: [SNOUT.x, 0, SNOUT.z], width: SNOUT.width, length: SNOUT.length, height: SNOUT.height, curve: SNOUT.curve,
-    cliff: SNOUT.cliff, dirt: 0.8, outlet: { u: (2 * (OUTLET.x - SNOUT.x)) / SNOUT.width, half: OUTLET.half, back: 260 } }));
+    cliff: SNOUT.cliff, dirt: 0.8, portal: { u: (2 * (OUTLET.x - SNOUT.x)) / SNOUT.width, half: PORTAL.half, h: PORTAL.h } }));
   buildRoad(g);
   g.add(roadFromAir());
   const today = new THREE.Group(); today.name = "bridgeToday";
@@ -127,9 +129,18 @@ const roadFromAir = () => {
   for (let i = 0; i < n - 1; i++) for (let e = 0; e < 3; e++) { const a = i * 4 + e, b = a + 4; idx.push(a, a + 1, b, a + 1, b + 1, b); }
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
-  const m = new THREE.Mesh(geo, mat("roadAir", () => ({ vertexColors: true })));
-  m.name = "roadAir"; m.visible = false; m.receiveShadow = true;
-  return m;
+  const m = new THREE.Mesh(geo, mat("roadAir", () => ({ vertexColors: true }))), g = new THREE.Group();
+  m.receiveShadow = true; g.add(m);
+  // its bridges: pale slabs 3x the road's width, inked by their edges, each with a dark shadow on the river
+  BRIDGES.forEach(([x0, x1, deck], i) => {
+    const slab = new THREE.Mesh(new THREE.BoxGeometry(x1 - x0 + 8, 2.2, 3 * ROAD_W + 2).translate((x0 + x1) / 2, deck + 0.6, ROAD_Z), mat("airBridge", () => ({ color: "#e9e6de" })));
+    slab.name = "airBridge" + i; slab.castShadow = true;
+    const shadow = new THREE.Mesh(new THREE.PlaneGeometry(x1 - x0, 3 * ROAD_W).rotateX(-Math.PI / 2).translate((x0 + x1) / 2, 0.15, ROAD_Z + 3 * ROAD_W * 0.9), new THREE.MeshBasicMaterial({ color: "#16181c", transparent: true, opacity: 0.55, depthWrite: false }));
+    shadow.name = "airBridgeShadow" + i;
+    g.add(slab, shadow);
+  });
+  g.name = "roadAir"; g.visible = false;
+  return g;
 };
 
 // ---------------- bridges ----------------

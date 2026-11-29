@@ -11,9 +11,8 @@ import { iceMat } from "../../shared/kit/jokull";
 import { ctex } from "../../shared/look/paint";
 import { twoTone, untone } from "../../shared/look/shade";
 import { INK } from "../../shared/look/toon";
-import { NOINK } from "../../shared/look/ink";
 import { mat, plainOpts, roadPiece } from "./build";
-import { SNEID, ICE_CUT as I, LOG, ROAD_Z, roadY, smooth, BOTN, N_GRAIN, settleAt, botnBed } from "./geo";
+import { SNEID, ICE_CUT as I, LOG, ROAD_Z, roadY, smooth } from "./geo";
 import { hh } from "../../shared/math";
 
 const wavy = (x: number, seed: number, a: number) => a * (Math.sin(x * 0.013 + seed) + 0.5 * Math.sin(x * 0.041 - 2 * seed));
@@ -59,9 +58,10 @@ const bedTex = (seed: number) => ctex(key("02", "sneidBed" + seed), I.half * 2 *
 const bedGlowTex = (seed: number) => ctex(key("02", "sneidGlow" + seed), I.half * 2 * BED_KX / 4, I.bed * BED_KY / 4, (g) => paintBed(g, I.half * 2 * BED_KX / 4, I.bed * BED_KY / 4, -I.half, BED_KX / 4, BED_KY / 4, seed, true, true));
 const bedSideTex = (seed: number) => ctex(key("02", "sneidBedSide" + seed), 1024, I.bed * 3, (g) => paintBed(g, 1024, I.bed * 3, 0, 3, 3, seed + 5, false));
 /** the ice's cut face (512 x 512, 40 m a tile): white with pale blue bands and grey ash lines (the old snow layers) */
-const iceLayerTex = () => ctex(key("02", "iceLayers2"), 512, 512, (g, r) => {
+const iceLayerTex = () => ctex(key("02", "iceLayers3"), 512, 512, (g, r) => {
   g.fillStyle = "#ffffff"; g.fillRect(0, 0, 512, 512);
-  const line = (y: number, c: string, w: number) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let x = 0; x <= 512; x += 16) g.lineTo(x, y + 4 * Math.sin(x * 0.03 + y)); g.stroke(); };
+  // (3 whole waves across the tile, so its ends meet: no seam where it repeats)
+  const line = (y: number, c: string, w: number) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); for (let x = 0; x <= 512; x += 16) g.lineTo(x, y + 4 * Math.sin((x / 512) * Math.PI * 2 * 3 + y)); g.stroke(); };
   for (let y = 0; y < 512; y += 12 + r() * 22) line(y, r() > 0.5 ? "rgba(150,196,228,0.45)" : "rgba(205,228,244,0.55)", 2 + r() * 5);
   for (const y of [70, 190, 300, 430]) { line(y, "#241726", 14 + 6 * r()); line(y, "#5d5658", 9 + 4 * r()); } // the ash layers of old eruptions, inked
 });
@@ -72,7 +72,7 @@ const rippleTex = () => ctex(key("02", "meltRipples"), 256, 256, (g, r) => {
   g.strokeStyle = "rgba(120,170,215,0.55)"; g.lineWidth = 3; g.lineCap = "round";
   for (let i = 0; i < 40; i++) { const x = r() * 256, y = r() * 256, l = 20 + r() * 40; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l / 2, y - 5, x + l, y); g.stroke(); }
 });
-const waterMat = () => mat("meltwater2", () => ({ color: "#2f7fc0", map: rp(rippleTex()) }));
+const waterMat = () => mat("meltwater3", () => ({ color: "#2c78b8", map: rp(rippleTex()) }));
 
 /** the ice top's height at (x, z) for melt m: a gentle swell, the cauldron sagging over the vent, the shelf lifted */
 export const sneidTop = (x: number, z: number, m: number) =>
@@ -86,7 +86,7 @@ export const cauldron = (x: number, z: number, m: number) => {
  *  channel from the cavity to it; a dome over the lake near the cut, nothing far back in the ice */
 export const sneidLift = (x: number, z: number, m: number) => {
   const end = I.lake0 + (I.lake1 - I.lake0) * m ** 0.7, back = Math.exp(-(((z + 40) / 90) ** 2));
-  const shelf = I.lift * m * smooth((x - I.lake0) / 22) * (1 - smooth((x - end - 10) / 40));
+  const shelf = I.lift * m * smooth((x - I.lake0) / 40) * (1 - smooth((x - end - 10) / 40));
   const chan = 2.6 * Math.min(1, m * 3) * smooth((x - I.vent - I.cavR * 0.4) / 8) * (1 - smooth((x - end) / 20));
   return Math.max(shelf, chan) * back;
 };
@@ -143,11 +143,19 @@ export function buildSneid(o: { seed: number }): THREE.Group {
   g.add(vent);
   // the meltwater: the channel along the bed and the lake under the shelf (unit boxes, scaled by setSneid)
   // (the water reaches 160 m back under the dome; an ink line on its top edge; a dark gap above it, under the shelf)
+  // (unit sizes, scaled by setSneid: a lighter band under its top, and its top a wavy ink line)
+  const wave = (y0: number, y1: number, n: number, a: number, z: number) => {
+    const pos: number[] = [], idx: number[] = [];
+    for (let i = 0; i <= 96; i++) { const x = i / 96, w = a * Math.sin(x * Math.PI * 2 * n); pos.push(x, y0 + w, z, x, y1 + w, z); if (i) { const k = (i - 1) * 2; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); } }
+    const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+    return geo;
+  };
   for (const nm of ["chan", "lake"]) {
     const w = new THREE.Group(); w.name = nm;
     const body = new THREE.Mesh(box(V(0, 0, -160), V(1, 1, 0.02)), waterMat()); body.receiveShadow = true;
-    const rim = new THREE.Mesh(box(V(0, 0.97, -0.3), V(1, 1.0, 0.06)), mat("inkLine", () => ({ color: "#241726" })));
-    w.add(body, rim); g.add(w);
+    const band = new THREE.Mesh(wave(0.78, 0.98, 9, 0.012, 0.04), new THREE.MeshBasicMaterial({ color: untone("#6fb0e2") }));
+    const rim = new THREE.Mesh(wave(0.965, 1.0, 9, 0.012, 0.07), new THREE.MeshBasicMaterial({ color: untone("#241726") }));
+    w.add(body, band, rim); g.add(w);
   }
   const gap = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).translate(0.5, 0.5, -6), new THREE.MeshBasicMaterial({ color: untone("#13263a") }));
   gap.name = "gap"; g.add(gap);
@@ -174,7 +182,7 @@ export function setSneid(g: THREE.Object3D, m: number) {
   const cave = g.getObjectByName("cave")!, R = I.cavR * (0.55 + 0.45 * m), H = I.cavH * (0.45 + 0.55 * m);
   cave.scale.set(R, H, 1);
   const end = I.lake0 + (I.lake1 - I.lake0) * m ** 0.7, lake = g.getObjectByName("lake")!, chan = g.getObjectByName("chan")!;
-  lake.position.set(I.lake0 + 4, 0, 0); lake.scale.set(Math.max(0.01, end - I.lake0 - 4), Math.max(0.01, I.lift * m * 0.72), 1); lake.visible = m > 0.02;
+  lake.position.set(I.lake0 + 4, 0, 0); lake.scale.set(Math.max(0.01, end - I.lake0 - 4), Math.max(0.01, I.lift * m * 0.64), 1); // (a wider dark gap over it) lake.visible = m > 0.02;
   const gap = g.getObjectByName("gap")!; // the dark under the shelf, between the water and the lifted ice
   gap.position.set(I.lake0 + 14, 0, 0); gap.scale.set(Math.max(0.01, end - I.lake0 - 24), Math.max(0.01, I.lift * m * 0.95), 1); gap.visible = m > 0.05;
   const c0 = I.vent + 0.45 * R; // the meltwater leaves the cavity past the vent
@@ -191,7 +199,7 @@ const LAYERS: [number, string, number, number, string][] = [
 ];
 /** the cut face: road (asphalt over its gravel bed, from ROAD_Y down to the sand) then the layers; kx px per m across,
  *  ky px per m down from `top` (m above the sand) */
-const paintLog = (g: CanvasRenderingContext2D, W: number, H: number, kx: number, ky: number, top: number, road: boolean, seed: number) => {
+export const paintLog = (g: CanvasRenderingContext2D, W: number, H: number, kx: number, ky: number, top: number, road: boolean, seed: number) => {
   let r = seed * 9301 + 49297; const rnd = () => { r = (r * 16807) % 2147483647; return (r - 1) / 2147483646; };
   const Y = (y: number) => (top - y) * ky;
   g.fillStyle = "#6a655f"; g.fillRect(0, 0, W, H);
@@ -268,9 +276,9 @@ export function buildLog(o: { seed: number }): THREE.Group {
   return g;
 }
 
-// ---------------- the slow water's bed (row 21) ----------------
+// ---------------- shared with the slow water's bed (botn.ts) ----------------
 /** a rounded stone (jittered icosahedron) of radius r, grey basalt */
-const stoneGeo = (r: number, seed: number) => {
+export const stoneGeo = (r: number, seed: number) => {
   const g = new THREE.IcosahedronGeometry(r, 1), p = g.attributes.position as THREE.BufferAttribute, v = new THREE.Vector3(), j = new Map<string, number>();
   for (let i = 0; i < p.count; i++) {
     v.fromBufferAttribute(p, i);
@@ -282,56 +290,3 @@ const stoneGeo = (r: number, seed: number) => {
   g.computeVertexNormals();
   return g;
 };
-const BOTN_N = 90;
-/** a side cut through slow flood water (BOTN): the black sand bed (its top rises as the load settles, setBotn), the
- *  brown water seen through its cut face, its surface running back to the far sand, stones ("stone0".."stone15") and
- *  sand grains ("sand16"..) sinking (geo.settleAt) */
-export function buildBotn(o: { seed: number }): THREE.Group {
-  const g = new THREE.Group(), s = o.seed, W = BOTN.half + 8, D = BOTN.depth, b = new Batch();
-  g.position.set(...BOTN.at);
-  // the bed: a top strip and its cut face, posed by setBotn
-  const bed = new THREE.BufferGeometry(), bp = new Float32Array(BOTN_N * 4 * 3), bi: number[] = [];
-  for (let i = 0; i < BOTN_N - 1; i++) {
-    const a = i * 4; // per column: front bottom, front top, back top (the top strip runs back to z = -8)
-    bi.push(a, a + 4, a + 1, a + 1, a + 4, a + 5, a + 1, a + 5, a + 2, a + 2, a + 5, a + 6);
-  }
-  bed.setAttribute("position", new THREE.BufferAttribute(bp, 3)); bed.setIndex(bi);
-  const bm = new THREE.Mesh(bed, mat("botnBed", () => ({ color: "#3a3b40" })));
-  bm.name = "bed"; bm.receiveShadow = true; bm.frustumCulled = false; g.add(bm);
-  // the water: its cut face (the silt in it, see-through brown, clearing as the load settles: setBotn), its surface
-  // back to the far sand, the back of the cut (the water seen deep: unlit, pale grey-green under the surface, darker
-  // down), the far sand
-  const face = new THREE.Mesh(new THREE.PlaneGeometry(2 * W, D - 0.2).translate(0, (D + 0.2) / 2, 0.03), new THREE.MeshBasicMaterial({ color: untone("#8a6a48"), transparent: true, opacity: 0.5, depthWrite: false }));
-  face.name = "silt"; face.renderOrder = 3; g.add(face);
-  b.add(quad(V(-W, D, 0), V(W, D, 0), V(W, D, -40), V(-W, D, -40), 2 * W / 8, 5), mat("botnSurface3", () => ({ color: "#5d4a36" })));
-  b.add(box(V(-W, D - 0.06, -0.02), V(W, D + 0.04, 0.05)), mat("botnRim", () => ({ color: "#2a2018" }))); // an ink-dark line along its top
-  const back = new THREE.PlaneGeometry(2 * W, D + 4).translate(0, (D - 4) / 2, -8), bc: number[] = [], top = untone("#7d8f8c"), deep = untone("#3f4a47"), cc = new THREE.Color();
-  for (let i = 0; i < back.attributes.position.count; i++) { const y = back.attributes.position.getY(i); cc.copy(deep).lerp(top, smooth((y + 1) / (D + 1))); bc.push(cc.r, cc.g, cc.b); }
-  back.setAttribute("color", new THREE.Float32BufferAttribute(bc, 3));
-  const bw = new THREE.Mesh(back, new THREE.MeshBasicMaterial({ vertexColors: true })); bw.layers.set(NOINK); g.add(bw);
-  b.add(quad(V(-400, D - 0.3, -40), V(400, D - 0.3, -40), V(400, D - 0.3, -2000), V(-400, D - 0.3, -2000), 60, 120), mat("botnFar", () => ({ color: "#2f3034" })));
-  b.build(g);
-  for (let i = 0; i < N_GRAIN; i++) {
-    const gr = settleAt(i, 0), m = new THREE.Mesh(gr.stone ? stoneGeo(gr.r, s + i) : new THREE.SphereGeometry(gr.r, 6, 4), mat(gr.stone ? "botnStone" : "botnSand", () => ({ color: gr.stone ? "#6b6d73" : "#8a7a62" })));
-    m.name = (gr.stone ? "stone" : "sand") + i; m.castShadow = gr.stone; g.add(m);
-  }
-  setBotn(g, 0);
-  return g;
-}
-/** the bed and the load u seconds after the water slowed */
-export function setBotn(g: THREE.Object3D, u: number) {
-  const ud = g.userData as { u?: number };
-  if (ud.u !== undefined && Math.abs(ud.u - u) < 1e-4) return;
-  ud.u = u;
-  const bed = g.getObjectByName("bed") as THREE.Mesh, P = bed.geometry.attributes.position as THREE.BufferAttribute, W = BOTN.half + 8;
-  for (let i = 0; i < BOTN_N; i++) {
-    const x = -W + (2 * W * i) / (BOTN_N - 1), y = botnBed(x, u);
-    P.setXYZ(i * 4, x, -4, 0); P.setXYZ(i * 4 + 1, x, y, 0); P.setXYZ(i * 4 + 2, x, y + 0.02, -8); P.setXYZ(i * 4 + 3, x, y, -8);
-  }
-  P.needsUpdate = true; bed.geometry.computeVertexNormals(); bed.geometry.computeBoundingSphere();
-  ((g.getObjectByName("silt") as THREE.Mesh).material as THREE.MeshBasicMaterial).opacity = 0.5 - 0.4 * smooth(u / 3);
-  for (let i = 0; i < N_GRAIN; i++) {
-    const gr = settleAt(i, u), m = g.getObjectByName((gr.stone ? "stone" : "sand") + i)!;
-    m.position.set(...gr.at); m.rotation.set(0.3 * i, 0.7 * i + (gr.landed ? 0 : u * (1 + (i % 3))), 0);
-  }
-}

@@ -66,7 +66,7 @@ describe("kafli02 set builders", () => {
     const { buildSandur } = await import("../src/shared/kit/sandur");
     const { buildJokull } = await import("../src/shared/kit/jokull");
     const k = await import("../src/kaflar/kafli02/build");
-    const c = await import("../src/kaflar/kafli02/cutaways");
+    const c = { ...(await import("../src/kaflar/kafli02/cutaways")), ...(await import("../src/kaflar/kafli02/botn")) };
     B = {
       sandur: (seed) => buildSandur({ seed, x0: -400, x1: 400, z0: -300, z1: 300, cell: 20 }),
       jokull: (seed) => buildJokull({ seed, front: [0, 0, 0], width: 600, length: 900, height: 140 }),
@@ -178,7 +178,7 @@ describe("kafli02 world contract", () => {
   });
   it("faces per row: Kári pours from his bottle (12), Sóley looks out of her window (17), Kári goes from thinking to shock (28)", () => {
     expect(FACES(12, 0.5)).toMatchObject({ kari: "grin", bottle: true });
-    expect(FACES(17, 0.5).soley).toBe("whistle");
+    expect(FACES(17, 0.2).soley).toBe("whistle");
     expect(FACES(17, 0.5).soleyLook).toBeGreaterThan(0); // toward her window
     expect(FACES(28, 0.2).kari).toBe("whistle");
     expect(FACES(28, 0.9).kari).toBe("shock");

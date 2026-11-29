@@ -14,9 +14,10 @@ import { untone } from "../../shared/look/shade";
 import { applyLook, skyDome, cloudCard, shotSun, lightRig, aimSun } from "../../shared/look/rig";
 import { NOINK } from "../../shared/look/ink";
 import { Cards, CamInfo } from "../../shared/cast/cards";
-import { FPS, SHOTS, ShotDef, camAt, stateAt, SEED, BRIDGE, spanPose, pierTilt, carAt, FLAKE, flakeAt } from "./story";
+import { FPS, SHOTS, ShotDef, camAt, stateAt, SEED, BRIDGE, spanPose, pierTilt, carOf, keyOf, FLAKE, flakeAt } from "./story";
 import { buildPlain, buildBridge, buildCar, buildBerg, buildSkafl } from "./build";
-import { buildSneid, setSneid, buildLog, buildLid, buildBotn, setBotn } from "./cutaways";
+import { buildSneid, setSneid, buildLog, buildLid } from "./cutaways";
+import { buildBotn, setBotn, buildBotnLid } from "./botn";
 import { Flood, FloodIce } from "./flood";
 import { stage } from "./cast";
 
@@ -25,9 +26,9 @@ type Where = "plain" | "air" | "sneid" | "bill" | "berg" | "skafl" | "log" | "bo
 const where = (s: ShotDef): Where => (s.set === "sneid" ? "sneid" : s.set === "log" ? "log" : s.set === "botn" ? "botn" : s.scene === "jokull" ? "air"
   : s.scene === "bill" ? "bill" : s.scene === "berg" ? "berg" : s.scene === "skafl" ? "skafl" : "plain");
 /** fog distances (m) per set: close enough that the far ice, hills and sand haze off toward the day fog, as the pilot's */
-const FOG: Record<Where, [number, number]> = { plain: [300, 6000], air: [1200, 9000], sneid: [350, 2400], bill: [400, 6000], berg: [60, 700], skafl: [35, 360], log: [200, 4000], botn: [40, 700] };
+const FOG: Record<Where, [number, number]> = { plain: [300, 6000], air: [1200, 9000], sneid: [350, 2400], bill: [400, 6000], berg: [60, 700], skafl: [35, 360], log: [200, 4000], botn: [300, 6000] };
 /** the lens's near / far planes per set */
-const CLIP: Record<Where, [number, number]> = { plain: [0.3, 12000], air: [25, 18000], sneid: [2, 7000], bill: [0.05, 8000], berg: [0.05, 4000], skafl: [0.1, 4000], log: [0.1, 6000], botn: [0.1, 4000] };
+const CLIP: Record<Where, [number, number]> = { plain: [0.3, 12000], air: [25, 18000], sneid: [2, 7000], bill: [0.05, 8000], berg: [0.05, 4000], skafl: [0.1, 4000], log: [0.1, 6000], botn: [0.1, 12000] };
 /** the clouds in frame: bearings from the shot's heading (degrees), distances (m) and heights above the horizon
  *  (degrees, seen from the lens) */
 const CLOUDS: [number, number, number][] = [[-13, 2100, 12], [-4, 2800, 16], [7, 1700, 9], [15, 2500, 14]];
@@ -43,7 +44,7 @@ export class World {
   private clouds: THREE.Mesh[] = [];
   private sunCache = new Map<number, THREE.Vector3>(); private headCache = new Map<number, THREE.Vector3>();
   private plain: THREE.Group; private oldBridge: THREE.Group; private bridgeToday: THREE.Object3D; private sea: THREE.Mesh;
-  private flood: Flood; private ice: FloodIce; private car: THREE.Group; private lid: THREE.Group; private log: THREE.Group;
+  private flood: Flood; private ice: FloodIce; private car: THREE.Group; private lid: THREE.Group; private log: THREE.Group; private botnLid: THREE.Group;
   private sneid: THREE.Group; private berg: THREE.Group; private skafl: THREE.Group; private botn: THREE.Group; private roadAir: THREE.Object3D;
   private cards: Cards;
   /** the rivers' water today (the flood takes their place in 1996) */
@@ -67,18 +68,18 @@ export class World {
     this.car = buildCar({ seed: SEED }); this.plain.add(this.car);
     this.lid = buildLid({ seed: SEED }); this.plain.add(this.lid);
     this.log = buildLog({ seed: SEED }); this.plain.add(this.log);
+    this.botnLid = buildBotnLid({ seed: SEED }); this.plain.add(this.botnLid);
+    this.botn = buildBotn({ seed: SEED }); this.plain.add(this.botn);
     R.add(this.plain);
     this.sneid = buildSneid({ seed: SEED }); R.add(this.sneid);
     this.berg = buildBerg({ seed: SEED }); R.add(this.berg);
     this.skafl = buildSkafl({ seed: SEED }); R.add(this.skafl);
-    this.botn = buildBotn({ seed: SEED }); R.add(this.botn);
     this.cards = new Cards(R);
   }
 
   private shotSun(id: number, s: ShotDef) {
-    const L = LIGHTS[s.light];
     let v = this.sunCache.get(id);
-    if (!v) { v = shotSun((f) => camAt(id, f), s.a, s.b, s.sunAz ?? L.az, s.sunEl ?? L.el); this.sunCache.set(id, v); }
+    if (!v) { const k = keyOf(s); v = shotSun((f) => camAt(id, f), s.a, s.b, k.az, k.el); this.sunCache.set(id, v); }
     return v;
   }
   /** the shot's mean heading (unit, horizontal): the clouds are set out along it */
@@ -96,12 +97,12 @@ export class World {
     cam.layers.enable(NOINK);
     const focus = V(...c.look), dist = cam.position.distanceTo(focus);
     // ---- what is on stage ----
-    const onPlain = w === "plain" || w === "air" || w === "bill" || w === "log";
+    const onPlain = w === "plain" || w === "air" || w === "bill" || w === "log" || w === "botn";
     this.plain.visible = onPlain; this.sneid.visible = w === "sneid"; this.berg.visible = w === "berg"; this.skafl.visible = w === "skafl"; this.botn.visible = w === "botn";
     this.oldBridge.visible = !st.today; this.bridgeToday.visible = st.today; this.roadAir.visible = w === "air";
-    this.car.visible = st.today; this.log.visible = w === "log"; this.lid.visible = w !== "log";
+    this.car.visible = st.today; this.log.visible = w === "log"; this.lid.visible = w !== "log"; this.botnLid.visible = w !== "botn";
     if (st.today) {
-      this.car.position.set(...carAt(t));
+      this.car.position.set(...carOf(s, f));
       this.car.getObjectByName("glass")!.visible = !st.inside; this.car.getObjectByName("front")!.visible = !st.inside;
     }
     // 1996: the flood and its ice (on the water's own clock, held back as it slows); the outlet's wall; the bridge

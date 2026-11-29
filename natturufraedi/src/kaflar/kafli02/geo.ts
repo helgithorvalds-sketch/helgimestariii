@@ -26,6 +26,8 @@ export const ROAD_Z = 0, ROAD_W = 7.2, ROAD_Y = 1.2;
 export const floodX = (z: number) => 55 * Math.sin(((z - SNOUT.z) * Math.PI) / 1300);
 /** the outlet in the ice front the flood bursts out of (x on the front, its half width) */
 export const OUTLET = { x: floodX(SNOUT.z), half: 70 };
+/** the arch in the snout's cliff the flood bursts out of (shared kit jokull's portal): its half width and height (m) */
+export const PORTAL = { half: 56, h: 17 };
 /** Gígjukvísl's steel bridge (1996): spans of `span` m from x0, deck top `deck` m above the sand, truss `truss` m tall */
 export const BRIDGE = { x0: -90, spans: 6, span: 30, deck: 5.2, truss: 3.4, width: 8 };
 /** the spans the flood takes (the middle two, where the current runs) */
@@ -48,8 +50,9 @@ export const roadY = (x: number) => {
 /** the flood at size k (0 = the river before it, 1 = the peak): the water's half width at z; `slow` (0..1, row 20) is
  *  the flood slowing on the flat sand: it spreads wider */
 export const floodHalf = (z: number, k: number, slow = 0) => {
-  const u = smooth((z - SNOUT.z) / 1300);
-  return ((25 + 35 * k) + (50 + 150 * k) * u + 0.1 * k * Math.max(0, z)) * (1 + 0.45 * slow);
+  const u = smooth((z - SNOUT.z) / 1300), lobe = 0.7 * Math.sin(z * 0.012 + 1.2) + 0.3 * Math.sin(z * 0.031 + 0.4);
+  // slowing, it spreads, and spreads in tongues along its sides
+  return ((25 + 35 * k) + (50 + 150 * k) * u + 0.1 * k * Math.max(0, z)) * (1 + 0.45 * slow + 0.16 * slow * lobe);
 };
 /** how much a slowing flood (0..1) holds the water back: the speed's factor */
 export const slowFactor = (slow: number) => 1 - 0.85 * slow;
@@ -89,33 +92,43 @@ export const iceAt = (i: number, t: number) => {
   return { s, q, r, roll, yaw: hh(i, 7) * 6.283 + 0.12 * t * (hh(i, 8) - 0.5), bob: 0.25 * Math.sin(t * 1.7 + i), wrap: u < 0.02 * ICE_RANGE || u > 0.98 * ICE_RANGE, dirty: hh(i, 9) < 0.45, seed: i };
 };
 
+/** the big bergs lodged in the torrent below the outlet (it boils round them): [metres from the snout, across (-1..1),
+ *  size]; four of 10-15 m in the middle 120-300 m down, where the hook sees them over the crests */
+export const HERO: [number, number, number][] = [[130, -0.3, 12], [178, 0.32, 14], [232, -0.08, 11], [286, 0.45, 10], [85, 0.7, 8], [60, -0.55, 7]];
+
 // ---------------- the ice wall breaking at the outlet (row 7) ----------------
 export const N_WALL = 7;
-/** the blocks of ice wall either side of the outlet when it breaks by k (0 standing .. 1 gone): each topples out
+/** the blocks on the cliff's lip over the outlet's arch when it breaks by k (0 standing .. 1 gone): each topples out
  *  (rotation about x), drops into the flood and is carried off downstream; at = its centre, r = its size */
 export const wallBlocks = (k: number) => Array.from({ length: N_WALL }, (_, i) => {
-  const side = i % 2 ? 1 : -1, r = 4.5 + 4 * hh(i, 51), x = OUTLET.x + side * (OUTLET.half * (0.55 + 0.5 * hh(i, 52))) + (hh(i, 53) - 0.5) * 12;
-  const y0 = r + 5.5 + 9 * hh(i, 54), z0 = SNOUT.z - 3 - 4 * hh(i, 55), yw = floodLevel(SNOUT.z, 1) - 0.3 * r;
+  const side = i % 2 ? 1 : -1, r = 4.5 + 4 * hh(i, 51), x = OUTLET.x + ((i + 0.5) / N_WALL - 0.5) * 2 * (PORTAL.half + 4) + (hh(i, 53) - 0.5) * 6;
+  const y0 = SNOUT.cliff + 0.75 * r, z0 = SNOUT.z - 1 - 0.9 * r * (0.8 + 0.4 * hh(i, 55)), yw = floodLevel(SNOUT.z, 1) - 0.3 * r;
   const p = smooth((k - 0.07 * i) / 0.5);
-  return { at: [x - side * 10 * p, y0 + (yw - y0) * p ** 1.5, z0 + 18 * p + 26 * p * p] as V3, rot: [1.7 * p * (0.8 + 0.4 * hh(i, 56)), (hh(i, 57) - 0.5) * 0.8, side * 0.5 * p] as V3, r, fallen: p, seed: 300 + i };
+  return { at: [x + side * 4 * p, y0 + (yw - y0) * p ** 1.5, z0 + 18 * p + 26 * p * p] as V3, rot: [1.7 * p * (0.8 + 0.4 * hh(i, 56)), (hh(i, 57) - 0.5) * 0.8, side * 0.5 * p] as V3, r, fallen: p, seed: 300 + i };
 });
 
 // ---------------- the slow water's bed (row 21): stones and sand settle out ----------------
-/** the side cut through slow water, off the plain: water `depth` m deep over a sand bed, `half` m either side */
-export const BOTN = { at: [9000, 0, -9000] as V3, half: 7, depth: 3.4 };
+/** a cut through the plain across a slow channel, between the road and the glacier (no river or flood near): `at` is
+ *  the cut's floor (the bed's base) under the channel's middle, the water `depth` m deep over it and its top 0.3 m
+ *  under the banks; the channel `half` m either side, running `back` m north; the cut face (facing +z, south) spans
+ *  `W` m either side; the plain is cut away `front` m south of it */
+export const BOTN = { at: [530, -3.7, -450] as V3, half: 7, depth: 3.4, W: 40, front: 30, back: 300 };
 export const N_GRAIN = 64;
 /** the bed's top (m above the cut's floor) at x after u seconds: the settled sand builds it up */
 export const botnBed = (x: number, u: number) => 0.18 + 0.6 * smooth(u / 3.2) * (0.85 + 0.15 * Math.sin(x * 1.3 + 0.4));
 const grain = (i: number) => {
-  const stone = i < 16, r = stone ? 0.12 + 0.22 * hh(i, 61) : 0.025 + 0.035 * hh(i, 61);
-  return { x0: (hh(i, 62) - 0.5) * 2 * (BOTN.half - 1), y0: 1.0 + (BOTN.depth - 1.25) * hh(i, 63), r, v: 0.8 + 3.2 * r, drift: 0.35, stone };
+  const stone = i < 16, r = stone ? 0.1 + 0.1 * hh(i, 61) : 0.025 + 0.035 * hh(i, 61);
+  // (stones sink fast, sand slowly; the sand starts in the upper water, where the current held it longest)
+  return { x0: (hh(i, 62) - 0.5) * 2 * (BOTN.half - 1), y0: stone ? 1.0 + (BOTN.depth - 1.25) * hh(i, 63) : 1.8 + (BOTN.depth - 2.0) * hh(i, 63), r, v: 0.5 + 9 * r, drift: 0.35, stone };
 };
 /** grain i (the first 16 stones, the rest sand) u seconds after the water slows: it sinks (bigger ones faster) and
  *  drifts a little downstream until it lands on the bed, then lies there (the sand that follows may cover it) */
 export const settleAt = (i: number, u: number) => {
   const g = grain(i), fall = (t: number) => g.y0 - g.v * t, xAt = (t: number) => g.x0 + g.drift * t;
   let land = 0;
-  while (land < 6 && fall(land) - g.r > botnBed(xAt(land), land)) land += 1 / 120;
+  const above = (t: number) => fall(t) - g.r > botnBed(xAt(t), t);
+  while (land < 6 && above(land)) land += 1 / 120;
+  for (let lo = Math.max(0, land - 1 / 120), k = 0; k < 24 && land > 0; k++) { const mid = (lo + land) / 2; if (above(mid)) lo = mid; else land = mid; } // to the touch
   const t = Math.min(Math.max(0, u), land);
   return { at: [xAt(t), u >= land ? fall(land) : fall(t), -0.4 - 1.4 * hh(i, 64)] as V3, r: g.r, landed: u >= land, stone: g.stone };
 };
@@ -126,7 +139,9 @@ export type Faces = { kari: Expr; soley: Expr; kariLook?: number; soleyLook?: nu
 export const FACES = (row: number, k: number): Faces => {
   switch (row) {
     case 12: return { kari: "grin", soley: "whistle", soleyLook: -1, bottle: true }; // "vatn er mjúkt!": Kári pours, doubting
-    case 17: return { kari: "smile", soley: "whistle", soleyLook: 1 }; // Sóley, curious, looks out of her window
+    // Sóley, forvitin: whistling (the Skotlisti's `whistle`), then wide-eyed (`curious`: open eyes, so they can be seen
+    // on the window), looking up and out of it; Task 2.2 times the change to the words or keeps her whistling
+    case 17: return { kari: "smile", soley: k < 0.45 ? "whistle" : "curious", soleyLook: 1, soleyY: -0.3 };
     case 28: return { kari: k < 0.6 ? "whistle" : "shock", soley: "smile", kariLook: -1, kariY: k < 0.6 ? 2 : 0 }; // thinking -> it dawns
     default: return { kari: "grin", soley: "whistle", soleyLook: -1 };
   }
@@ -138,6 +153,13 @@ export const CAR = { x0: -1400, v: 22, z: ROAD_Z + 1.8 };
 export const carX = (t: number) => CAR.x0 + CAR.v * t;
 /** the car's ground point at film time t: on the south lane, on the road's top */
 export const carAt = (t: number): V3 => { const x = carX(t); return [x, roadY(x), CAR.z]; };
+/** the car in shot s at frame f: staged at x = s.carX on the shot's first frame (where its view needs it, e.g. the
+ *  glacier nearest), then on at its speed; unstaged, on film time */
+export const carOf = (s: ShotDef, f: number): V3 => {
+  if (s.carX === undefined) return carAt(f / FPS);
+  const x = s.carX + (CAR.v * (f - s.a)) / FPS;
+  return [x, roadY(x), CAR.z];
+};
 
 // ---------------- the cliff (berg): a basalt face with a crack; the flake that spalls off ----------------
 /** the cliff set, off the plain: the face stands at z = BERG.z (facing +z), its foot on a talus falling away south */
@@ -228,6 +250,8 @@ export type ShotDef = {
   slow?: [number, number];
   /** the lens is in the car's cabin: its glass and front seats are dropped (bill) */
   inside?: boolean;
+  /** stage the car at this x on the shot's first frame (carOf); else it runs on film time */
+  carX?: number;
   /** the flood's size over the shot (0 = the river before it, 1 = the peak); hlaup only */
   flood?: [number, number];
   /** the bridge breaking away over the shot (0 standing .. 1 gone) */
@@ -240,6 +264,20 @@ export type ShotDef = {
   drift?: [number, number]; wind?: number;
   /** fog distances x this (the aerials see further) */
   clear?: number;
+};
+
+/** the default key per scene and set (X1, review 2): camera-relative (shotSun), from beside or behind the lens's
+ *  shoulder and 22-32 degrees up, so what faces the lens is lit and day shade stays an accent on the far faces, as in
+ *  the pilot; the cabin's is the low window light. A shot's own sunAz / sunEl override it */
+export const KEYS: Record<Scene | NonNullable<ShotDef["set"]>, { az: number; el: number }> = {
+  hlaup: { az: -115, el: 26 }, bru: { az: 120, el: 26 }, botn: { az: -120, el: 32 }, jokull: { az: 110, el: 24 }, sneid: { az: 115, el: 26 },
+  bill: { az: 100, el: 12 }, berg: { az: 105, el: 24 }, skafl: { az: -115, el: 28 }, sandur: { az: 125, el: 28 }, log: { az: 120, el: 32 },
+  bord: { az: 115, el: 26 },
+};
+/** the key of shot s (az, el; shotSun's camera-relative degrees) */
+export const keyOf = (s: ShotDef) => {
+  const k = KEYS[s.set ?? s.scene];
+  return s.sunAz === undefined && s.sunEl === undefined ? k : { az: s.sunAz ?? k.az, el: s.sunEl ?? k.el };
 };
 
 /** story state of shot s at frame f */

@@ -9,7 +9,7 @@ import { Stage, CamInfo, card, lidAt, hh, q } from "../../shared/cast/cards";
 import { fxGlow, fxCrown, fxSteam, fxBreaker } from "../../shared/look/fx";
 import { fxPuff as fxDust } from "../../shared/look/toon";
 import { fxFoamRaft, fxSprayCrown, fxCrack, fxTrickle, fxSnowStreak, fxFlake, fxSnowHaze, fxDebris } from "./fx";
-import { ShotDef, stateAt, carAt, SNOUT, BRIDGE, ROAD_Z, floodX, floodHalf, floodSpeed, spanPose, SNEID, ICE_CUT, FLAKE, flakeAt, talusY, SKAFL, HOUSE, DRIFT, FACES, FPS } from "./story";
+import { ShotDef, stateAt, carOf, SNOUT, BRIDGE, ROAD_Z, floodX, floodHalf, floodSpeed, spanPose, SNEID, ICE_CUT, FLAKE, flakeAt, talusY, SKAFL, HOUSE, DRIFT, FACES, FPS } from "./story";
 import { floodWave } from "./flood";
 import { sneidTop, sneidLift } from "./cutaways";
 
@@ -25,7 +25,7 @@ const BELT = "#30333b";
 /** Kári and Sóley belted in the back seat (in the cabin, or seen through the windows from outside); faces per row (geo
  *  FACES), Kári pouring from his bottle into his palm in row 12 */
 const bill = (c: Ctx, s: ShotDef) => {
-  const [cx, cy, cz] = carAt(c.t), w = FACES(s.row ?? 12, c.st.k), y = cy + SEAT.y - 0.095 * SEAT.scale, lk = lidAt(c.f, 34), ls = lidAt(c.f, 21);
+  const [cx, cy, cz] = carOf(s, c.f), w = FACES(s.row ?? 12, c.st.k), y = cy + SEAT.y - 0.095 * SEAT.scale, lk = lidAt(c.f, 34), ls = lidAt(c.f, 21);
   c.out.places.push(card(c.cam, "kari-bil", { e: w.kari, b: lk, l: w.kariLook ?? -1, y: w.kariY ?? 0, bt: !!w.bottle }, (p, light) =>
     drawKari(p, w.kari, { mode: "sit", facing: -1, look: w.kariLook ?? -1, lookY: w.kariY ?? 0, light, blink: lk, seatbelt: { col: BELT, side: -1 }, ...(w.bottle ? { prop: ["bottle", 1] as ["bottle", number] } : {}) }),
     cx + SEAT.x, y, cz + SEAT.kari, SEAT.scale));
@@ -50,9 +50,9 @@ const hlaup = (c: Ctx, k: number, brk: number) => {
   };
   for (let i = 0; i < 90; i++) raft(i, ROAD_Z - 220, 380, 5, 11);
   for (let i = 0; i < 36; i++) raft(i + 90, SNOUT.z + 60, 1500, 8, 13);
-  // the outlet: white water bursting from under the ice: spiky inked breakers 30-50 m wide, and mist
+  // the outlet: white water bursting out of the arch: spiky inked breakers 18-25 m wide across its mouth, and mist
   if (slow < 0.3) for (let i = 0; i < 4; i++) {
-    const z = SNOUT.z + 6 + 22 * hh(i, 41), x = floodX(z) + (hh(i, 42) - 0.5) * 90, y = floodWave(x, z, 0.2, k, t).y, w = 14 + 8 * hh(i, 43), ph = q((c.t * 0.7 + hh(i, 44)) % 1, 6);
+    const z = SNOUT.z + 6 + 18 * hh(i, 41), x = floodX(z) + ((i + 0.5) / 4 - 0.5) * 80 + (hh(i, 42) - 0.5) * 12, y = floodWave(x, z, 0.2, k, t).y, w = 18 + 7 * hh(i, 43), ph = q((c.t * 0.7 + hh(i, 44)) % 1, 6);
     out.fx.push({ key: `breaker${ph}`, cw: 256, ch: 320, draw: (p) => fxBreaker(p, ph), x, y: y - 2 + w * 0.5, z, w, h: w * 1.25, upright: true });
   }
   out.fx.push({ key: "mistO", cw: 256, ch: 256, draw: (p) => fxSteam(p, 0), x: floodX(SNOUT.z + 12), y: floodWave(floodX(SNOUT.z), SNOUT.z + 12, 0, k, t).y + 9, z: SNOUT.z + 12, w: 110, h: 30, mode: "soft", opacity: 0.35 });
@@ -80,7 +80,6 @@ const hlaup = (c: Ctx, k: number, brk: number) => {
       out.fx.push({ key: `debris${d % 2}`, cw: 256, ch: 128, draw: (pp) => fxDebris(pp, d % 2), x: dx, y: y + 0.3, z: dz, w: sz2, h: sz2 / 2, upright: true, rot: (hh(d, 84) - 0.5) * 0.8 });
     }
   }
-  out.fx.push({ key: "mistB", cw: 256, ch: 256, draw: (p) => fxSteam(p, 0), x: floodX(ROAD_Z), y: BRIDGE.deck + 1, z: ROAD_Z - 8, w: 90, h: 22, mode: "soft", opacity: 0.12 });
 };
 
 // ---------------- under the ice ----------------
@@ -138,9 +137,9 @@ const skafl = (c: Ctx, wind: number) => {
   // skafrenningur near the lens: long smears 2-4 m wide streaming past, 5-15 m off, low (the lens stands at z ~ 30)
   const cx = c.cam.pos.x - sx, cz = c.cam.pos.z - sz;
   for (let i = 0; i < 26; i++) {
-    const d = 5 + 10 * hh(i, 31), side = (hh(i, 32) - 0.5) * d * 1.2, v = (11 + 5 * hh(i, 33)) * wind;
-    const x = cx - 24 + ((hh(i, 34) * 60 + v * t) % 60) + side * 0, z = cz - d, y = 0.1 + 1.6 * hh(i, 35) ** 1.6, w = 2 + 2 * hh(i, 36);
-    out.fx.push({ key: "streakN", cw: 128, ch: 24, draw: fxSnowStreak, x: sx + x, y: sy + y, z: sz + z + side * 0.1, w, h: 0.14 + 0.1 * hh(i, 37), mode: "soft", rot: -0.05, tint: T3(1.05, 1.08, 1.15), opacity: 0.85 });
+    const d = 5 + 10 * hh(i, 31), v = (11 + 5 * hh(i, 33)) * wind;
+    const x = cx - 24 + ((hh(i, 34) * 60 + v * t) % 60), z = cz - d, y = 0.1 + 1.6 * hh(i, 35) ** 1.6, w = 2 + 2 * hh(i, 36);
+    out.fx.push({ key: "streakN", cw: 128, ch: 24, draw: fxSnowStreak, x: sx + x, y: sy + y, z: sz + z, w, h: 0.14 + 0.1 * hh(i, 37), mode: "soft", rot: -0.05, tint: T3(1.05, 1.08, 1.15), opacity: 0.85 });
   }
   // the kóf: bands of blowing snow 0-1.5 m deep sweeping across the yard, the house front and the fence
   for (let i = 0; i < 10; i++) {
