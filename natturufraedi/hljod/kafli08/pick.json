@@ -1,5 +1,5 @@
 {
- "take": 2,
+ "take": 3,
  "words": "src/kaflar/kafli08/words.json",
  "pause_after": [
   [
@@ -10,7 +10,7 @@
  "splices": [
   {
    "after": "mikið#0",
-   "at_sample": 2035815,
+   "at_sample": 2042381,
    "samples": 48000,
    "sample_rate": 48000,
    "fade": 192

@@ -2,7 +2,7 @@
 {
 "i": 0,
 "word": "Viðurinn",
-"start": 0.143,
+"start": 0.071,
 "end": 0.5
 },
 {
@@ -15,30 +15,30 @@
 "i": 2,
 "word": "trjánum",
 "start": 0.643,
-"end": 1.0
+"end": 1.071
 },
 {
 "i": 3,
 "word": "er",
-"start": 1.071,
-"end": 1.143
+"start": 1.143,
+"end": 1.214
 },
 {
 "i": 4,
 "word": "að",
-"start": 1.19,
-"end": 1.286
+"start": 1.262,
+"end": 1.357
 },
 {
 "i": 5,
 "word": "mestu",
-"start": 1.381,
-"end": 1.643
+"start": 1.453,
+"end": 1.714
 },
 {
 "i": 6,
 "word": "búinn",
-"start": 1.714,
+"start": 1.75,
 "end": 1.929
 },
 {
@@ -50,1201 +50,1213 @@
 {
 "i": 8,
 "word": "úr",
-"start": 2.107,
-"end": 2.286
+"start": 2.119,
+"end": 2.214
 },
 {
 "i": 9,
 "word": "lofti!",
-"start": 2.357,
-"end": 3.357
+"start": 2.286,
+"end": 3.286
 },
 {
 "i": 10,
 "word": "Akureyri,",
-"start": 3.464,
-"end": 4.143
+"start": 3.393,
+"end": 4.0
 },
 {
 "i": 11,
 "word": "júní.",
-"start": 4.179,
-"end": 5.143
+"start": 4.036,
+"end": 4.929
 },
 {
 "i": 12,
 "word": "Bekkurinn",
-"start": 5.179,
-"end": 5.571
+"start": 5.0,
+"end": 5.357
 },
 {
 "i": 13,
 "word": "hennar",
-"start": 5.643,
-"end": 5.857
+"start": 5.429,
+"end": 5.643
 },
 {
 "i": 14,
 "word": "Sóleyjar",
-"start": 5.929,
-"end": 6.429
+"start": 5.679,
+"end": 6.214
 },
 {
 "i": 15,
 "word": "gróðursetur",
-"start": 6.5,
-"end": 7.071
+"start": 6.286,
+"end": 6.857
 },
 {
 "i": 16,
 "word": "birkiplöntur",
-"start": 7.143,
-"end": 7.714
+"start": 6.929,
+"end": 7.5
 },
 {
 "i": 17,
 "word": "í",
-"start": 7.786,
-"end": 7.81
+"start": 7.571,
+"end": 7.596
 },
 {
 "i": 18,
 "word": "hlíðinni.",
-"start": 7.833,
-"end": 8.643
+"start": 7.619,
+"end": 8.429
 },
 {
 "i": 19,
 "word": "Við",
-"start": 8.679,
-"end": 8.786
+"start": 8.464,
+"end": 8.571
 },
 {
 "i": 20,
 "word": "landnám",
-"start": 8.964,
-"end": 9.357
+"start": 8.714,
+"end": 9.143
 },
 {
 "i": 21,
 "word": "þakti",
-"start": 9.429,
-"end": 9.714
+"start": 9.214,
+"end": 9.5
 },
 {
 "i": 22,
 "word": "birki",
-"start": 9.786,
-"end": 10.071
+"start": 9.571,
+"end": 9.857
 },
 {
 "i": 23,
 "word": "kannski",
-"start": 10.107,
-"end": 10.429
+"start": 9.904,
+"end": 10.214
 },
 {
 "i": 24,
 "word": "þriðjung",
-"start": 10.464,
-"end": 10.929
+"start": 10.25,
+"end": 10.643
 },
 {
 "i": 25,
 "word": "landsins.",
-"start": 11.071,
-"end": 11.857
+"start": 10.714,
+"end": 11.571
 },
 {
 "i": 26,
 "word": "En",
-"start": 11.929,
-"end": 12.0
+"start": 11.643,
+"end": 11.714
 },
 {
 "i": 27,
 "word": "fólk",
-"start": 12.071,
-"end": 12.357
+"start": 11.75,
+"end": 12.0
 },
 {
 "i": 28,
 "word": "hjó",
-"start": 12.429,
-"end": 12.643
+"start": 12.071,
+"end": 12.286
 },
 {
 "i": 29,
 "word": "skóginn",
-"start": 12.714,
-"end": 13.214
+"start": 12.357,
+"end": 12.857
 },
 {
 "i": 30,
 "word": "í",
-"start": 13.286,
-"end": 13.357
+"start": 12.929,
+"end": 13.0
 },
 {
 "i": 31,
 "word": "eldivið",
-"start": 13.464,
-"end": 14.0
+"start": 13.107,
+"end": 13.643
 },
 {
 "i": 32,
 "word": "og",
-"start": 14.071,
-"end": 14.143
+"start": 13.714,
+"end": 13.786
 },
 {
 "i": 33,
 "word": "kol.",
-"start": 14.321,
-"end": 15.214
+"start": 13.964,
+"end": 14.714
 },
 {
 "i": 34,
 "word": "Sauðkindin,",
-"start": 15.25,
-"end": 16.071
+"start": 14.786,
+"end": 15.643
 },
 {
 "i": 35,
 "word": "ný",
-"start": 16.143,
-"end": 16.286
+"start": 15.714,
+"end": 15.857
 },
 {
 "i": 36,
 "word": "tegund",
-"start": 16.357,
-"end": 16.643
+"start": 15.929,
+"end": 16.214
 },
 {
 "i": 37,
 "word": "á",
-"start": 16.679,
-"end": 16.714
+"start": 16.25,
+"end": 16.286
 },
 {
 "i": 38,
 "word": "Íslandi,",
-"start": 16.75,
-"end": 17.357
+"start": 16.357,
+"end": 17.0
 },
 {
 "i": 39,
 "word": "beit",
-"start": 17.464,
-"end": 17.571
+"start": 17.143,
+"end": 17.286
 },
 {
 "i": 40,
 "word": "nýju",
-"start": 17.643,
-"end": 17.857
+"start": 17.357,
+"end": 17.571
 },
 {
 "i": 41,
 "word": "sprotana.",
-"start": 17.929,
-"end": 18.857
+"start": 17.643,
+"end": 18.5
 },
 {
 "i": 42,
-"word": "Nú",
-"start": 18.929,
-"end": 19.071
+"word": "Þannig",
+"start": 18.547,
+"end": 18.679
 },
 {
 "i": 43,
-"word": "þekur",
-"start": 19.143,
-"end": 19.357
+"word": "að",
+"start": 18.714,
+"end": 18.786
 },
 {
 "i": 44,
-"word": "birkið",
-"start": 19.429,
-"end": 19.786
+"word": "nú",
+"start": 18.857,
+"end": 19.0
 },
 {
 "i": 45,
+"word": "þekur",
+"start": 19.071,
+"end": 19.286
+},
+{
+"i": 46,
+"word": "birkið",
+"start": 19.357,
+"end": 19.786
+},
+{
+"i": 47,
 "word": "innan",
 "start": 19.857,
 "end": 20.0
 },
 {
-"i": 46,
+"i": 48,
 "word": "við",
 "start": 20.071,
-"end": 20.214
-},
-{
-"i": 47,
-"word": "tvö",
-"start": 20.286,
-"end": 20.429
-},
-{
-"i": 48,
-"word": "prósent",
-"start": 20.571,
-"end": 20.929
+"end": 20.179
 },
 {
 "i": 49,
+"word": "tvö",
+"start": 20.214,
+"end": 20.429
+},
+{
+"i": 50,
+"word": "prósent",
+"start": 20.5,
+"end": 20.929
+},
+{
+"i": 51,
 "word": "af",
 "start": 20.964,
 "end": 21.0
 },
 {
-"i": 50,
+"i": 52,
 "word": "landinu.",
 "start": 21.071,
 "end": 21.786
 },
 {
-"i": 51,
+"i": 53,
 "word": "En",
 "start": 21.857,
 "end": 21.929
 },
 {
-"i": 52,
+"i": 54,
 "word": "plantan",
 "start": 22.071,
-"end": 22.286
-},
-{
-"i": 53,
-"word": "hennar",
-"start": 22.321,
-"end": 22.643
-},
-{
-"i": 54,
-"word": "er",
-"start": 22.679,
-"end": 22.714
+"end": 22.357
 },
 {
 "i": 55,
-"word": "ekki",
-"start": 22.75,
-"end": 22.929
+"word": "hennar",
+"start": 22.404,
+"end": 22.643
 },
 {
 "i": 56,
-"word": "stærri",
-"start": 23.0,
-"end": 23.25
+"word": "er",
+"start": 22.714,
+"end": 22.786
 },
 {
 "i": 57,
-"word": "en",
-"start": 23.286,
-"end": 23.357
+"word": "ekki",
+"start": 22.857,
+"end": 23.0
 },
 {
 "i": 58,
+"word": "stærri",
+"start": 23.036,
+"end": 23.286
+},
+{
+"i": 59,
+"word": "en",
+"start": 23.321,
+"end": 23.357
+},
+{
+"i": 60,
 "word": "blýantur.",
 "start": 23.429,
 "end": 24.5
 },
 {
-"i": 59,
+"i": 61,
 "word": "„Bíddu...",
 "start": 24.551,
-"end": 25.214
-},
-{
-"i": 60,
-"word": "hvaðan",
-"start": 25.286,
-"end": 25.571
-},
-{
-"i": 61,
-"word": "fær",
-"start": 25.643,
-"end": 25.786
+"end": 25.286
 },
 {
 "i": 62,
-"word": "plantan",
-"start": 25.929,
-"end": 26.214
+"word": "hvaðan",
+"start": 25.321,
+"end": 25.643
 },
 {
 "i": 63,
-"word": "efni",
-"start": 26.321,
-"end": 26.571
+"word": "fær",
+"start": 25.714,
+"end": 25.857
 },
 {
 "i": 64,
-"word": "í",
-"start": 26.714,
-"end": 26.786
+"word": "plantan",
+"start": 26.0,
+"end": 26.286
 },
 {
 "i": 65,
-"word": "heilt",
-"start": 26.821,
-"end": 27.071
+"word": "efni",
+"start": 26.357,
+"end": 26.714
 },
 {
 "i": 66,
-"word": "tré?“",
-"start": 27.25,
-"end": 27.929
+"word": "í",
+"start": 26.786,
+"end": 26.857
 },
 {
 "i": 67,
-"word": "„Úr",
-"start": 27.953,
-"end": 28.071
+"word": "heilt",
+"start": 26.893,
+"end": 27.143
 },
 {
 "i": 68,
-"word": "moldinni,",
-"start": 28.143,
-"end": 28.714
+"word": "tré?“",
+"start": 27.321,
+"end": 28.0
 },
 {
 "i": 69,
-"word": "auðvitað,“",
-"start": 28.75,
-"end": 29.357
+"word": "„Úr",
+"start": 28.024,
+"end": 28.143
 },
 {
 "i": 70,
-"word": "segir",
-"start": 29.429,
-"end": 29.571
+"word": "moldinni,",
+"start": 28.214,
+"end": 28.762
 },
 {
 "i": 71,
-"word": "Kári.",
-"start": 29.643,
-"end": 30.286
+"word": "auðvitað,“",
+"start": 28.786,
+"end": 29.429
 },
 {
 "i": 72,
-"word": "Nei,",
-"start": 30.643,
-"end": 30.929
+"word": "segir",
+"start": 29.5,
+"end": 29.714
 },
 {
 "i": 73,
 "word": "Kári.",
-"start": 31.0,
-"end": 31.643
+"start": 29.786,
+"end": 30.429
 },
 {
 "i": 74,
-"word": "Á",
-"start": 31.714,
-"end": 31.857
+"word": "Nei,",
+"start": 30.786,
+"end": 31.143
 },
 {
 "i": 75,
-"word": "sautjándu",
-"start": 31.893,
-"end": 32.321
+"word": "Kári.",
+"start": 31.179,
+"end": 31.857
 },
 {
 "i": 76,
-"word": "öld",
-"start": 32.357,
-"end": 32.643
+"word": "Á",
+"start": 31.929,
+"end": 32.0
 },
 {
 "i": 77,
-"word": "gróðursetti",
-"start": 32.714,
-"end": 33.214
+"word": "sautjándu",
+"start": 32.036,
+"end": 32.429
 },
 {
 "i": 78,
-"word": "vísindamaður",
-"start": 33.286,
-"end": 33.929
+"word": "öld",
+"start": 32.5,
+"end": 32.786
 },
 {
 "i": 79,
-"word": "víðigrein",
-"start": 34.0,
-"end": 34.571
+"word": "gróðursetti",
+"start": 32.857,
+"end": 33.429
 },
 {
 "i": 80,
-"word": "í",
-"start": 34.643,
-"end": 34.714
+"word": "vísindamaður",
+"start": 33.464,
+"end": 34.071
 },
 {
 "i": 81,
-"word": "pott",
-"start": 34.75,
-"end": 35.071
+"word": "víðigrein",
+"start": 34.143,
+"end": 34.714
 },
 {
 "i": 82,
-"word": "með",
-"start": 35.143,
-"end": 35.25
+"word": "í",
+"start": 34.786,
+"end": 34.857
 },
 {
 "i": 83,
-"word": "mold.",
-"start": 35.286,
-"end": 36.143
+"word": "pott",
+"start": 34.929,
+"end": 35.214
 },
 {
 "i": 84,
-"word": "Fimm",
-"start": 36.179,
-"end": 36.357
+"word": "með",
+"start": 35.286,
+"end": 35.393
 },
 {
 "i": 85,
-"word": "árum",
-"start": 36.429,
-"end": 36.643
+"word": "mold.",
+"start": 35.429,
+"end": 36.214
 },
 {
 "i": 86,
-"word": "seinna",
-"start": 36.714,
-"end": 37.071
+"word": "Fimm",
+"start": 36.286,
+"end": 36.5
 },
 {
 "i": 87,
-"word": "var",
-"start": 37.143,
-"end": 37.286
+"word": "árum",
+"start": 36.571,
+"end": 36.786
 },
 {
 "i": 88,
-"word": "tréð",
-"start": 37.357,
-"end": 37.786
+"word": "seinna",
+"start": 36.893,
+"end": 37.143
 },
 {
 "i": 89,
-"word": "orðið",
-"start": 37.857,
-"end": 38.071
+"word": "var",
+"start": 37.214,
+"end": 37.357
 },
 {
 "i": 90,
-"word": "meira",
-"start": 38.107,
-"end": 38.214
+"word": "tréð",
+"start": 37.429,
+"end": 37.857
 },
 {
 "i": 91,
-"word": "en",
-"start": 38.286,
-"end": 38.357
+"word": "orðið",
+"start": 37.929,
+"end": 38.143
 },
 {
 "i": 92,
-"word": "þrjátíu",
-"start": 38.429,
-"end": 38.929
+"word": "meira",
+"start": 38.179,
+"end": 38.286
 },
 {
 "i": 93,
-"word": "sinnum",
-"start": 39.0,
-"end": 39.214
+"word": "en",
+"start": 38.357,
+"end": 38.429
 },
 {
 "i": 94,
-"word": "þyngra.",
-"start": 39.286,
-"end": 40.0
+"word": "þrjátíu",
+"start": 38.5,
+"end": 39.0
 },
 {
 "i": 95,
-"word": "Hvað",
-"start": 40.036,
-"end": 40.214
+"word": "sinnum",
+"start": 39.071,
+"end": 39.286
 },
 {
 "i": 96,
-"word": "heldurðu",
-"start": 40.286,
-"end": 40.547
+"word": "þyngra.",
+"start": 39.321,
+"end": 40.071
 },
 {
 "i": 97,
-"word": "að",
-"start": 40.571,
-"end": 40.643
+"word": "Hvað",
+"start": 40.107,
+"end": 40.286
 },
 {
 "i": 98,
-"word": "moldin",
-"start": 40.679,
-"end": 41.0
+"word": "heldurðu",
+"start": 40.357,
+"end": 40.596
 },
 {
 "i": 99,
-"word": "hafi",
-"start": 41.071,
-"end": 41.214
+"word": "að",
+"start": 40.619,
+"end": 40.679
 },
 {
 "i": 100,
-"word": "léttst",
-"start": 41.286,
-"end": 41.571
+"word": "moldin",
+"start": 40.714,
+"end": 41.071
 },
 {
 "i": 101,
-"word": "mikið?",
-"start": 41.643,
-"end": 42.071
+"word": "hafi",
+"start": 41.143,
+"end": 41.286
 },
 {
 "i": 102,
-"word": "Bara",
-"start": 43.616,
-"end": 43.679
+"word": "léttst",
+"start": 41.357,
+"end": 41.643
 },
 {
 "i": 103,
-"word": "um",
-"start": 43.714,
-"end": 43.857
+"word": "mikið?",
+"start": 41.714,
+"end": 42.357
 },
 {
 "i": 104,
-"word": "eitt",
-"start": 43.929,
-"end": 44.214
+"word": "Bara",
+"start": 43.759,
+"end": 43.821
 },
 {
 "i": 105,
-"word": "egg!",
-"start": 44.357,
-"end": 44.786
+"word": "um",
+"start": 43.857,
+"end": 43.929
 },
 {
 "i": 106,
-"word": "Málið",
-"start": 45.214,
-"end": 45.571
+"word": "eitt",
+"start": 44.143,
+"end": 44.429
 },
 {
 "i": 107,
-"word": "er",
-"start": 45.607,
-"end": 45.643
+"word": "egg!",
+"start": 44.571,
+"end": 45.429
 },
 {
 "i": 108,
-"word": "nefnilega",
-"start": 45.714,
-"end": 46.143
+"word": "Málið",
+"start": 45.464,
+"end": 45.786
 },
 {
 "i": 109,
-"word": "að",
-"start": 46.286,
-"end": 46.429
+"word": "er",
+"start": 45.857,
+"end": 45.929
 },
 {
 "i": 110,
-"word": "plöntur",
-"start": 46.464,
-"end": 46.857
+"word": "nefnilega",
+"start": 46.0,
+"end": 46.429
 },
 {
 "i": 111,
-"word": "búa",
-"start": 47.0,
-"end": 47.214
+"word": "að",
+"start": 46.5,
+"end": 46.643
 },
 {
 "i": 112,
-"word": "til",
-"start": 47.286,
-"end": 47.429
+"word": "plöntur",
+"start": 46.714,
+"end": 47.143
 },
 {
 "i": 113,
-"word": "sína",
-"start": 47.5,
-"end": 47.714
+"word": "búa",
+"start": 47.286,
+"end": 47.5
 },
 {
 "i": 114,
-"word": "eigin",
+"word": "til",
+"start": 47.571,
+"end": 47.714
+},
+{
+"i": 115,
+"word": "sína",
 "start": 47.786,
 "end": 48.0
 },
 {
-"i": 115,
-"word": "næringu.",
-"start": 48.071,
-"end": 48.786
-},
-{
 "i": 116,
-"word": "Það",
-"start": 48.821,
-"end": 49.0
+"word": "eigin",
+"start": 48.071,
+"end": 48.286
 },
 {
 "i": 117,
-"word": "kallast",
-"start": 49.071,
-"end": 49.429
+"word": "næringu.",
+"start": 48.357,
+"end": 49.143
 },
 {
 "i": 118,
-"word": "ljóstillífun.",
-"start": 49.571,
-"end": 50.786
+"word": "Það",
+"start": 49.179,
+"end": 49.357
 },
 {
 "i": 119,
-"word": "Laufblöðin",
-"start": 50.857,
-"end": 51.5
+"word": "kallast",
+"start": 49.393,
+"end": 49.786
 },
 {
 "i": 120,
-"word": "taka",
-"start": 51.536,
-"end": 51.786
+"word": "ljóstillífun.",
+"start": 49.857,
+"end": 51.071
 },
 {
 "i": 121,
-"word": "inn",
-"start": 51.857,
-"end": 52.0
+"word": "Laufblöðin",
+"start": 51.143,
+"end": 51.786
 },
 {
 "i": 122,
-"word": "koltvíoxíð",
-"start": 52.036,
-"end": 52.714
+"word": "taka",
+"start": 51.857,
+"end": 52.143
 },
 {
 "i": 123,
-"word": "úr",
-"start": 52.738,
-"end": 52.786
+"word": "inn",
+"start": 52.214,
+"end": 52.286
 },
 {
 "i": 124,
-"word": "loftinu",
-"start": 52.857,
-"end": 53.286
+"word": "koltvíoxíð",
+"start": 52.357,
+"end": 53.071
 },
 {
 "i": 125,
-"word": "um",
-"start": 53.357,
-"end": 53.429
+"word": "úr",
+"start": 53.107,
+"end": 53.214
 },
 {
 "i": 126,
-"word": "agnarsmá",
-"start": 53.5,
-"end": 54.0
+"word": "loftinu",
+"start": 53.25,
+"end": 53.643
 },
 {
 "i": 127,
-"word": "göt,",
-"start": 54.036,
-"end": 54.571
+"word": "um",
+"start": 53.714,
+"end": 53.857
 },
 {
 "i": 128,
-"word": "loftaugu.",
-"start": 54.643,
-"end": 55.429
+"word": "agnarsmá",
+"start": 54.0,
+"end": 54.429
 },
 {
 "i": 129,
-"word": "Ræturnar",
-"start": 55.5,
-"end": 56.071
+"word": "göt,",
+"start": 54.5,
+"end": 55.071
 },
 {
 "i": 130,
-"word": "sækja",
-"start": 56.143,
-"end": 56.357
+"word": "loftaugu.",
+"start": 55.143,
+"end": 56.071
 },
 {
 "i": 131,
-"word": "vatn.",
-"start": 56.429,
-"end": 57.143
+"word": "Ræturnar",
+"start": 56.143,
+"end": 56.714
 },
 {
 "i": 132,
-"word": "Grænukorn",
-"start": 57.214,
-"end": 57.786
+"word": "sækja",
+"start": 56.786,
+"end": 57.0
 },
 {
 "i": 133,
-"word": "í",
-"start": 57.857,
-"end": 57.929
+"word": "vatn.",
+"start": 57.071,
+"end": 57.786
 },
 {
 "i": 134,
-"word": "laufblöðunum",
-"start": 58.036,
-"end": 58.571
+"word": "Grænukorn",
+"start": 57.857,
+"end": 58.429
 },
 {
 "i": 135,
-"word": "fanga",
-"start": 58.643,
-"end": 58.929
+"word": "í",
+"start": 58.464,
+"end": 58.5
 },
 {
 "i": 136,
-"word": "sólarljósið.",
-"start": 59.0,
-"end": 60.0
+"word": "laufblöðunum",
+"start": 58.607,
+"end": 59.143
 },
 {
 "i": 137,
-"word": "Með",
-"start": 60.071,
-"end": 60.179
+"word": "fanga",
+"start": 59.214,
+"end": 59.5
 },
 {
 "i": 138,
-"word": "orkunni",
-"start": 60.214,
-"end": 60.643
+"word": "sólarljósið.",
+"start": 59.571,
+"end": 60.571
 },
 {
 "i": 139,
-"word": "búa",
-"start": 60.786,
-"end": 61.0
+"word": "Með",
+"start": 60.643,
+"end": 60.75
 },
 {
 "i": 140,
-"word": "þau",
-"start": 61.036,
-"end": 61.143
-},
-{
-"i": 141,
-"word": "til",
-"start": 61.214,
+"word": "orkunni",
+"start": 60.786,
 "end": 61.286
 },
 {
-"i": 142,
-"word": "sykur",
+"i": 141,
+"word": "búa",
 "start": 61.429,
-"end": 61.857
+"end": 61.643
+},
+{
+"i": 142,
+"word": "þau",
+"start": 61.679,
+"end": 61.786
 },
 {
 "i": 143,
-"word": "úr",
-"start": 61.904,
+"word": "til",
+"start": 61.857,
 "end": 62.0
 },
 {
 "i": 144,
-"word": "koltvíoxíði",
-"start": 62.036,
-"end": 62.786
+"word": "sykur",
+"start": 62.071,
+"end": 62.5
 },
 {
 "i": 145,
-"word": "og",
-"start": 62.857,
-"end": 62.893
+"word": "úr",
+"start": 62.536,
+"end": 62.643
 },
 {
 "i": 146,
-"word": "vatni.",
-"start": 62.929,
-"end": 63.643
+"word": "koltvíoxíði",
+"start": 62.679,
+"end": 63.5
 },
 {
 "i": 147,
-"word": "Úr",
-"start": 63.714,
-"end": 63.786
+"word": "og",
+"start": 63.571,
+"end": 63.643
 },
 {
 "i": 148,
-"word": "sykrinum",
-"start": 63.857,
+"word": "vatni.",
+"start": 63.75,
 "end": 64.429
 },
 {
 "i": 149,
-"word": "verður",
-"start": 64.5,
-"end": 64.786
+"word": "Úr",
+"start": 64.464,
+"end": 64.571
 },
 {
 "i": 150,
-"word": "viðurinn",
-"start": 64.821,
+"word": "sykrinum",
+"start": 64.643,
 "end": 65.214
 },
 {
 "i": 151,
-"word": "til.",
-"start": 65.321,
-"end": 65.929
+"word": "verður",
+"start": 65.286,
+"end": 65.5
 },
 {
 "i": 152,
-"word": "Þetta",
-"start": 65.964,
-"end": 66.071
+"word": "viðurinn",
+"start": 65.571,
+"end": 65.929
 },
 {
 "i": 153,
-"word": "er",
-"start": 66.143,
-"end": 66.167
+"word": "til.",
+"start": 66.0,
+"end": 66.643
 },
 {
 "i": 154,
-"word": "eins",
-"start": 66.19,
-"end": 66.286
+"word": "Þetta",
+"start": 66.679,
+"end": 66.786
 },
 {
 "i": 155,
-"word": "og",
-"start": 66.321,
-"end": 66.357
+"word": "er",
+"start": 66.857,
+"end": 66.881
 },
 {
 "i": 156,
-"word": "að",
-"start": 66.393,
-"end": 66.5
+"word": "eins",
+"start": 66.904,
+"end": 67.0
 },
 {
 "i": 157,
-"word": "baka",
-"start": 66.571,
-"end": 66.714
+"word": "og",
+"start": 67.036,
+"end": 67.071
 },
 {
 "i": 158,
-"word": "pönnukökur.",
-"start": 66.786,
-"end": 67.714
+"word": "að",
+"start": 67.096,
+"end": 67.143
 },
 {
 "i": 159,
-"word": "Koltvíoxíðið",
-"start": 67.75,
-"end": 68.571
+"word": "baka",
+"start": 67.214,
+"end": 67.429
 },
 {
 "i": 160,
-"word": "og",
-"start": 68.607,
-"end": 68.643
+"word": "pönnukökur.",
+"start": 67.5,
+"end": 68.429
 },
 {
 "i": 161,
-"word": "vatnið",
-"start": 68.714,
-"end": 69.071
-},
-{
-"i": 162,
-"word": "eru",
-"start": 69.107,
+"word": "Koltvíoxíðið",
+"start": 68.464,
 "end": 69.286
 },
 {
+"i": 162,
+"word": "og",
+"start": 69.357,
+"end": 69.429
+},
+{
 "i": 163,
-"word": "deigið,",
-"start": 69.321,
-"end": 70.0
+"word": "vatnið",
+"start": 69.536,
+"end": 69.786
 },
 {
 "i": 164,
-"word": "sólarljósið",
+"word": "eru",
+"start": 69.857,
+"end": 70.0
+},
+{
+"i": 165,
+"word": "deigið,",
 "start": 70.071,
 "end": 70.786
 },
 {
-"i": 165,
-"word": "er",
-"start": 70.857,
-"end": 70.929
-},
-{
 "i": 166,
-"word": "hitinn",
-"start": 71.036,
-"end": 71.286
+"word": "sólarljósið",
+"start": 70.857,
+"end": 71.5
 },
 {
 "i": 167,
-"word": "frá",
-"start": 71.321,
-"end": 71.429
+"word": "er",
+"start": 71.536,
+"end": 71.571
 },
 {
 "i": 168,
-"word": "hellunni",
-"start": 71.536,
-"end": 72.143
+"word": "hitinn",
+"start": 71.643,
+"end": 71.929
 },
 {
 "i": 169,
-"word": "og",
-"start": 72.214,
-"end": 72.286
+"word": "frá",
+"start": 72.0,
+"end": 72.071
 },
 {
 "i": 170,
-"word": "sykurinn",
-"start": 72.357,
-"end": 72.857
+"word": "hellunni",
+"start": 72.143,
+"end": 72.5
 },
 {
 "i": 171,
-"word": "er",
-"start": 72.929,
+"word": "og",
+"start": 72.857,
 "end": 73.0
 },
 {
 "i": 172,
-"word": "pönnukakan.",
+"word": "sykurinn",
 "start": 73.071,
-"end": 74.0
+"end": 73.571
 },
 {
 "i": 173,
-"word": "Pönnukakan",
-"start": 74.036,
-"end": 74.643
+"word": "er",
+"start": 73.643,
+"end": 73.714
 },
 {
 "i": 174,
-"word": "er",
-"start": 74.679,
-"end": 74.714
+"word": "pönnukakan.",
+"start": 73.75,
+"end": 74.643
 },
 {
 "i": 175,
-"word": "úr",
-"start": 74.786,
-"end": 74.929
+"word": "Pönnukakan",
+"start": 74.714,
+"end": 75.286
 },
 {
 "i": 176,
-"word": "deiginu,",
-"start": 75.0,
-"end": 75.643
+"word": "er",
+"start": 75.357,
+"end": 75.429
 },
 {
 "i": 177,
-"word": "ekki",
-"start": 75.714,
-"end": 75.929
+"word": "úr",
+"start": 75.476,
+"end": 75.571
 },
 {
 "i": 178,
-"word": "úr",
-"start": 76.0,
-"end": 76.071
+"word": "deiginu,",
+"start": 75.643,
+"end": 76.286
 },
 {
 "i": 179,
-"word": "hitanum.",
-"start": 76.143,
-"end": 76.857
+"word": "ekki",
+"start": 76.357,
+"end": 76.571
 },
 {
 "i": 180,
-"word": "Og",
-"start": 76.893,
-"end": 77.071
+"word": "úr",
+"start": 76.643,
+"end": 76.714
 },
 {
 "i": 181,
-"word": "sykurinn",
-"start": 77.179,
-"end": 77.571
+"word": "hitanum.",
+"start": 76.75,
+"end": 77.429
 },
 {
 "i": 182,
-"word": "er",
-"start": 77.643,
-"end": 77.786
+"word": "Og",
+"start": 77.464,
+"end": 77.571
 },
 {
 "i": 183,
-"word": "ekki",
-"start": 77.857,
+"word": "sykurinn",
+"start": 77.643,
 "end": 78.143
 },
 {
 "i": 184,
-"word": "úr",
-"start": 78.179,
-"end": 78.286
+"word": "er",
+"start": 78.214,
+"end": 78.357
 },
 {
 "i": 185,
-"word": "ljósi!",
-"start": 78.357,
-"end": 79.286
+"word": "ekki",
+"start": 78.429,
+"end": 78.714
 },
 {
 "i": 186,
-"word": "Hvert",
-"start": 79.321,
-"end": 79.643
+"word": "úr",
+"start": 78.75,
+"end": 78.857
 },
 {
 "i": 187,
-"word": "tré",
-"start": 79.714,
-"end": 80.0
+"word": "ljósi!",
+"start": 78.893,
+"end": 79.857
 },
 {
 "i": 188,
-"word": "sem",
-"start": 80.071,
-"end": 80.143
+"word": "Hvert",
+"start": 79.893,
+"end": 80.214
 },
 {
 "i": 189,
-"word": "þú",
-"start": 80.214,
-"end": 80.357
+"word": "tré",
+"start": 80.357,
+"end": 80.571
 },
 {
 "i": 190,
-"word": "gróðursetur",
-"start": 80.393,
-"end": 81.071
+"word": "sem",
+"start": 80.643,
+"end": 80.714
 },
 {
 "i": 191,
-"word": "dregur",
-"start": 81.107,
-"end": 81.429
+"word": "þú",
+"start": 80.786,
+"end": 80.929
 },
 {
 "i": 192,
-"word": "koltvíoxíð",
-"start": 81.464,
-"end": 82.143
+"word": "gróðursetur",
+"start": 80.964,
+"end": 81.643
 },
 {
 "i": 193,
-"word": "úr",
-"start": 82.167,
-"end": 82.214
+"word": "dregur",
+"start": 81.714,
+"end": 82.071
 },
 {
 "i": 194,
-"word": "loftinu,",
-"start": 82.286,
-"end": 82.857
+"word": "koltvíoxíð",
+"start": 82.107,
+"end": 82.786
 },
 {
 "i": 195,
-"word": "ár",
-"start": 82.929,
-"end": 83.214
+"word": "úr",
+"start": 82.857,
+"end": 82.929
 },
 {
 "i": 196,
-"word": "eftir",
-"start": 83.286,
-"end": 83.5
+"word": "loftinu,",
+"start": 82.964,
+"end": 83.571
 },
 {
 "i": 197,
-"word": "ár.",
-"start": 83.571,
-"end": 84.214
+"word": "ár",
+"start": 83.75,
+"end": 83.929
 },
 {
 "i": 198,
-"word": "Skógurinn",
-"start": 84.286,
-"end": 84.714
+"word": "eftir",
+"start": 84.0,
+"end": 84.214
 },
 {
 "i": 199,
-"word": "sem",
-"start": 84.786,
+"word": "ár.",
+"start": 84.286,
 "end": 84.929
 },
 {
 "i": 200,
-"word": "hvarf",
-"start": 84.964,
-"end": 85.357
+"word": "Skógurinn",
+"start": 85.036,
+"end": 85.5
 },
 {
 "i": 201,
-"word": "getur",
-"start": 85.5,
-"end": 85.714
+"word": "sem",
+"start": 85.571,
+"end": 85.643
 },
 {
 "i": 202,
-"word": "sem",
-"start": 85.786,
-"end": 85.857
+"word": "hvarf",
+"start": 85.714,
+"end": 86.143
 },
 {
 "i": 203,
-"word": "sagt",
-"start": 85.929,
-"end": 86.071
-},
-{
-"i": 204,
-"word": "vaxið",
-"start": 86.143,
+"word": "getur",
+"start": 86.25,
 "end": 86.429
 },
 {
-"i": 205,
-"word": "aftur...",
+"i": 204,
+"word": "sem",
 "start": 86.5,
-"end": 87.286
+"end": 86.571
+},
+{
+"i": 205,
+"word": "sagt",
+"start": 86.643,
+"end": 86.786
 },
 {
 "i": 206,
-"word": "úr",
-"start": 87.321,
-"end": 87.429
+"word": "vaxið",
+"start": 86.857,
+"end": 87.143
 },
 {
 "i": 207,
+"word": "aftur...",
+"start": 87.214,
+"end": 87.929
+},
+{
+"i": 208,
+"word": "úr",
+"start": 87.964,
+"end": 88.071
+},
+{
+"i": 209,
 "word": "lofti!",
-"start": 87.571,
-"end": 88.357
+"start": 88.143,
+"end": 88.929
 }
 ]

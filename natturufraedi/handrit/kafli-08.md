@@ -47,7 +47,7 @@ beina ræðu.
 | Krókur | Viðurinn í trjánum er að mestu búinn til úr lofti! |
 | Sögusvið | Akureyri, júní. Bekkurinn hennar Sóleyjar gróðursetur birkiplöntur í hlíðinni. |
 | Stigmögnun 1 | Við landnám þakti birki kannski þriðjung landsins. En fólk hjó skóginn í eldivið og kol. Sauðkindin, ný tegund á Íslandi, beit nýju sprotana. |
-| Stigmögnun 2 – tala | Nú þekur birkið innan við tvö prósent af landinu. |
+| Stigmögnun 2 – tala | Þannig að nú þekur birkið innan við tvö prósent af landinu. |
 | Stigmögnun 3 | En plantan hennar er ekki stærri en blýantur. |
 | Spurningin (Sóley) | „Bíddu... hvaðan fær plantan efni í heilt tré?“ |
 | Spurningin – misskilningur (Kári) | „Úr moldinni, auðvitað,“ segir Kári. Nei, Kári. Á sautjándu öld gróðursetti vísindamaður víðigrein í pott með mold. Fimm árum seinna var tréð orðið meira en þrjátíu sinnum þyngra. |
@@ -62,7 +62,7 @@ English gist, beat by beat:
 - **Krókur:** The wood in trees is mostly made out of air!
 - **Sögusvið:** Akureyri, June. Sóley's class is planting birch seedlings on the hillside.
 - **Stigmögnun:** At settlement, birch covered maybe a third of the country. But people cut the woods for firewood and
-  charcoal. The sheep, a new species in Iceland, grazed the new shoots. Now birch covers less than two percent
+  charcoal. The sheep, a new species in Iceland, grazed the new shoots. So now birch covers less than two percent
   of the land. But
   her plant is no bigger than a pencil.
 - **Spurningin:** (Sóley) "Wait… where does the plant get the stuff for a whole tree?" (Kári) "From the soil, of
@@ -99,7 +99,7 @@ borðið, fjarri eldavélinni. Ljós er alltaf teiknað sem orka (gular bylgjuö
 | 4 | `bord` – „Við landnám þakti birki kannski þriðjung landsins.“ Teiknað Íslandskort á landnámsöld: mjúkir, grænir birkiflekkir breiðast yfir um þriðjung landsins; jaðrarnir eru óskýrir, með litlu spurningarmerki (talan er ágiskun). | – | slam „KANNSKI ÞRIÐJUNGUR“ |
 | 5 | `bord` – „En fólk hjó skóginn í eldivið og kol.“ Teikning: landnámsfólk heggur birki; viðarkolagröf rýkur; grænu flekkirnir á kortinu minnka einn af öðrum. | – | myndatexti; ELDIVIÐ, KOL gul |
 | 6 | `bord` – „Sauðkindin, ný tegund á Íslandi, beit nýju sprotana.“ Landnámsskip leggur að landi og kindur ganga í land; svo narta kindur á beit í litla birkisprota, sem ná ekki að vaxa upp. | – | myndatexti; NÝ TEGUND gult; SPROTANA hvítt |
-| 7 | `bord` – „Nú þekur birkið innan við tvö prósent af landinu.“ Sama kort í dag: nær allt grænt horfið, örfáir litlir flekkir eftir. | – | slam „UNDIR 2 %“ |
+| 7 | `bord` – „Þannig að nú þekur birkið innan við tvö prósent af landinu.“ Sama kort í dag: nær allt grænt horfið, örfáir litlir flekkir eftir. | – | slam „UNDIR 2 %“ |
 | 8 | `hlid` – „En plantan hennar er ekki stærri en blýantur.“ Nærmynd: Sóley heldur á lítilli birkiplöntu í hanskaklæddri hendi; Kári leggur blýant við hliðina til samanburðar. | Sóley – efins (`neutral`) | myndatexti; BLÝANTUR gult |
 | 9 | `hlid` – „„Bíddu... hvaðan fær plantan efni í heilt tré?““ Sóley lítur frá litlu plöntunni upp á stórt birkitré við hlíðarbrúnina. | Sóley – forvitin (`whistle`) | myndatexti „HEILT TRÉ?“ á lituðum fleti |
 | 10 | `hlid` – „„Úr moldinni, auðvitað,“ segir Kári.“ Kári lyftir handfylli af mold og brosir breitt. | Kári – viss í sinni sök (`grin`) | myndatexti; MOLDINNI gult |
@@ -127,7 +127,7 @@ borðið, fjarri eldavélinni. Ljós er alltaf teiknað sem orka (gular bylgjuö
 [excited] Viðurinn í trjánum er að mestu búinn til úr lofti!
 Akureyri, júní. Bekkurinn hennar Sóleyjar gróðursetur birkiplöntur í hlíðinni.
 Við landnám þakti birki kannski þriðjung landsins. En fólk hjó skóginn í eldivið og kol. Sauðkindin, ný tegund á Íslandi, beit nýju sprotana.
-Nú þekur birkið innan við tvö prósent af landinu. En plantan hennar er ekki stærri en blýantur.
+Þannig að nú þekur birkið innan við tvö prósent af landinu. En plantan hennar er ekki stærri en blýantur.
 [curious] „Bíddu... hvaðan fær plantan efni í heilt tré?“ „Úr moldinni, auðvitað,“ segir Kári.
 Nei, Kári. Á sautjándu öld gróðursetti vísindamaður víðigrein í pott með mold. Fimm árum seinna var tréð orðið meira en þrjátíu sinnum þyngra.
 Hvað heldurðu að moldin hafi léttst mikið? ... [excited] Bara um eitt egg!
