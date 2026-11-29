@@ -126,8 +126,8 @@ EFFECTS = [
     # STORKNAR: after the silent pause the drop lands (cool-snap + 5 frames), the kvika snaps to rock, the
     # thermometer plunges. The impact starts at its peak (its swell trimmed) so nothing sounds inside the pause.
     fx("cue:cool-snap", IMPACT, -4, df=5, skip=0.55, pin=PEAKS[IMPACT]),
-    fx("cue:cool-snap", STEAM, -2, df=5),
-    fx("cue:cool-snap", QUAKE, -12, df=5, dur=2.0, fout=0.8),
+    fx("cue:cool-snap", STEAM, -2, df=5, skip=0.6, fin=0.01),  # the hiss rises from the landing into its burst
+    fx("cue:cool-snap", QUAKE, -12, df=5, skip=0.7, dur=1.4, fin=0.01, fout=0.8),  # the kvika cracks into rock
     fx("cue:cool-snap", PLUNGE, -11, df=6),
     fx("cue:cool-rock", THUMP, -12),
     # rows 22-26, the fight and the win: the pump ship's hoses, six million tonnes, the wall, the boat home
@@ -147,7 +147,7 @@ EFFECTS = [
     # rows 27-31, today: the new land, the storm breakers, the last word
     fx("cue:slam-area", POP, -7),
     fx("cue:slam-area", SHIMMER, -12),
-    fx("shot:30", WAVES, -10, df=20, skip=3.0, pin=7.707, until="shot:31", fin=0.4, fout=0.5),
+    fx("shot:30", WAVES, -10, df=20, skip=7.707 - 20 / FPS, pin=7.707, until="shot:31", fin=0.1, fout=0.5),  # from the cut
     fx("shot:30", WIND, -16, skip=17.0, until="shot:31", fin=0.4, fout=0.5, bed=True),
     fx("shot:32", WIND, -18, skip=24.0, until="shot:32/b", fin=0.6, fout=0.8, bed=True),  # Eldfell over the town
     fx("word:lið#0", SHIMMER, -13),
@@ -273,11 +273,12 @@ def music_gain(n: int, meta: dict, voice: np.ndarray) -> np.ndarray:
 
 
 def hush(n: int, window: tuple) -> np.ndarray:
-    """1 everywhere but the pause window (20 ms edges): no effect tail rings into the silence"""
+    """1 everywhere but the pause window (20 ms in, 5 ms out): no effect tail rings into the silence"""
     s0, s1 = window
-    h, e = np.ones(n), SR // 50
+    h, e, u = np.ones(n), SR // 50, SR // 200
     h[s0 - e: s0] = np.linspace(1, 0, e)
     h[s0: s1] = 0.0
+    h[s1: s1 + u] = np.linspace(0, 1, u)
     return h
 
 
