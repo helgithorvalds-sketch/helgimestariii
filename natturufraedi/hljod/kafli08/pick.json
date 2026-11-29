@@ -4,14 +4,14 @@
  "pause_after": [
   [
    "mikið#0",
-   1.0
+   0.43
   ]
  ],
  "splices": [
   {
    "after": "mikið#0",
    "at_sample": 2042381,
-   "samples": 48000,
+   "samples": 20640,
    "sample_rate": 48000,
    "fade": 192
   }
