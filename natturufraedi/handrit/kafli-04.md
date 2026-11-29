@@ -125,7 +125,7 @@ nefnir. Allt yfirlag lendir 0–3 römmum á undan orðinu sínu.
 ## Raddtexti
 
 [excited] Sturtan þín lyktar stundum eins og fúlegg. Eða prump!
-Reykjavík, nítján hundruð og þrjátíu. Heitt vatn úr Þvottalaugunum er leitt í pípu í Austurbæjarskóla.
+Reykjavík, nítján hundruð og þrjátíu. Heitt vatn úr Þvotta-laugunum er leitt í pípu í Austurbæjarskóla.
 En vatnið dugar bara í um sjötíu hús, og kolareykur liggur yfir bænum. Þannig að bærinn leitar lengra. Nú hitar jarðhiti langflest hús landsins.
 [curious] „Bíddu... af hverju lyktar vatnið svona?“
 Lyktin er af lofttegund úr kviku djúpt í jörðinni. Nefið finnur lyktina þótt magnið sé örlítið, en í vatninu er lofttegundin hættulaus.
