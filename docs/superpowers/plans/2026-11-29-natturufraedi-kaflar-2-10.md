@@ -8,7 +8,7 @@
 **Architecture:**
 - Each chapter is a folder `src/kaflar/kafliNN/`, a composition `KafliNN`, a voice folder `hljod/kafliNN/`, a mix
   `audio/kafliNN_mix.py` and a final file `final/kafli-NN.mp4`.
-- Task 0.1 first turns the pilot's chapter-named tools into chapter-agnostic ones.
+- Tasks 0.1a/0.1b first turn the pilot's chapter-named tools into chapter-agnostic ones and move the shared film, timeline, camera and board code into `src/shared/`.
 - A set that a later chapter reuses lives in `src/shared/sets/` (`herbergi`, `eldhus`, `himinn`). The Heimaey world
   is imported from `kaflar/kafli01/` through an explicit API.
 - Final renders run from a frozen git worktree, so building chapter N+1 overlaps rendering chapter N.
@@ -40,8 +40,11 @@ Everything in the pilot plan's Global Constraints still holds. These lines resta
   - At most 3 look rounds per task.
 - **No silent regressions:**
   - Shared-kit and shared-set changes are opt-in.
-  - `tools/regress.sh` (Task 0.1) must report every finished chapter, and `GeysirShort`, byte-identical before every
-    commit that touches `src/shared/` or another chapter's folder.
+  - `tools/regress.sh` (Task 0.1a; committed refs in `tests/fixtures/regress/`) must report every finished chapter,
+    and `GeysirShort`, byte-identical before every commit that touches `src/shared/` or another chapter's folder.
+  - Move code, never copy it. A chapter builds on `ChapterFilm`, `applyLook`, `camera`, `timeline`, `board.tsx` and
+    `mixkit` (Task 0.1b). A helper a second chapter needs moves to `src/shared/` on that first reuse.
+  - Material and texture cache keys are prefixed per chapter (`kNN:`).
 - **Captions and overlays:**
   - the shared `Captions`/`Slam`/`Burst`/`Stamp`/`Badge`/`Tag`/`Arrow`/`PenPic`;
   - caption top 1390 on 3D shots and 1610 on boards;
@@ -79,16 +82,18 @@ Everything in the pilot plan's Global Constraints still holds. These lines resta
 
 1. **A shared change for chapter N silently alters a finished chapter**, for example a reused `herbergi` lit for
    December changing Chapter 3's October room. Expected: every finished chapter's key stills stay byte-identical.
-   The test is `tools/regress.sh` (Task 0.1), run in every N.1 and N.2 task.
+   The test is `tools/regress.sh` (Task 0.1a), run in every N.1 and N.2 task.
 2. **A narration that comes out over 90 s once the pause is spliced in.** Expected: caught before gate (c2), not at
    render time. The test is the per-chapter `TOTAL ≤ 2700` assertion in Task 0.2.
 3. **A final render that picks up half-edited code**, because Remotion re-bundles each chunk while the next chapter is
    being built in the same tree. Expected: the render uses exactly the committed sha. The test is the frozen-worktree
-   phase in Task 0.1.
+   phase in Task 0.1a.
 4. **Long new Icelandic compounds**, such as `GRÓÐURHÚSAÁHRIF`, `LJÓSTILLÍFUN` and `KYNÞROSKASKEIÐIÐ`, in captions and
-   slams. Expected: they shrink to fit 1000 px. The test is the caption-fit assertion in every N.2.
+   slams. Expected: they shrink to fit 1000 px. The test is `captionsFit` (Task 0.1b), called in every N.2.
 5. **A re-voice after the music was generated.** Expected: `check_music` fails loudly and names the moved section; it
-   never mixes music against stale boundaries. The test is in Task 0.1 (mixlib).
+   never mixes music against stale boundaries. The test is in Task 0.1a (mixkit).
+   The same applies to stale render chunks and a stale mix wav at mux time: the `render.json` and sample-count tests
+   in Task 0.1a.
 
 ---
 
@@ -102,6 +107,8 @@ parameters. The steps are here.
 **Files:**
 - Create `src/kaflar/kafliNN/{KafliNN.tsx, world.ts, build.ts, cast.ts, story.ts}`, plus a `geo.ts` when the world
   has a layout contract.
+  - `KafliNN.tsx` is a `ChapterFilm` wrapper; `world.ts` lights through `applyLook`.
+  - Register the chapter in `src/kaflar/registry.ts`.
 - Create reusable sets in `src/shared/sets/<set>.ts` as `build<Set>(opts): THREE.Group` with option objects
   (season, time of day, props), never edits for a later chapter.
 - Modify `src/Root.tsx` to register `KafliNN`.
@@ -140,7 +147,8 @@ parameters. The steps are here.
 - Produces `SHOTS`, `TOTAL`, `XFADE`, `FLASHES` and `CUES` (the pilot's `Cue` type), plus `shots.json` for N.3 and
   N.4.
 
-- [ ] **Step 1: Write the failing tests.** These are pilot Task 7's tests with chapter N's values:
+- [ ] **Step 1: Write the failing tests.** These are pilot Task 7's tests with chapter N's values, using
+  `tests/helpers/chapter.ts` (`shiftedFixture`, `anchorsMatchSnapshot`, `captionsFit`):
   - contiguity and `1800 ≤ TOTAL ≤ 2700`;
   - cue `0 ≤ lead ≤ 3`;
   - scenes within the set;
@@ -153,8 +161,10 @@ parameters. The steps are here.
     own size rule fits 1000 px.
 - [ ] **Step 2: Run them.** Expected: FAIL.
 - [ ] **Step 3: Implement.**
-  - Use the pilot's camera grammar (`kafli01/story.ts`) and board style (`kafli01/boards.tsx`).
+  - Use `shared/camera.ts`, `shared/timeline.ts` and `shared/overlays/board.tsx`. The board style follows
+    `kafli01/boards.tsx`.
   - Every boundary comes from `wordAt`/`frameOf`.
+  - Commit the anchor snapshot.
 - [ ] **Step 4: Run the tests and the typecheck.** Expected: PASS.
 - [ ] **Step 5: Render the stills and run the regression check.**
   - Render a mid-shot still of every shot at scale 0.5 into `out/kNNt/`, then make a sheet. Run `still_check.py`.
@@ -169,7 +179,8 @@ parameters. The steps are here.
 **Files:**
 - `public/audio/music/kafliNN.mp3`.
 - `hljod/kafliNN/music.json`: the composition plan and the section boundaries it was made for.
-- `audio/kafliNN_mix.py`: chapter data only (effects table, music sections, beds) on `audio/mixlib.py`.
+- `audio/kafliNN_mix.py`: chapter data only (a `mixkit.Chapter`: effects table, music sections, beds, pause pair) on
+  `audio/mixkit.py`.
 - New SFX, recorded in `audio-manifest.json` and `FREESOUND-CREDITS.md` (CC0 Freesound HQ previews).
 - Test: `tests/test_mix_kafliNN.py`.
 
@@ -181,8 +192,9 @@ parameters. The steps are here.
   - every SFX anchored to a cue id or word that exists;
   - `check_music` passes against `shots.json`.
 - [ ] **Step 2: Run it.** Expected: FAIL.
-- [ ] **Step 3: Generate the music.** Use `POST /v1/music` with a `composition_plan` whose sections are timed to
-  `shots.json` and follow the chapter's music mood. Instrumental only. At most 2 generations; log the credits.
+- [ ] **Step 3: Generate the music.**
+  - Write `hljod/kafliNN/music.json` (sections anchored to shot and word ids, in the chapter's music mood).
+  - Run `python3 tools/music.py NN generate`. Instrumental only; at most 2 generations; the credits are logged.
 - [ ] **Step 4: Write the mix.**
   - Choose the SFX and write `kafliNN_mix.py`.
   - Duck the music under the voice; drop it out through the pause; let it "skipta um gír" at the Skotlisti's marked
@@ -213,79 +225,185 @@ render is done and no implementer is running.
   - Re-render only the affected chunks (delete them, then re-run `render_chunks.sh` in the foreground), re-mux and
     re-run QA.
 - [ ] **Step 5: Bless and commit.**
-  - Add `KafliNN <frame> <frame>` to `tools/regress.txt` and run `tools/regress.sh --bless KafliNN`.
-  - Commit and push `final/kafli-NN.mp4` and `regress.txt` ("Kafli NN: lokaútgáfa"). The controller sends the MP4 to
-    the user.
+  - Add `KafliNN <frame> <frame>` (one 3D shot, one board) to `tools/regress.txt` and run
+    `tools/regress.sh --bless KafliNN`.
+  - Commit and push `final/kafli-NN.mp4`, `regress.txt` and `tests/fixtures/regress/KafliNN/` ("Kafli NN:
+    lokaútgáfa"). The controller sends the MP4 to the user.
 
 ---
 
-### Task 0.1: Chapter-agnostic pipeline and the pilot's final-review fixes
+### Task 0.1a: Tooling for any chapter, and the pilot's final-review fixes (tools, audio, docs)
+
+This task and 0.1b are the pilot's final-review fix wave. The review is in
+`.superpowers/sdd/2026-11-27-natturufraedi-myndbond/final-review.md`; I1–I3 are Important.
 
 **Files:**
-- Create `audio/mixlib.py`: everything in `audio/kafli01_mix.py` that is not Chapter 1 data.
-  - That is: `load`, `fx`, `anchor_frame`, `sfx_events`, `place`, `pause_window`, `duck_curve`, `music_gain`,
-    `hit_gain`, `check_music`, `music_track`, `hush`, `ebur128`, `limit`, `quantise`, `master`, `write`, `fit` and
-    `ensure_shots`.
-  - Each is parameterised by a `Chapter` record:
-    `Chapter(nn: str, effects: list, music_sections: list, beds: list, pause: str)`.
-  - `kafli01_mix.py` becomes Chapter 1's data plus `mixlib.run(CH)`.
-- Modify `tools/export_shots.ts` to take the composition as its first argument:
-  `npx tsx tools/export_shots.ts <KafliNN> [out.json]`.
-  - Default out is `out/kafliNN/shots.json`.
-  - It imports `src/kaflar/kafliNN/{story,cues}` through a static registry object, `kaflar/registry.ts`, not a
-    dynamic path.
-- Create `tools/render_frozen.sh <Comp> <outdir>`, which runs these steps:
-  1. `git worktree add --detach /tmp/render-<Comp>-<sha> <sha of HEAD>`, refusing if the tree has uncommitted changes
-     under `src/`;
-  2. symlink `node_modules`;
-  3. `nice -n 10 tools/render_chunks.sh` from inside the worktree, with `<outdir>` as an absolute path in the main
+- `pipeline.json` (new): `{ "fps": 30, "tail": 18, "maxTotal": 2700, "tempo": 1.12, "rate": 2.48 }`.
+  `story.ts`, `voice.py`, `handrit_check.py` and the tests read it, so `TAIL` lives in one place (review Minor 6).
+- `audio/mixkit.py` (new, move 1):
+  - the engine of `audio/kafli01_mix.py`, parameterised by
+    `Chapter(nn: str, effects: list, music_sections: list, beds: list, pause: tuple[str, str] | None, loop: dict | None)`;
+  - fade-out from `words[-1]`;
+  - paths built from `nn`.
+  `kafli01_mix.py` becomes Chapter 1's data plus `mixkit.run(CH)`.
+- `tools/music.py` (new, move 9). `music.py <nn> plan|generate`:
+  - builds the `composition_plan` from `hljod/kafliNN/music.json`'s word- and shot-anchored sections;
+  - calls `POST /v1/music`;
+  - logs `character_count` before and after;
+  - refuses a 3rd generation.
+- `tools/export_shots.ts <KafliNN> [out.json]` (move 2):
+  - a static registry `src/kaflar/registry.ts` maps the composition id to `{SHOTS, TOTAL, XFADE, FLASHES, FPS, CUES}`;
+  - the mix's export call passes the chapter.
+- `tools/render_chunks.sh` (I1, Minor 2):
+  - writes `<outdir>/render.json` `{comp, total, chunk, src_hash}`, where `src_hash` is the sha256 of the sorted
+    files under `src/`, `public/` minus `public/audio/`, and `package-lock.json`;
+  - reuses a chunk only when `render.json` matches or the chunk is named in `KEEP=chunk-0,chunk-300`;
+  - runs a preflight for ffprobe, ffmpeg, python3 and numpy before any render;
+  - the env override is renamed `RENDER_CHUNKS_TILE_CHECK`.
+- `tools/tile_check.py`:
+  - any import failure exits 2 (Minor 2);
+  - the tiled verdict also requires a sharp minimum at the tile offset, so smooth dark skies (K05/K10) don't read as
+    tiled (9b M1).
+- `tools/mux_final.sh` (I1, Minor 3): fails unless the wav's samples equal the picture's frames × 1600; a trap
+  removes `*.part.mp4`. `.gitignore` adds `*.part.*`.
+- `tools/render_frozen.sh <Comp> <outdir>` (new). Steps:
+  1. refuses (exit 2) if `src/` has uncommitted changes;
+  2. `git worktree add --detach /tmp/render-<Comp>-<sha> HEAD` and symlinks `node_modules`;
+  3. runs `nice -n 10 tools/render_chunks.sh` from inside the worktree, with `<outdir>` as an absolute path in the main
      tree;
-  4. remove the worktree on success;
-  5. write `<outdir>/render.sha`.
-- Create `tools/regress.sh`.
-  - It renders the key stills of `GeysirShort` and every composition listed in `tools/regress.txt` into
-    `out/regress/now/`, then compares them with `out/regress/ref/` using `cmp`.
-  - On a difference it exits 1 and names the stills that changed.
-  - `--bless <Comp>` writes the refs for one composition.
-  - The first entry is `Kafli01` with frames at the middles of shots 1, 9, 17 and 30.
-  - Each later chapter adds 2 frames in its N.4 (one 3D shot, one board), so a full run stays near 15 minutes.
-- Move `Tag`, `Arrow` and `PenPic` from `kaflar/kafli01/` to `src/shared/overlays/` (pilot Task 7 Minor 12).
-- Rename the `TILE_CHECK` env override to `RENDER_TILE_CHECK` (pilot 9b re-review).
-- Make the hose colour local to kafli01 instead of a shared default (pilot 9a M10).
-- Every FIX NOW item from the pilot's final whole-branch review, as listed in the ledger
-  `.superpowers/sdd/2026-11-27-natturufraedi-myndbond/progress.md` under "Final review".
-- Tests: `tests/test_mixlib.py`, `tests/test_render_frozen.sh` and `tests/test_regress.sh`; the existing
-  `tests/test_mix_kafli01.py` must still pass.
+  4. writes `<outdir>/render.sha` and removes the worktree.
+- `tools/regress.sh [--bless <Comp>]` + `tools/regress.txt` (I2):
+  - renders, per line `<Comp> <frame>...`, stills at scale 0.5 into `out/regress/`;
+  - `cmp`s them with the committed refs in `tests/fixtures/regress/<Comp>/<frame>.jpg`;
+  - exits 1 naming each changed still.
+  The first entries are:
+  - `GeysirShort 100 800 1500`;
+  - `Kafli01` at the middles of shots 1, 5, 9, 12, 17, 22, 26 and 30.
+- `tools/handrit_check.py` (I3, T3 #13):
+  - the length estimate is `words/rate + 0.6 + 1.0 × pauses` s, where pauses is the number of `...` beats in the
+    Raddtexti;
+  - `--strict` fails above 90 s;
+  - bullets with `* ` and URLs on continuation lines parse;
+  - the stale "(60–90 s)" text is fixed.
+- `tools/voice.py` (I3, Minor 1):
+  - `take` runs `handrit_check --strict` first, saves the raw API JSON first, and writes mp3 and align via `.part` +
+    rename;
+  - `pick` resolves every `--pause-after` and checks `TOTAL ≤ maxTotal` in memory before writing anything.
+- `tests/test_mix_kafli01.py` writes to `tmp_path`, not to `public/audio/` (Minor 12).
+- `README.md` becomes the chapter runbook (Minor 10):
+  - steps from script to final, with the commands;
+  - toolchain versions (Minor 11);
+  - the Geysir files labelled as the frozen reference;
+  - 1.5k characters per take.
+- `bridge-stills.mjs` defaults to swangle, and package.json is renamed `natturufraedi`.
+- **Tests:**
+  - `tests/test_mixkit.py`;
+  - `tests/test_music.py` (the plan builder only, with no API call);
+  - `tests/test_render_frozen.sh`;
+  - `tests/test_regress.sh`;
+  - new phases in `tests/test_render_chunks.sh` and `tests/test_mux_final.py`;
+  - extended `test_handrit_check.py` and `test_voice.py`.
 
 **Interfaces:**
-- Produces `mixlib.run(ch: Chapter, out: str | None = None) -> str` (the wav path) and `mixlib.Chapter`.
-- Produces `export_shots.ts <Comp>`, `render_frozen.sh <Comp> <outdir>` and `regress.sh [--bless <Comp>]`.
-- Produces the shared overlays `Tag {f, a, b, text, x, y, col?}`, `Arrow {f, a, b, from, to, col?}` and
-  `PenPic {f, a, b, draw}`, with the props kafli01 uses today.
+- Produces:
+  - `mixkit.Chapter` and `mixkit.run(ch, out=None) -> str`;
+  - `music.py <nn> plan|generate`;
+  - `export_shots.ts <Comp>`;
+  - `render_frozen.sh <Comp> <outdir>`;
+  - `regress.sh [--bless <Comp>]`;
+  - `handrit_check.py --strict`;
+  - `pipeline.json`.
 
 - [ ] **Step 1: Write the failing tests.**
-  - `test_mixlib.py`:
-    - `mixlib.run(kafli01_mix.CH)` gives a wav whose sha256 starts with `86e6763bc2302f3c`, the delivered mix;
-    - a words fixture shifted +1.0 s makes `check_music` raise, naming the first moved section;
-    - a `Chapter` with an unknown cue id raises, naming it.
-  - `test_render_frozen.sh`:
-    - an uncommitted change under `src/` makes it refuse (exit 2) before rendering;
-    - start it on a clean tree in the background (`GlyphTest`, chunk 30);
-    - once the worktree exists, edit `src/dev/GlyphTest.tsx` in the main tree;
-    - when it finishes, the decoded frames' md5 equals that of a reference render made before the edit;
-    - `render.sha` equals HEAD;
-    - the worktree is gone afterwards;
-    - the test restores the file.
-  - `test_regress.sh`: a blessed ref plus an unchanged tree gives exit 0; a one-pixel change to a ref gives exit 1 and
-    the still's name.
+  - **mixkit:**
+    - `mixkit.run(kafli01_mix.CH, tmp)` gives sha256 prefix `86e6763bc2302f3c`;
+    - a +1.0 s words fixture makes `check_music` raise, naming the section;
+    - a `Chapter` with `pause=None` and `loop=None` mixes a 3 s synthetic fixture without error;
+    - an unknown cue id raises, naming it.
+  - **render_chunks:**
+    - (a) editing a file under `src/` after a run means the next run skips no chunk;
+    - (b) with `KEEP=chunk-0`, only chunk-0 is reused;
+    - (c) with numpy missing (a fake python on PATH), the run fails before rendering anything.
+  - **mux_final:** a 29-frame picture with a 1 s wav fails, and no `.part` is left behind.
+  - **render_frozen:**
+    - it refuses on a dirty `src/`;
+    - run in the background on `GlyphTest` (chunk 30) while `src/dev/GlyphTest.tsx` is edited in the main tree once
+      the worktree exists, the decoded md5 still equals a reference render made before the edit;
+    - `render.sha` equals HEAD, and the worktree is gone afterwards.
+  - **regress:** blessed refs plus an unchanged tree give exit 0; a changed ref gives exit 1 and its name.
+  - **handrit_check:**
+    - K04 as committed fails `--strict`;
+    - a 210-word fixture with one `...` passes;
+    - `* ` bullets with URLs on continuation lines pass.
+  - **voice:**
+    - `pick` with an unknown pause word leaves `voice.wav`, `words.json` and `pick.json` byte-unchanged;
+    - a simulated kill between mp3 and align leaves no final files, but does leave the raw JSON.
+  - **tile_check:** a smooth dark gradient with stars is not tiled; the 9b tiled fixture still is.
 - [ ] **Step 2: Run them.** Expected: FAIL.
-- [ ] **Step 3: Implement.** Bless `Kafli01` from the current tree, which is the delivered picture.
+- [ ] **Step 3: Implement.** Bless the refs from the current tree; renders are deterministic.
 - [ ] **Step 4: Run everything.**
-  - Run `npx vitest run && npx tsc --noEmit && python3 -m pytest -q && bash tests/test_render_chunks.sh`, plus the
-    new shell tests.
+  - Run `npx vitest run && npx tsc --noEmit && python3 -m pytest -q` and all `tests/*.sh`.
   - Run `tools/regress.sh`.
-  - Expected: all PASS; Geysir and Kafli01 byte-identical.
-- [ ] **Step 5: Commit and push** ("Verkfæri fyrir kafla 2–10").
+  - Expected: all PASS. The Kafli 1 mix sha is unchanged, and Geysir and Kafli01 are byte-identical.
+- [ ] **Step 5: Commit and push** ("Verkfæri fyrir alla kafla og lagfæringar eftir lokayfirferð").
+
+### Task 0.1b: Shared film, timeline, camera, board overlays and cast fixes (src)
+
+**Files:**
+- `src/shared/overlays/board.tsx` (move 3): `Tag`, `Arrow`, `PenPic`, `BOARD_BG` (was `NAVY`), `pop` and `sh`, moved
+  from `kafli01/boards.tsx:19-56`. kafli01 imports them.
+- `src/shared/camera.ts` (move 4): the camera grammar from `kafli01/story.ts:21-58` and `:273-310` (`dolly`, `zoom`,
+  `pushK`, glides, holds, rolls, kicks). Geysir keeps its own copy.
+- `src/shared/timeline.ts` (move 4), which holds:
+  - the `build(words)` scaffolding: `A`/`beat`; rows → contiguous `SHOTS` with anchors; `layersAt`, `shotAt` and
+    `dofAt`;
+  - `captionDefaults = { noOverlap: true }` (review Minor 5);
+  - `anchorSnapshot(SHOTS, CUES, words) -> Array<[id, ref, wordIndex, nextWord]>` (review Minor 4).
+- `tests/helpers/chapter.ts` gives every chapter's story test:
+  - `shiftedFixture`;
+  - `anchorsMatchSnapshot`;
+  - `captionsFit` (every chunk and slam fits 1000 px; Review Focus 4).
+- `src/shared/film.tsx` (move 5): `ChapterFilm` with the post chain, layer compositor, flash and the `CARD_K` reset.
+  - Props: `{ world, timeline, Overlays, inkFade, bg }`.
+  - `Kafli01.tsx` becomes a thin wrapper.
+- `src/shared/look/rig.ts` (move 6): `applyLook(preset, worldLook)` sets TONE, CHAR and CARD_K (with charGain), plus
+  the sky and fog, from `kafli01/world.ts:221-247`.
+- `src/shared/look/toon.ts:340`: fringe brows honour `stern` when dI > dO (review Minor 7; 9a M5). `CastSheet` shows
+  Sóley and Kári `stern`.
+- `src/fonts-data.ts` subsets gain → ≈ ² ³ ° ₂ ₄ (U+2192, U+2248, U+00B2, U+00B3, U+00B0, U+2082, U+2084).
+  `GlyphTest` shows `CO₂ 280 → 415 ≈ 2 °C m²` (review Minor 8).
+- Cache keys: a `key(ch: string, name: string)` helper in `shared/kit/batch.ts`; kafli01 keeps `k1:` (review
+  Minor 9).
+- **Tests:**
+  - `tests/kafli01.story.test.ts` uses the helpers, and its anchor snapshot is committed;
+  - `tests/timeline.test.ts` covers `frameOf`, `wordAt` nth > 0, and the `captionSize` boundaries (the triage's WHEN
+    TOUCHED timing tests).
+
+**Interfaces:**
+- Produces, for every N.1/N.2:
+  - `ChapterFilm`, `applyLook`, `camera.*` and `timeline.*`;
+  - `board.tsx`'s `Tag {f, a, b, text, x, y, col?}`, `Arrow {f, a, b, from, to, col?}` and `PenPic {f, a, b, draw}`,
+    with the props kafli01 uses today;
+  - `tests/helpers/chapter.ts`.
+- Consumes `regress.sh` (0.1a).
+
+- [ ] **Step 1: Write the failing tests.**
+  - `timeline.test.ts`.
+  - The anchor-snapshot test, with a fixture made from today's kafli01.
+  - `captionsFit` over kafli01's chunks.
+  - In a brow-geometry unit test:
+    - `stern` with dI > dO gives an inner end lower than the outer end;
+    - Sóley's `smile`, `whistle`, `curious` and `shock` are unchanged.
+- [ ] **Step 2: Run them.** Expected: FAIL.
+- [ ] **Step 3: Do the moves.** These are pure moves, with no behaviour change for kafli01. Then fix the brows,
+  fonts and keys.
+- [ ] **Step 4: Run everything.**
+  - Run `npx vitest run && npx tsc --noEmit`.
+  - `npx tsx tools/export_shots.ts Kafli01` output is byte-identical to the committed `shots.json`.
+  - Run `tools/regress.sh`. Expected: Geysir and Kafli01 byte-identical.
+  - Render the `GlyphTest` and `CastSheet` stills and view them: every symbol is in the display face, and `stern`
+    reads as stern.
+- [ ] **Step 5: Commit and push** ("Sameiginleg kvikmynd, tímalína, myndavél og spjöld").
 
 ### Task 0.2: Narration for chapters 2–10 → USER GATE (c2)
 
@@ -306,8 +424,10 @@ render is done and no implementer is running.
   - exactly one pause entry in `pick.json`.
   It is skipped for chapters without a `words.json`, so it goes RED one chapter at a time.
 - [ ] **Step 2: Trim.**
-  - Trim every Raddtexti over 218 words to 218: 02 → −2, 03 → −4, 04 → −9, 06/07/09 → −6, 08 → −4, 10 → −5.
-  - Run `python3 tools/handrit_check.py handrit/*.md`. Expected: exit 0.
+  - Trim each Raddtexti until `python3 tools/handrit_check.py --strict handrit/kafli-NN.md` passes (≤ 219 words with
+    one pause). Expect about 02 → −1, 03 → −3, 04 → −8, 06/07/09 → −5, 08 → −3, 10 → −4.
+  - Keep each chapter's Handrit and Skotlisti rows in step with its trimmed Raddtexti.
+  - Run the checker. Expected: exit 0.
   - List every trimmed sentence, before and after, in the report.
 - [ ] **Step 3: For each chapter, in order 02…10, make the takes.**
   - Run `voice.py hljod/kafliNN narration`, then `voice.py hljod/kafliNN 1`, then `stt_check.py`. Expected: ≥ 95 %
@@ -348,6 +468,8 @@ Each chapter's four tasks follow the recipes above, with the parameters in its s
   - interior car daylight for `bill`.
 - **Cast:** Kári (`grin`, `shock`, `whistle`) and Sóley (`whistle`, `smile`), both belted.
 - **Look note:** the flood must read as heavy and fast: foam, debris, ice chunks rolling, spray at the bridge.
+- **Shared kit (spec §7.5):** black sand and the glacier tongue go in `src/shared/kit/` (`sandur.ts`, `jokull.ts`)
+  as they are first built; chapters 3 and 4 reuse them.
 
 ### Task 2.2: Kafli 02 timeline (Recipe T)
 - 29 shots and 8 boards: 50,000 tonnes/s, 20 pools, the river cross-section, 2× speed, 64× heavier, ROF, SET, and
@@ -452,6 +574,11 @@ Each chapter's four tasks follow the recipes above, with the parameters in its s
   - `nott` is the town today with street and harbour lights;
   - `stofa` is Amma's living room, with a cardboard box in a calm dark spot;
   - `idag` is the puffin colony on Heimaklettur's grass slope at dusk, plus Höfðavík beach by day.
+  - `stofa` moves to `src/shared/sets/stofa.ts` (from `kafli01/build.ts:551-617`, `stofa.ts` and the STOFA
+    constants).
+  - Heimaey-today (island, town, harbour, green Eldfell) becomes importable through `kaflar/kafli01/heimaey.ts`
+    rather than being copied.
+  - The sea, wake and steam effects move to `shared/look/fx-world.ts` on this first reuse.
   - Kafli01's pixels must not change (`regress.sh`).
 - **New sets:** `haf`: underwater off the islands, with a sunlit surface, phytoplankton, zooplankton, a sand-eel
   school, a diving puffin and a sand bottom.
