@@ -30,8 +30,28 @@ def meta(km):
     return km.ensure_shots()
 
 
+@pytest.fixture(scope="module")
+def words():
+    return json.loads(WORDS.read_text())
+
+
+@pytest.fixture(scope="module")
+def voice(km):
+    return km.load(km.VOICE)
+
+
 def cue(meta, cid):
     return next(c for c in meta["cues"] if c["id"] == cid)
+
+
+def word(words, ref):
+    text, nth = ref.split("#")
+    norm = lambda w: re.sub(r"[^a-záéíóúýþæöð0-9]", "", w.lower())
+    return [w for w in words if norm(w["word"]) == text][int(nth)]
+
+
+def rms_db(x):
+    return 20 * np.log10(np.sqrt(np.mean(np.square(x, dtype=np.float64))) + 1e-12)
 
 
 def fr(frame):
@@ -74,6 +94,14 @@ def test_a_clear_message_when_shots_json_cannot_be_built(km, tmp_path, monkeypat
     with pytest.raises(SystemExit) as e:
         km.ensure_shots(tmp_path / "shots.json")
     assert "npx tsx tools/export_shots.ts" in str(e.value)
+    monkeypatch.setattr(km, "EXPORT", ["node", "-e", "console.error(['tsx', 'says', 'boom'].join('-')); process.exit(1)", "--"])
+    with pytest.raises(SystemExit) as e:
+        km.ensure_shots(tmp_path / "shots.json")
+    assert "tsx-says-boom" in str(e.value) and "npx tsx tools/export_shots.ts" in str(e.value)
+    monkeypatch.setattr(km, "SOURCES", km.SOURCES + [str(tmp_path / "gone.ts")])
+    with pytest.raises(SystemExit) as e:
+        km.ensure_shots(tmp_path / "shots.json")
+    assert "gone.ts" in str(e.value)
 
 
 def test_every_sound_effect_follows_the_cues_shots_and_words(km, meta):
@@ -115,6 +143,59 @@ def test_music_is_silent_through_the_prediction_pause(km, meta):
     g = km.music_gain(n, meta, voice)
     assert g.shape == (n,) and not g[s0:s1].any()
     assert g[s0 - SR // 2] > 0.05 and g[s1 + SR] > 0.05  # music before and after the pause
+    # no effect landing after the pause starts sounding inside it (the hush would cut its attack)
+    late = [e for e in km.sfx_events(meta, json.loads(WORDS.read_text())) if e["at"] >= s0]
+    assert late and all(e["start"] >= s1 for e in late), [e["file"] for e in late if e["start"] < s1]
+
+
+def test_the_music_sections_still_match_the_picture(km, meta, words):
+    """the music was generated with its sections on these shot and cue boundaries; a re-voice that moves them must
+    fail loudly until the music is regenerated (or the boundaries are consciously updated)"""
+    rec = json.loads((ROOT / "hljod/kafli01/music.json").read_text())
+    for sec in rec["sections"]:
+        assert km.anchor_frame(sec["at"], meta, words) == sec["frame"], sec
+    assert rec["sections"][-1]["frame"] == meta["total"]
+    km.check_music(meta, words)  # passes today
+    m2, w2 = shifted(meta, words, 30)
+    with pytest.raises(SystemExit) as e:
+        km.check_music(m2, w2)
+    assert "regenerate" in str(e.value).lower()
+
+
+def test_warm_music_carries_the_callback(km, meta, words, voice):
+    """from "Hraunið sem ætlaði að loka höfninni…" through "…skipti um lið." the music stays audible (ducked under
+    the voice as everywhere): every second of it above -45 dBFS RMS"""
+    n = km.n_samples(meta["total"])
+    stem = km.music_stem(n, meta, words, voice)
+    a, b = round(word(words, "hraunið#3")["start"] * SR), round(word(words, "lið#0")["end"] * SR)
+    quiet = [(round(s / SR, 1), round(rms_db(stem[s: min(b, s + SR)]), 1)) for s in range(a, b, SR)
+             if rms_db(stem[s: min(b, s + SR)]) <= -45]
+    assert not quiet, f"music under -45 dBFS at {quiet}"
+    assert rms_db(stem[a:b]) < rms_db(np.asarray(voice[a:b])) - 10  # still well under the voice
+
+
+def test_the_voice_stays_on_top_of_every_word(km, meta, words, voice):
+    """voice on top (spec 7.6): over every spoken word the effects, as mixed, sit at least 3 dB under the voice,
+    including the BÚMM on "rifnar" and the sting on "storknar" (their attacks still peak: see the real-hit test)"""
+    n = km.n_samples(meta["total"])
+    sfx = km.sfx_stem(n, meta, words, voice)
+    v = np.zeros(n)
+    v[: min(n, len(voice))] = voice[:n]
+    w10 = SR // 100  # measured over the 10 ms frames of each word where the voice actually sounds (> -40 dBFS):
+    k10 = n // w10   # a word's span in words.json can hold the silence after it, where an effect may play
+    fv = np.sqrt((v[: k10 * w10].reshape(k10, w10) ** 2).mean(axis=1))
+    fs = np.sqrt((sfx[: k10 * w10].reshape(k10, w10) ** 2).mean(axis=1))
+    loud = []
+    for k, w in enumerate(words):
+        end = min(w["end"], words[k + 1]["start"]) if k + 1 < len(words) else w["end"]
+        f = np.arange(round(w["start"] * 100), round(end * 100))
+        f = f[fv[f] > 10 ** (-40 / 20)]
+        if len(f) < 3:
+            continue
+        over = rms_db(fs[f]) - rms_db(fv[f])
+        if over > -3:
+            loud.append((w["word"], w["start"], round(over, 1)))
+    assert not loud, f"effects within 3 dB of the voice on {loud}"
 
 
 # ---------------- the rendered mix ----------------

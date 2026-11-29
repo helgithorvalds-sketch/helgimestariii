@@ -1,7 +1,52 @@
 {
  "endpoint": "POST https://api.elevenlabs.io/v1/music?output_format=mp3_48000_192",
- "plan_from": "out/kafli01/shots.json: chunk boundaries at shot 1 (0), row 3 (165), cue burst-bumm (347), row 10 (767), row 22 (1838), row 27 (2223), total (2674) frames",
+ "sections": [
+  {
+   "name": "Intro: the town at war with a volcano",
+   "at": "shot:1",
+   "frame": 0
+  },
+  {
+   "name": "Night: the sleeping town, January 1973",
+   "at": "shot:3",
+   "frame": 165
+  },
+  {
+   "name": "The eruption and the flight by boat",
+   "at": "cue:burst-bumm",
+   "frame": 347
+  },
+  {
+   "name": "Explanation: curious science",
+   "at": "shot:11",
+   "frame": 767
+  },
+  {
+   "name": "The fight and the win",
+   "at": "shot:23",
+   "frame": 1838
+  },
+  {
+   "name": "Today: warm callback",
+   "at": "shot:28",
+   "frame": 2223
+  },
+  {
+   "name": "end",
+   "at": "shot:32/b",
+   "frame": 2674
+  }
+ ],
+ "sections_note": "each chunk of both takes starts on these anchors (chunk duration_ms = differences at 30 fps); audio/kafli01_mix.py refuses to mix when they no longer match out/kafli01/shots.json",
  "chosen": "public/audio/music/kafli01.mp3 (take 2)",
+ "callback_loop": {
+  "take": 2,
+  "from_s": 75.563,
+  "length_s": 4.574,
+  "xfade_s": 0.5715,
+  "tempo_bpm": 105.0,
+  "note": "take 2 winds down from ~82.4 s; its 'Today' section runs at 105 BPM (beat grid 74.420 + k*0.5715 s, bars on the loud beats 75.563, 77.849, 80.135 s). The two bars 75.563-80.137 s (length tuned by envelope correlation; chroma D-F#-A throughout) loop from the bar line at 80.137 s with a one-beat linear crossfade at each seam (waveform correlation 0.70 there)"
+ },
  "takes": [
   {
    "take": 1,

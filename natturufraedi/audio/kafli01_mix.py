@@ -29,7 +29,9 @@ MUSIC = P("public/audio/music/kafli01.mp3")
 SFX = P("public/audio/sfx")
 OUT = P("public/audio/kafli01-mix.wav")
 EXPORT = ["npx", "tsx", "tools/export_shots.ts"]
-SOURCES = sorted(glob.glob(P("src/kaflar/kafli01/*.ts"))) + [WORDS, P("tools/export_shots.ts")]
+MUSIC_REC = P("hljod/kafli01/music.json")
+SOURCES = (sorted(glob.glob(P("src/kaflar/kafli01/*.ts"))) + sorted(glob.glob(P("src/shared/**/*.ts"), recursive=True))
+           + [WORDS, P("tools/export_shots.ts")])
 
 db = lambda d: 10 ** (d / 20)
 fr = lambda f: int(round(f / FPS * SR))  # frame -> sample (exact for whole frames: 1600 samples each)
@@ -43,11 +45,20 @@ def n_samples(total: int, fps: int = FPS, sr: int = SR) -> int:
 def ensure_shots(path=SHOTS) -> dict:
     """shots.json, re-exported with `npx tsx tools/export_shots.ts` when it is missing or older than its sources"""
     path = str(path)
+    missing = [s for s in SOURCES if not os.path.exists(s)]
+    if missing:
+        raise SystemExit(f"shots.json cannot be checked or rebuilt: missing {', '.join(missing)}")
     if not os.path.exists(path) or os.path.getmtime(path) < max(os.path.getmtime(s) for s in SOURCES):
         try:
-            subprocess.run(EXPORT + [path], cwd=ROOT, check=True, capture_output=True)
-        except (OSError, subprocess.CalledProcessError) as e:
-            raise SystemExit(f"{path} is missing or older than the chapter's sources and could not be rebuilt ({e}).\n"
+            subprocess.run(EXPORT + [path], cwd=ROOT, check=True, capture_output=True, text=True)
+        except OSError as e:
+            why = str(e)
+        except subprocess.CalledProcessError as e:
+            why = "\n".join((e.stderr or "").strip().splitlines()[-8:]) or f"exit status {e.returncode}"
+        else:
+            why = None
+        if why is not None:
+            raise SystemExit(f"{path} is missing or older than the chapter's sources and could not be rebuilt:\n{why}\n"
                              "Run `npx tsx tools/export_shots.ts` from natturufraedi/, then mix again.")
     with open(path) as f:
         return json.load(f)
@@ -62,7 +73,8 @@ def load(path) -> np.ndarray:
 
 # ---------------- the effects, pinned to the picture ----------------
 # measured energy peaks (seconds into each file) from the Freesound manifest
-PEAKS = {a["file"]: a["analysis"]["energy_peak_seconds"] for a in json.load(open(P(SFX, "audio-manifest.json")))["assets"]}
+with open(P(SFX, "audio-manifest.json")) as _f:
+    PEAKS = {a["file"]: a["analysis"]["energy_peak_seconds"] for a in json.load(_f)["assets"]}
 
 POP, SPLASH, BUBBLES, TICK, THUMP = "fs-321163.mp3", "fs-442773.mp3", "fs-539823.mp3", "fs-418896.mp3", "fs-683031.mp3"
 WOOSH, RISER, IMPACT, SHIMMER, PLUNGE, SWOOSH = "fs-683096.mp3", "fs-503813.mp3", "fs-754564.mp3", "fs-714565.mp3", "fs-786514.mp3", "fs-632763.mp3"
@@ -71,7 +83,7 @@ RUMBLE, QUAKE, STEAM, HOSE, HORN, WAVES, WIND, CHEER = (
 
 
 def fx(at, name, gain, df=0, skip=None, pin=None, until=None, dur=None, fin=0.0, fout=0.05, bed=False):
-    """One effect. `at` = "cue:<id>", "shot:<id>" or "word:<text>#<nth>" (append "/b" for a cue's or shot's end);
+    """One effect. `at` = "cue:<id>", "shot:<id>" or "word:<text>#<nth>" (append "/b" for its end);
     df = frames after it. The file plays from `skip` seconds (default its start); second `pin` of the file lands on
     the frame (default: `skip` when given, else the file's energy peak). It stops at the anchor `until`, after `dur`
     seconds, or at the file's end, with linear fades of `fin` / `fout` seconds. A `bed` (an ambience under the
@@ -103,7 +115,7 @@ EFFECTS = [
     fx("cue:stakes", SWOOSH, -11),
     fx("cue:x-hofn", THUMP, -11),
     fx("cue:x-fiskur", THUMP, -11),
-    fx("cue:x-baer", THUMP, -8),
+    fx("cue:x-baer", THUMP, -12),
     # rows 10-21, the explanation in the stofa and on the boards
     fx("word:af#0", POP, -12, df=-2),  # "AF HVERJU?" on its field
     fx("cue:map", SWOOSH, -11),
@@ -125,10 +137,10 @@ EFFECTS = [
     fx("cue:cool", SWOOSH, -11),
     # STORKNAR: after the silent pause the drop lands (cool-snap + 5 frames), the kvika snaps to rock, the
     # thermometer plunges. The impact starts at its peak (its swell trimmed) so nothing sounds inside the pause.
-    fx("cue:cool-snap", IMPACT, -4, df=5, skip=0.55, pin=PEAKS[IMPACT]),
+    fx("cue:cool-snap", IMPACT, -7, df=5, skip=0.55, pin=PEAKS[IMPACT]),
     fx("cue:cool-snap", STEAM, -2, df=5, skip=0.6, fin=0.01),  # the hiss rises from the landing into its burst
-    fx("cue:cool-snap", QUAKE, -12, df=5, skip=0.7, dur=1.4, fin=0.01, fout=0.8),  # the kvika cracks into rock
-    fx("cue:cool-snap", PLUNGE, -11, df=6),
+    fx("cue:cool-snap", QUAKE, -15, df=5, skip=0.7, dur=1.4, fin=0.01, fout=0.8),  # the kvika cracks into rock
+    fx("cue:cool-snap", PLUNGE, -13, df=6),
     fx("cue:cool-rock", THUMP, -12),
     # rows 22-26, the fight and the win: the pump ship's hoses, six million tonnes, the wall, the boat home
     fx("shot:23", HOSE, -2, skip=3.0, until="shot:24", fin=0.3, fout=0.2, bed=True),
@@ -141,24 +153,24 @@ EFFECTS = [
     fx("word:storknar#1", STEAM, -4),  # the front cools into a wall
     fx("shot:25", RUMBLE, -18, skip=18.0, until="shot:26", fin=0.4, fout=0.6, bed=True),
     fx("cue:slam-100m", POP, -6),
-    fx("shot:27", HORN, -19, skip=9.6, dur=4.0, fout=1.0),
-    fx("cue:stamp-saved", THUMP, -4),
+    fx("shot:27", HORN, -19, skip=9.6, until="shot:28", fout=0.8),
+    fx("cue:stamp-saved", THUMP, -7),
     fx("cue:stamp-saved", CHEER, -18, df=12),
     # rows 27-31, today: the new land, the storm breakers, the last word
-    fx("cue:slam-area", POP, -7),
-    fx("cue:slam-area", SHIMMER, -12),
+    fx("cue:slam-area", POP, -7, df=1, skip=0.27, pin=PEAKS[POP]),  # swells trimmed and one frame on: they start
+    fx("cue:slam-area", SHIMMER, -12, df=1, skip=0.7, pin=PEAKS[SHIMMER]),  # after the soft "um" before "þrjú"
     fx("shot:30", WAVES, -10, df=20, skip=7.707 - 20 / FPS, pin=7.707, until="shot:31", fin=0.1, fout=0.5),  # from the cut
     fx("shot:30", WIND, -16, skip=17.0, until="shot:31", fin=0.4, fout=0.5, bed=True),
     fx("shot:32", WIND, -18, skip=24.0, until="shot:32/b", fin=0.6, fout=0.8, bed=True),  # Eldfell over the town
-    fx("word:lið#0", SHIMMER, -13),
+    fx("word:lið#0/b", SHIMMER, -13),  # the button, after the last word
 ]
 
 
 def anchor_frame(ref: str, meta: dict, words: list) -> int:
     kind, key = ref.split(":", 1)
-    if kind == "word":
-        return math.floor(word_at(words, key)["start"] * FPS + 0.5)  # Math.round, as frameOf in timing.ts
     key, _, edge = key.partition("/")
+    if kind == "word" and edge in ("", "b"):
+        return math.floor(word_at(words, key)["end" if edge else "start"] * FPS + 0.5)  # Math.round, as frameOf
     hit = [r for r in meta.get({"cue": "cues", "shot": "shots"}.get(kind, ""), []) if str(r["id"]) == key]
     if len(hit) != 1 or edge not in ("", "b"):
         raise KeyError(f"no {ref} in shots.json")
@@ -247,6 +259,7 @@ def movavg(x: np.ndarray, w: int) -> np.ndarray:
 # the music's level (audio/mix.py: -11 dB for a music file 2 dB louder) and how far it drops while the voice speaks
 MUSIC_DB, DUCK_DB = -8.0, -9.0
 BED_DUCK_DB = -6.0  # how far the ambience beds drop while the voice speaks
+HIT_DUCK_DB, ATTACK = -6.0, 0.04  # the hits keep their first 40 ms, then their bodies tuck this far under the voice
 
 
 def duck_curve(voice: np.ndarray, n: int, depth: float) -> np.ndarray:
@@ -272,6 +285,56 @@ def music_gain(n: int, meta: dict, voice: np.ndarray) -> np.ndarray:
     return g
 
 
+def hit_gain(events: list, voice: np.ndarray, n: int) -> np.ndarray:
+    """the hits' gain: ducked under the voice like the beds, except each hit's attack (50 ms before its landing
+    point to ATTACK after it, then a 30 ms glide down), so the hit still lands but its body never covers a word"""
+    keep = np.zeros(n)
+    pre, att, rel = SR // 20, round(ATTACK * SR), SR // 33
+    for e in events:
+        a, b = max(0, e["at"] - pre), min(n, e["at"] + att)
+        if a < b:
+            keep[a:b] = 1.0
+            c = min(n, b + rel)
+            keep[b:c] = np.maximum(keep[b:c], np.linspace(1, 0, rel)[: c - b])
+    return np.maximum(duck_curve(voice, n, HIT_DUCK_DB), keep)
+
+
+def music_record() -> dict:
+    with open(MUSIC_REC) as f:
+        return json.load(f)
+
+
+def check_music(meta: dict, words: list) -> None:
+    """the music was generated with its sections on shot and cue boundaries (music.json); stop when they moved"""
+    moved = []
+    for sec in music_record()["sections"]:
+        now = anchor_frame(sec["at"], meta, words)
+        if now != sec["frame"]:
+            moved.append(f"{sec['name']} ({sec['at']}): frame {sec['frame']} -> {now}")
+    if moved:
+        raise SystemExit("The music's sections no longer match the picture:\n  " + "\n  ".join(moved) + "\n"
+                         "Regenerate the music from the plan in hljod/kafli01/music.json (or consciously update its "
+                         "section frames), then mix again.")
+
+
+def music_track(n: int, words: list, meta: dict) -> np.ndarray:
+    """the take as generated, with its warm callback carried to the end: from the bar line where the take begins to
+    wind down, the two bars before it (music.json callback_loop, a bar-aligned slice of the same section, key and
+    tempo) loop with a one-beat linear crossfade at each seam, fading out from the last word ("lið") to the end"""
+    x = load(MUSIC).astype(np.float64)
+    lp = music_record()["callback_loop"]
+    a, L, xf = round(lp["from_s"] * SR), round(lp["length_s"] * SR), round(lp["xfade_s"] * SR)
+    j = a + L  # the join: the slice repeats from the bar line where it ends, so each seam continues the music
+    cycle = x[a:j].copy()
+    ramp = np.linspace(0, 1, xf)
+    cycle[:xf] = x[a: a + xf] * ramp + x[j: j + xf] * (1 - ramp)
+    y = fit(x, n)
+    y[j:] = np.tile(cycle, -(-(n - j) // L))[: n - j]
+    f0 = fr(anchor_frame("word:lið#0", meta, words))
+    y[f0:] *= np.linspace(1, 0, n - f0)
+    return y
+
+
 def hush(n: int, window: tuple) -> np.ndarray:
     """1 everywhere but the pause window (20 ms in, 5 ms out): no effect tail rings into the silence"""
     s0, s1 = window
@@ -285,9 +348,12 @@ def hush(n: int, window: tuple) -> np.ndarray:
 # ---------------- master ----------------
 def ebur128(x: np.ndarray) -> tuple:
     """(integrated LUFS, true peak dBTP) of the mono signal as written: dual-mono stereo"""
-    err = subprocess.run(["ffmpeg", "-nostats", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
+    run = subprocess.run(["ffmpeg", "-nostats", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-",
                           "-af", "pan=stereo|c0=c0|c1=c0,ebur128=peak=true", "-f", "null", "-"],
-                         input=x.astype("<f4").tobytes(), capture_output=True).stderr.decode()
+                         input=x.astype("<f4").tobytes(), capture_output=True)
+    err = run.stderr.decode(errors="replace")
+    if run.returncode != 0 or "Summary:" not in err:
+        raise RuntimeError(f"ffmpeg ebur128 failed (exit {run.returncode}):\n" + "\n".join(err.strip().splitlines()[-8:]))
     s = err[err.rindex("Summary:"):]
     i = float(s.split("I:")[1].split()[0])
     tp = float(s.split("True peak:")[1].split("Peak:")[1].split()[0])
@@ -340,19 +406,33 @@ def write(path: str, x: np.ndarray) -> None:
         w.writeframes(pcm.tobytes())
 
 
-def mix(meta: dict, words: list) -> tuple:
-    n = n_samples(meta["total"])
-    voice, music = load(VOICE), load(MUSIC)
-    v = np.zeros(n)
-    v[: min(n, len(voice))] = voice[:n]
-    m = np.zeros(n)
-    m[: min(n, len(music))] = music[:n]
-    window = pause_window(meta, voice)
+def fit(x: np.ndarray, n: int) -> np.ndarray:
+    """x cut or zero-padded to n samples, as float64"""
+    y = np.zeros(n)
+    y[: min(n, len(x))] = x[:n]
+    return y
+
+
+def music_stem(n: int, meta: dict, words: list, voice: np.ndarray) -> np.ndarray:
+    """the music as mixed"""
+    return music_track(n, words, meta) * music_gain(n, meta, voice)
+
+
+def sfx_stem(n: int, meta: dict, words: list, voice: np.ndarray) -> np.ndarray:
+    """the effects as mixed: beds ducked under the voice, hits ducked after their attacks, nothing in the pause"""
     events = sfx_events(meta, words)
     beds = place([e for e in events if e["bed"]], n) * duck_curve(voice, n, BED_DUCK_DB)
-    hits = place([e for e in events if not e["bed"]], n)
-    full = v + m * music_gain(n, meta, voice) + (beds + hits) * hush(n, window)
-    return master(full), events, window
+    hit = [e for e in events if not e["bed"]]
+    hits = place(hit, n) * hit_gain(hit, voice, n)
+    return (beds + hits) * hush(n, pause_window(meta, voice))
+
+
+def mix(meta: dict, words: list) -> tuple:
+    check_music(meta, words)
+    n = n_samples(meta["total"])
+    voice = load(VOICE)
+    full = fit(voice, n) + music_stem(n, meta, words, voice) + sfx_stem(n, meta, words, voice)
+    return master(full), sfx_events(meta, words), pause_window(meta, voice)
 
 
 def main(argv: list) -> int:
