@@ -72,11 +72,15 @@ export const captionDefaults: Readonly<ChunkOpts> = { noOverlap: true };
 
 /** [id, "word#nth", the word's Word.i, the word after it (null at the end)] */
 export type AnchorRow = [id: string, ref: string, wordIndex: number, nextWord: string | null];
+/** what else anchorSnapshot resolves: the story's beats, and `extra` anchors under their own names (caption-level ones:
+ *  the highlighted words, the pause question, a field caption's first and last word) */
+export type SnapshotOpts = { beats?: Record<string, Anchor>; extra?: Record<string, [word: string, nth: number]> };
 /** every word anchor of a chapter, resolved (review Minor 4): shots ("shot:<id>"), cue starts and ends ("cue:<id>",
- *  "cue:<id>/b") and beats ("beat:<name>"). Anchors resolve by occurrence, so a text edit after the timing silently
- *  re-targets every later one; the chapter's story test commits this list and fails when a row changes. */
+ *  "cue:<id>/b"), the extra anchors (their keys) and beats ("beat:<name>"). Anchors resolve by occurrence, so a text
+ *  edit after the timing silently re-targets every later one; the chapter's story test commits this list and fails
+ *  when a row changes. */
 export function anchorSnapshot(SHOTS: Span[], CUES: { id: string; word: string; nth: number; until?: { word: string; nth: number } }[],
-  W: Word[], BEATS: Record<string, Anchor> = {}): AnchorRow[] {
+  W: Word[], { beats = {}, extra = {} }: SnapshotOpts = {}): AnchorRow[] {
   const row = (id: string, word: string, nth: number): AnchorRow => {
     const w = wordAt(W, word, nth), next = W[W.indexOf(w) + 1];
     return [id, `${word}#${nth}`, w.i, next ? next.word : null];
@@ -84,6 +88,7 @@ export function anchorSnapshot(SHOTS: Span[], CUES: { id: string; word: string; 
   return [
     ...SHOTS.filter((s) => s.anchor).map((s) => row(`shot:${s.id}`, s.anchor!.word, s.anchor!.nth)),
     ...CUES.flatMap((c) => [row(`cue:${c.id}`, c.word, c.nth), ...(c.until ? [row(`cue:${c.id}/b`, c.until.word, c.until.nth)] : [])]),
-    ...Object.entries(BEATS).map(([k, b]) => row(`beat:${k}`, b.word, b.nth)),
+    ...Object.entries(extra).map(([k, [word, nth]]) => row(k, word, nth)),
+    ...Object.entries(beats).map(([k, b]) => row(`beat:${k}`, b.word, b.nth)),
   ];
 }

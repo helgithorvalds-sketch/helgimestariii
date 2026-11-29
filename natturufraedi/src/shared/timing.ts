@@ -40,6 +40,9 @@ export function captionSize(text: string): number {
   return Math.min(rule, Math.floor(1000 / (0.62 * n)));
 }
 
+/** A question held on a coloured field (Kafli 1's FieldCaption) is set 15 % larger than a caption of its length. */
+export const fieldSize = (text: string): number => Math.round(captionSize(text) * 1.15);
+
 /** The nth word whose normalised text equals the normalised `text`. */
 export function wordAt(words: Word[], text: string, nth = 0): Word {
   const t = norm(text);

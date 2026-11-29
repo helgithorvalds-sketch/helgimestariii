@@ -92,12 +92,14 @@ describe("timeline: anchorSnapshot", () => {
   const { A, beat, TOTAL } = anchors(W);
   const SHOTS = shotsOf([{ scene: "a" }, { scene: "b", at: ["halló", 1] as [string, number] }], A, TOTAL);
   const CUES = [{ id: "slam", word: "heimur", nth: 1, until: { word: "heimur", nth: 1 } }, { id: "badge", word: "aftur", nth: 0 }];
-  it("resolves every anchor: [id, word#nth, its Word.i, the word after it] for shots, cue starts and ends, beats", () => {
-    expect(anchorSnapshot(SHOTS, CUES, W, { hi: beat("halló") })).toEqual([
+  // shots, cue starts and ends, the extra (caption-level) anchors under their own names, then the beats
+  it("resolves every anchor: [id, word#nth, its Word.i, the word after it]", () => {
+    expect(anchorSnapshot(SHOTS, CUES, W, { beats: { hi: beat("halló") }, extra: { "caption:pause": ["bless", 0] } })).toEqual([
       ["shot:2", "halló#1", 2, "aftur."],
       ["cue:slam", "heimur#1", 5, null],
       ["cue:slam/b", "heimur#1", 5, null],
       ["cue:badge", "aftur#0", 3, "Bless"],
+      ["caption:pause", "bless#0", 4, "heimur."],
       ["beat:hi", "halló#0", 0, "heimur,"],
     ]);
   });

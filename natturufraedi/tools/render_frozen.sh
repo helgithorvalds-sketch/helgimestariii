@@ -11,7 +11,9 @@
 #    - when the render's sources have uncommitted changes, tracked or untracked: src/, public/ (but public/audio/),
 #      package-lock.json, pipeline.json and remotion.config.ts, the files render_chunks.sh hashes, and the render tools
 #      the worktree runs, tools/render_chunks.sh and tools/tile_check.py (an edit to them here would not be used);
-#    - when another render holds <outdir> (render_chunks.sh's .render.lock), or is rendering this commit of <Comp>.
+#    - when another frozen render holds <outdir> (its .frozen.lock, taken here and held to the end of the run, so a
+#      second one never writes render.pid or touches the folder, whatever commit or composition it renders), when
+#      another render holds it (render_chunks.sh's .render.lock), or one is rendering this commit of <Comp>.
 # 2. Writes its own PID to <outdir>/render.pid (removed when it exits), removes a stale <outdir>/render.sha, prunes the
 #    worktrees git still lists but /tmp no longer has, then git worktree add --detach /tmp/render-<Comp>-<sha> HEAD,
 #    with node_modules symlinked from this tree.
@@ -39,6 +41,11 @@ dirty=$(git status --porcelain --untracked-files=all -- \
 if [[ -n $dirty ]]; then
   printf 'render_frozen: the sources have uncommitted changes; commit them first (the render uses HEAD only):\n%s\n' \
     "$dirty" >&2
+  exit 2
+fi
+exec 9>> "$outdir/.frozen.lock"  # held by this script and the render under it (inherited) until the run ends
+if ! flock -n 9; then
+  echo "render_frozen: another frozen render is running into $outdir (it holds .frozen.lock there; its PID is in render.pid)" >&2
   exit 2
 fi
 if ! flock -n "$outdir/.render.lock" true; then

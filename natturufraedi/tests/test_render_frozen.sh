@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Test for tools/render_frozen.sh: a final render uses the committed sources only, however the working tree changes
 # while it runs (Review Focus 3), so it refuses uncommitted sources, the render tools among them; a TERM to the PID in
-# <outdir>/render.pid stops all of it at once; and a folder or a worktree is never shared by two renders. Renders
+# <outdir>/render.pid stops all of it at once; and a folder or a worktree is never shared by two renders (a frozen
+# render holds <outdir>/.frozen.lock from before it writes render.pid to its end). Renders
 # GlyphTest (60 frames, chunks of 30): once from this tree as a reference, then frozen while src/dev/GlyphTest.tsx is
 # given a red background here as soon as the worktree exists, then frozen again and stopped.
 # Run from natturufraedi/ with the render env (REMOTION_BROWSER, REMOTION_TMP), with src/ and the render tools
@@ -103,6 +104,7 @@ for _ in $(seq 1200); do grep -q "render chunk-0" "$tmp/killed.log" && break; sl
 grep -q "render chunk-0" "$tmp/killed.log" || { cat "$tmp/killed.log"; fail "the render never started"; }
 sleep 3  # chrome is up and capturing frames
 [ ! -e "$out/render.sha" ] || fail "a stale render.sha was kept while a new render runs"
+! flock -n "$out/.frozen.lock" true || fail ".frozen.lock is not held while the frozen render runs"
 rc=0
 timeout 60 bash tools/render_chunks.sh GlyphTest "$out" 30 > "$tmp/second.log" 2>&1 || rc=$?
 cat "$tmp/second.log"
@@ -139,5 +141,24 @@ sleep 5
 [ ! -e "$out/render.sha" ] || fail "render.sha was written for a stopped render"
 [ ! -e "$out/render.pid" ] || fail "render.pid is left behind after the stop"
 flock -n "$out/.render.lock" true || fail "the folder is still locked after the render stopped"
+flock -n "$out/.frozen.lock" true || fail ".frozen.lock is still held after the render stopped"
+
+echo "== 5. a frozen render of another commit holds a folder (its .frozen.lock, its render.pid; its worktree lock is not"
+echo "     this commit's): a second frozen render into it is refused at once, before it writes anything"
+out=$tmp/held
+mkdir -p "$out"
+flock -o "$out/.frozen.lock" sleep 60 &  # -o: only flock holds the lock, so killing it frees the folder
+holder=$!
+echo "$holder" > "$out/render.pid"
+sleep 0.5
+rc=0
+timeout 120 bash tools/render_frozen.sh GlyphTest "$out" 30 > "$tmp/held.log" 2>&1 || rc=$?
+kill "$holder" 2> /dev/null || true
+cat "$tmp/held.log"
+[ "$rc" -eq 2 ] || fail "a frozen render into a folder another frozen render holds exited $rc, not 2"
+grep -q "another frozen render" "$tmp/held.log" || fail "the refusal gives no reason"
+[ "$(cat "$out/render.pid")" = "$holder" ] || fail "the refused render changed the first run's render.pid"
+[ ! -e "$wt" ] || fail "the refused render made a worktree"
+[ ! -e "$out/picture.mp4" ] && [ ! -e "$out/render.json" ] || fail "the refused render rendered into the held folder"
 
 echo "PASS test_render_frozen"

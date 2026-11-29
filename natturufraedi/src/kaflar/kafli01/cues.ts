@@ -92,6 +92,14 @@ export const PAUSE_Q = "Hvað heldurðu?";
 /** Sóley's question, on a coloured field like the Geysir short's "SÁPA?" (row 10) */
 export const FIELD_Q = "Af hverju?";
 export type K1Chunk = Chunk & { field?: boolean };
+/** every word the captions anchor on, by name ([word, nth]; tests/kafli01.story.test.ts snapshots them): the yellow
+ *  words, Sóley's question on its field (from "af" until "málið"), the pause question (until "það" #3) and the two
+ *  reveals, each STORKNAR on its own word */
+export const CAPTION_ANCHORS: Record<string, [string, number]> = {
+  ...Object.fromEntries(YELLOW.map(([w, n]) => [`yellow:${w}#${n}`, [w, n]])),
+  "field-q": ["af", 0], "field-q/b": ["málið", 0], "pause/b": ["það", 3], "reveal#0": ["storknar", 0], "reveal#1": ["storknar", 1],
+};
+const CA = (k: string, W: Word[]) => frameOf(wordAt(W, ...CAPTION_ANCHORS[k])) - 2;
 
 /** word-by-word captions: quote marks stripped, no overlaps; Sóley's question on its field; the prediction question
  *  held from the end of "kólnar" (its "?" holds the spliced one-second pause) until "Það storknar" */
@@ -100,20 +108,20 @@ export function captions(W: Word[]): K1Chunk[] {
   const hlIdx = new Set(YELLOW.map(([w, n]) => wordAt(W, w, n).i));
   const ch: K1Chunk[] = captionChunks(clean, new Set(), FPS, { ...captionDefaults, hlIdx });
   // row 10: "af hverju rifnar jörðin bara si svona?" -> one held question on a coloured field
-  const q0 = frameOf(wordAt(W, "af", 0)) - 2, q1 = frameOf(wordAt(W, "málið", 0)) - 2;
+  const q0 = CA("field-q", W), q1 = CA("field-q/b", W);
   const inQ = (c: Chunk) => c.a >= q0 && c.a < q1;
   const i0 = ch.findIndex(inQ);
   const out: K1Chunk[] = [...ch.slice(0, i0), { text: FIELD_Q, a: q0, b: ch.filter(inQ).pop()!.b, hl: true, field: true }, ...ch.filter((c) => c.a >= q1)];
   // row 20: the pause. The question holds for the full second before "Það" (wherever the take put the silence: in
   // the "?" of "kólnar", or in the gap after it)
-  const p1 = frameOf(wordAt(W, "það", 3)) - 2, p0 = p1 - FPS;
+  const p1 = CA("pause/b", W), p0 = p1 - FPS;
   const j = out.findIndex((c) => c.a >= p1);
   if (j <= 0) throw new Error("the prediction pause has no caption before it");
   for (const c of out.slice(0, j)) if (c.b > p0) c.b = Math.max(c.a + 1, p0);
   out.splice(j, 0, { text: PAUSE_Q, a: p0, b: p1, hl: true });
   // the reveal word is never shown before it is spoken: "Það storknar" splits so STORKNAR lands on its own word
   for (let nth = 0; nth < 2; nth++) {
-    const at = frameOf(wordAt(W, "storknar", nth)) - 2, i = out.findIndex((c) => /storknar/i.test(c.text) && c.a < at - 1 && c.b > at);
+    const at = CA(`reveal#${nth}`, W), i = out.findIndex((c) => /storknar/i.test(c.text) && c.a < at - 1 && c.b > at);
     if (i < 0) continue;
     const c = out[i], [pre, post] = c.text.split(/(?=storknar)/i);
     out.splice(i, 1, { ...c, text: pre.trim(), b: at, hl: false }, { ...c, text: post, a: at });

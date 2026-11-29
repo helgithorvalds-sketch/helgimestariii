@@ -120,8 +120,8 @@ def test_kafli_1s_chosen_take_records_the_music_file_it_mixes():
 
 def test_a_music_file_that_is_not_the_chosen_take_stops_the_mix_naming_both(tmp_path):
     """another mp3 at public/audio/music/kafliNN.mp3 (a regenerated take not yet chosen, a stray copy) is never mixed:
-    the mix stops naming the file and its sha256, and the chosen take and the sha256 it records; a take that records
-    no sha256 is checked against its own file"""
+    the mix stops naming the file and its sha256, and the chosen take and the sha256 it records; a chosen take that
+    records no sha256 stops it too (its file may be the music file itself, which would always match)"""
     ch = synthetic_chapter(tmp_path)
     music = pathlib.Path(ch.music_path)
     good = hashlib.sha256(music.read_bytes()).hexdigest()
@@ -138,15 +138,10 @@ def test_a_music_file_that_is_not_the_chosen_take_stops_the_mix_naming_both(tmp_
     _mp3(tmp_path / "music.wav", music)  # the chosen take back in place
     mk.check_music_file(ch)
     rec = json.loads(pathlib.Path(ch.music_json).read_text())
-    take = rec["takes"][0]
-    del take["sha256"]
-    take["file"] = "hljod/kafli99/music-take-1.mp3"  # a chosen take that records only its file, here the other music
-    shutil.copy(tmp_path / "other.mp3", ch.path(take["file"]))
+    del rec["takes"][0]["sha256"]  # its file is public/audio/music/kafli99.mp3, the music file itself
     pathlib.Path(ch.music_json).write_text(json.dumps(rec))
-    with pytest.raises(SystemExit, match="hljod/kafli99/music-take-1.mp3"):
+    with pytest.raises(SystemExit, match=r"chosen music take 1 .*records no sha256"):
         mk.check_music_file(ch)
-    shutil.copy(ch.path(take["file"]), music)  # that take copied into place
-    mk.check_music_file(ch)
 
 
 # ---------------- a chapter with no prediction pause and no music loop ----------------

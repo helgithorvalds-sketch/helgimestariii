@@ -94,9 +94,10 @@ Commands run from `natturufraedi/`; `NN` is the chapter (`02`), `KafliNN` its co
    tools/regress.sh --bless KafliNN                               # after adding "KafliNN <frame> <frame>" to tools/regress.txt
    ```
 
-Tests: `npx vitest run && npx tsc --noEmit && python3 -m pytest -q`, and with the render env
-`bash tests/test_render_chunks.sh`, `bash tests/test_render_frozen.sh` (needs the render's sources committed) and
-`bash tests/test_regress.sh`.
+Tests: `npx vitest run && npx tsc --noEmit && npx tsc --noEmit -p tests && python3 -m pytest -q`, and with the render
+env `bash tests/test_render_chunks.sh`, `bash tests/test_render_frozen.sh` (needs the render's sources committed) and
+`bash tests/test_regress.sh`. A chapter's anchor snapshot (`tests/fixtures/kafliNN-anchors.json`) is written only by
+`UPDATE_SNAPSHOTS=1 npx vitest run tests/kafliNN.story.test.ts`, which still fails: review the file, commit it, run again.
 
 ## The Geysir short: the frozen reference
 

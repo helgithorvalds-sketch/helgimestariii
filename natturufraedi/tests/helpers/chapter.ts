@@ -1,10 +1,12 @@
 // Every chapter's story test (Recipe T) checks its timeline with these: the shifted fixture (a re-voice moves the
-// film with its words), the anchor snapshot (an edited text never re-targets an anchor silently) and the caption fit
-// (long Icelandic compounds shrink to fit 1000 px; Review Focus 4).
+// film with its words), the anchor snapshot (an edited text never re-targets an anchor silently), the caption fit
+// (long Icelandic compounds shrink to fit 1000 px; Review Focus 4) and caption chunks that never overlap.
 import { expect } from "vitest";
+import fs from "node:fs";
+import path from "node:path";
 import PIPELINE from "../../pipeline.json";
-import { captionSize, type Word } from "../../src/shared/timing";
-import { anchorSnapshot, type Anchor, type Span } from "../../src/shared/timeline";
+import { captionSize, fieldSize, type Word } from "../../src/shared/timing";
+import { anchorSnapshot, type SnapshotOpts, type Span } from "../../src/shared/timeline";
 
 /** what a chapter's story.build(words) returns, as far as the shifted fixture reads it */
 type Story = {
@@ -41,20 +43,48 @@ export function shiftedFixture<T extends Story, C extends Timed & { id: string }
 }
 
 /** The anchor snapshot (shared/timeline.ts anchorSnapshot), one row per line, compared with the committed `file`
- *  (relative to the test file). A missing file is written (outside CI); after a deliberate re-voice or text edit,
- *  review the change and re-run with `npx vitest run -u`. */
-export async function anchorsMatchSnapshot(file: string, SHOTS: Span[], CUES: Parameters<typeof anchorSnapshot>[1], W: Word[],
-  BEATS: Record<string, Anchor> = {}) {
-  const rows = anchorSnapshot(SHOTS, CUES, W, BEATS);
-  await expect("[\n" + rows.map((r) => " " + JSON.stringify(r)).join(",\n") + "\n]\n").toMatchFileSnapshot(file);
+ *  (relative to the test file). A missing or changed snapshot fails. With UPDATE_SNAPSHOTS=1 a missing or changed
+ *  one is written instead, and the test still fails: review the file and commit it (after a deliberate re-voice or
+ *  text edit, or for a new chapter's first snapshot). */
+export function anchorsMatchSnapshot(file: string, SHOTS: Span[], CUES: Parameters<typeof anchorSnapshot>[1], W: Word[], opts: SnapshotOpts = {}) {
+  const text = "[\n" + anchorSnapshot(SHOTS, CUES, W, opts).map((r) => " " + JSON.stringify(r)).join(",\n") + "\n]\n";
+  const at = path.resolve(path.dirname(expect.getState().testPath ?? "."), file);
+  const have = fs.existsSync(at) ? fs.readFileSync(at, "utf8") : null;
+  if (process.env.UPDATE_SNAPSHOTS === "1" && have !== text) {
+    fs.mkdirSync(path.dirname(at), { recursive: true });
+    fs.writeFileSync(at, text);
+    throw new Error(`wrote the anchor snapshot ${file}: review it, commit it, and run the test again without UPDATE_SNAPSHOTS`);
+  }
+  if (have === null) throw new Error(`no anchor snapshot ${file}: run the test with UPDATE_SNAPSHOTS=1 to write it, then review and commit it`);
+  expect(text, `${file} no longer matches; after a deliberate re-voice or text edit: UPDATE_SNAPSHOTS=1, review, commit`).toBe(have);
 }
 
-/** Every caption chunk at captionSize and every slam at its own size fits 1000 px, at 0.62 em a character (the
- *  rule captionSize sizes by). `except` names slam texts known not to fit (Kafli 1 only, Ruling 2); each must really
- *  not fit, so a stale exception fails too. */
-export function captionsFit(chunks: { text: string }[], slams: { text: string; size: number }[], except: string[] = []) {
-  const wide = (text: string, size: number) => size * 0.62 * text.length > 1000;
-  const over = [...chunks.filter((c) => wide(c.text, captionSize(c.text))), ...slams.filter((x) => wide(x.text, x.size))].map((x) => x.text);
-  expect(over.filter((t) => !except.includes(t)), "wider than 1000 px").toEqual([]);
-  expect(except.filter((t) => !over.includes(t)), "listed as too wide, but they fit").toEqual([]);
+/** a slam or other big word, as Slam.tsx sets it: `text` at `size` px (letterSpacing in em), and an optional sub line at
+ *  subSize (default size x 0.28) with 0.12 em letter spacing */
+export type BigText = { text: string; size: number; letterSpacing?: number; sub?: string; subSize?: number };
+const GLYPH_EM = 0.62, MAX_W = 1000; // captionSize's rule: an average character is 0.62 em; the frame keeps 1000 px
+const width = (text: string, size: number, spacing = 0) => text.length * size * (GLYPH_EM + spacing);
+
+/** Every line fits 1000 px at 0.62 em a character: each caption chunk at captionSize (a field caption at fieldSize,
+ *  x1.15), each slam at its size and its letter spacing, and each slam's sub line at its own size and 0.12 em. `except`
+ *  names texts known not to fit: Kafli 1's hand-sized slams only (Ruling 2; any other chapter throws), and each must
+ *  really not fit, so a stale exception fails too. */
+export function captionsFit(chapter: string, chunks: { text: string; field?: boolean }[], slams: BigText[], except: string[] = []) {
+  if (except.length && chapter !== "Kafli01") throw new Error(`captionsFit: only Kafli01 may list exceptions (Ruling 2), not ${chapter}`);
+  const lines = [
+    ...chunks.map((c) => ({ text: c.text, w: width(c.text, c.field ? fieldSize(c.text) : captionSize(c.text)) })),
+    ...slams.flatMap((x) => [{ text: x.text, w: width(x.text, x.size, x.letterSpacing) },
+      ...(x.sub ? [{ text: x.sub, w: width(x.sub, x.subSize ?? x.size * 0.28, 0.12) }] : [])]),
+  ];
+  const over = lines.filter((l) => l.w > MAX_W);
+  const wide = over.filter((l) => !except.includes(l.text)).map((l) => `${l.text} (~${Math.round(l.w)} px)`);
+  const stale = except.filter((t) => !over.some((l) => l.text === t));
+  expect(wide, `wider than 1000 px: ${wide.join("; ")}`).toEqual([]);
+  expect(stale, `listed as too wide, but they fit: ${stale.join("; ")}`).toEqual([]);
+}
+
+/** Caption chunks never overlap: each ends at or before the next one starts (captionDefaults' noOverlap) */
+export function captionsNeverOverlap(chunks: { text: string; a: number; b: number }[]) {
+  const bad = chunks.flatMap((c, k) => (k + 1 < chunks.length && c.b > chunks[k + 1].a ? [`${c.text} [${c.a}, ${c.b}) / ${chunks[k + 1].text} from ${chunks[k + 1].a}`] : []));
+  expect(bad, `caption chunks overlap the next one: ${bad.join("; ")}`).toEqual([]);
 }

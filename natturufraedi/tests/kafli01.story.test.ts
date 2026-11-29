@@ -1,17 +1,22 @@
 // Kafli 1's timeline (story.ts) and overlay cues (cues.ts) are built from words.json: every shot boundary, story
 // beat and overlay cue is a word onset minus a 0-3 frame lead, so the picture follows the narration exactly. The
 // shifted fixture proves it: move every word by +1.0 s and every word-anchored frame moves by exactly +30. The anchor
-// snapshot pins which occurrence of each word every anchor resolves to (tests/helpers/chapter.ts, as every chapter's).
+// snapshot pins which occurrence of each word every anchor resolves to (tests/helpers/chapter.ts, as every chapter's),
+// and tools/export_shots.ts writes exactly the committed shots.json (Ruling 4).
 import { describe, it, expect } from "vitest";
+import { execFileSync } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
 import words from "../src/kaflar/kafli01/words.json";
 import { build as buildStory, SHOTS, TOTAL, TAIL, is3D, FPS, TL, camAt, boatsFor, HARBOUR_MOUTH } from "../src/kaflar/kafli01/story";
-import { build as buildCues, CUES, CAPTIONS, captions, PAUSE_Q } from "../src/kaflar/kafli01/cues";
+import { build as buildCues, CUES, CAPTIONS, CAPTION_ANCHORS, captions, PAUSE_Q } from "../src/kaflar/kafli01/cues";
 import { captionTop, SLAMS } from "../src/kaflar/kafli01/Overlays";
 import { kvikaColumn } from "../src/kaflar/kafli01/boards";
 import { passengers, wakeSpots } from "../src/kaflar/kafli01/deck";
 import { Fleet } from "../src/shared/kit/boats";
 import { frameOf, wordAt, type Word } from "../src/shared/timing";
-import { anchorsMatchSnapshot, captionsFit, shiftedFixture } from "./helpers/chapter";
+import { anchorsMatchSnapshot, captionsFit, captionsNeverOverlap, shiftedFixture } from "./helpers/chapter";
 import PIPELINE from "../pipeline.json";
 
 const W = words as Word[];
@@ -45,7 +50,7 @@ describe("kafli01 timeline", () => {
     for (const sc of SCENES) expect(SHOTS.some((s) => s.scene === sc), sc).toBe(true);
   });
   it("covers the 31 Skotlisti rows in order", () => {
-    const rows = SHOTS.map((s) => s.row);
+    const rows = SHOTS.map((s) => s.row ?? -1); // a shot without a row fails the set check below
     expect([...new Set(rows)]).toEqual(Array.from({ length: 31 }, (_, i) => i + 1));
     rows.forEach((r, i) => { if (i) expect(r).toBeGreaterThanOrEqual(rows[i - 1]); });
   });
@@ -107,10 +112,10 @@ describe("kafli01 cues", () => {
   });
   it("captions never overlap, show no quote marks and keep the word order", () => {
     const ch = captions(W);
-    ch.forEach((c, k) => {
+    captionsNeverOverlap(ch);
+    ch.forEach((c) => {
       expect(c.text).not.toMatch(/[„“”"]/);
       expect(c.b).toBeGreaterThan(c.a);
-      if (k) expect(c.a).toBeGreaterThanOrEqual(ch[k - 1].b);
     });
   });
   it("the prediction pause holds the question for the full second, and nothing reveals before 'Það storknar'", () => {
@@ -151,13 +156,19 @@ describe("kafli01 cues", () => {
   });
 });
 
-describe("kafli01 anchors and caption fit", () => {
-  it("every shot, cue and beat anchor resolves to the word it was written for (the committed snapshot)", async () => {
-    await anchorsMatchSnapshot("./fixtures/kafli01-anchors.json", SHOTS, CUES, W, TL.BEATS);
+describe("kafli01 anchors, caption fit and shots.json", () => {
+  it("every shot, cue, caption and beat anchor resolves to the word it was written for (the committed snapshot)", () => {
+    const extra = Object.fromEntries(Object.entries(CAPTION_ANCHORS).map(([k, a]) => [`caption:${k}`, a]));
+    anchorsMatchSnapshot("./fixtures/kafli01-anchors.json", SHOTS, CUES, W, { beats: TL.BEATS, extra });
   });
-  it("every caption chunk and slam fits 1000 px, but the four slams the approved pilot sized by hand (Ruling 2)", () => {
-    captionsFit(CAPTIONS, Object.values(SLAMS), ["2 cm Á ÁRI", "1000 °C", "6 MILLJÓNIR TONNA", "+2,2 km²"]);
+  it("every caption chunk and slam fits 1000 px, but the slams the approved pilot sized by hand (Ruling 2)", () => {
+    captionsFit("Kafli01", CAPTIONS, Object.values(SLAMS), ["2 cm Á ÁRI", "1000 °C", "6 MILLJÓNIR TONNA", "+2,2 km²", "SJÓÐANDI VATN: 100 °C"]);
   });
+  it("npx tsx tools/export_shots.ts Kafli01 writes exactly the committed tests/fixtures/kafli01-shots.json (Ruling 4)", () => {
+    const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "shots-")), "shots.json");
+    execFileSync("npx", ["tsx", "tools/export_shots.ts", "Kafli01", out], { cwd: path.resolve(__dirname, ".."), stdio: "pipe" });
+    expect(fs.readFileSync(out, "utf8"), "out/kafli01/shots.json as exported now").toBe(fs.readFileSync(path.resolve(__dirname, "fixtures/kafli01-shots.json"), "utf8"));
+  }, 60_000);
 });
 
 describe("kafli01 shifted fixture (+1.0 s)", () => {

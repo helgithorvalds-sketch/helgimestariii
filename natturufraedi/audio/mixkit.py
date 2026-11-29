@@ -322,20 +322,20 @@ def sha256(path: str) -> str:
 
 def check_music_file(ch: Chapter) -> None:
     """the music file the mix reads (public/audio/music/kafliNN.mp3) is the chosen take: its sha256 is the one the take
-    records, or, for a take that records none, its own file's; stop naming both when it is not (a new take generated
-    but not chosen, a stray copy), since the music's section frames belong to the chosen take"""
+    records; stop naming both when it is not (a new take generated but not chosen, a stray copy), since the music's
+    section frames belong to the chosen take. A chosen take that records no sha256 stops it too: its file may be the
+    music file itself, which would always match."""
     take = chosen_take(ch.nn, ch.root)
-    want, src = take.get("sha256"), "recorded"
+    rel = os.path.relpath(ch.music_path, ch.root)
+    want = take.get("sha256")
     if not want:
-        if not take.get("file"):
-            raise SystemExit(f"hljod/kafli{ch.nn}/music.json: the chosen take {take['take']} records neither a sha256 nor a "
-                             "file, so the music file cannot be checked against it")
-        want, src = sha256(ch.path(take["file"])), f"of {take['file']}"
+        raise SystemExit(f"hljod/kafli{ch.nn}/music.json: the chosen music take {take['take']} ({take.get('file', '?')}) records "
+                         f"no sha256, so {rel} cannot be checked against it; record the take's sha256 (tools/music.py "
+                         "does), then mix again.")
     have = sha256(ch.music_path)
     if have != want:
-        rel = os.path.relpath(ch.music_path, ch.root)
         raise SystemExit(f"{rel} (sha256 {have[:16]}) is not the chosen music take {take['take']} ({take.get('file', '?')}, "
-                         f"sha256 {want[:16]} {src}).\nCopy the chosen take there, or choose the take it is in "
+                         f"sha256 {want[:16]}).\nCopy the chosen take there, or choose the take it is in "
                          f"hljod/kafli{ch.nn}/music.json, then mix again.")
 
 

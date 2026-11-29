@@ -5,7 +5,7 @@
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
 import { DISPLAY } from "../../fonts";
-import { captionSize } from "../../shared/timing";
+import { fieldSize } from "../../shared/timing";
 import { Slam } from "../../shared/overlays/Slam";
 import { Burst } from "../../shared/overlays/Burst";
 import { Stamp } from "../../shared/overlays/Stamp";
@@ -32,7 +32,7 @@ export const captionTop = (f: number) => (shotAt(f).scene === "bord" ? 1610 : 13
 
 /** Sóley's question on a coloured field, like the Geysir short's "SÁPA?" card */
 const FieldCaption: React.FC<{ f: number; c: K1Chunk; top: number }> = ({ f, c, top }) => {
-  const k = ease(f, c.a, c.a + 7), size = Math.round(captionSize(c.text) * 1.15), wob = Math.sin((f - c.a) * 0.35) * 1.5;
+  const k = ease(f, c.a, c.a + 7), size = fieldSize(c.text), wob = Math.sin((f - c.a) * 0.35) * 1.5;
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: top - 34, display: "flex", justifyContent: "center", transform: `scale(${0.4 + 0.6 * k}) rotate(${-3 + wob}deg)` }}>
       <div style={{ background: "#f08a2c", border: `12px solid ${INK}`, borderRadius: 40, padding: "18px 56px 26px", boxShadow: `0 14px 0 ${INK}` }}>
