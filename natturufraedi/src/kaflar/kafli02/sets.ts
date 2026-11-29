@@ -21,18 +21,25 @@ export const mat = (name: string, make: () => THREE.MeshLambertMaterialParameter
  *  dropped for a shot from inside) and "front" (the front seats, ditto) */
 export function buildCar(_o: { seed: number }): THREE.Group {
   const g = new THREE.Group(), b = new Batch();
-  const body = mat("carBody", () => ({ color: "#dca23a" })), dark = mat("carDark", () => ({ color: "#2e2c2b" })), trim = mat("carTrim", () => ({ color: "#6e6a66" }));
-  const seat = mat("carSeat", () => ({ color: "#55504a" })), seat2 = mat("carSeat2", () => ({ color: "#6b655d" })), head = mat("carHead", () => ({ color: "#d9d3c8" }));
+  const body = mat("carBody", () => ({ color: "#dca23a" })), dark = mat("carDark", () => ({ color: "#2e2c2b" })), trim = mat("carTrim2", () => ({ color: "#8a847c", side: THREE.DoubleSide }));
+  const seat = mat("carSeat3", () => ({ map: rp(fabricTex()), color: "#7c7468" })), seat2 = mat("carSeat4", () => ({ map: rp(fabricTex()), color: "#968c7e" })), head = mat("carHead2", () => ({ color: "#e4ddd0", side: THREE.DoubleSide }));
+  // the shell's rounded parts: a profile in x-y (side view) extruded across the car with a bevel
+  const extrudeXY = (pts: [number, number][], z0: number, z1: number, bevel = 0.05) => new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))),
+    { depth: z1 - z0 - 2 * bevel, bevelEnabled: true, bevelSize: bevel, bevelThickness: bevel, bevelSegments: 2, curveSegments: 8 }).translate(0, 0, z0 + bevel);
+  const arch = (cx: number, pts: [number, number][]) => { for (let i = 0; i <= 10; i++) { const a = Math.PI * (1 - i / 10); pts.push([cx + Math.cos(a) * 0.42, 0.34 + Math.sin(a) * 0.42]); } };
   const tyre = mat("tyre", () => ({ color: "#1f2024" })), hub = mat("hub", () => ({ color: "#b9bec4" })), lamp = mat("lamp", () => ({ color: "#f4f1e6", emissive: new THREE.Color(0.4, 0.38, 0.3) }));
-  // the shell: sides, bonnet, tail, floor, bumpers, sills
+  // the shell: the sides (wheel arches cut out, rounded corners), bonnet, tail, floor, bumpers, sills
+  const side: [number, number][] = [[-2.1, 0.36]];
+  arch(-1.35, side); arch(1.35, side);
+  side.push([2.1, 0.36], [2.16, 0.6], [2.12, 0.92], [2.0, 0.98], [-2.04, 0.99], [-2.14, 0.9]);
   for (const s of [-1, 1]) {
-    b.add(box(V(-2.15, 0.34, s * 0.9 - 0.05), V(2.15, 0.98, s * 0.9 + 0.05)), body);
-    const z = s * 0.84, xa = s < 0 ? -1.85 : 1.2, xb = s < 0 ? 1.2 : -1.85; // door cards, facing in
+    b.add(extrudeXY(side, s * 0.9 - 0.07, s * 0.9 + 0.07, 0.03), body);
+    const z = s * 0.79, xa = s < 0 ? -1.85 : 1.2, xb = s < 0 ? 1.2 : -1.85; // door cards, facing in (inside the shell's bevel)
     b.add(quad(V(xa, 0.42, z), V(xb, 0.42, z), V(xb, 0.97, z), V(xa, 0.97, z)), trim);
     b.add(box(V(-1.9, 0.94, s * 0.9 - 0.07), V(1.25, 1.0, s * 0.9 + 0.07)), dark); // belt-line rubber
   }
-  b.add(box(V(1.2, 0.34, -0.85), V(2.15, 0.98, 0.85)), body);
-  b.add(box(V(-2.15, 0.34, -0.85), V(-1.85, 1.0, 0.85)), body);
+  b.add(extrudeXY([[1.2, 0.5], [2.1, 0.5], [2.15, 0.8], [2.02, 0.96], [1.2, 1.0]], -0.86, 0.86, 0.06), body); // the bonnet, rounded at its nose
+  b.add(extrudeXY([[-2.12, 0.5], [-1.85, 0.5], [-1.85, 1.02], [-2.0, 1.0], [-2.14, 0.86]], -0.86, 0.86, 0.05), body); // the tail
   b.add(box(V(-1.85, 0.3, -0.85), V(1.2, 0.42, 0.85)), dark);
   b.add(box(V(2.1, 0.28, -0.92), V(2.28, 0.6, 0.92)), dark); b.add(box(V(-2.28, 0.28, -0.92), V(-2.1, 0.6, 0.92)), dark);
   for (const s of [-1, 1]) { b.add(box(V(2.12, 0.72, s * 0.62 - 0.17), V(2.17, 0.86, s * 0.62 + 0.17)), lamp); b.add(box(V(-2.17, 0.74, s * 0.7 - 0.1), V(-2.12, 0.9, s * 0.7 + 0.1)), mat("tail", () => ({ color: "#c8352b" }))); }
@@ -41,20 +48,20 @@ export function buildCar(_o: { seed: number }): THREE.Group {
     b.add(new THREE.CylinderGeometry(0.17, 0.17, 0.25, 12).rotateX(Math.PI / 2).translate(x, 0.34, s * 0.82), hub);
   }
   // the greenhouse: pillars, roof, headliner (inside, facing down)
-  const pillar = (p: THREE.Vector3, q: THREE.Vector3) => { const d = q.clone().sub(p), M = new THREE.Matrix4().compose(p.clone().add(q).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.clone().normalize()), V(1, 1, 1)); b.add(slab(0.1, d.length(), 0.08, M), body); };
+  const pillar = (p: THREE.Vector3, q: THREE.Vector3) => { const d = q.clone().sub(p), M = new THREE.Matrix4().compose(p.clone().add(q).multiplyScalar(0.5), new THREE.Quaternion().setFromUnitVectors(V(0, 1, 0), d.clone().normalize()), V(1, 1, 1)); b.add(slab(0.1, d.length(), 0.08, M), dark); };
   for (const s of [-1, 1]) {
     const z = s * 0.84;
     pillar(V(1.2, 0.98, z), V(0.5, 1.58, z * 0.94)); pillar(V(-0.05, 0.98, z), V(-0.05, 1.58, z * 0.94));
     pillar(V(-1.3, 0.98, z), V(-1.3, 1.58, z * 0.94)); pillar(V(-1.9, 0.98, z), V(-1.75, 1.58, z * 0.94));
   }
-  b.add(box(V(-1.8, 1.56, -0.84), V(0.55, 1.64, 0.84)), body);
-  b.add(quad(V(0.5, 1.555, -0.8), V(0.5, 1.555, 0.8), V(-1.75, 1.555, 0.8), V(-1.75, 1.555, -0.8)), head);
+  b.add(extrudeXY([[-1.84, 1.55], [0.58, 1.55], [0.5, 1.63], [-1.74, 1.66]], -0.86, 0.86, 0.04), body); // the roof, its edges rounded
+  b.add(quad(V(0.5, 1.5, -0.8), V(0.5, 1.5, 0.8), V(-1.75, 1.5, 0.8), V(-1.75, 1.5, -0.8)), head); // under the roof's bevel
   // the back seat (cushion, a leaning backrest, two headrests) and the parcel shelf
   b.add(box(V(-1.55, 0.42, -0.78), V(-0.95, 0.62, 0.78)), seat);
   b.add(slab(0.16, 0.7, 1.56, new THREE.Matrix4().compose(V(-1.63, 0.95, 0), new THREE.Quaternion().setFromAxisAngle(V(0, 0, 1), 0.2), V(1, 1, 1))), seat2);
   for (const s of [-1, 1]) b.add(box(V(-1.78, 1.27, s * 0.38 - 0.15), V(-1.66, 1.45, s * 0.38 + 0.15)), seat);
   b.add(box(V(-1.86, 0.98, -0.8), V(-1.66, 1.02, 0.8)), dark);
-  b.build(g, false); // nothing of the car shades its own cabin (a cartoon interior is lit)
+  b.build(g); // the cabin is shaded by its roof and pillars: the window light falls in patches across the seat
   // the front seats and the dashboard, apart
   const front = new THREE.Group(), fb = new Batch();
   front.name = "front";
@@ -79,45 +86,69 @@ export function buildCar(_o: { seed: number }): THREE.Group {
   return g;
 }
 
+/** car upholstery (128 x 128): a woven twill with flecks, grey-scale (the material colours it) */
+const fabricTex = () => ctex(key("02", "fabric"), 128, 128, (g, r) => {
+  g.fillStyle = "#e4e2de"; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = "rgba(0,0,0,0.12)"; g.lineWidth = 2;
+  for (let i = -128; i < 128; i += 6) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i + 128, 128); g.stroke(); }
+  for (let i = 0; i < 400; i++) { g.fillStyle = r() > 0.5 ? "rgba(255,255,255,0.25)" : "rgba(0,0,0,0.15)"; g.fillRect(r() * 127, r() * 127, 2, 2); }
+  g.strokeStyle = "rgba(40,30,40,0.45)"; g.lineWidth = 3; g.strokeRect(2, 2, 124, 124); // the seams
+});
+
 // ---------------- the cliff ----------------
 /** basalt: dark grey-brown with vertical joints, a few horizontal cracks and lichen (512 x 512, ~4 m a tile) */
-const basaltTex = () => ctex(key("02", "basalt"), 512, 512, (g, r) => {
-  g.fillStyle = "#c9c4bd"; g.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 30; i++) { const x = r() * 512, y = r() * 512, rad = 30 + r() * 90; const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, r() > 0.5 ? "rgba(240,236,228,0.4)" : "rgba(120,112,106,0.35)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(x - rad, y - rad, 2 * rad, 2 * rad); }
-  g.strokeStyle = "rgba(50,44,44,0.55)"; g.lineCap = "round";
+const basaltTex = () => ctex(key("02", "basalt2"), 512, 512, (g, r) => {
+  g.fillStyle = "#c9cacd"; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 30; i++) { const x = r() * 512, y = r() * 512, rad = 30 + r() * 90; const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, r() > 0.5 ? "rgba(240,240,244,0.4)" : "rgba(110,112,120,0.35)"); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(x - rad, y - rad, 2 * rad, 2 * rad); }
+  g.strokeStyle = "rgba(36,30,40,0.55)"; g.lineCap = "round";
   for (let x = 0; x < 512; x += 56 + r() * 30) { g.lineWidth = 3 + r() * 2; g.beginPath(); g.moveTo(x, 0); for (let y = 0; y <= 512; y += 32) g.lineTo(x + 6 * Math.sin(y * 0.03 + x), y); g.stroke(); }
-  for (let i = 0; i < 14; i++) { const x = r() * 512, y = r() * 512, l = 20 + r() * 60; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.lineTo(x + l, y + (r() - 0.5) * 10); g.stroke(); }
-  for (let i = 0; i < 2000; i++) { g.fillStyle = r() > 0.5 ? "rgba(250,246,240,0.35)" : "rgba(40,36,36,0.35)"; g.fillRect(r() * 512, r() * 512, 2, 2); }
-  for (let i = 0; i < 60; i++) { g.fillStyle = ["rgba(226,196,70,0.75)", "rgba(196,214,120,0.7)", "rgba(222,120,60,0.6)"][i % 3]; g.beginPath(); g.ellipse(r() * 512, r() * 512, 3 + r() * 8, 2 + r() * 6, r() * 3, 0, 7); g.fill(); }
+  for (let i = 0; i < 2000; i++) { g.fillStyle = r() > 0.5 ? "rgba(250,250,252,0.3)" : "rgba(30,30,36,0.3)"; g.fillRect(r() * 512, r() * 512, 2, 2); }
+  for (let i = 0; i < 8; i++) { g.fillStyle = ["rgba(196,186,120,0.5)", "rgba(150,170,120,0.45)"][i % 2]; g.beginPath(); g.ellipse(r() * 512, r() * 512, 6 + r() * 10, 4 + r() * 7, r() * 3, 0, 7); g.fill(); } // a few muted lichens
 });
-/** frost crystals (512 x 512, a 0.8 m tile, on the face's second uv set): feathery white ferns with a pale blue edge,
- *  see-through between them so the rock shows */
-const frostTile = () => ctex(key("02", "frostTile"), 512, 512, (g, r) => {
+/** frost crystals (512 x 512, a 0.8 m tile, on the face's second uv set): bigger feathery white ferns with a pale blue
+ *  edge, few, see-through between them so the rock shows */
+const frostTile = () => ctex(key("02", "frostTile2"), 512, 512, (g, r) => {
   g.clearRect(0, 0, 512, 512);
   g.lineCap = "round";
-  for (let i = 0; i < 260; i++) {
-    const x = r() * 512, y = r() * 512, a = r() * 6.28, l = 10 + r() * 26, dx = Math.cos(a), dy = Math.sin(a);
-    for (const [col, w] of [["#b9d6ee", 3.4], ["#ffffff", 1.6]] as const) for (const ox of [-512, 0, 512]) for (const oy of [-512, 0, 512]) {
+  for (let i = 0; i < 70; i++) {
+    const x = r() * 512, y = r() * 512, a = r() * 6.28, l = 30 + r() * 50, dx = Math.cos(a), dy = Math.sin(a);
+    for (const [col, w] of [["#a9cbe8", 5.5], ["#ffffff", 2.8]] as const) for (const ox of [-512, 0, 512]) for (const oy of [-512, 0, 512]) {
       const X = x + ox, Y = y + oy;
       g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(X, Y); g.lineTo(X + dx * l, Y + dy * l);
-      for (let k = 1; k < 5; k++) { const px = X + (dx * l * k) / 5, py = Y + (dy * l * k) / 5, bb = l * 0.22 * (1 - k / 6); g.moveTo(px, py); g.lineTo(px + (dx - dy) * bb, py + (dy + dx) * bb); g.moveTo(px, py); g.lineTo(px + (dx + dy) * bb, py + (dy - dx) * bb); }
+      for (let k = 1; k < 6; k++) { const px = X + (dx * l * k) / 6, py = Y + (dy * l * k) / 6, bb = l * 0.26 * (1 - k / 7); g.moveTo(px, py); g.lineTo(px + (dx - dy) * bb, py + (dy + dx) * bb); g.moveTo(px, py); g.lineTo(px + (dx + dy) * bb, py + (dy - dx) * bb); }
       g.stroke();
     }
   }
 });
-/** when the frost gets where (256 x 256 over the face's 20 x 13 m, grey: white = first): it creeps out from the crack
- *  round the flake, raggedly; the frost material's alphaTest = 1 - frost shows it spreading */
-const frostArrival = () => ctex(key("02", "frostArrival"), 256, 256, (g) => {
-  const img = g.createImageData(256, 256), d = img.data;
-  const cu = (FLAKE.c[0] - BERG[0] + 10) / 20, cv = 1 - (FLAKE.c[1] - BERG[1] + 1) / 13;
-  for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
-    const u = x / 256, v = y / 256, dist = Math.hypot((u - cu) * 20, (v - cv) * 13 * 0.8), n = Math.sin(x * 0.18) * Math.sin(y * 0.22) + 0.5 * Math.sin(x * 0.62 + y * 0.46);
-    const a = Math.round(255 * Math.max(0.02, Math.min(1, 1 - dist / 6 + 0.1 * n))), k = (y * 256 + x) * 4;
+/** the cliff face's extent (m, the set's frame): x across, y from the talus to the top */
+const FACE = { x0: -10, x1: 10, y0: -1, y1: 7.6 };
+/** the crack's seams from the flake's top up the face and from its foot down (m, the set's frame) */
+const seams = (): [number, number][][] => {
+  const fx = FLAKE.c[0] - BERG[0], fy = FLAKE.c[1] - BERG[1], O = flakeOutline(1.1), up = O[Math.round(O.length * 0.3)], bot = O[Math.round(O.length * 0.8)];
+  return [[[fx + up[0], fy + up[1]], [fx - 0.5, fy + 2.0], [fx - 0.3, fy + 2.6], [fx - 0.6, fy + 3.4], [fx - 0.5, fy + 4.2]],
+    [[fx + bot[0], fy + bot[1]], [fx + 0.6, fy - 1.9], [fx + 0.45, fy - 2.6], [fx + 0.7, fy - 3.5]]];
+};
+const segDist = (px: number, py: number, [ax, ay]: [number, number], [bx, by]: [number, number]) => {
+  const dx = bx - ax, dy = by - ay, k = Math.max(0, Math.min(1, ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy || 1)));
+  return Math.hypot(px - ax - dx * k, py - ay - dy * k);
+};
+/** when the frost gets where (512 x 256 over the face, grey: white = first): it creeps out of the crack, a band
+ *  0.3-0.6 m wide round the flake and along the seams; the frost material's alphaTest = 1 - frost shows it spreading */
+const frostArrival = () => ctex(key("02", "frostArrival2"), 512, 256, (g) => {
+  const img = g.createImageData(512, 256), d = img.data, fx = FLAKE.c[0] - BERG[0], fy = FLAKE.c[1] - BERG[1];
+  const O = flakeOutline(1.1).map(([x, y]) => [x + fx, y + fy] as [number, number]), lines = [...seams(), [...O, O[0]]];
+  for (let j = 0; j < 256; j++) for (let i = 0; i < 512; i++) {
+    const x = FACE.x0 + ((i + 0.5) / 512) * (FACE.x1 - FACE.x0), y = FACE.y1 - ((j + 0.5) / 256) * (FACE.y1 - FACE.y0);
+    let dist = Infinity;
+    for (const L of lines) for (let k = 0; k < L.length - 1; k++) dist = Math.min(dist, segDist(x, y, L[k], L[k + 1]));
+    const n = Math.sin(i * 0.21) * Math.sin(j * 0.33) + 0.5 * Math.sin(i * 0.57 + j * 0.41), a = Math.round(255 * Math.max(0.02, Math.min(1, 1 - dist / 0.55 + 0.12 * n))), k = (j * 512 + i) * 4;
     d[k] = d[k + 1] = d[k + 2] = a; d[k + 3] = 255;
   }
   g.putImageData(img, 0, 0);
 });
-export const basaltMat = () => mat("basalt", () => ({ vertexColors: true, map: rp(basaltTex()) }));
+export const basaltMat = () => mat("basalt2", () => ({ vertexColors: true, map: rp(basaltTex()) }));
+// albedos: lit by the day key they land on screen near #6a6c74 / #50525a (blue-grey basalt), shaded near #3a3c48
+const ROCK0 = "#8c8f98", ROCK1 = "#6c6f78", GAP = C("#141317");
 /** the face's relief at (x, y) (m, in the set's frame): columns, ledges, and the flake's recess */
 const faceZ = (x: number, y: number) => {
   const tri = Math.abs(((x / 0.95 + 0.15 * Math.sin(y * 0.4)) % 1 + 1) % 1 * 2 - 1);
@@ -126,55 +157,58 @@ const faceZ = (x: number, y: number) => {
   if (inFlake(x - fx, y - fy, 1.1)) z -= 0.42; // the flake's bed: a recess a little larger than it, so a crack shows all round
   return z;
 };
-/** the cliff set: the face ("face"), its frost ("frost", alphaTest set per frame), the crack line, the talus, the cliff
- *  top, the flake ("flake", centred at FLAKE.c with its foot hinge below), its pieces ("piece0".., hidden) and the
- *  water / ice in the crack ("crackIce") */
+/** the cliff set: the face ("face"), its frost ("frost", alphaTest set per frame), the crack's seams, the talus with
+ *  moss tufts, the grassy top, the flake ("flake", centred at FLAKE.c with its foot hinge below), its pieces
+ *  ("piece0".., hidden) and the ice bulging out of the crack's top ("crackIce") */
 export function buildBerg(o: { seed: number }): THREE.Group {
-  const g = new THREE.Group(), [bx, by, bz] = BERG, s = o.seed;
-  // the face: an upward heightfield over (x, -y), stood up (rotated +90 degrees about x) so its relief points +z
+  const g = new THREE.Group(), [bx, by, bz] = BERG, s = o.seed, fx = FLAKE.c[0] - bx, fy = FLAKE.c[1] - by;
+  // the face: an upward heightfield over (x, -y), stood up (rotated +90 degrees about x) so its relief points +z; the
+  // flake's bed ink-dark, so the crack reads as a black gap all round it
   const relief = (x: number, y: number) => faceZ(x, y) + 0.05 * Math.sin(x * 1.7 + s) * Math.sin(y * 2.1 - s);
-  const face = heightfield(-10, 10, -12, 1, 120, 78, (x, z) => relief(x, -z),
-    (x, z, h) => mixC("#776c66", "#615753", 0.5 + 0.4 * noise(x * 2, -z * 2 + s)).lerp(C("#6e7a52"), h < -0.3 ? 0 : 0.22 * Math.max(0, Math.sin(-z * 1.3 + 1.2)) ** 6), 4);
+  const face = heightfield(FACE.x0, FACE.x1, -FACE.y1, -FACE.y0, 120, 52, (x, z) => relief(x, -z),
+    (x, z, h) => (inFlake(x - fx, -z - fy, 1.1) ? GAP.clone() : mixC(ROCK0, ROCK1, 0.5 + 0.4 * noise(x * 2, -z * 2 + s)).lerp(C("#5f6b4c"), h < -0.3 ? 0 : 0.25 * Math.max(0, Math.sin(-z * 1.3 + 1.2)) ** 6)), 4);
   face.rotateX(Math.PI / 2);
   const fm = new THREE.Mesh(face, basaltMat());
   fm.name = "face"; fm.castShadow = true; fm.receiveShadow = true; fm.position.set(bx, by, bz);
   g.add(fm);
   const fg = face.clone().translate(0, 0, 0.02), fp = fg.attributes.position as THREE.BufferAttribute, fu = fg.attributes.uv as THREE.BufferAttribute;
   const u1 = new Float32Array(fp.count * 2);
-  for (let i = 0; i < fp.count; i++) { fu.setXY(i, (fp.getX(i) + 10) / 20, (fp.getY(i) + 1) / 13); u1[i * 2] = fp.getX(i) / 0.8; u1[i * 2 + 1] = fp.getY(i) / 0.8; }
+  for (let i = 0; i < fp.count; i++) { fu.setXY(i, (fp.getX(i) - FACE.x0) / (FACE.x1 - FACE.x0), (fp.getY(i) - FACE.y0) / (FACE.y1 - FACE.y0)); u1[i * 2] = fp.getX(i) / 0.8; u1[i * 2 + 1] = fp.getY(i) / 0.8; }
   fg.setAttribute("uv1", new THREE.BufferAttribute(u1, 2));
   const tile = frostTile().clone(); tile.channel = 1; tile.wrapS = tile.wrapT = THREE.RepeatWrapping; tile.needsUpdate = true;
   const frost = new THREE.Mesh(fg, twoTone(new THREE.MeshLambertMaterial({ map: tile, alphaMap: frostArrival(), alphaTest: 0.999, color: "#ffffff" })));
   frost.name = "frost"; frost.position.copy(fm.position); frost.receiveShadow = true;
   g.add(frost);
-  // the crack: a dark seam from the flake's top up the face and from its foot down
-  const fx = FLAKE.c[0] - bx, fy = FLAKE.c[1] - by, crack = new Batch(), ink = mat("crackInk", () => ({ color: "#151213" }));
-  const seam = (pts: [number, number][], w: number) => pts.slice(1).forEach(([x1, y1], i) => {
+  // the crack's seams up and down the face
+  const crack = new Batch(), ink = mat("crackInk", () => ({ color: "#151213" }));
+  for (const [pts, w] of seams().map((p, i) => [p, i ? 0.04 : 0.055] as const)) pts.slice(1).forEach(([x1, y1], i) => {
     const [x0, y0] = pts[i];
     crack.add(quad(V(x0 - w, y0, faceZ(x0, y0) + 0.04), V(x0 + w, y0, faceZ(x0, y0) + 0.04), V(x1 + w, y1, faceZ(x1, y1) + 0.04), V(x1 - w, y1, faceZ(x1, y1) + 0.04)), ink);
   });
-  const O = flakeOutline(1.1), up = O[Math.round(O.length * 0.3)], bot = O[Math.round(O.length * 0.8)];
-  seam([[fx + up[0], fy + up[1]], [fx - 0.5, fy + 2.2], [fx - 0.3, fy + 3.0], [fx - 0.7, fy + 4.1], [fx - 0.55, fy + 5.2]], 0.05);
-  seam([[fx + bot[0], fy + bot[1]], [fx + 0.7, fy - 2.0], [fx + 0.45, fy - 2.8], [fx + 0.8, fy - 3.9]], 0.035);
   const cg = new THREE.Group(); cg.position.set(bx, by, bz); crack.build(cg); g.add(cg);
-  // the talus and the cliff top
+  // the talus with moss tufts, and the cliff's grassy top
   const tal = heightfield(-14, 14, 0, 30, 56, 60, (x, z) => talusY(x, z + bz) - by + 0.06 * noise(x * 4, z * 4),
-    (x, z, y) => mixC("#77716b", "#5e5955", 0.5 + 0.5 * noise(x * 2, z * 2 + s)).lerp(C("#7f8a5a"), 0.35 * Math.max(0, noise(x * 0.8, z * 0.8) - 0.6) + 0 * y), 3);
-  const tm = new THREE.Mesh(tal, mat("talus", () => ({ vertexColors: true, map: rp(screeTex()) })));
+    (x, z) => mixC("#6f7076", "#56575d", 0.5 + 0.5 * noise(x * 2, z * 2 + s)).lerp(C("#6b7a4e"), 0.45 * Math.max(0, noise(x * 0.8, z * 0.8) - 0.5)), 3);
+  const tm = new THREE.Mesh(tal, mat("talus2", () => ({ vertexColors: true, map: rp(screeTex()) })));
   tm.position.set(bx, by, bz); tm.receiveShadow = true;
   g.add(tm);
-  const top = new THREE.Mesh(box(V(-10, 11.6, -8), V(10, 12.2, 0.3)), mat("cliffTop", () => ({ color: "#6f8048" })));
-  top.position.set(bx, by, bz); g.add(top);
-  // the flake: a jittered slab, its front rock, its back fresh grey; pieces for when it breaks
+  const tb = new Batch(), moss = mat("moss", () => ({ color: "#6f8a44" })), grass = mat("cliffGrass", () => ({ color: "#7a9a4c" }));
+  for (let i = 0; i < 34; i++) { // mossy tufts on the scree, for scale
+    const x = -9 + 18 * hh(i, 101), z = 0.6 + 9 * hh(i, 102) ** 1.4, r = 0.12 + 0.22 * hh(i, 103);
+    tb.add(new THREE.SphereGeometry(r, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.3, 0.6, 1).translate(x, talusY(x, z + bz) - by - 0.02, z), moss);
+  }
+  tb.add(box(V(FACE.x0, FACE.y1 - 0.25, -8), V(FACE.x1, FACE.y1 + 0.3, 0.35)), grass);
+  for (let i = 0; i < 26; i++) { const x = FACE.x0 + 0.5 + 19 * hh(i, 104), r = 0.15 + 0.2 * hh(i, 105); tb.add(new THREE.SphereGeometry(r, 8, 5).scale(1.4, 0.8, 1).translate(x, FACE.y1 + 0.3, 0.25), grass); }
+  const tg = new THREE.Group(); tg.position.set(bx, by, bz); tb.build(tg); g.add(tg);
   // a jagged slab: the outline extruded, its front weathered rock like the face, its broken sides and back fresh grey
   const slabGeo = (pts: [number, number][], t: number, seed: number) => {
-    const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))), { depth: t, bevelEnabled: false, steps: 1 }).translate(0, 0, -t / 2).toNonIndexed();
+    const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))), { depth: t, bevelEnabled: false, steps: 1 }).translate(0, 0, -t / 2);
     const q = geo.attributes.position as THREE.BufferAttribute, cols: number[] = [];
     geo.computeVertexNormals();
     const n = geo.attributes.normal as THREE.BufferAttribute;
     for (let i = 0; i < q.count; i++) {
       const x = q.getX(i), y = q.getY(i), front = n.getZ(i) > 0.9;
-      const c = front ? mixC("#776c66", "#615753", 0.5 + 0.4 * noise(x * 6 + seed, y * 6)) : C("#7a736d");
+      const c = front ? mixC(ROCK0, ROCK1, 0.5 + 0.4 * noise(x * 6 + seed, y * 6)) : C("#6b6d74");
       cols.push(c.r, c.g, c.b);
     }
     geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
@@ -191,18 +225,12 @@ export function buildBerg(o: { seed: number }): THREE.Group {
     pc.name = "piece" + k; pc.visible = false; pc.castShadow = true;
     g.add(pc);
   }
-  // the water / ice in the crack: a band in the gap round the flake's upper half, in the recess behind its front
-  // (world.ts whitens it as it freezes and widens it as it swells)
-  const inner = flakeOutline(1.01), outer = flakeOutline(1.07), band: number[] = [], bi: number[] = [];
-  inner.forEach(([x, y], i) => { band.push(x, y, 0, outer[i][0], outer[i][1], 0); });
-  for (let i = 0; i < inner.length; i++) {
-    const j = (i + 1) % inner.length;
-    if (inner[i][1] < -0.15 * FLAKE.hh && inner[j][1] < -0.15 * FLAKE.hh) continue;
-    bi.push(i * 2, j * 2, i * 2 + 1, i * 2 + 1, j * 2, j * 2 + 1);
-  }
-  const bg = new THREE.BufferGeometry(); bg.setAttribute("position", new THREE.Float32BufferAttribute(band, 3)); bg.setIndex(bi); bg.computeVertexNormals();
-  const ice = new THREE.Mesh(bg, twoTone(new THREE.MeshLambertMaterial({ color: "#5aa6d8", side: THREE.DoubleSide })));
-  ice.name = "crackIce"; ice.position.set(FLAKE.c[0], FLAKE.c[1], FLAKE.c[2] + 0.02); // in the gap, under the face's surface
+  // the ice in the crack: a rope bulging out of the gap along the flake's upper edge (world.ts whitens it as it freezes)
+  const rim = flakeOutline(1.05).filter(([, y]) => y > -0.1 * FLAKE.hh);
+  rim.sort((p, q) => Math.atan2(q[1], q[0]) - Math.atan2(p[1], p[0]));
+  const curve = new THREE.CatmullRomCurve3(rim.map(([x, y]) => V(x, y, FLAKE.ht * 0.5)));
+  const ice = new THREE.Mesh(new THREE.TubeGeometry(curve, 48, 0.075, 8, false), twoTone(new THREE.MeshLambertMaterial({ color: "#5aa6d8" })));
+  ice.name = "crackIce"; ice.position.set(...FLAKE.c); ice.castShadow = true;
   g.add(ice);
   return g;
 }
@@ -237,13 +265,17 @@ export function buildSkafl(o: { seed: number }): THREE.Group {
   house.position.set(sx, sy, sz);
   g.add(house);
   // the drift in the lee (east): steep against the wall, a long tail downwind; built full size, world.ts scales y
-  // a lee drift: banked against the wall, a long rounded back, then a steep face where it ends downwind
-  const drift = heightfield(hw - 0.3, hw + DRIFT.len, -hd - 5, hd + 5, 72, 40, (x, z) => {
-    const u = (x - hw) / DRIFT.len, e = 1 - Math.min(1, Math.max(0, (Math.abs(z) - hd + 1) / 4.5)) ** 2;
-    const back = 1 - 0.35 * u, face = 1 - Math.min(1, Math.max(0, (u - 0.62) / 0.3)) ** 1.6;
-    return DRIFT.h * Math.max(0, back * face) * (1 + 0.1 * Math.sin(z * 0.9 + s)) * e - 0.05;
-  }, () => C("#ffffff"), 10);
-  const dm = new THREE.Mesh(drift, snowMat());
+  // a lee drift: banked high against the wall, a rounded back swelling to a crest that wanders across the lee, then a
+  // steep lee face falling away under it; its ends taper into the yard (no walls); the lee face tinted blue-grey
+  const crestX = (z: number) => hw + DRIFT.len * (0.55 + 0.1 * Math.sin(z * 0.6 + s) + 0.05 * Math.sin(z * 1.7));
+  const driftH = (x: number, z: number) => {
+    const e = Math.max(0, 1 - ((Math.abs(z) - (hd - 1.5)) / 5) ** 2 * (Math.abs(z) > hd - 1.5 ? 1 : 0)), H = DRIFT.h * (0.85 + 0.15 * Math.cos(z * 0.45 + s)) * e, xc = crestX(z);
+    const back = x < xc ? 0.78 + 0.22 * Math.sin((Math.PI / 2) * Math.min(1, (x - hw) / (xc - hw))) : 1 - ((x - xc) / 4.2) ** 1.8;
+    return H * Math.max(0, back) - 0.05;
+  };
+  const drift = heightfield(hw - 0.3, hw + DRIFT.len, -hd - 6, hd + 6, 90, 60, driftH,
+    (x, z, _y, sl) => C("#ffffff").lerp(C("#cddbea"), x > crestX(z) ? Math.min(1, sl * 2.2) : 0), 10);
+  const dm = new THREE.Mesh(drift, mat("snowDrift", () => ({ vertexColors: true, map: rp(snowTex()) })));
   dm.name = "drift"; dm.position.set(sx, sy, sz); dm.castShadow = true; dm.receiveShadow = true;
   g.add(dm);
   // the fence along the front of the yard (a gap at the path), half buried; a lamp post by the path
@@ -259,7 +291,7 @@ export function buildSkafl(o: { seed: number }): THREE.Group {
   // white hills behind, rock showing on the steep
   const hb = new Batch(), vc = mat("vcolHill", () => ({ vertexColors: true }));
   for (const [hx, hz, R, H] of [[-260, -560, 300, 45], [220, -700, 380, 70], [620, -420, 260, 38], [-650, -330, 280, 42]] as const) {
-    const hl = polarHill(R, 16, 48, (r, a) => H * Math.max(0, 1 - r / R) ** 1.3 * (1 + 0.08 * Math.sin(a * 3 + hx)) - 2,
+    const hl = polarHill(R, 36, 64, (r, a) => H * Math.max(0, 1 - (r / R) ** 2) ** 1.6 * (1 + 0.08 * Math.sin(a * 3 + hx)) - 2,
       (x, z, y, sl) => (sl > 0.3 + 0.15 * noise(x * 0.05, z * 0.05) ? mixC("#4f5057", "#66676e", 0.5 + 0.5 * noise(x, z, 2)) : C("#eef2f6")));
     hl.translate(sx + hx, sy, sz + hz); hb.add(hl, vc);
   }

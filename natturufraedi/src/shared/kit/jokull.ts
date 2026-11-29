@@ -7,6 +7,7 @@
 import * as THREE from "three";
 import { ctex } from "../look/paint";
 import { kmat, rp, C } from "./batch";
+import { noise } from "./terrain";
 import { hh, sm } from "../math";
 
 export type JokullOpts = {
@@ -41,7 +42,8 @@ export function jokullShape(o: JokullOpts) {
     const e = 1 - Math.abs((2 * a) / W) ** 6;
     if (e <= 0) return -4;
     const ramp = cliff * sm(0, 16, d) + (H - cliff) * (d / L) ** 0.62;
-    const wob = (2 + 0.012 * d) * Math.sin(a * 0.011 + s) * Math.sin(d * 0.009 + 2 * s) + 1.2 * Math.sin(a * 0.05 + d * 0.03 + s);
+    // gentle swells (noises at unrelated scales: a product of two sines tiles into an egg crate), at most ~20 m
+    const wob = Math.min(20, 2 + 0.004 * d) * (0.45 * noise(a * 0.21 + 37 * s, d * 0.17) + 0.25 * noise(d * 0.53 - 11 * s, -a * 0.47)) + 1.2 * Math.sin(a * 0.05 + d * 0.03 + s);
     let h = (ramp + wob * sm(0, 60, d)) * Math.sqrt(e);
     if (out) { const o2 = Math.max(0, 1 - ((a - (out.u * W) / 2) / out.half) ** 2); h *= 1 - 0.82 * o2 * (1 - sm(0, back, d)); }
     return h;
@@ -55,19 +57,20 @@ export function jokullShape(o: JokullOpts) {
   return { at, height, cliff, W, L, H };
 }
 
-/** crevasses and flow lines (512 x 512, ~80 m a tile, white where the vertex colour shows): blue slashes in loose rows
- *  across the flow, faint stripes along it */
-const crevasseTex = () => ctex("kit:crevasse", 512, 512, (g, r) => {
-  g.fillStyle = "#ffffff"; g.fillRect(0, 0, 512, 512);
-  g.strokeStyle = "rgba(170,190,210,0.25)"; g.lineWidth = 6;
-  for (let x = 0; x < 512; x += 30 + r() * 30) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + 8 * Math.sin(x), 512); g.stroke(); }
+/** crevasses (1024 x 1024, a 250 m tile, white where the vertex colour shows): scattered fields of short blue cracks,
+ *  each field bowed and fanned its own way, with open snow between (no rows, no stripes, so no grid from afar) */
+const crevasseTex = () => ctex("kit:crevasse2", 1024, 1024, (g, r) => {
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, 1024, 1024);
   g.lineCap = "round";
-  for (let row = 0; row < 9; row++) for (let i = 0; i < 7; i++) {
-    const y = row * 57 + 14 * r(), x = r() * 512, l = 26 + r() * 60, bend = (r() - 0.5) * 16;
-    const w = 2.5 + r() * 2;
-    for (const ox of [-512, 0, 512]) {
-      g.strokeStyle = "rgba(70,120,170,0.55)"; g.lineWidth = w;
-      g.beginPath(); g.moveTo(x + ox - l / 2, y); g.quadraticCurveTo(x + ox, y + bend, x + ox + l / 2, y + 2); g.stroke();
+  for (let f = 0; f < 9; f++) {
+    const cx = r() * 1024, cy = r() * 1024, n = 5 + Math.floor(r() * 9), rot = (r() - 0.5) * 0.9, spread = 50 + r() * 90;
+    for (let i = 0; i < n; i++) {
+      const t = (i / n - 0.5) * 2, x = cx + t * spread * 0.4 + (r() - 0.5) * 30, y = cy + t * spread + (r() - 0.5) * 16, l = 30 + r() * 70, bend = (r() - 0.5) * 24;
+      const dx = Math.cos(rot) * l / 2, dy = Math.sin(rot) * l / 2;
+      for (const ox of [-1024, 0, 1024]) for (const oy of [-1024, 0, 1024]) {
+        g.strokeStyle = "rgba(64,112,166,0.6)"; g.lineWidth = 2 + r() * 3;
+        g.beginPath(); g.moveTo(x + ox - dx, y + oy - dy); g.quadraticCurveTo(x + ox, y + oy + bend, x + ox + dx, y + oy + dy); g.stroke();
+      }
     }
   }
 });
@@ -84,7 +87,7 @@ export function buildJokull(o: JokullOpts): THREE.Group {
   for (let i = 0; i <= nu; i++) { const q = (i / nu) * 2 - 1; as.push(((Math.sign(q) * Math.abs(q) ** 1.25) * S.W) / 2 * 1.02); }
   for (let j = 0; j <= nv; j++) ds.push(S.L * (j / nv) ** 2.1);
   const n = as.length, pos = new Float32Array(n * ds.length * 3), col = new Float32Array(n * ds.length * 3), uv = new Float32Array(n * ds.length * 2);
-  ds.forEach((d, j) => as.forEach((a, i) => { const k = j * n + i; pos.set(S.at(a, d), k * 3); uv.set([a / 80, d / 80], k * 2); }));
+  ds.forEach((d, j) => as.forEach((a, i) => { const k = j * n + i; pos.set(S.at(a, d), k * 3); uv.set([a / 250, d / 250], k * 2); }));
   const idx: number[] = [];
   for (let j = 0; j < ds.length - 1; j++) for (let i = 0; i < n - 1; i++) { const a = j * n + i, b = a + 1, c = a + n, d = c + 1; idx.push(a, b, c, b, d, c); }
   const geo = new THREE.BufferGeometry();

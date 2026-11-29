@@ -49,11 +49,12 @@ export const plainOpts = (seed: number, bounds?: Partial<SandurOpts>): SandurOpt
 /** the whole plain: sand and rivers, the glacier, the road, today's bridges (named "bridgeToday"), the mountains, the
  *  sea. 1996's bridge is buildBridge's (world.ts swaps them) */
 export function buildPlain(o: { seed: number }): THREE.Group {
-  const g = new THREE.Group();
-  g.add(buildSandur(plainOpts(o.seed)));
+  const g = new THREE.Group(), sand = buildSandur(plainOpts(o.seed));
+  sand.name = "sand"; g.add(sand);
   g.add(buildJokull({ seed: o.seed, front: [SNOUT.x, 0, SNOUT.z], width: SNOUT.width, length: SNOUT.length, height: SNOUT.height, curve: SNOUT.curve,
     cliff: SNOUT.cliff, dirt: 0.8, outlet: { u: (2 * (OUTLET.x - SNOUT.x)) / SNOUT.width, half: OUTLET.half, back: 260 } }));
   buildRoad(g);
+  g.add(roadFromAir());
   const today = new THREE.Group(); today.name = "bridgeToday";
   girderBridge(today, BRIDGES[0][0], BRIDGES[0][1], BRIDGES[0][2]);
   g.add(today);
@@ -117,8 +118,22 @@ const buildRoad = (root: THREE.Object3D) => {
   b.build(root);
 };
 
+/** the road as the aerial shows it ("roadAir", only there): three times as wide, pale, ink-rimmed, over the road and
+ *  its bridges, so the line across the sand reads at phone size from 2 km */
+const roadFromAir = () => {
+  const pos: number[] = [], col: number[] = [], idx: number[] = [], ink = C("#2a2c30"), pale = C("#cfcfcb"), across: [number, THREE.Color][] = [[-11, ink], [-9, pale], [9, pale], [11, ink]];
+  let n = 0;
+  for (let x = PLAIN.x0; x <= PLAIN.x1; x += 8, n++) for (const [z, c] of across) { pos.push(x, roadY(x) + 0.4, ROAD_Z + z); col.push(c.r, c.g, c.b); }
+  for (let i = 0; i < n - 1; i++) for (let e = 0; e < 3; e++) { const a = i * 4 + e, b = a + 4; idx.push(a, a + 1, b, a + 1, b + 1, b); }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); geo.setIndex(idx); geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, mat("roadAir", () => ({ vertexColors: true })));
+  m.name = "roadAir"; m.visible = false; m.receiveShadow = true;
+  return m;
+};
+
 // ---------------- bridges ----------------
-const steel = () => mat("steel", () => ({ color: "#7d9db6" }));
+const steel = () => mat("steel2", () => ({ color: "#3f6f98" }));
 const rail = () => mat("rail", () => ({ color: "#c9cfd4" }));
 /** today's girder bridge from x0 to x1: a deck on wall piers every ~30 m, galvanised railings */
 const girderBridge = (root: THREE.Object3D, x0: number, x1: number, deck: number) => {

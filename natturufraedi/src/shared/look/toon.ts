@@ -665,6 +665,9 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
     const S = sh(hug), F = sh(-hug);
     arms.push({ pts: [S, [tcx + hug * (1.15 * T.a + 16 * u), S[1] + 0.12 * HH], [tcx + hug * (1.3 * T.a + 62 * u), S[1] + 0.16 * HH]], front: true });
     arms.push({ pts: [F, [tcx - hug * 0.1 * T.a, F[1] + 0.42 * HH], [tcx + hug * (1.05 * T.a + 30 * u), F[1] + 0.3 * HH]], front: true });
+  } else if (mode === "sit" && Array.isArray(prop) && prop[0] === "bottle") { // pouring into the other hand (opt-in)
+    const P = seatPour(tcx, T.a, chin, HH, u, prop[1]);
+    arms.push({ pts: [sh(-1), P.elbowL, P.palm], front: true }, { pts: [sh(1), P.elbowR, P.handR], front: true });
   } else if (mode === "sit" && prop === "photo") for (const side of [-1, 1]) { const S = sh(side); arms.push({ pts: [S, [tcx + side * (1.0 * T.a + 2 * u), S[1] + 0.42 * HH], [tcx + side * 0.28 * T.a, S[1] + 0.31 * HH]], front: true }); }
   else if (mode === "sit") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.1 * T.a + 6 * u), sh(side)[1] + 0.4 * HH], [tcx + side * (1.2 * T.a + 10 * u), torsoBot + 0.04 * HH]], front: false });
   else if (mode === "fall") for (const side of [-1, 1]) arms.push({ pts: [sh(side), [tcx + side * (1.15 * T.a + 12 * u), sh(side)[1] - 0.25 * HH], [tcx + side * (1.3 * T.a + 24 * u), sh(side)[1] - 0.68 * HH]], front: false });
@@ -801,6 +804,25 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
       const lbl = R([[bx, by + 2 * u]])[0];
       p.g.save(); p.g.translate(lbl[0], lbl[1]); p.g.rotate(ang); p.g.fillStyle = "#ffffff"; p.g.font = `900 ${15 * u}px sans-serif`; p.g.textAlign = "center"; p.g.textBaseline = "middle"; p.g.fillText("SÁPA", 0, 0); p.g.restore();
       p.dot(hx, hy, 5.5 * u); p.dot(arms[0].pts[2][0], arms[0].pts[2][1], 5.5 * u);
+    } else if (mode === "sit" && Array.isArray(prop) && prop[0] === "bottle") {
+      const P = seatPour(tcx, T.a, chin, HH, u, prop[1]);
+      if (a === arms[0]) { // the cupped palm, a little water in it once he pours
+        p.ell(hx, hy - 2 * u, 11 * u, 6 * u, skin, 2 * u, 0, 180);
+        if (prop[1] > 0.6) p.ell(hx, hy - 3 * u, 7 * u, 2.5 * u, "#7cc4ef", 0);
+      } else { // a clear water bottle tipped toward it, the stream falling from its mouth into the palm
+        const [mx, my] = P.mouth, dx = (mx - hx) / P.len, dy = (my - hy) / P.len, nx = -dy, ny = dx;
+        const at = (t: number, w: number): P2 => [hx + dx * t + nx * w, hy + dy * t + ny * w];
+        p.poly([at(-12 * u, -6.5 * u), at(P.len - 9 * u, -6.5 * u), at(P.len - 4 * u, -3 * u), at(P.len, -3 * u), at(P.len, 3 * u), at(P.len - 4 * u, 3 * u), at(P.len - 9 * u, 6.5 * u), at(-12 * u, 6.5 * u)], "#cdeaf8", 2 * u);
+        p.poly([at(-2 * u, -6.5 * u), at(8 * u, -6.5 * u), at(8 * u, 6.5 * u), at(-2 * u, 6.5 * u)], "#2f7fd0", 0);
+        p.stroke([at(-8 * u, -3 * u), at(P.len - 10 * u, -3 * u)], 2 * u, "#ffffff");
+        p.dot(hx, hy, 5.5 * u);
+        if (prop[1] > 0.6) {
+          const px = P.palm[0], py = P.palm[1] - 4 * u;
+          p.stroke([[mx, my], [mx + (px - mx) * 0.4 + 2 * u, my + (py - my) * 0.35], [px + u, py - 6 * u]], 5 * u, "#7cc4ef");
+          p.stroke([[mx - u, my + 2 * u], [px, py - 7 * u]], 1.6 * u, "#e8f6ff");
+          for (const [ox, oy] of [[-12, -4], [11, -7], [-7, -12]]) p.ell(px + ox * u, py + oy * u, 2.2 * u, 3 * u, "#7cc4ef", 1.2 * u);
+        }
+      }
     } else if (Array.isArray(prop) && prop[0] === "bottle") {
       const off = prop[1] > 1.5, tilt = off ? rad(-12) : rad(18 * clamp(prop[1], -1, 1));
       const R = (pts: P2[]) => rotPts(pts, tilt, hx, hy);
@@ -859,6 +881,24 @@ const hoseHands = (S: P2, HH: number): { hN: P2; hF: P2; tip: P2 } => {
   const dx = hN[0] - hF[0], dy = hN[1] - hF[1], l = Math.hypot(dx, dy);
   return { hN, hF, tip: [hN[0] + (dx / l) * 0.3 * HH, hN[1] + (dy / l) * 0.3 * HH] };
 };
+/** the seated pour (opt-in, Kafli 2 row 12: bodyFront sit mode with prop ["bottle", k], k 0 held up .. 1 pouring):
+ *  the bottle hand raised over the chest (its elbow out), the bottle tipping from upright toward the other hand, which
+ *  is cupped in front of the belly. Design-space points; len = the bottle's reach from the hand to its mouth */
+const seatPour = (tcx: number, Ta: number, chin: number, HH: number, u: number, k: number) => {
+  const S = chin + 0.12 * HH, len = 26 * u, a = rad(-90 - 149 * clamp(k, 0, 1));
+  const handR: P2 = [tcx + 0.55 * Ta, S - 0.02 * HH], palm: P2 = [tcx - 0.25 * Ta, S + 0.5 * HH];
+  return { handR, palm, len, elbowR: [tcx + 1.2 * Ta + 6 * u, S + 0.3 * HH] as P2, elbowL: [tcx - 1.15 * Ta - 4 * u, S + 0.45 * HH] as P2,
+    mouth: [handR[0] + Math.cos(a) * len, handR[1] + Math.sin(a) * len] as P2 };
+};
+/** design-space (600 x 1000) points of the seated pour for bodyFront(o, { mode: "sit", prop: ["bottle", k], seed,
+ *  facing }): the bottle's mouth and the cupped palm (a world can hang a splash or a stream between them) */
+export const seatBottle = (o: Outfit, seed = 1, k = 1, facing: -1 | 0 | 1 = -1) => {
+  const Bd = BUILD[o.build ?? "adult"], H = headBlob(seed, Bd.a, facing), W = 2 * H.a, HH = 2 * H.b, u = W / 100;
+  const torsoBot = 975 - 0.2 * HH, chin = torsoBot - Bd.torso * HH, Ta = ((Bd.tw / 2) * W) / 1.06, tcx = 300 + 3 * u * facing;
+  const P = seatPour(tcx, Ta, chin, HH, u, k);
+  return { mouth: P.mouth, palm: P.palm };
+};
+
 /** design-space (600 x 1000, soles at 975) position of the hose nozzle's mouth for bodySide(o, { mode: "stand",
  *  prop: "hose", seed }): the world starts the water jet there */
 export const sideHoseTip = (o: Outfit, seed = 1): P2 => {

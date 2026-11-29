@@ -89,14 +89,47 @@ const glacialWaterTex = () => ctex("kit:glacialWater", 256, 256, (g, r) => {
   g.lineCap = "round";
   for (let i = 0; i < 60; i++) { const x = r() * 256, y = r() * 256, l = 14 + r() * 40; g.strokeStyle = r() > 0.5 ? "rgba(255,255,255,0.9)" : "rgba(150,170,182,0.35)"; g.lineWidth = 2 + r() * 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + 3, y + l); g.stroke(); }
 });
-/** the sand's material: vertex colours over the painted grain */
-export const sandMat = () => kmat("kit:sandur", () => ({ vertexColors: true, map: rp(blackSandTex()) }));
-/** the threads' water */
-export const glacialWaterMat = () => kmat("kit:glacialWater", () => ({ color: "#6f8a98", map: rp(glacialWaterTex()) }));
+/** the sand's large-scale look (1024 x 1024, a 600 m tile, sampled by world position): soft charcoal with paler gravel
+ *  bars, darker damp hollows and grey-green moss; a multiplier over the vertex colours (1 = the palest bars) */
+const macroTex = () => ctex("kit:sandMacro", 1024, 1024, (g, r) => {
+  g.fillStyle = "#a6a6a8"; g.fillRect(0, 0, 1024, 1024);
+  const wrap = (x: number, y: number, fn: (x: number, y: number) => void) => { for (const ox of [-1024, 0, 1024]) for (const oy of [-1024, 0, 1024]) fn(x + ox, y + oy); };
+  const blob = (x: number, y: number, rx: number, ry: number, a: number, col: string, alpha: number) => wrap(x, y, (X, Y) => {
+    g.save(); g.translate(X, Y); g.rotate(a); g.scale(1, ry / rx);
+    const gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, `rgba(${col},${alpha})`); gr.addColorStop(0.6, `rgba(${col},${alpha * 0.7})`); gr.addColorStop(1, `rgba(${col},0)`);
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, Math.PI * 2); g.fill(); g.restore();
+  });
+  for (let i = 0; i < 40; i++) blob(r() * 1024, r() * 1024, 40 + r() * 130, 12 + r() * 40, (r() - 0.5) * 0.8, "255,255,255", 0.55); // gravel bars, along the flow
+  for (let i = 0; i < 30; i++) blob(r() * 1024, r() * 1024, 30 + r() * 90, 20 + r() * 60, r() * 3, "70,70,74", 0.45); // damp hollows
+  for (let i = 0; i < 22; i++) blob(r() * 1024, r() * 1024, 25 + r() * 70, 18 + r() * 50, r() * 3, "150,170,120", 0.55); // moss
+  for (let i = 0; i < 9000; i++) { g.fillStyle = r() > 0.5 ? "rgba(255,255,255,0.12)" : "rgba(40,40,44,0.12)"; g.fillRect(r() * 1024, r() * 1024, 3, 3); }
+});
+/** the sand's material: vertex colours (the damp along the threads) x the painted grain (6 m) x the macro look (600 m,
+ *  by world position, so a far coarse grid never smears it) */
+export const sandMat = (() => {
+  let m: THREE.MeshLambertMaterial | null = null;
+  return () => {
+    if (m) return m;
+    m = kmat("kit:sandur2", () => ({ vertexColors: true, map: rp(blackSandTex()) }));
+    const macro = { value: rp(macroTex()) }, prev = m.onBeforeCompile;
+    m.onBeforeCompile = (sh, rr) => {
+      prev(sh, rr);
+      sh.uniforms.sandMacro = macro;
+      sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec2 vSandW;")
+        .replace("#include <begin_vertex>", "#include <begin_vertex>\nvSandW = (modelMatrix * vec4(transformed, 1.0)).xz;");
+      sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec2 vSandW; uniform sampler2D sandMacro;")
+        .replace("#include <map_fragment>", "#include <map_fragment>\ndiffuseColor.rgb *= texture2D(sandMacro, vSandW / 600.0).rgb;");
+    };
+    m.customProgramCacheKey = () => "twoTone5_1.000|sandMacro1";
+    return m;
+  };
+})();
+/** the threads' water: milky glacial blue-grey, an ink-dark rim at its edges (vertex colours), drawn over the sand */
+export const glacialWaterMat = () => kmat("kit:glacialWater2", () => ({ vertexColors: true, map: rp(glacialWaterTex()), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -6 }));
 
-const SAND = C("#4a4643"), BAR = C("#6c6862"), WET = C("#2b2826"), MOSS = C("#5f6a4e");
+const SAND = C("#6a6c72"), WET = C("#26272b"), WATER = C("#9fb8c4"), RIM = C("#2a3640");
 
-/** the plain: a Group with the ground ("ground") and, if it has rivers, their water ("water") */
+/** the plain: a Group with the ground ("ground") and, if it has rivers, their water ("water": a ribbon per thread) */
 export function buildSandur(o: SandurOpts): THREE.Group {
   const F = sandurField(o), cell = o.cell ?? 8, grow = o.grow ?? 0.02, [fx, fz] = o.focus ?? [(o.x0 + o.x1) / 2, (o.z0 + o.z1) / 2];
   const holes = o.holes ?? [];
@@ -107,12 +140,7 @@ export function buildSandur(o: SandurOpts): THREE.Group {
   zs.forEach((z, j) => xs.forEach((x, i) => {
     const k = j * nx + i, y = F.height(x, z), w = F.wet(x, z);
     pos.set([x, y, z], k * 3); uv.set([x / 6, z / 6], k * 2);
-    // (sums of noises at unrelated scales and angles: a product of two sines alone tiles into a lattice from the air)
-    const n1 = 0.5 + 0.2 * noise(x * 0.7 + 31 * o.seed, z * 0.7) + 0.12 * noise(z * 0.27 - 50, x * 0.31 + 17 * o.seed);
-    const n2 = 0.5 + 0.17 * noise(x * 0.21 - 13 * o.seed, z * 0.19 + 7) + 0.12 * noise(z * 0.6 + 3, -x * 0.53 + o.seed);
-    c.copy(SAND).lerp(BAR, 0.6 * sm(0.55, 0.9, n1) * (1 - w));
-    if (o.moss) c.lerp(MOSS, o.moss * sm(0.62, 0.85, n2) * (1 - sm(0, 0.3, w)) * (1 - F.flatK(x, z)));
-    c.lerp(WET, Math.min(1, w * 1.6));
+    c.copy(SAND).lerp(WET, Math.min(1, w * 1.6)); // the bars and the moss are the macro texture's (sandMat)
     col.set([c.r, c.g, c.b], k * 3);
   }));
   const inHole = (x: number, z: number) => holes.some(([a0, a1, b0, b1]) => x > a0 && x < a1 && z > b0 && z < b1);
@@ -128,13 +156,22 @@ export function buildSandur(o: SandurOpts): THREE.Group {
   const g = new THREE.Group(), ground = new THREE.Mesh(geo, sandMat());
   ground.name = "ground"; ground.receiveShadow = true; ground.matrixAutoUpdate = false;
   g.add(ground);
-  // the threads' water: one level sheet over each river's reach; it shows only where the beds dip under it
-  for (const rv of o.rivers ?? []) {
-    const half = rv.width * 1.25 + 60, w = new THREE.PlaneGeometry(2 * half, o.z1 - o.z0, 1, 1);
-    w.rotateX(-Math.PI / 2); w.translate(rv.x, F.WATER_Y, (o.z0 + o.z1) / 2);
-    const u = w.attributes.uv as THREE.BufferAttribute;
-    for (let i = 0; i < u.count; i++) u.setXY(i, (u.getX(i) * 2 * half) / 30, (u.getY(i) * (o.z1 - o.z0)) / 30);
-    const m = new THREE.Mesh(w, glacialWaterMat());
+  // the threads' water: a ribbon along each thread over the part of its bed under water, an ink-dark rim at its edges
+  if (F.threads.length) {
+    const p: number[] = [], cl: number[] = [], u: number[] = [], ix: number[] = [], across: [number, THREE.Color][] = [[-1, RIM], [-0.86, WATER], [0.86, WATER], [1, RIM]];
+    for (const t of F.threads) {
+      const z0 = o.z0, z1 = o.z1, base = p.length / 3;
+      let n = 0;
+      for (let z = z0; z <= z1; z += Math.min(40, 3 + 0.03 * Math.abs(z - fz)), n++) {
+        const xc = t.x(z), hw = 0.62 * t.w(z);
+        for (const [s, cc] of across) { const x = xc + s * hw; p.push(x, Math.max(F.WATER_Y, F.height(x, z) + 0.03), z); cl.push(cc.r, cc.g, cc.b); u.push(x / 30, z / 30); }
+      }
+      for (let k = 0; k < n - 1; k++) for (let e = 0; e < 3; e++) { const a = base + k * 4 + e, b = a + 4; ix.push(a, b, a + 1, a + 1, b, b + 1); }
+    }
+    const wg = new THREE.BufferGeometry();
+    wg.setAttribute("position", new THREE.Float32BufferAttribute(p, 3)); wg.setAttribute("color", new THREE.Float32BufferAttribute(cl, 3));
+    wg.setAttribute("uv", new THREE.Float32BufferAttribute(u, 2)); wg.setIndex(ix); wg.computeVertexNormals();
+    const m = new THREE.Mesh(wg, glacialWaterMat());
     m.name = "water"; m.receiveShadow = true; m.matrixAutoUpdate = false;
     g.add(m);
   }

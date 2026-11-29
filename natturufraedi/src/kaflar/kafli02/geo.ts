@@ -4,11 +4,12 @@
 // the yard with the drift, the two cutaways, and the shot definition with its story state. story.ts builds the
 // timeline on top of it and re-exports it; build / flood / cutaways / cast / world read the world from here.
 import type { Light } from "../../shared/look/lights";
+import type { Expr } from "../../shared/look/toon";
+import { clamp01, smooth, hh } from "../../shared/math";
+export { clamp01, smooth };
 
 export const FPS = 30;
 export type V3 = [number, number, number];
-import { clamp01, smooth, hh } from "../../shared/math";
-export { clamp01, smooth };
 
 // ---------------- Skeiðarársandur (metres; x east, z south toward the sea, y up; the sand at y = 0) ----------------
 /** the plain as built (the glacier's lobe lies on its north part; the sea beyond z1) */
@@ -44,15 +45,18 @@ export const roadY = (x: number) => {
   return y;
 };
 
-/** the flood at size k (0 = the river before it, 1 = the peak): the water's half width at z and its level */
-export const floodHalf = (z: number, k: number) => {
+/** the flood at size k (0 = the river before it, 1 = the peak): the water's half width at z; `slow` (0..1, row 20) is
+ *  the flood slowing on the flat sand: it spreads wider */
+export const floodHalf = (z: number, k: number, slow = 0) => {
   const u = smooth((z - SNOUT.z) / 1300);
-  return (25 + 35 * k) + (50 + 150 * k) * u + 0.1 * k * Math.max(0, z);
+  return ((25 + 35 * k) + (50 + 150 * k) * u + 0.1 * k * Math.max(0, z)) * (1 + 0.45 * slow);
 };
+/** how much a slowing flood (0..1) holds the water back: the speed's factor */
+export const slowFactor = (slow: number) => 1 - 0.85 * slow;
 /** the water's level at z (y; the sand is 0): it bursts out high at the snout and runs down the plain */
 export const floodLevel = (z: number, k: number) => -0.3 + 3.0 * k + 2.5 * k * Math.exp(-Math.max(0, z - SNOUT.z) / 200) - 0.0004 * k * Math.max(0, z);
-/** the current's speed (m/s) at lateral position q (-1..1 across the flood): fastest in the middle */
-export const floodSpeed = (q: number, k: number) => (3 + 9 * k) * (1 - 0.6 * q * q);
+/** the current's speed (m/s) at lateral position q (-1..1 across the flood): fastest in the middle; slower as it slows */
+export const floodSpeed = (q: number, k: number, slow = 0) => (3 + 9 * k) * (1 - 0.6 * q * q) * slowFactor(slow);
 
 // ---------------- the bridge breaking away ----------------
 /** span i's offset when the bridge is broken by k (0..1): the middle spans tear off one after the other, swing
@@ -62,7 +66,8 @@ export const spanPose = (i: number, k: number) => {
   if (j < 0) return { dx: 0, dy: 0, dz: 0, yaw: 0, roll: 0 };
   const p = smooth((k - 0.2 * j) / 0.62), side = j ? 1 : -1;
   if (p === 0) return { dx: 0, dy: 0, dz: 0, yaw: 0, roll: 0 };
-  return { dx: side * 6 * p, dy: -(BRIDGE.deck + 4.5) * p ** 1.4, dz: 85 * p ** 1.2, yaw: side * 0.55 * p, roll: 0.5 * p };
+  // it tips over first (the water's push on its upstream side), then drops and is carried off
+  return { dx: side * 6 * p, dy: -(BRIDGE.deck + 4.5) * p ** 1.4, dz: 85 * p ** 2, yaw: side * 0.55 * p, roll: 0.8 * p ** 0.6 };
 };
 /** pier j (0..spans) under a breaking span topples downstream with it (radians about its foot), else stands */
 export const pierTilt = (j: number, k: number) => {
@@ -84,6 +89,49 @@ export const iceAt = (i: number, t: number) => {
   return { s, q, r, roll, yaw: hh(i, 7) * 6.283 + 0.12 * t * (hh(i, 8) - 0.5), bob: 0.25 * Math.sin(t * 1.7 + i), wrap: u < 0.02 * ICE_RANGE || u > 0.98 * ICE_RANGE, dirty: hh(i, 9) < 0.45, seed: i };
 };
 
+// ---------------- the ice wall breaking at the outlet (row 7) ----------------
+export const N_WALL = 7;
+/** the blocks of ice wall either side of the outlet when it breaks by k (0 standing .. 1 gone): each topples out
+ *  (rotation about x), drops into the flood and is carried off downstream; at = its centre, r = its size */
+export const wallBlocks = (k: number) => Array.from({ length: N_WALL }, (_, i) => {
+  const side = i % 2 ? 1 : -1, r = 4.5 + 4 * hh(i, 51), x = OUTLET.x + side * (OUTLET.half * (0.55 + 0.5 * hh(i, 52))) + (hh(i, 53) - 0.5) * 12;
+  const y0 = r + 5.5 + 9 * hh(i, 54), z0 = SNOUT.z - 3 - 4 * hh(i, 55), yw = floodLevel(SNOUT.z, 1) - 0.3 * r;
+  const p = smooth((k - 0.07 * i) / 0.5);
+  return { at: [x - side * 10 * p, y0 + (yw - y0) * p ** 1.5, z0 + 18 * p + 26 * p * p] as V3, rot: [1.7 * p * (0.8 + 0.4 * hh(i, 56)), (hh(i, 57) - 0.5) * 0.8, side * 0.5 * p] as V3, r, fallen: p, seed: 300 + i };
+});
+
+// ---------------- the slow water's bed (row 21): stones and sand settle out ----------------
+/** the side cut through slow water, off the plain: water `depth` m deep over a sand bed, `half` m either side */
+export const BOTN = { at: [9000, 0, -9000] as V3, half: 7, depth: 3.4 };
+export const N_GRAIN = 64;
+/** the bed's top (m above the cut's floor) at x after u seconds: the settled sand builds it up */
+export const botnBed = (x: number, u: number) => 0.18 + 0.6 * smooth(u / 3.2) * (0.85 + 0.15 * Math.sin(x * 1.3 + 0.4));
+const grain = (i: number) => {
+  const stone = i < 16, r = stone ? 0.12 + 0.22 * hh(i, 61) : 0.025 + 0.035 * hh(i, 61);
+  return { x0: (hh(i, 62) - 0.5) * 2 * (BOTN.half - 1), y0: 1.0 + (BOTN.depth - 1.25) * hh(i, 63), r, v: 0.8 + 3.2 * r, drift: 0.35, stone };
+};
+/** grain i (the first 16 stones, the rest sand) u seconds after the water slows: it sinks (bigger ones faster) and
+ *  drifts a little downstream until it lands on the bed, then lies there (the sand that follows may cover it) */
+export const settleAt = (i: number, u: number) => {
+  const g = grain(i), fall = (t: number) => g.y0 - g.v * t, xAt = (t: number) => g.x0 + g.drift * t;
+  let land = 0;
+  while (land < 6 && fall(land) - g.r > botnBed(xAt(land), land)) land += 1 / 120;
+  const t = Math.min(Math.max(0, u), land);
+  return { at: [xAt(t), u >= land ? fall(land) : fall(t), -0.4 - 1.4 * hh(i, 64)] as V3, r: g.r, landed: u >= land, stone: g.stone };
+};
+
+// ---------------- faces per row (cast.ts); Task 2.2 times the changes to the words ----------------
+export type Faces = { kari: Expr; soley: Expr; kariLook?: number; soleyLook?: number; kariY?: number; soleyY?: number; bottle?: boolean };
+/** who looks how in the back seat for Skotlisti row `row`, k = 0..1 through the shot */
+export const FACES = (row: number, k: number): Faces => {
+  switch (row) {
+    case 12: return { kari: "grin", soley: "whistle", soleyLook: -1, bottle: true }; // "vatn er mjúkt!": Kári pours, doubting
+    case 17: return { kari: "smile", soley: "whistle", soleyLook: 1 }; // Sóley, curious, looks out of her window
+    case 28: return { kari: k < 0.6 ? "whistle" : "shock", soley: "smile", kariLook: -1, kariY: k < 0.6 ? 2 : 0 }; // thinking -> it dawns
+    default: return { kari: "grin", soley: "whistle", soleyLook: -1 };
+  }
+};
+
 // ---------------- today: the car on the Ring Road ----------------
 /** the car drives east along the south lane at 22 m/s (80 km/h); at film time t it is at x = CAR.x0 + CAR.v t */
 export const CAR = { x0: -1400, v: 22, z: ROAD_Z + 1.8 };
@@ -97,7 +145,7 @@ export const BERG: V3 = [-9000, 0, 8000];
 /** the talus in front of the face: y at (x, z) (it falls away from the foot, 0.55 m per m) */
 export const talusY = (_x: number, z: number) => BERG[1] - 0.55 * Math.max(0, z - BERG[2]);
 /** the flake at rest: its centre (world; its front flush with the face round it), half size (w, h, thickness) */
-export const FLAKE = { c: [BERG[0] + 1.5, BERG[1] + 5.4, BERG[2] - 0.06] as V3, hw: 0.85, hh: 1.15, ht: 0.22 };
+export const FLAKE = { c: [BERG[0] + 1.5, BERG[1] + 3.7, BERG[2] - 0.06] as V3, hw: 0.85, hh: 1.15, ht: 0.22 };
 /** the flake's outline around its centre (x, y in m, counter-clockwise): a jagged, roughly squared slab, s = scale */
 export const flakeOutline = (s = 1): [number, number][] => Array.from({ length: 18 }, (_, i) => {
   const a = (i / 18) * Math.PI * 2, c = Math.cos(a), sn = Math.sin(a), sq = 1 / Math.max(Math.abs(c) ** 4 + Math.abs(sn) ** 4, 1e-6) ** 0.25;
@@ -158,7 +206,7 @@ export const SNEID: V3 = [0, 0, 9000];
 /** the cutaway's geometry in its own frame: the painted middle's half width (the cut runs on to `wide` either side),
  *  the ice's thickness, the bed's depth, how far back it all goes, the vent's x, the lake's x range, the melted cavity
  *  over the vent (radius, height) and how far the water lifts the shelf */
-export const ICE_CUT = { half: 150, wide: 700, ice: 62, bed: 220, depth: 1800, vent: -48, lake0: -8, lake1: 92, cavR: 30, cavH: 24, lift: 20, sag: 26, chamber: [-96, 46, 15] as V3 };
+export const ICE_CUT = { half: 150, wide: 700, ice: 62, bed: 220, depth: 1800, vent: -48, lake0: -8, lake1: 92, cavR: 30, cavH: 24, lift: 20, sag: 26, chamber: [-62, 40, 13] as V3 };
 /** under the road today (row 27): a pit dug north of the road's middle (z from -pit to ROAD_Z) and the block south of it
  *  (to +back), cut along the road's middle: the cut face (facing north, -z) shows the road and the sediment under it */
 export const LOG = { x: -520, half: 15, pit: 34, back: 30, depth: 14 };
@@ -171,8 +219,15 @@ export type ShotDef = {
   row?: number;
   /** the word the shot cuts on (story.build) */
   anchor?: { word: string; nth: number; lead: number };
-  /** a scene's second set: the bridge close up (hlaup), the cut under the ice (jokull), the pit under the road (sandur) */
-  set?: "bru" | "sneid" | "log";
+  /** a scene's second set: the bridge close up (hlaup), the slow water's bed (hlaup), the cut under the ice (jokull),
+   *  the pit under the road (sandur) */
+  set?: "bru" | "botn" | "sneid" | "log";
+  /** the ice wall at the outlet breaking over the shot (0..1, row 7) */
+  wall?: [number, number];
+  /** the flood slowing and spreading on the flat sand over the shot (0..0.85, row 20; the water's motion runs on flowT) */
+  slow?: [number, number];
+  /** the lens is in the car's cabin: its glass and front seats are dropped (bill) */
+  inside?: boolean;
   /** the flood's size over the shot (0 = the river before it, 1 = the peak); hlaup only */
   flood?: [number, number];
   /** the bridge breaking away over the shot (0 standing .. 1 gone) */
@@ -189,9 +244,13 @@ export type ShotDef = {
 
 /** story state of shot s at frame f */
 export const stateOf = (s: ShotDef, f: number) => {
-  const k = clamp01((f - s.a) / Math.max(1, s.b - s.a - 1));
+  const n = Math.max(1, s.b - s.a - 1), k = clamp01((f - s.a) / n);
   const lerp = (r?: [number, number]) => (r ? r[0] + (r[1] - r[0]) * k : 0);
+  // the water's own clock: film time, held back by the slowing (the integral of slowFactor over the shot so far)
+  const d = Math.min(Math.max(0, f - s.a), n), [s0, s1] = s.slow ?? [0, 0];
+  const flowT = (s.a + d - 0.85 * (s0 * d + ((s1 - s0) * d * d) / (2 * n)) + Math.max(0, f - s.a - n) * slowFactor(s1)) / FPS;
   return {
+    wall: lerp(s.wall), slow: lerp(s.slow), flowT, inside: s.inside ?? false,
     k, flood: lerp(s.flood), brk: lerp(s.bridge), melt: lerp(s.melt), crack: lerp(s.crack),
     frost: lerp(s.frost), ice: lerp(s.ice), spall: s.spall === undefined ? -1 : (f - s.spall) / FPS,
     drift: lerp(s.drift), wind: s.wind ?? (s.scene === "skafl" ? 1 : 0),

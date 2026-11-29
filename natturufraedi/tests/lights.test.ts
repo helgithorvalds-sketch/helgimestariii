@@ -37,4 +37,13 @@ describe("light presets", () => {
     expect(LOOK.overcast.sat).toBeLessThan(LOOK.day.sat);
     expect(GRADES.overcast.sat[1]).toBeLessThan(GRADES.day.sat[1]);
   });
+  it("cabin daylight: the day through a windscreen: warm, softer shade than outside, no hard shadows on the cast", () => {
+    const B = (LIGHTS as Record<string, typeof LIGHTS.day>).cabin, D = LIGHTS.day;
+    expect(B, "cabin preset").toBeDefined();
+    const contrast = (L: typeof D) => L.lit.reduce((a, b) => a + b) / L.shade.reduce((a, b) => a + b);
+    expect(contrast(B)).toBeLessThan(contrast(D) * 0.65);  // the cabin is lit by the whole sky, not a key
+    expect(B.lit[0]).toBeGreaterThan(B.lit[2]);              // warm (upholstery bounce, low sun)
+    expect(B.shade[2]).toBeLessThan(B.shade[0] + 0.05);      // shade is not the outdoor navy
+    expect(B.actorShadow).toBe(false);
+  });
 });

@@ -72,3 +72,16 @@ export const fxSnowHaze = (p: Pen, seed: number) => {
     g.save(); g.translate(x, y); g.scale(1, ry / rx); g.translate(-x, -y); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rx, 0, Math.PI * 2); g.fill(); g.restore();
   }
 };
+/** a piece of the torn bridge riding the flood (256 x 128, upright): kind 0 a twisted length of railing (galvanised
+ *  posts and rails, bent), 1 a broken deck slab (concrete edge, asphalt top, jagged ends) */
+export const fxDebris = (p: Pen, kind: number) => {
+  if (kind === 0) {
+    const bend = (x: number) => 64 + 22 * Math.sin(x / 40) - 0.08 * x;
+    for (const dy of [0, 26]) p.line([[14, bend(14) + dy], [80, bend(80) + dy], [150, bend(150) + dy + 6], [240, bend(240) + dy - 4]], "#c9cfd4", 7);
+    for (let x = 20; x < 240; x += 36) p.line([[x, bend(x) - 6], [x + 4, bend(x) + 36]], "#b4bac0", 6);
+  } else {
+    p.poly([[10, 70], [40, 52], [200, 48], [246, 62], [236, 98], [180, 92], [120, 104], [20, 96]], "#9a968e", 5);
+    p.poly([[40, 52], [200, 48], [246, 62], [196, 66], [44, 66]], "#4a4b50", 4);
+    p.stroke([[60, 60], [180, 57]], 3, "#f2efe6");
+  }
+};

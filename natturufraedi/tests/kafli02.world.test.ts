@@ -7,7 +7,10 @@ import path from "node:path";
 import * as THREE from "three";
 import { fakeCanvas, digest } from "./helpers/canvas";
 import { SHOTS, TOTAL, is3D } from "../src/kaflar/kafli02/story";
-import { spanPose, BRIDGE, BREAK_SPANS, iceAt, N_ICE, flakeAt, talusY, stateOf, type ShotDef } from "../src/kaflar/kafli02/geo";
+import { spanPose, BRIDGE, BREAK_SPANS, iceAt, N_ICE, flakeAt, talusY, stateOf, type ShotDef, wallBlocks, N_WALL, SNOUT, floodLevel, floodSpeed, floodHalf,
+  settleAt, botnBed, N_GRAIN, BOTN, FACES } from "../src/kaflar/kafli02/geo";
+import { seatBottle } from "../src/shared/look/toon";
+import { KARI } from "../src/shared/cast/recurring";
 
 /** the scene ids of the Skotlisti table in handrit/kafli-02.md (column "Á skjá": the backticked id first) */
 const skotlistiScenes = () => {
@@ -37,10 +40,16 @@ describe("kafli02 sampler timeline", () => {
     }
     expect(SHOTS.every((s) => s.scene !== "bord")).toBe(true);
   });
-  it("each 3D scene has exactly one plain shot; the cutaways (sneid, log) and the bridge are their scene's extra shots", () => {
-    const plain = SHOTS.filter((s) => !s.set);
-    expect(plain.map((s) => s.scene).sort()).toEqual(["berg", "bill", "hlaup", "jokull", "sandur", "skafl"]);
-    expect(SHOTS.filter((s) => s.set).map((s) => `${s.scene}/${s.set}`).sort()).toEqual(["hlaup/bru", "jokull/sneid", "sandur/log"]);
+  it("the second sets (bridge, the cut under the ice, the pit under the road, the slow water's bed) have their shots", () => {
+    expect(SHOTS.filter((s) => s.set).map((s) => `${s.scene}/${s.set}`).sort()).toEqual(["hlaup/botn", "hlaup/bru", "jokull/sneid", "sandur/log"]);
+  });
+  it("the Skotlisti rows the world must stage each have a sampler shot: the wall breaking (7), Kári's bottle (12), Sóley at her window (17), the flood slowing (20) and dropping its load (21)", () => {
+    const rows = SHOTS.map((s) => s.row);
+    for (const r of [1, 2, 3, 5, 7, 12, 17, 18, 20, 21, 24, 26, 27]) expect(rows, `row ${r}`).toContain(r);
+    expect(SHOTS.find((s) => s.row === 7)!.wall).toBeDefined();
+    expect(SHOTS.find((s) => s.row === 20)!.slow).toBeDefined();
+    expect(SHOTS.find((s) => s.row === 21)!.set).toBe("botn");
+    expect(SHOTS.filter((s) => s.scene === "bill").every((s) => s.inside)).toBe(true);
   });
   it("lights: day for hlaup, jokull and sandur, the new overcast-winter for skafl", () => {
     for (const s of SHOTS) {
@@ -68,6 +77,8 @@ describe("kafli02 set builders", () => {
       skafl: (seed) => k.buildSkafl({ seed }),
       sneid: (seed) => c.buildSneid({ seed }),
       log: (seed) => c.buildLog({ seed }),
+      lid: (seed) => c.buildLid({ seed }),
+      botn: (seed) => c.buildBotn({ seed }),
     };
   });
   it("every builder gives the same geometry for the same seed", () => {
@@ -78,7 +89,7 @@ describe("kafli02 set builders", () => {
     }
   });
   it("the seeded ones (sand, ice, the plain, the cliff, the snow, the cutaways) change with the seed", () => {
-    for (const name of ["sandur", "jokull", "plain", "berg", "skafl", "sneid", "log"]) expect(digest(B[name](8)), name).not.toEqual(digest(B[name](7)));
+    for (const name of ["sandur", "jokull", "plain", "berg", "skafl", "sneid", "log", "lid", "botn"]) expect(digest(B[name](8)), name).not.toEqual(digest(B[name](7)));
   });
 });
 
@@ -121,12 +132,80 @@ describe("kafli02 world contract", () => {
     expect(broke).toBe(true);
     expect(flakeAt(3).at[0][1]).toBeLessThan(rest.y - 2);
   });
+  it("the ice wall at the outlet stands until it breaks, then its blocks topple into the flood downstream (row 7)", () => {
+    expect(N_WALL).toBeGreaterThanOrEqual(5);
+    const water = floodLevel(SNOUT.z, 1);
+    for (let i = 0; i < N_WALL; i++) {
+      const a = wallBlocks(0)[i], b = wallBlocks(1)[i];
+      expect(a.fallen, `block ${i}`).toBe(0);
+      expect(a.at[1] - a.r, `block ${i} stands above the water`).toBeGreaterThan(water - 1);
+      expect(b.at[1], `block ${i} is down in the flood`).toBeLessThan(water + b.r);
+      expect(b.at[2], `block ${i} went downstream`).toBeGreaterThan(a.at[2] + 10);
+      for (let k = 0.05; k <= 1.0001; k += 0.05) expect(wallBlocks(k)[i].at[1]).toBeLessThanOrEqual(wallBlocks(k - 0.05)[i].at[1] + 1e-9);
+    }
+  });
+  it("a slowing flood runs slower and spreads wider; its flow time never jumps (row 20)", () => {
+    expect(floodSpeed(0, 1, 0.8)).toBeLessThan(0.5 * floodSpeed(0, 1, 0));
+    expect(floodHalf(0, 1, 1)).toBeGreaterThan(1.4 * floodHalf(0, 1, 0));
+    const s: ShotDef = { id: 1, a: 300, b: 400, scene: "hlaup", light: "day", flood: [1, 1], slow: [0, 0.8] };
+    let prev = -Infinity;
+    for (let f = 300; f < 400; f++) {
+      const st = stateOf(s, f), step = st.flowT - prev;
+      if (f > 300) { expect(step).toBeGreaterThan(0); expect(step).toBeLessThanOrEqual(1 / 30 + 1e-9); }
+      prev = st.flowT;
+    }
+    expect(stateOf(s, 300).flowT).toBeCloseTo(10, 9); // it starts at the shot's own film time
+    expect(stateOf({ ...s, slow: undefined }, 350).flowT).toBeCloseTo(350 / 30, 9);
+  });
+  it("stones and sand settle out of the slow water: they only sink, bigger ones first, and lie on the growing bed (row 21)", () => {
+    expect(N_GRAIN).toBeGreaterThanOrEqual(40);
+    for (let i = 0; i < N_GRAIN; i++) {
+      let prev = Infinity;
+      for (let u = 0; u <= 4; u += 0.05) {
+        const g = settleAt(i, u);
+        expect(g.at[1], `grain ${i} u ${u.toFixed(2)}`).toBeLessThanOrEqual(prev + 1e-9);
+        // falling, it is never under the bed (once it lies there, the sand that follows may cover it)
+        if (!g.landed) expect(g.at[1] - g.r, `grain ${i} u ${u.toFixed(2)} under the bed`).toBeGreaterThanOrEqual(botnBed(g.at[0], u) - 1e-6);
+        prev = g.at[1];
+      }
+      expect(settleAt(i, 4).landed, `grain ${i}`).toBe(true);
+    }
+    const land = (i: number) => { let u = 0; while (!settleAt(i, u).landed && u < 5) u += 0.02; return u; };
+    const sorted = Array.from({ length: N_GRAIN }, (_, i) => i).sort((p, q) => settleAt(q, 0).r - settleAt(p, 0).r);
+    expect(land(sorted[0])).toBeLessThan(land(sorted[sorted.length - 1])); // the biggest stone lands before the finest sand
+    expect(botnBed(0, 4)).toBeGreaterThan(botnBed(0, 0)); // the bed builds up
+    expect(BOTN.depth).toBeGreaterThan(1);
+  });
+  it("faces per row: Kári pours from his bottle (12), Sóley looks out of her window (17), Kári goes from thinking to shock (28)", () => {
+    expect(FACES(12, 0.5)).toMatchObject({ kari: "grin", bottle: true });
+    expect(FACES(17, 0.5).soley).toBe("whistle");
+    expect(FACES(17, 0.5).soleyLook).toBeGreaterThan(0); // toward her window
+    expect(FACES(28, 0.2).kari).toBe("whistle");
+    expect(FACES(28, 0.9).kari).toBe("shock");
+  });
+  it("Kári's seated bottle pours into his cupped hand: its mouth above the palm, both on the card", () => {
+    const { mouth, palm } = seatBottle(KARI, 34);
+    expect(mouth[1]).toBeLessThan(palm[1] - 20); // canvas y grows downward
+    for (const [x, y] of [mouth, palm]) { expect(x).toBeGreaterThan(0); expect(x).toBeLessThan(600); expect(y).toBeGreaterThan(0); expect(y).toBeLessThan(1000); }
+  });
   it("stateOf ramps the flood, the break and the frost over a shot", () => {
     const s: ShotDef = { id: 1, a: 100, b: 140, scene: "hlaup", light: "day", flood: [0.2, 1], bridge: [0, 0.6] };
     expect(stateOf(s, 100)).toMatchObject({ flood: 0.2, brk: 0 });
     expect(stateOf(s, 139).flood).toBeCloseTo(1, 9);
     expect(stateOf(s, 139).brk).toBeCloseTo(0.6, 9);
     const q: ShotDef = { id: 2, a: 0, b: 20, scene: "berg", light: "day" };
-    expect(stateOf(q, 10)).toMatchObject({ flood: 0, brk: 0, frost: 0, ice: 0 });
+    expect(stateOf(q, 10)).toMatchObject({ flood: 0, brk: 0, frost: 0, ice: 0, wall: 0, slow: 0, inside: false });
+    expect(stateOf({ ...q, scene: "bill", inside: true }, 10).inside).toBe(true);
+  });
+});
+
+describe("kafli02 cut under the ice", () => {
+  it("the shelf lifts over the lake near the cut and nowhere far back in the ice (a dome, not a trough to the horizon)", async () => {
+    const { sneidLift } = await import("../src/kaflar/kafli02/cutaways");
+    const { ICE_CUT: I } = await import("../src/kaflar/kafli02/geo");
+    const x = (I.lake0 + I.lake1) / 2;
+    expect(sneidLift(x, -30, 1)).toBeGreaterThan(0.5 * I.lift);
+    expect(sneidLift(x, -600, 1)).toBeLessThan(0.02 * I.lift);
+    expect(sneidLift(x, -1500, 1)).toBeLessThan(1e-3);
   });
 });

@@ -1,6 +1,6 @@
 // Kafli 2's world as one three.js scene: sky and clouds; Skeiðarársandur (sand, rivers, the glacier, the road, the
 // bridges, the mountains, the sea), 1996's steel bridge and the flood with its ice, or today's bridge and the car; the
-// cut under the ice; the pit under the road; the cliff; the winter yard. update(id, f, cam, scene) poses everything
+// cut under the ice; the pit under the road; the slow water's bed; the cliff; the winter yard. update(id, f, cam, scene) poses everything
 // for shot `id` at frame f (the pilot's World contract): which set is on stage, the flood, the bridge breaking, the
 // cliff's frost, ice and flake, the drift, the melt under the ice; the light rig (shared/look/rig.ts: the key frozen
 // per shot, the preset on the hemisphere and the sun, applyLook's two-tone, cards, sky and fog); then the cast and
@@ -16,18 +16,21 @@ import { NOINK } from "../../shared/look/ink";
 import { Cards, CamInfo } from "../../shared/cast/cards";
 import { FPS, SHOTS, ShotDef, camAt, stateAt, SEED, BRIDGE, spanPose, pierTilt, carAt, FLAKE, flakeAt } from "./story";
 import { buildPlain, buildBridge, buildCar, buildBerg, buildSkafl } from "./build";
-import { buildSneid, setSneid, buildLog, buildLid } from "./cutaways";
+import { buildSneid, setSneid, buildLog, buildLid, buildBotn, setBotn } from "./cutaways";
 import { Flood, FloodIce } from "./flood";
 import { stage } from "./cast";
 
 /** which set a shot is on */
-type Where = "plain" | "air" | "sneid" | "bill" | "berg" | "skafl" | "log";
-const where = (s: ShotDef): Where => (s.set === "sneid" ? "sneid" : s.set === "log" ? "log" : s.scene === "jokull" ? "air" : s.scene === "bill" ? "bill"
-  : s.scene === "berg" ? "berg" : s.scene === "skafl" ? "skafl" : "plain");
-/** fog distances (m) per set */
-const FOG: Record<Where, [number, number]> = { plain: [260, 4200], air: [2600, 15000], sneid: [700, 4200], bill: [220, 3600], berg: [80, 1100], skafl: [45, 520], log: [220, 3600] };
+type Where = "plain" | "air" | "sneid" | "bill" | "berg" | "skafl" | "log" | "botn";
+const where = (s: ShotDef): Where => (s.set === "sneid" ? "sneid" : s.set === "log" ? "log" : s.set === "botn" ? "botn" : s.scene === "jokull" ? "air"
+  : s.scene === "bill" ? "bill" : s.scene === "berg" ? "berg" : s.scene === "skafl" ? "skafl" : "plain");
+/** fog distances (m) per set: close enough that the far ice, hills and sand haze off toward the day fog, as the pilot's */
+const FOG: Record<Where, [number, number]> = { plain: [300, 6000], air: [1200, 9000], sneid: [350, 2400], bill: [400, 6000], berg: [60, 700], skafl: [35, 360], log: [200, 4000], botn: [40, 700] };
 /** the lens's near / far planes per set */
-const CLIP: Record<Where, [number, number]> = { plain: [0.3, 12000], air: [25, 18000], sneid: [2, 7000], bill: [0.05, 8000], berg: [0.05, 3000], skafl: [0.1, 4000], log: [0.1, 6000] };
+const CLIP: Record<Where, [number, number]> = { plain: [0.3, 12000], air: [25, 18000], sneid: [2, 7000], bill: [0.05, 8000], berg: [0.05, 4000], skafl: [0.1, 4000], log: [0.1, 6000], botn: [0.1, 4000] };
+/** the clouds in frame: bearings from the shot's heading (degrees), distances (m) and heights above the horizon
+ *  (degrees, seen from the lens) */
+const CLOUDS: [number, number, number][] = [[-13, 2100, 12], [-4, 2800, 16], [7, 1700, 9], [15, 2500, 14]];
 /** contact blob colour (linear multiply) per light */
 const CONTACT = { day: [0.2, 0.21, 0.33], overcast: [0.45, 0.48, 0.6] } as Record<string, [number, number, number]>;
 
@@ -38,10 +41,10 @@ export class World {
   private sky: THREE.Mesh; private skyMat: THREE.ShaderMaterial;
   private fog = new THREE.Fog("#bccbec", 150, 2000);
   private clouds: THREE.Mesh[] = [];
-  private sunCache = new Map<number, THREE.Vector3>();
+  private sunCache = new Map<number, THREE.Vector3>(); private headCache = new Map<number, THREE.Vector3>();
   private plain: THREE.Group; private oldBridge: THREE.Group; private bridgeToday: THREE.Object3D; private sea: THREE.Mesh;
   private flood: Flood; private ice: FloodIce; private car: THREE.Group; private lid: THREE.Group; private log: THREE.Group;
-  private sneid: THREE.Group; private berg: THREE.Group; private skafl: THREE.Group;
+  private sneid: THREE.Group; private berg: THREE.Group; private skafl: THREE.Group; private botn: THREE.Group; private roadAir: THREE.Object3D;
   private cards: Cards;
   /** the rivers' water today (the flood takes their place in 1996) */
   private rivers: THREE.Object3D[] = [];
@@ -52,11 +55,12 @@ export class World {
     R.add(this.sky);
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096);
     R.add(this.hemi, this.sun, this.sun.target);
-    for (let i = 0; i < 10; i++) { const m = cloudCard(); this.clouds.push(m); R.add(m); }
+    for (let i = 0; i < CLOUDS.length; i++) { const m = cloudCard(); this.clouds.push(m); R.add(m); }
     this.plain = buildPlain({ seed: SEED });
     this.bridgeToday = this.plain.getObjectByName("bridgeToday")!;
     this.sea = this.plain.getObjectByName("sea") as THREE.Mesh;
-    this.plain.children[0].traverse((o) => { if (o.name === "water") this.rivers.push(o); });
+    this.roadAir = this.plain.getObjectByName("roadAir")!;
+    this.plain.getObjectByName("sand")!.traverse((o) => { if (o.name === "water") this.rivers.push(o); });
     this.oldBridge = buildBridge({ seed: SEED });
     this.plain.add(this.oldBridge);
     this.flood = new Flood(this.plain); this.ice = new FloodIce(this.plain);
@@ -67,6 +71,7 @@ export class World {
     this.sneid = buildSneid({ seed: SEED }); R.add(this.sneid);
     this.berg = buildBerg({ seed: SEED }); R.add(this.berg);
     this.skafl = buildSkafl({ seed: SEED }); R.add(this.skafl);
+    this.botn = buildBotn({ seed: SEED }); R.add(this.botn);
     this.cards = new Cards(R);
   }
 
@@ -74,6 +79,12 @@ export class World {
     const L = LIGHTS[s.light];
     let v = this.sunCache.get(id);
     if (!v) { v = shotSun((f) => camAt(id, f), s.a, s.b, s.sunAz ?? L.az, s.sunEl ?? L.el); this.sunCache.set(id, v); }
+    return v;
+  }
+  /** the shot's mean heading (unit, horizontal): the clouds are set out along it */
+  private heading(id: number, s: ShotDef) {
+    let v = this.headCache.get(id);
+    if (!v) { v = shotSun((f) => camAt(id, f), s.a, s.b, 0, 0); this.headCache.set(id, v); }
     return v;
   }
 
@@ -86,19 +97,20 @@ export class World {
     const focus = V(...c.look), dist = cam.position.distanceTo(focus);
     // ---- what is on stage ----
     const onPlain = w === "plain" || w === "air" || w === "bill" || w === "log";
-    this.plain.visible = onPlain; this.sneid.visible = w === "sneid"; this.berg.visible = w === "berg"; this.skafl.visible = w === "skafl";
-    this.oldBridge.visible = !st.today; this.bridgeToday.visible = st.today;
+    this.plain.visible = onPlain; this.sneid.visible = w === "sneid"; this.berg.visible = w === "berg"; this.skafl.visible = w === "skafl"; this.botn.visible = w === "botn";
+    this.oldBridge.visible = !st.today; this.bridgeToday.visible = st.today; this.roadAir.visible = w === "air";
     this.car.visible = st.today; this.log.visible = w === "log"; this.lid.visible = w !== "log";
     if (st.today) {
       this.car.position.set(...carAt(t));
-      const inside = w === "bill";
-      this.car.getObjectByName("glass")!.visible = !inside; this.car.getObjectByName("front")!.visible = !inside;
+      this.car.getObjectByName("glass")!.visible = !st.inside; this.car.getObjectByName("front")!.visible = !st.inside;
     }
-    // 1996: the flood and its ice; the bridge tearing away
-    const k = s.scene === "hlaup" ? st.flood : 0;
+    // 1996: the flood and its ice (on the water's own clock, held back as it slows); the outlet's wall; the bridge
+    const k = s.scene === "hlaup" && w !== "botn" ? st.flood : 0;
     const sunDir = this.shotSun(id, s);
-    this.flood.set(k, t, sunDir, cam.position); this.ice.set(k, t);
+    this.flood.set(k, st.flowT, sunDir, cam.position, st.slow); this.ice.set(k, st.flowT, st.slow);
+    this.ice.setBig(k, st.flowT, st.slow, s.wall ? st.wall : null);
     for (const r of this.rivers) r.visible = k < 0.3;
+    if (w === "botn") setBotn(this.botn, 0.45 + ((f - s.a) / FPS) * 0.8);
     for (let i = 0; i < BRIDGE.spans; i++) {
       const p = spanPose(i, st.brk), o = this.oldBridge.getObjectByName("span" + i)!;
       o.position.set(BRIDGE.x0 + (i + 0.5) * BRIDGE.span + p.dx, BRIDGE.deck + p.dy, p.dz); o.rotation.set(p.roll, p.yaw, 0, "YXZ");
@@ -111,23 +123,25 @@ export class World {
     setWindowGlow(w === "skafl" ? 1.1 : 0);
     // ---- light rig ----
     lightRig(L, this.hemi, this.sun);
-    const Rr = w === "bill" ? 4 : w === "berg" ? 9 : w === "air" ? 320 : THREE.MathUtils.clamp(dist * 1.1 + 10, 14, 320);
+    const Rr = w === "bill" ? 3 : w === "berg" ? 9 : w === "botn" ? 12 : w === "air" ? 320 : THREE.MathUtils.clamp(dist * 1.1 + 10, 14, 320);
     aimSun(this.sun, L, focus, sunDir, Rr);
     const fog = FOG[w], clear = s.clear ?? 1;
     applyLook(L, K, { sky: this.skyMat, fog: this.fog, fogRange: [fog[0] * clear, fog[1] * clear] });
     this.sky.position.copy(cam.position);
     scene.fog = this.fog; scene.background = null;
     untone(s.light === "overcast" ? "#7d8f9c" : "#5b7d96", (this.sea.material as THREE.MeshBasicMaterial).color);
-    // clouds: a ring around the lens at fixed bearings, high and far (none in the aerial, which looks down)
-    const ring = w === "skafl" || w === "berg" ? [900, 260] : [2600, 820];
+    // clouds: in frame, set out along the shot's heading, 1.7-2.8 km off and 9-16 degrees up (the aerial's low over
+    // the ice cap, a little above the horizon)
+    const hd = this.heading(id, s);
     this.clouds.forEach((m, i) => {
-      const a = (i / this.clouds.length) * Math.PI * 2 + 0.3, d = ring[0] * (1 + 0.15 * (i % 3)), sz = ring[0] * (0.28 + 0.06 * (i % 4)), mat = m.material as THREE.MeshBasicMaterial;
-      m.position.set(cam.position.x + Math.cos(a) * d, ring[1] * (1 + 0.25 * (i % 4)), cam.position.z + Math.sin(a) * d);
+      const [off, d0, el] = CLOUDS[i], a = Math.atan2(hd.z, hd.x) + THREE.MathUtils.degToRad(off), d = w === "air" ? d0 * 2.2 : d0;
+      const up = Math.tan(THREE.MathUtils.degToRad(w === "air" ? el * 0.3 : el)) * d, sz = d * (0.13 + 0.03 * (i % 2)), mat = m.material as THREE.MeshBasicMaterial;
+      m.position.set(cam.position.x + Math.cos(a) * d, cam.position.y + up, cam.position.z + Math.sin(a) * d);
       m.scale.set(sz, sz / 2, 1);
       m.lookAt(cam.position.x, m.position.y, cam.position.z);
       const map = cloudHD(i % 4, K.cloud);
       if (mat.map !== map) { mat.map = map; mat.needsUpdate = true; }
-      m.visible = w !== "air" && w !== "log" && w !== "sneid";
+      m.visible = true;
     });
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0), up = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 1);
@@ -145,7 +159,7 @@ export class World {
     wedge.visible = spall < 0.3;
     const flake = this.berg.getObjectByName("flake")!, p = flakeAt(spall), [fx, fy, fz] = FLAKE.c;
     if (p.pieces === 1) {
-      const lean = spall <= 0 ? 0.06 * ice : 0; // the ice pries it out about its foot before it goes
+      const lean = spall <= 0 ? 0.12 * ice : 0; // the ice pries it out about its foot before it goes
       flake.visible = true;
       if (spall <= 0) { flake.position.set(fx, fy - FLAKE.hh + FLAKE.hh * Math.cos(lean), fz + FLAKE.hh * Math.sin(lean)); flake.rotation.set(lean, 0, 0); }
       else { flake.position.set(...p.at[0]); flake.rotation.set(p.rot[0][0], p.rot[0][1], 0); }

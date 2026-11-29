@@ -4,37 +4,31 @@
 // burst at the outlet in the snout, mist; the cauldron's steam, the vent's glow and the cracks under the ice; the
 // trickle into the cliff's crack and the dust where the flake's pieces land; the drifting snow in the yard.
 import * as THREE from "three";
-import { Expr } from "../../shared/look/toon";
 import { drawKari, drawSoley } from "../../shared/cast/recurring";
 import { Stage, CamInfo, card, lidAt, hh, q } from "../../shared/cast/cards";
-import { fxGlow, fxCrown, fxSteam } from "../../shared/look/fx";
+import { fxGlow, fxCrown, fxSteam, fxBreaker } from "../../shared/look/fx";
 import { fxPuff as fxDust } from "../../shared/look/toon";
-import { fxFoamRaft, fxSprayCrown, fxCrack, fxTrickle, fxSnowStreak, fxFlake, fxSnowHaze } from "./fx";
-import { FPS, ShotDef, stateAt, carAt, SNOUT, BRIDGE, ROAD_Z, floodX, floodHalf, spanPose, SNEID, ICE_CUT, FLAKE, flakeAt, talusY, SKAFL, HOUSE, DRIFT } from "./story";
+import { fxFoamRaft, fxSprayCrown, fxCrack, fxTrickle, fxSnowStreak, fxFlake, fxSnowHaze, fxDebris } from "./fx";
+import { ShotDef, stateAt, carAt, SNOUT, BRIDGE, ROAD_Z, floodX, floodHalf, floodSpeed, spanPose, SNEID, ICE_CUT, FLAKE, flakeAt, talusY, SKAFL, HOUSE, DRIFT, FACES, FPS } from "./story";
 import { floodWave } from "./flood";
 import { sneidTop, sneidLift } from "./cutaways";
 
-type Ctx = { cam: CamInfo; up: THREE.Vector3; t: number; f: number; out: Stage; contact: [number, number, number] };
+type St = ReturnType<typeof stateAt>;
+type Ctx = { cam: CamInfo; up: THREE.Vector3; t: number; f: number; out: Stage; contact: [number, number, number]; st: St };
 const T3 = (a: number, b: number, c: number): [number, number, number] => [a, b, c];
 
 // ---------------- the car: who sits where, which face ----------------
-/** the kids on the back seat (car frame: x forward, z to the car's right): Kári behind the driver's right (+z, screen
- *  left from the front), Sóley on the left by the glacier side (-z, screen right) */
+/** the kids on the back seat (car frame: x forward, z to the car's right): Kári on the right (+z), Sóley on the left,
+ *  the glacier side (-z) */
 const SEAT = { x: -1.24, y: 0.62, kari: 0.37, soley: -0.37, scale: 0.86 };
 const BELT = "#30333b";
-type Who = { kari: Expr; soley: Expr; kariLook?: number; soleyLook?: number; kariY?: number; soleyY?: number };
-/** the faces per Skotlisti row (Task 2.2 times the changes to the words) */
-const WHO = (row: number): Who => {
-  switch (row) {
-    case 17: return { kari: "smile", soley: "whistle", soleyLook: 1 };
-    case 28: return { kari: "whistle", soley: "smile", kariLook: -1, kariY: 2 };
-    default: return { kari: "grin", soley: "whistle", soleyLook: -1 }; // 12: Kári doubts (grin), Sóley watches him
-  }
-};
+/** Kári and Sóley belted in the back seat (in the cabin, or seen through the windows from outside); faces per row (geo
+ *  FACES), Kári pouring from his bottle into his palm in row 12 */
 const bill = (c: Ctx, s: ShotDef) => {
-  const [cx, cy, cz] = carAt(c.t), w = WHO(s.row ?? 12), y = cy + SEAT.y - 0.095 * SEAT.scale, lk = lidAt(c.f, 34), ls = lidAt(c.f, 21);
-  c.out.places.push(card(c.cam, "kari-bil", { e: w.kari, b: lk, l: w.kariLook ?? -1, y: w.kariY ?? 0 }, (p, light) =>
-    drawKari(p, w.kari, { mode: "sit", facing: -1, look: w.kariLook ?? -1, lookY: w.kariY ?? 0, light, blink: lk, seatbelt: { col: BELT, side: -1 } }), cx + SEAT.x, y, cz + SEAT.kari, SEAT.scale));
+  const [cx, cy, cz] = carAt(c.t), w = FACES(s.row ?? 12, c.st.k), y = cy + SEAT.y - 0.095 * SEAT.scale, lk = lidAt(c.f, 34), ls = lidAt(c.f, 21);
+  c.out.places.push(card(c.cam, "kari-bil", { e: w.kari, b: lk, l: w.kariLook ?? -1, y: w.kariY ?? 0, bt: !!w.bottle }, (p, light) =>
+    drawKari(p, w.kari, { mode: "sit", facing: -1, look: w.kariLook ?? -1, lookY: w.kariY ?? 0, light, blink: lk, seatbelt: { col: BELT, side: -1 }, ...(w.bottle ? { prop: ["bottle", 1] as ["bottle", number] } : {}) }),
+    cx + SEAT.x, y, cz + SEAT.kari, SEAT.scale));
   c.out.places.push(card(c.cam, "soley-bil", { e: w.soley, b: ls, l: w.soleyLook ?? 1, y: w.soleyY ?? 0 }, (p, light) =>
     drawSoley(p, w.soley, { mode: "sit", facing: 1, look: w.soleyLook ?? 1, lookY: w.soleyY ?? 0, light, blink: ls, seatbelt: { col: BELT, side: 1 } }), cx + SEAT.x, y, cz + SEAT.soley, SEAT.scale));
 };
@@ -45,23 +39,23 @@ const spray = (c: Ctx, x: number, y: number, z: number, w: number, seed: number,
   const ph = q((c.t * rate + hh(seed, 3)) % 1, 6);
   c.out.fx.push({ key: `spray${ph}|${seed % 3}`, cw: 400, ch: 400, draw: (p) => fxSprayCrown(p, ph, seed % 3), x, y: y + w * 0.42, z, w, h: w, upright: true, tint: T3(1.02, 0.98, 0.92) });
 };
-const hlaup = (c: Ctx, s: ShotDef, k: number, brk: number) => {
+const hlaup = (c: Ctx, k: number, brk: number) => {
   if (k < 0.05) return;
-  const { t, out } = c;
+  const { out } = c, t = c.st.flowT, slow = c.st.slow; // the water's own clock: held back as the flood slows
   // foam rafts riding the flood: a dense band around the bridge, a sparse one the whole way up to the snout
   const raft = (i: number, z0: number, range: number, w: number, seed: number) => {
-    const qq = (hh(i, seed) - 0.5) * 1.6, v = 7 + 7 * k * (1 - 0.6 * qq * qq), z = z0 + ((hh(i, seed + 1) * range + v * t) % range);
-    const x = floodX(z) + qq * floodHalf(z, k), y = floodWave(x, z, Math.abs(qq), k, t).y + 0.1;
+    const qq = (hh(i, seed) - 0.5) * 1.6, v = floodSpeed(qq, k) * 0.8, z = z0 + ((hh(i, seed + 1) * range + v * t) % range);
+    const x = floodX(z) + qq * floodHalf(z, k, slow), y = floodWave(x, z, Math.abs(qq), k, t, slow).y + 0.1;
     out.fx.push({ key: `raft${i % 4}`, cw: 256, ch: 160, draw: (p) => fxFoamRaft(p, i % 4), x, y, z, w: w * (0.6 + 0.8 * hh(i, seed + 2)), h: w * 1.4, flat: true, rot: (hh(i, seed + 3) - 0.5) * 0.6 });
   };
   for (let i = 0; i < 90; i++) raft(i, ROAD_Z - 220, 380, 5, 11);
-  for (let i = 0; i < 70; i++) raft(i + 90, SNOUT.z + 60, 1500, 16, 13);
-  // the outlet: white water bursting from under the ice, crowns and mist
-  for (let i = 0; i < 9; i++) {
-    const z = SNOUT.z + 10 + 34 * hh(i, 41), x = floodX(z) + (hh(i, 42) - 0.5) * 120, y = floodWave(x, z, 0.2, k, t).y;
-    spray(c, x, y - 2, z, 18 + 14 * hh(i, 43), 50 + i, 1.1);
+  for (let i = 0; i < 36; i++) raft(i + 90, SNOUT.z + 60, 1500, 8, 13);
+  // the outlet: white water bursting from under the ice: spiky inked breakers 30-50 m wide, and mist
+  if (slow < 0.3) for (let i = 0; i < 4; i++) {
+    const z = SNOUT.z + 6 + 22 * hh(i, 41), x = floodX(z) + (hh(i, 42) - 0.5) * 90, y = floodWave(x, z, 0.2, k, t).y, w = 14 + 8 * hh(i, 43), ph = q((c.t * 0.7 + hh(i, 44)) % 1, 6);
+    out.fx.push({ key: `breaker${ph}`, cw: 256, ch: 320, draw: (p) => fxBreaker(p, ph), x, y: y - 2 + w * 0.5, z, w, h: w * 1.25, upright: true });
   }
-  out.fx.push({ key: "mistO", cw: 256, ch: 256, draw: (p) => fxSteam(p, 0), x: floodX(SNOUT.z + 30), y: floodWave(floodX(SNOUT.z), SNOUT.z + 30, 0, k, t).y + 14, z: SNOUT.z + 30, w: 150, h: 70, mode: "soft", opacity: 0.6 });
+  out.fx.push({ key: "mistO", cw: 256, ch: 256, draw: (p) => fxSteam(p, 0), x: floodX(SNOUT.z + 12), y: floodWave(floodX(SNOUT.z), SNOUT.z + 12, 0, k, t).y + 9, z: SNOUT.z + 12, w: 110, h: 30, mode: "soft", opacity: 0.35 });
   // the bridge: crowns on every standing pier's upstream face, spray where the waves hit the girders
   for (let j = 0; j <= BRIDGE.spans; j++) {
     const x = BRIDGE.x0 + j * BRIDGE.span, qq = (x - floodX(ROAD_Z)) / floodHalf(ROAD_Z, k);
@@ -75,19 +69,26 @@ const hlaup = (c: Ctx, s: ShotDef, k: number, brk: number) => {
     if (p.dz > 2) continue;
     spray(c, x, BRIDGE.deck - 2.4, ROAD_Z - 4.4, 2.5 + 1.5 * hh(i, 72), 90 + i, 1.9 + hh(i, 73));
   }
-  // where the torn spans fall into the flood: a big crown while they go down
+  // where the torn spans fall into the flood: a big crown while they go down, and debris riding off (railings, slabs)
   for (const i of [2, 3]) {
     const p = spanPose(i, brk);
-    if (p.dz < 1 || p.dy < -BRIDGE.deck - 3) continue;
+    if (p.dz < 1) continue;
     const x = BRIDGE.x0 + (i + 0.5) * BRIDGE.span + p.dx, z = ROAD_Z + p.dz;
-    for (let k2 = 0; k2 < 3; k2++) spray(c, x + (k2 - 1) * 9, floodWave(x, z, 0, k, t).y - 1.2, z + 3, 8 + 3 * k2, 100 + i * 3 + k2, 1.3);
+    if (p.dy > -BRIDGE.deck - 3) for (let k2 = 0; k2 < 3; k2++) spray(c, x + (k2 - 1) * 9, floodWave(x, z, 0, k, t).y - 1.2, z + 3, 6 + 3 * k2, 100 + i * 3 + k2, 1.3);
+    for (let d = 0; d < 4; d++) {
+      const dx = x + (hh(d + i * 4, 81) - 0.5) * 30, dz = z + 6 + 22 * hh(d + i * 4, 82) * p.dz / 40, y = floodWave(dx, dz, 0.2, k, t).y, sz2 = 3 + 3 * hh(d, 83);
+      out.fx.push({ key: `debris${d % 2}`, cw: 256, ch: 128, draw: (pp) => fxDebris(pp, d % 2), x: dx, y: y + 0.3, z: dz, w: sz2, h: sz2 / 2, upright: true, rot: (hh(d, 84) - 0.5) * 0.8 });
+    }
   }
-  out.fx.push({ key: "mistB", cw: 256, ch: 256, draw: (p) => fxSteam(p, 0), x: floodX(ROAD_Z), y: BRIDGE.deck + 1, z: ROAD_Z - 8, w: 90, h: 22, mode: "soft", opacity: 0.32 });
+  out.fx.push({ key: "mistB", cw: 256, ch: 256, draw: (p) => fxSteam(p, 0), x: floodX(ROAD_Z), y: BRIDGE.deck + 1, z: ROAD_Z - 8, w: 90, h: 22, mode: "soft", opacity: 0.12 });
 };
 
 // ---------------- under the ice ----------------
 const sneid = (c: Ctx, melt: number, crack: number) => {
   const { t, out } = c, [sx, sy, sz] = SNEID, I = ICE_CUT;
+  // the magma glows: halos over the chamber and up the dike, in front of the cut (the bed round them painted dark)
+  out.fx.push({ key: "glow", cw: 256, ch: 256, draw: fxGlow, x: sx + I.vent, y: sy + I.chamber[0], z: sz + 1, w: I.chamber[1] * 3.2, h: I.chamber[2] * 5, mode: "add", tint: T3(0.85, 0.32, 0.05), opacity: 0.75 });
+  for (let i = 0; i < 4; i++) out.fx.push({ key: "glow", cw: 256, ch: 256, draw: fxGlow, x: sx + I.vent, y: sy + I.chamber[0] * (0.2 + 0.2 * i), z: sz + 1, w: 26, h: 34, mode: "add", tint: T3(0.8, 0.3, 0.05), opacity: 0.6 });
   // the vent's glow in the cavity, and steam boiling in it
   out.fx.push({ key: "glow", cw: 256, ch: 256, draw: fxGlow, x: sx + I.vent, y: sy + 5, z: sz - 10, w: 34, h: 24, mode: "add", tint: T3(0.9, 0.38, 0.08), opacity: 0.9 });
   for (let i = 0; i < 3; i++) {
@@ -106,7 +107,7 @@ const sneid = (c: Ctx, melt: number, crack: number) => {
   if (crack > 0.01) {
     const kk = q(Math.min(1, crack), 8);
     for (let i = 0; i < 5; i++) {
-      const x = sx + I.lake0 + 10 + 22 * i + 8 * hh(i, 9), y0 = sy + sneidLift(x - sx, melt);
+      const x = sx + I.lake0 + 10 + 22 * i + 8 * hh(i, 9), y0 = sy + sneidLift(x - sx, 0, melt);
       out.fx.push({ key: `crackF${kk}|${i % 3}`, cw: 512, ch: 96, draw: (p) => fxCrack(p, kk, i % 3), x, y: y0 + 26 + 8 * hh(i, 10), z: sz + 0.3, w: 56, h: 7, rot: Math.PI / 2 + (hh(i, 11) - 0.5) * 0.4 });
       out.fx.push({ key: `crackT${kk}|${(i + 1) % 3}`, cw: 512, ch: 96, draw: (p) => fxCrack(p, kk, (i + 1) % 3), x, y: sy + sneidTop(x - sx, -30 - 25 * i, melt) + 0.3, z: sz - 30 - 25 * i, w: 70, h: 12, flat: true, rot: 0.2 * (hh(i, 12) - 0.5) });
     }
@@ -131,8 +132,21 @@ const berg = (c: Ctx, spall: number) => {
 
 // ---------------- the yard ----------------
 const skafl = (c: Ctx, wind: number) => {
-  if (wind <= 0) return;
   const { t, out } = c, [sx, sy, sz] = SKAFL, hw = HOUSE.w / 2, hd = HOUSE.d / 2;
+  out.fx.push({ key: "glow", cw: 256, ch: 256, draw: fxGlow, x: sx + 3.2, y: sy + 3.25, z: sz + 8.7, w: 1.6, h: 1.4, mode: "add", tint: T3(0.9, 0.62, 0.3), opacity: 0.9 }); // the lantern
+  if (wind <= 0) return;
+  // skafrenningur near the lens: long smears 2-4 m wide streaming past, 5-15 m off, low (the lens stands at z ~ 30)
+  const cx = c.cam.pos.x - sx, cz = c.cam.pos.z - sz;
+  for (let i = 0; i < 26; i++) {
+    const d = 5 + 10 * hh(i, 31), side = (hh(i, 32) - 0.5) * d * 1.2, v = (11 + 5 * hh(i, 33)) * wind;
+    const x = cx - 24 + ((hh(i, 34) * 60 + v * t) % 60) + side * 0, z = cz - d, y = 0.1 + 1.6 * hh(i, 35) ** 1.6, w = 2 + 2 * hh(i, 36);
+    out.fx.push({ key: "streakN", cw: 128, ch: 24, draw: fxSnowStreak, x: sx + x, y: sy + y, z: sz + z + side * 0.1, w, h: 0.14 + 0.1 * hh(i, 37), mode: "soft", rot: -0.05, tint: T3(1.05, 1.08, 1.15), opacity: 0.85 });
+  }
+  // the kóf: bands of blowing snow 0-1.5 m deep sweeping across the yard, the house front and the fence
+  for (let i = 0; i < 10; i++) {
+    const z = [hd + 1.2, 9.6, 12, 6, 15][i % 5] + (hh(i, 41) - 0.5) * 2, x = -40 + ((hh(i, 42) * 80 + 10 * wind * t) % 80);
+    out.fx.push({ key: `kof${i % 3}`, cw: 512, ch: 96, draw: (p) => fxSnowHaze(p, i % 3), x: sx + x, y: sy + 0.7, z: sz + z, w: 16, h: 1.8, mode: "soft", opacity: 0.75, tint: T3(1.08, 1.1, 1.15) });
+  }
   /** the snow's speed at x (local): full in the open, slowed in the house's lee over the drift */
   const lee = (x: number, z: number) => (x > hw - 1 && x < hw + DRIFT.len && Math.abs(z) < hd + 3 ? 0.25 + 0.75 * Math.min(1, (x - hw) / DRIFT.len) ** 2 : 1);
   for (let i = 0; i < 420; i++) { // streaks low over the snow, left to right; they slow and sink in the lee
@@ -144,7 +158,7 @@ const skafl = (c: Ctx, wind: number) => {
   }
   for (let i = 0; i < 140; i++) { // flakes higher up, blowing across and falling
     const z = -16 + 40 * hh(i, 11), v = (6 + 5 * hh(i, 12)) * wind, x = -40 + ((hh(i, 13) * 80 + v * t) % 80), y = 0.5 + ((7 * hh(i, 14) - 0.6 * t) % 7 + 7) % 7;
-    out.fx.push({ key: "flake", cw: 32, ch: 32, draw: fxFlake, x: sx + x, y: sy + y, z: sz + z, w: 0.07, h: 0.07, mode: "soft" });
+    out.fx.push({ key: "flake", cw: 32, ch: 32, draw: fxFlake, x: sx + x, y: sy + y, z: sz + z, w: 0.2, h: 0.2, mode: "soft", tint: T3(1.1, 1.1, 1.15) });
   }
   for (let i = 0; i < 14; i++) { // haze bands along the ground, and snow smoking off the ridge and the drift's crest
     const z = -14 + 30 * hh(i, 21), x = -50 + ((hh(i, 22) * 100 + 8 * wind * t) % 100);
@@ -158,9 +172,9 @@ const skafl = (c: Ctx, wind: number) => {
 
 /** everything on stage for shot s at frame f */
 export const stage = (s: ShotDef, id: number, f: number, cam: CamInfo, up: THREE.Vector3, contact: [number, number, number]): Stage => {
-  const out: Stage = { places: [], fx: [] }, st = stateAt(id, f), c: Ctx = { cam, up, t: f / FPS, f, out, contact };
-  if (s.scene === "bill") bill(c, s);
-  if (s.scene === "hlaup") hlaup(c, s, st.flood, st.brk);
+  const out: Stage = { places: [], fx: [] }, st = stateAt(id, f), c: Ctx = { cam, up, t: f / FPS, f, out, contact, st };
+  if (s.scene === "bill" || s.scene === "sandur") bill(c, s);
+  if (s.scene === "hlaup" && s.set !== "botn") hlaup(c, st.flood, st.brk);
   if (s.set === "sneid") sneid(c, st.melt, st.crack);
   if (s.scene === "berg") berg(c, st.spall);
   if (s.scene === "skafl") skafl(c, st.wind);

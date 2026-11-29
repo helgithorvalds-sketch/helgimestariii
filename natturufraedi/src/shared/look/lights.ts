@@ -4,8 +4,8 @@
 // Field names follow lighting.md 9.1 exactly (the CHAR and POST agents read them); values are tuned on renders.
 type C3 = [number, number, number];
 /** every light a shot can ask for (Geysir uses day / golden; Heimaey adds night and the eruption; Kafli 2 adds the
- *  overcast winter day) */
-export type Light = "day" | "golden" | "night" | "eruption" | "overcast";
+ *  overcast winter day and the daylight inside a car) */
+export type Light = "day" | "golden" | "night" | "eruption" | "overcast" | "cabin";
 export type LightPreset = {
   az: number; el: number;
   lit: C3; shade: C3; lift: C3; lambert: number; sideK: number; term: number;      // world two-tone (shade.ts)
@@ -66,9 +66,20 @@ export const LIGHTS: Record<Light, LightPreset> = {
     lit: [1.02, 1.05, 1.12], shade: [0.55, 0.61, 0.78], lift: [0.05, 0.06, 0.1], lambert: 0.3, sideK: 0.9, term: 0.35,
     charTint: [0.94, 0.96, 1.02], charShade: 0.9, charGrad: 0.05, bodyGrad: 0.16, sideTint: [0.9, 0.93, 1.0],
     blob: [0.7, 0.72, 0.8], actorShadow: false,
-    top: "#7b889a", hor: "#c3c9d1", skyCurve: [0.0, 0.5, 0.6], fog: "#c1c8d1", fogNear: 30, fogFar: 340, sunDisc: "#000000",
+    top: "#66707e", hor: "#bcc3cc", skyCurve: [0.0, 0.5, 0.6], fog: "#c1c8d1", fogNear: 30, fogFar: 340, sunDisc: "#000000",
     sunCol: "#eef2ff", sunI: 1.6, sky: "#e6ebf2", ground: "#b8bcc4", hemiI: 0.7,
     bias: -0.0004, normalBias: 0.02, charGain: 0.98,
+  },
+  // daylight inside a car (Kafli 2's bíll): the whole sky through the glass, warmed by the seats; the shade stays close
+  // to the lit side and warm-grey (not the outdoor navy), so faces and upholstery read; outside the windows is day
+  cabin: {
+    az: 75, el: 30,
+    lit: [1.45, 1.38, 1.25], shade: [0.6, 0.55, 0.56], lift: [0.06, 0.05, 0.06], lambert: 0.3, sideK: 0.88, term: 0.3,
+    charTint: [1.0, 0.96, 0.92], charShade: 0.9, charGrad: 0.05, bodyGrad: 0.16, sideTint: [0.96, 0.93, 0.92],
+    blob: [0.7, 0.66, 0.64], actorShadow: false,
+    top: "#3e7fd2", hor: "#b8d0ec", skyCurve: [0.0, 0.5, 0.6], fog: "#b8d0ec", fogNear: 25, fogFar: 300, sunDisc: "#000000",
+    sunCol: "#fff3e0", sunI: 2.0, sky: "#e8e0d4", ground: "#8a7a68", hemiI: 0.7,
+    bias: -0.0004, normalBias: 0.02, charGain: 1.0,
   },
 };
 
@@ -118,10 +129,18 @@ export const LOOK: Record<Light, WorldLook> = {
   },
   overcast: {
     // a pale grey dome, a touch bluer overhead; grey glacial water; flat grey-white clouds
-    sky: { c: ["#c3c9d1", "#b1bac5", "#9da8b6", "#8a97a7", "#7b889a"], e: [0, 3, 8, 16, 40] },
+    sky: { c: ["#bcc3cc", "#a6b0bc", "#8e99a8", "#76828f", "#66707e"], e: [0, 3, 8, 16, 40] },
     water: { near: "#7d8f9c", mid: "#6b7d8b", far: "#93a1ad", crest: "#e8eef2", trough: "#56687a", glint: "#f2f5f8", shade: [0.7, 0.74, 0.84] },
     cloud: { lit: "#eef0f3", mid: "#d5dae0", shade: "#b6bec9" },
     bounce: [0, 0, 0],
     sat: 0.9,
+  },
+  cabin: {
+    // the day outside the glass; a warm bounce off the seats on shaded faces turned to the lens
+    sky: { c: ["#b8d0ec", "#9cbfea", "#6a9fe0", "#4f8cdb", "#3373cc"], e: [0, 3, 8, 16, 40] },
+    water: { near: "#22a7b6", mid: "#167fb2", far: "#1a5596", crest: "#7ddfe8", trough: "#0e4a80", glint: "#ffffff", shade: [0.5, 0.56, 0.72] },
+    cloud: { lit: "#fbf8f1", mid: "#e1e5f3", shade: "#c3cbe9" },
+    bounce: [0.06, 0.04, 0.02],
+    sat: 1.0,
   },
 };

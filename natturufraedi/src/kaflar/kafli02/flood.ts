@@ -7,21 +7,23 @@ import { key, kmat, C } from "../../shared/kit/batch";
 import { ctex } from "../../shared/look/paint";
 import { untone } from "../../shared/look/shade";
 import { NOINK } from "../../shared/look/ink";
-import { SNOUT, PLAIN, BRIDGE, ROAD_Z, floodX, floodHalf, floodLevel, iceAt, N_ICE, smooth } from "./geo";
+import { SNOUT, PLAIN, BRIDGE, ROAD_Z, floodX, floodHalf, floodLevel, iceAt, N_ICE, smooth, wallBlocks } from "./geo";
+import { hh } from "../../shared/math";
 
 /** on-screen targets, pre-inverted through the tone map (the water is unlit: its relief is shaded here toward the key) */
-const MUD = untone("#5f4834"), DEEP = untone("#3b2b1c"), FOAM = untone("#f1e8d8"), SILT = untone("#7a5f44"), SKY = untone("#a9c3dc");
+const MUD = untone("#5a3f26"), DEEP = untone("#33230f"), FOAM = untone("#f1e8d8"), SILT = untone("#7a5a38"), SKY = untone("#a9c3dc");
 /** the piers the water piles up against (x) */
 const PIERS = Array.from({ length: BRIDGE.spans + 1 }, (_, j) => BRIDGE.x0 + j * BRIDGE.span);
 
-/** the water's height at a point of the flood for size k at time t: its level and the waves (wave = their part) */
-export const floodWave = (x: number, z: number, q: number, k: number, t: number) => {
-  const s = z - SNOUT.z, A = (0.35 + 0.75 * k) * (1 - 0.65 * q * q) * (1 + 1.3 * Math.exp(-Math.max(0, s) / 260)); // rapids out of the ice
+/** the water's height at a point of the flood for size k at (flow) time t: its level and the waves (wave = their
+ *  part); a slowing flood (slow 0..1) lies calmer and a little lower as it spreads */
+export const floodWave = (x: number, z: number, q: number, k: number, t: number, slow = 0) => {
+  const s = z - SNOUT.z, A = (0.35 + 0.75 * k) * (1 - 0.65 * q * q) * (1 + 2.4 * Math.exp(-Math.max(0, s) / 260)) * (1 - 0.75 * slow); // rapids out of the ice
   const w = 0.5 * Math.sin(0.25 * s - 3.2 * t + 0.04 * x) + 0.3 * Math.sin(0.55 * s + 0.21 * x - 5.6 * t) + 0.35 * Math.sin(0.06 * s - 0.6 * t + 1.3 * Math.sin(0.012 * x))
     + 0.2 * Math.sin(0.9 * s - 0.33 * x - 8.5 * t);
   let pile = 0;
   for (const px of PIERS) pile += Math.exp(-((x - px) ** 2) / 22 - ((z - ROAD_Z + 4) ** 2) / 40);
-  return { y: floodLevel(z, k) + A * w + 1.4 * k * pile, wave: A * w, pile: Math.min(1, pile) };
+  return { y: floodLevel(z, k) * (1 - 0.35 * slow) + A * w + 1.4 * k * pile * (1 - slow), wave: A * w, amp: A, pile: Math.min(1, pile) * (1 - slow) };
 };
 
 /** muddy streaks along the flow (256 x 512, ~30 x 60 m), multiplied over the vertex colours */
@@ -40,12 +42,12 @@ const foamTex = () => ctex(key("02", "floodFoam"), 256, 512, (g, r) => {
   g.clearRect(0, 0, 256, 512);
   g.lineCap = "round";
   const lines: [number, number, number, number, number][] = [];
-  for (let i = 0; i < 26; i++) lines.push([r() * 256, r() * 512, 50 + r() * 140, 1.5 + r() * 3, (r() - 0.5) * 18]);
+  for (let i = 0; i < 10; i++) lines.push([r() * 256, r() * 512, 60 + r() * 140, 1.5 + r() * 3, (r() - 0.5) * 22]);
   for (const pass of [0, 1]) for (const [x, y, l, w, b] of lines) for (const oy of [-512, 0, 512]) for (const ox of [-256, 0, 256]) {
-    g.strokeStyle = pass ? "rgba(255,255,255,0.95)" : "rgba(80,60,40,0.55)"; g.lineWidth = pass ? w : w + 3;
+    g.strokeStyle = pass ? "rgba(255,255,255,0.6)" : "rgba(80,60,40,0.35)"; g.lineWidth = pass ? w : w + 3;
     g.beginPath(); g.moveTo(x + ox, y + oy); g.quadraticCurveTo(x + ox + b, y + oy + l / 2, x + ox + b * 0.4, y + oy + l); g.stroke();
   }
-  for (let i = 0; i < 60; i++) { const x = r() * 256, y = r() * 512, rad = 1.5 + r() * 3; g.fillStyle = "rgba(255,255,255,0.9)"; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill(); }
+  for (let i = 0; i < 24; i++) { const x = r() * 256, y = r() * 512, rad = 1.5 + r() * 3; g.fillStyle = "rgba(255,255,255,0.9)"; g.beginPath(); g.arc(x, y, rad, 0, 7); g.fill(); }
 });
 const rpt = (t: THREE.Texture) => { const c = t.clone(); c.wrapS = c.wrapT = THREE.RepeatWrapping; c.needsUpdate = true; return c; };
 
@@ -57,7 +59,9 @@ export class Flood {
   constructor(root: THREE.Object3D) {
     const qs: number[] = [], zs: number[] = [];
     for (let i = 0; i <= 110; i++) { const v = (i / 110) * 2 - 1; qs.push(Math.sign(v) * Math.abs(v) ** 1.5 * 1.12); }
-    for (let z = ROAD_Z; z > SNOUT.z - 50; z -= 1.4 + 0.02 * Math.abs(z - ROAD_Z)) zs.unshift(z);
+    // dense (1.4 m) at the road and again ~150 m below the outlet (the hook and the breaking wall are filmed there), so
+    // the short waves of the rapids are drawn there instead of being stretched into swells
+    for (let z = ROAD_Z; z > SNOUT.z - 50; z -= 1.4 + 0.02 * Math.min(Math.abs(z - ROAD_Z), Math.abs(z - SNOUT.z - 150))) zs.unshift(z);
     zs.unshift(SNOUT.z - 50);
     for (let z = ROAD_Z + 1.4; z < PLAIN.z1 - 150; z += 1.4 + 0.02 * Math.abs(z - ROAD_Z)) zs.push(z);
     this.qs = qs; this.zs = zs;
@@ -80,27 +84,29 @@ export class Flood {
   }
   /** the surface for flood size k at time t (s), shaded toward the key `sun` (world direction toward it); the crests'
    *  foam and the foam streaks fade with the distance from the lens `eye` (far off they would only pale the water) */
-  set(k: number, t: number, sun?: THREE.Vector3, eye?: THREE.Vector3) {
+  set(k: number, t: number, sun?: THREE.Vector3, eye?: THREE.Vector3, slow = 0) {
     this.mesh.visible = this.foam.visible = k > 0.01;
     const ex = eye?.x ?? 0, ez = eye?.z ?? 0;
     this.tex.offset.set(0, (-t * 10) / 90); this.ftex.offset.set(0, (-t * 15) / 90);
-    const tag = `${k.toFixed(4)}|${t.toFixed(4)}|${sun ? sun.toArray().map((v) => v.toFixed(3)).join() : ""}|${eye ? eye.toArray().map((v) => v.toFixed(1)).join() : ""}`;
+    const tag = `${k.toFixed(4)}|${t.toFixed(4)}|${slow.toFixed(4)}|${sun ? sun.toArray().map((v) => v.toFixed(3)).join() : ""}|${eye ? eye.toArray().map((v) => v.toFixed(1)).join() : ""}`;
     if (!this.mesh.visible || tag === this.last) return;
     this.last = tag;
     const geo = this.mesh.geometry, P = geo.attributes.position as THREE.BufferAttribute, Cc = geo.attributes.color as THREE.BufferAttribute, U = geo.attributes.uv as THREE.BufferAttribute;
     const nq = this.qs.length, foam = new Float32Array(P.count), fade = new Float32Array(P.count);
     this.zs.forEach((z, j) => {
-      const hw = floodHalf(z, k), cx = floodX(z), wob = 1 + 0.07 * Math.sin(z * 0.019) + 0.04 * Math.sin(z * 0.071 + 1);
+      const hw = floodHalf(z, k, slow), cx = floodX(z), wob = 1 + 0.07 * Math.sin(z * 0.019) + 0.04 * Math.sin(z * 0.071 + 1);
       this.qs.forEach((q, i) => {
         const v = j * nq + i, x = cx + q * hw * wob, aq = Math.abs(q);
-        const { y, wave, pile } = floodWave(x, z, Math.min(1, aq), k, t), e = smooth((aq - 0.9) / 0.16);
+        const { y, wave, amp, pile } = floodWave(x, z, Math.min(1, aq), k, t, slow), e = smooth((aq - 0.9) / 0.16), w1 = wave / Math.max(0.05, amp);
         P.setXYZ(v, x, y * (1 - e) - 0.9 * e, z);
         U.setXY(v, x / 45, z / 90);
-        const crest = smooth((wave - 0.58) / 0.25), edge = smooth((aq - 0.9) / 0.08) * (1 - smooth((aq - 1.02) / 0.04)), outlet = Math.exp(-Math.max(0, z - SNOUT.z) / 45);
+        // only the tops of the big waves break white
+        const crest = smooth((w1 - 0.95) / 0.25) * smooth((wave - 0.3) / 0.3), edge = smooth((aq - 1.0) / 0.025) * (1 - smooth((aq - 1.04) / 0.03)),
+          outlet = Math.exp(-Math.max(0, z - SNOUT.z) / 18); // a thin swash line where it meets the sand; white water only right at the ice
         const near = Math.max(0, Math.min(1, 1.3 - Math.hypot(x - ex, z - ez) / 420));
-        foam[v] = Math.min(1, 0.7 * crest * near + 0.4 * edge + 0.9 * pile + 0.5 * outlet);
+        foam[v] = Math.min(1, (0.6 * crest * near + 0.2 * edge + 0.9 * pile + 0.5 * outlet) * (1 - 0.6 * slow));
         fade[v] = near;
-        Cc.setXYZ(v, smooth(-wave / 0.55), 0.5 + 0.5 * Math.sin(x * 0.05 + z * 0.02), 1 - smooth(aq / 0.5)); // deep, silt, middle: mixed below
+        Cc.setXYZ(v, smooth(-w1 / 0.9) * smooth(-wave / 0.4), 0.5 + 0.5 * Math.sin(x * 0.05 + z * 0.02), 1 - smooth(aq / 0.5)); // deep, silt, middle: mixed below
       });
     });
     geo.computeVertexNormals();
@@ -109,8 +115,8 @@ export class Flood {
       const deep = Cc.getX(v), silt = Cc.getY(v) * Cc.getZ(v), lit = Math.max(0, N.getX(v) * L.x + N.getY(v) * L.y + N.getZ(v) * L.z);
       // the sky in the water where it is seen at a grazing angle (the wave faces turned from the lens): it reads as water
       const vx = ex - P.getX(v), vy = ey - P.getY(v), vz = ez - P.getZ(v), vl = Math.hypot(vx, vy, vz) || 1;
-      const fres = (1 - Math.max(0, (N.getX(v) * vx + N.getY(v) * vy + N.getZ(v) * vz) / vl)) ** 5;
-      c.copy(MUD).lerp(DEEP, deep * 0.8).lerp(SILT, 0.3 * silt).multiplyScalar(0.6 + 0.6 * lit).lerp(SKY, 0.3 * fres).lerp(FOAM, foam[v]);
+      const fres = (1 - Math.max(0, (N.getX(v) * vx + N.getY(v) * vy + N.getZ(v) * vz) / vl)) ** 6;
+      c.copy(MUD).lerp(DEEP, deep * 0.8).lerp(SILT, 0.3 * silt).multiplyScalar(0.55 + 0.55 * lit).lerp(SKY, 0.05 * fres).lerp(FOAM, foam[v]);
       Cc.setXYZ(v, c.r, c.g, c.b);
     }
     // the foam streaks' layer: its own colour attribute (rgba), its alpha fading with the distance
@@ -145,9 +151,14 @@ const chunkGeo = (i: number, r: number, dirty: boolean) => {
   g.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
   return g;
 };
-/** the ice riding the flood, and the blocks it has already stranded on the sand along its margins */
+/** the big bergs lodged in the torrent below the outlet (it boils round them): [metres from the snout, across (-1..1), size] */
+const HERO: [number, number, number][] = [[70, -0.35, 9], [115, 0.3, 13], [150, -0.62, 8], [190, 0.05, 15], [235, 0.55, 10], [95, 0.75, 8]];
+/** the bergs jammed against the bridge's upstream piers: [pier, size] */
+const JAM: [number, number][] = [[1, 5], [2, 7.5], [3, 6], [4, 4.5], [5, 6.5]];
+/** the ice riding the flood; the big bergs lodged below the outlet and jammed on the bridge; the outlet's ice wall
+ *  (wallBlocks) when a shot breaks it; and the blocks already stranded on the sand along the margins */
 export class FloodIce {
-  private chunks: THREE.Mesh[] = []; private stranded = new THREE.Group();
+  private chunks: THREE.Mesh[] = []; private stranded = new THREE.Group(); private hero: THREE.Mesh[] = []; private jam: THREE.Mesh[] = []; private wall: THREE.Mesh[] = [];
   constructor(root: THREE.Object3D) {
     const m = kmat(key("02", "floodIce"), () => ({ vertexColors: true }));
     for (let i = 0; i < N_ICE; i++) {
@@ -164,14 +175,38 @@ export class FloodIce {
       this.stranded.add(mesh);
     }
     this.stranded.visible = false; root.add(this.stranded);
+    const big = (i: number, r: number, dirty: boolean, list: THREE.Mesh[]) => { const mesh = new THREE.Mesh(chunkGeo(i, r, dirty), m); mesh.castShadow = mesh.receiveShadow = true; mesh.visible = false; list.push(mesh); root.add(mesh); };
+    HERO.forEach(([, , r], i) => big(400 + i, r, i % 3 === 1, this.hero));
+    JAM.forEach(([, r], i) => big(500 + i, r, i % 2 === 0, this.jam));
+    wallBlocks(0).forEach((b) => big(b.seed, b.r, true, this.wall));
   }
-  set(k: number, t: number) {
+  /** the big bergs and the outlet's wall: k flood size, t flow time, slow, wall = the wall's break (null: no wall) */
+  setBig(k: number, t: number, slow: number, wall: number | null) {
+    const on = k > 0.6;
+    this.hero.forEach((m, i) => { // lodged, rocking and rolling a little in the boiling water
+      const [s, q, r] = HERO[i], z = SNOUT.z + s, x = floodX(z) + q * floodHalf(z, k, slow) * 0.8, y = floodWave(x, z, Math.abs(q), k, t, slow).y;
+      m.visible = on; if (!on) return;
+      m.position.set(x, y - 0.25 * r + 0.3 * Math.sin(t * 1.3 + i), z);
+      m.rotation.set(0.25 * Math.sin(t * 0.9 + i * 2), hh(i, 7) * 6.28, 0.2 * Math.sin(t * 0.7 + i), "YXZ");
+    });
+    this.jam.forEach((m, i) => { // pinned against the piers by the current, nodding in it
+      const [j, r] = JAM[i], x = BRIDGE.x0 + j * BRIDGE.span + (hh(i, 3) - 0.5) * 6, z = ROAD_Z - 5 - 0.7 * r, y = floodWave(x, z, 0.3, k, t, slow).y;
+      m.visible = on; if (!on) return;
+      m.position.set(x, y - 0.2 * r, z); m.rotation.set(0.35 + 0.08 * Math.sin(t * 2 + i), hh(i, 9) * 6.28, 0.15 * Math.sin(t * 1.4 + i), "YXZ");
+    });
+    const W = wall === null ? null : wallBlocks(wall);
+    this.wall.forEach((m, i) => {
+      m.visible = W !== null; if (!W) return;
+      const b = W[i]; m.position.set(...b.at); m.rotation.set(b.rot[0], b.rot[1], b.rot[2], "YXZ");
+    });
+  }
+  set(k: number, t: number, slow = 0) {
     this.stranded.visible = k > 0.6;
     this.chunks.forEach((m, i) => {
-      const a = iceAt(i, t), z = SNOUT.z + a.s, x = floodX(z) + a.q * floodHalf(z, k) * 0.85;
+      const a = iceAt(i, t), z = SNOUT.z + a.s, x = floodX(z) + a.q * floodHalf(z, k, slow) * 0.85;
       m.visible = k > 0.3 && Math.abs(a.q) * 0.85 < 0.8;
       if (!m.visible) return;
-      const { y } = floodWave(x, z, Math.abs(a.q), k, t);
+      const { y } = floodWave(x, z, Math.abs(a.q), k, t, slow);
       m.position.set(x, y - 0.12 * a.r + a.bob, z);
       m.rotation.set(a.roll, a.yaw, 0.25 * Math.sin(t * 0.9 + i), "YXZ");
     });
