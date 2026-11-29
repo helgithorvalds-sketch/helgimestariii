@@ -1,17 +1,17 @@
 {
- "take": 3,
+ "take": 4,
  "words": "src/kaflar/kafli04/words.json",
  "pause_after": [
   [
    "bremsurnar#0",
-   1.0
+   0.46
   ]
  ],
  "splices": [
   {
    "after": "bremsurnar#0",
-   "at_sample": 2406656,
-   "samples": 48000,
+   "at_sample": 2424865,
+   "samples": 22080,
    "sample_rate": 48000,
    "fade": 192
   }

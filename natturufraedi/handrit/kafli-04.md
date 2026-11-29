@@ -44,12 +44,12 @@ beina ræðu.
 | Stigmögnun 1 | En vatnið dugar bara í um sjötíu hús, og kolareykur liggur yfir bænum. |
 | Stigmögnun 2 | Þannig að bærinn leitar lengra. Nú hitar jarðhiti langflest hús landsins. |
 | Spurningin (Sóley) | „Bíddu... af hverju lyktar vatnið svona?“ Lyktin er af lofttegund úr kviku djúpt í jörðinni. Nefið finnur lyktina þótt magnið sé örlítið, en í vatninu er lofttegundin hættulaus. |
-| Spurningin – misskilningur (Kári) | Heita vatnið ber líka orku úr jörðinni inn til þín. „En þegar ég er búinn í sturtu er orkan bara horfin!“ |
+| Spurningin – misskilningur (Kári) | Heita vatnið ber orku úr jörðinni inn til þín. „En þegar ég er búinn í sturtu er orkan bara horfin!“ segir Kári. |
 | Vendipunktur | Málið er nefnilega að orka hverfur aldrei. Hún skiptir bara um form. |
 | Vendipunktur – spá | Hugsaðu þér að þú hjólir niður langa brekku og bremsir alla leiðina. Hvað heldurðu að gerist við bremsurnar? ... Þær hitna! |
 | Vendipunktur – líking | Efst í brekkunni áttu stöðuorku. Á leiðinni niður verður hún að hreyfiorku. Og bremsurnar breyta hreyfiorkunni í varma. |
 | Vendipunktur – virkjun | Vatnsaflsvirkjun virkar eins. Vatnið í lóninu er eins og þú efst í brekkunni. |
-| Vendipunktur – tala | Í stærstu virkjun landsins fellur það fjögur hundruð metra beint niður... hærra en fimm Hallgrímskirkjur! |
+| Vendipunktur – tala | Í stærstu virkjun landsins fellur það fjögur hundruð metra niður... hærra en fimm Hallgrímskirkjur! |
 | Vendipunktur – raforka | En í stað bremsa snýr vatnið vél sem breytir hreyfiorkunni í raforku. |
 | Afleiðing | Að lokum verður öll orkan að varma. Hún hverfur ekki, en dreifist svo mikið að við getum ekki notað hana aftur. |
 | Bakhlaup | Þess vegna þurfum við alltaf nýtt heitt vatn... fúleggjalykt og allt! |
@@ -62,7 +62,7 @@ English gist, beat by beat:
   further afield. Now geothermal heat warms most homes in the country.
 - **Spurningin:** (Sóley) "Wait… why does the water smell like that?" The smell is from a gas out of magma deep
   in the Earth. Your nose picks up the smell even though the amount is tiny, but in the water the gas is harmless.
-- **Misconception:** The hot water also carries energy from the Earth in to you. (Kári) "But when I'm done
+- **Misconception:** The hot water carries energy from the Earth in to you. (Kári) "But when I'm done
   in the shower, the energy is just gone!"
 - **Vendipunktur:** The thing is, energy never disappears. It only changes form.
 - **Prediction:** Imagine you ride a bike down a long hill and brake all the way. What do you think happens to the
@@ -70,7 +70,7 @@ English gist, beat by beat:
 - **Líking:** At the top of the hill you have *stöðuorka* (potential energy). On the way down it becomes *hreyfiorka*
   (kinetic energy). And the brakes turn the kinetic energy into heat.
 - **Virkjun:** A hydropower plant works the same way. The water in the reservoir is like you at the top of the hill.
-  In the country's biggest power station it falls 400 metres straight down, higher than five Hallgrímskirkja churches!
+  In the country's biggest power station it falls 400 metres down, higher than five Hallgrímskirkja churches!
   But instead of brakes, the water turns a machine that turns the kinetic energy into *raforka* (electrical energy).
 - **Afleiðing:** In the end all the energy becomes heat. It doesn't disappear, but it spreads out so much that we
   can't use it again.
@@ -102,8 +102,8 @@ nefnir. Allt yfirlag lendir 0–3 römmum á undan orðinu sínu.
 | 11 | `bad` – „„Bíddu... af hverju lyktar vatnið svona?““ Sóley heldur fyrir nefið og horfir á sturtuhausinn. | Sóley – forvitin (`whistle`) | myndatexti „AF HVERJU?“ á lituðum fleti |
 | 12 | `bord` – „Lyktin er af lofttegund úr kviku djúpt í jörðinni.“ Sneiðmynd undir landinu: glóandi kvika djúpt niðri; litlar gasbólur stíga upp í heita vatnið og upp í pípuna. | – | spjald; KVIKU gult |
 | 13 | `bord` – „Nefið finnur lyktina þótt magnið sé örlítið, en í vatninu er lofttegundin hættulaus.“ Risastórt teiknað nef þefar af örlitlu gasskýi; við hliðina grænt hak. | – | stimpill „HÆTTULAUS“ |
-| 14 | `bord` – „Heita vatnið ber líka orku úr jörðinni inn til þín.“ Sneiðmynd: glóandi orkuþráður liggur frá heitu bergi djúpt niðri, upp borholu, eftir pípunni og inn í sturtuna þína. | – | spjald; ORKU gult |
-| 15 | `eldhus` – „„En þegar ég er búinn í sturtu er orkan bara horfin!““ Kári skrúfar fyrir heita vatnið og blæs á fingurna eins og töframaður. | Kári – montinn (`grin`) | myndatexti „HORFIN?“ |
+| 14 | `bord` – „Heita vatnið ber orku úr jörðinni inn til þín.“ Sneiðmynd: glóandi orkuþráður liggur frá heitu bergi djúpt niðri, upp borholu, eftir pípunni og inn í sturtuna þína. | – | spjald; ORKU gult |
+| 15 | `eldhus` – „„En þegar ég er búinn í sturtu er orkan bara horfin!“ segir Kári.“ Kári skrúfar fyrir heita vatnið og blæs á fingurna eins og töframaður. | Kári – montinn (`grin`) | myndatexti „HORFIN?“ |
 | 16 | `bord` – „Málið er nefnilega að orka hverfur aldrei.“ Orkukúla (gul stjarna) sem ekki er hægt að eyða: strokleður reynir og mistekst. Tónlistin skiptir um gír hér. | – | spjald; HVERFUR ALDREI gult |
 | 17 | `bord` – „Hún skiptir bara um form.“ Stjarnan breytir um lögun: eldingu, ör, hitabylgju. | – | myndatexti; FORM gult |
 | 18 | `brekka` – „Hugsaðu þér að þú hjólir niður langa brekku og bremsir alla leiðina.“ Sóley á hjóli, með hjálm, efst í langri brekku með bæinn fyrir neðan; hún rennur af stað og heldur í bremsurnar. | Sóley – spennt (`grin`) | myndatexti; BREMSIR gult |
@@ -114,7 +114,7 @@ nefnir. Allt yfirlag lendir 0–3 römmum á undan orðinu sínu.
 | 23 | `bord` – „Og bremsurnar breyta hreyfiorkunni í varma.“ Neðst fyllist þriðji mælirinn, VARMI; summan af mælunum er alltaf sú sama. | – | spjald; VARMA gult |
 | 24 | `virkjun` – „Vatnsaflsvirkjun virkar eins.“ Breiðskot: stífla og blátt uppistöðulón á hálendinu. | – | myndatexti; VATNSAFLSVIRKJUN gult |
 | 25 | `bord` – „Vatnið í lóninu er eins og þú efst í brekkunni.“ Tvískipt spjald: Sóley efst í brekkunni vinstra megin, lónið hægra megin; ör á milli: ÞÚ EFST = VATNIÐ Í LÓNINU (STÖÐUORKA). | – | spjald (líking); STÖÐUORKA gult |
-| 26 | `virkjun` – „Í stærstu virkjun landsins fellur það fjögur hundruð metra beint niður...“ Sneiðmynd: vatnið steypist niður lóðrétt fallgöng í gegnum fjallið. | – | slam „400 m“ |
+| 26 | `virkjun` – „Í stærstu virkjun landsins fellur það fjögur hundruð metra niður...“ Sneiðmynd: vatnið steypist niður lóðrétt fallgöng í gegnum fjallið. | – | slam „400 m“ |
 | 27 | `virkjun` – „...hærra en fimm Hallgrímskirkjur!“ Við hlið fallganganna staflast fimm Hallgrímskirkjur hver ofan á aðra og ná ekki upp. | Kári (innskot) – gapir (`shock`) | slam „> 5 HALLGRÍMSKIRKJUR“ |
 | 28 | `virkjun` – „En í stað bremsa snýr vatnið vél sem breytir hreyfiorkunni í raforku.“ Vélasalur: risastórt hjól snýst; ljósir, glóandi púlsar renna rólega eftir raflínunum út úr salnum (engir neistar). | – | spjald; RAFORKU gult |
 | 29 | `bord` – „Að lokum verður öll orkan að varma.“ Keðjan á einu spjaldi: STÖÐUORKA → HREYFIORKA → RAFORKA → VARMI; allar örvar enda í rauðri hitabylgju. | – | spjald; VARMA gult |
@@ -129,13 +129,13 @@ Reykjavík, nítján hundruð og þrjátíu. Heitt vatn úr Þvotta-laugunum er 
 En vatnið dugar bara í um sjötíu hús, og kolareykur liggur yfir bænum. Þannig að bærinn leitar lengra. Nú hitar jarðhiti langflest hús landsins.
 [curious] „Bíddu... af hverju lyktar vatnið svona?“
 Lyktin er af lofttegund úr kviku djúpt í jörðinni. Nefið finnur lyktina þótt magnið sé örlítið, en í vatninu er lofttegundin hættulaus.
-Heita vatnið ber líka orku úr jörðinni inn til þín.
-„En þegar ég er búinn í sturtu er orkan bara horfin!“
+Heita vatnið ber orku úr jörðinni inn til þín.
+„En þegar ég er búinn í sturtu er orkan bara horfin!“ segir Kári.
 Málið er nefnilega að orka hverfur aldrei. Hún skiptir bara um form.
 Hugsaðu þér að þú hjólir niður langa brekku og bremsir alla leiðina. Hvað heldurðu að gerist við bremsurnar? ... [excited] Þær hitna!
 Efst í brekkunni áttu stöðuorku. Á leiðinni niður verður hún að hreyfiorku. Og bremsurnar breyta hreyfiorkunni í varma.
 Vatnsaflsvirkjun virkar eins. Vatnið í lóninu er eins og þú efst í brekkunni.
-Í stærstu virkjun landsins fellur það fjögur hundruð metra beint niður... hærra en fimm Hallgrímskirkjur!
+Í stærstu virkjun landsins fellur það fjögur hundruð metra niður... hærra en fimm Hallgrímskirkjur!
 En í stað bremsa snýr vatnið vél sem breytir hreyfiorkunni í raforku.
 Að lokum verður öll orkan að varma. Hún hverfur ekki, en dreifist svo mikið að við getum ekki notað hana aftur.
 Þess vegna þurfum við alltaf nýtt heitt vatn... fúleggjalykt og allt!
