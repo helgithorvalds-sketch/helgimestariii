@@ -128,5 +128,96 @@ def test_cli_exit_codes(tmp_path):
 
 
 def test_cli_estimates_seconds_at_the_measured_rate():
-    """Ruling 22: Chapter 1's voice measured 2.48 words/s (218 words in 87.9 s after tempo)."""
-    assert "OK – 168 orð, um 68 s" in run(str(FIX)).stdout
+    """Ruling 22: Chapter 1's voice measured 2.48 words/s (218 words in 87.9 s after tempo); + the 0.6 s tail."""
+    assert "OK – 168 orð og 0 spáhlé, um 68.3 s" in run(str(FIX)).stdout
+
+
+# ---------------- the length estimate and --strict (review I3, ledger Ruling 1) ----------------
+PIPELINE = __import__("json").loads((ROOT / "pipeline.json").read_text())
+
+
+def run_strict(path):
+    return subprocess.run([sys.executable, CLI, "--strict", path], capture_output=True, text=True)
+
+
+def with_pause_row(t):
+    """one Skotlisti row with the prediction pause ("spáhlé"), as every chapter has"""
+    row = "| 10 | hver: Geysir | Ferðamaður – hlær | myndatexti „NAFNIÐ“ gult |\n"
+    return t.replace(row, row + "| 11 | bord – „Hvað heldurðu?“ Ein sekúnda af þögn (spáhlé). | – | myndatexti „HVAÐ HELDURÐU?“ |\n")
+
+
+def voice_with(n, dots=1):
+    """n spoken words with `dots` trailing-off beats ("...") among them"""
+    words = ["orð"] * n
+    for k in range(dots):
+        words[10 + k * 20] += "..."
+    return lambda t: t.split("## Raddtexti")[0] + "## Raddtexti\n\n" + " ".join(words) + "\n"
+
+
+def test_the_constants_come_from_pipeline_json():
+    import handrit_check
+    assert handrit_check.WORDS_PER_S == PIPELINE["rate"] == 2.48
+    assert handrit_check.MAX_SECONDS == PIPELINE["maxTotal"] / PIPELINE["fps"] == 90
+
+
+def test_the_estimate_is_words_over_rate_plus_the_tail_plus_one_second_per_prediction_pause(tmp_path):
+    """Ruling 1: the pauses are the Skotlisti rows with "spáhlé", not the "..." beats (spoken trailing-off)"""
+    from handrit_check import estimate
+    s, n, p = estimate(write(tmp_path, with_pause_row(voice_with(219, dots=4)(GOOD))))
+    assert (n, p) == (219, 1)
+    assert s == pytest.approx(219 / 2.48 + 0.6 + 1.0)
+    s, n, p = estimate(str(FIX))  # no pause row
+    assert (n, p) == (168, 0) and s == pytest.approx(168 / 2.48 + 0.6)
+
+
+def test_kafli_04_as_committed_fails_strict():
+    r = run_strict(str(ROOT / "handrit" / "kafli-04.md"))
+    assert r.returncode == 1, r.stdout
+    assert "93.1 s" in r.stdout and "yfir 90 s" in r.stdout and "227 orð, 1 spáhlé" in r.stdout
+
+
+def test_kafli_01_as_voiced_passes_strict():
+    """218 words and the pause: 89.5 s estimated; the take measured 2674 frames (89.1 s)"""
+    r = run_strict(str(ROOT / "handrit" / "kafli-01.md"))
+    assert r.returncode == 0, r.stdout
+
+
+@pytest.mark.parametrize("n, ok", [(210, True), (219, True), (220, False)])
+def test_strict_passes_up_to_219_words_with_one_pause(tmp_path, n, ok):
+    path = write(tmp_path, with_pause_row(voice_with(n, dots=1)(GOOD)))
+    assert run(path).returncode == 0  # without --strict only the format and the 150-230 word cap are checked
+    r = run_strict(path)
+    assert (r.returncode == 0) == ok, r.stdout
+
+
+def test_the_word_cap_message_no_longer_claims_60_to_90_s(tmp_path):
+    from handrit_check import check
+    errs = check(write(tmp_path, voice_words(240)(GOOD)))
+    assert len(errs) == 1 and "orðafjöldi" in errs[0] and "60–90" not in errs[0]
+
+
+BULLETS = """## Staðreyndir og heimildir
+
+* Geysir gat gosið sextíu til sjötíu metra; sápa var sett í hann
+  við sérstök tækifæri —
+  <https://en.wikipedia.org/wiki/Geysir>
+* Vatnið í pípunni er um 120 °C á um 23 m dýpi — <https://www.wondermondo.com/geysir/>
+- Strokkur gýs á nokkurra mínútna fresti,
+  sjá https://en.wikipedia.org/wiki/Strokkur
+
+## Handrit"""
+
+
+def test_star_bullets_and_urls_on_continuation_lines_pass(tmp_path):
+    from handrit_check import check
+    head, rest = GOOD.split("## Staðreyndir og heimildir")
+    text = head + BULLETS + rest.split("## Handrit", 1)[1]
+    assert check(write(tmp_path, text)) == []
+
+
+def test_a_star_bullet_without_a_url_is_caught(tmp_path):
+    """"* " bullets are facts too, not skipped: one without a source fails"""
+    from handrit_check import check
+    head = "## Staðreyndir og heimildir\n\n"
+    errs = check(write(tmp_path, GOOD.replace(head, head + "* Geysir er í Haukadal,\n  segja allir.\n")))
+    assert len(errs) == 1 and "heimild" in errs[0] and "Haukadal" in errs[0]

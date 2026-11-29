@@ -6,7 +6,10 @@ shifted down by the tile height AND shifted across by the tile width. The score 
 |frame - frame shifted| (down 60..140 px, across 150..240 px): near 0 for a tiled frame, well above it for a real one
 (Kafli01 picture: its 235 tiled frames score <= 1.9, busy tiles highest; real frames score >= 6.6, the lowest being a
 board just popping in). A near-uniform frame (a white flash, an empty board) repeats itself too and is not counted:
-grey std < 3 (low-contrast lava frames, std ~5, are still checked).
+grey std < 3 (low-contrast lava frames, std ~5, are still checked). Nor is a smooth one (a dark night sky with stars,
+K05/K10): it repeats itself almost as well at every downward shift, while a tiled frame repeats at one offset only,
+so the best downward shift must also be a sharp minimum, under 1/SHARP of the median over all the shifts (Kafli01's
+235 tiled frames: under 1/8; smooth skies: about 1/1.6).
 
 Usage: tile_check.py <video.mp4> [first_frame=0]  -> prints "tiled <frame> <score>" per bad frame and a summary.
 Frame numbers are offset by first_frame (for a chunk that starts mid-film).
@@ -18,7 +21,7 @@ import sys
 
 try:
     import numpy as np
-except ImportError as e:  # numpy missing must not read as "tiled" (exit 1)
+except Exception as e:  # numpy missing or broken must not read as "tiled" (exit 1)
     if __name__ == "__main__":
         print(f"tile_check: error: {e}", file=sys.stderr)
         sys.exit(2)
@@ -28,10 +31,12 @@ W, H = 270, 480
 DOWN, ACROSS = range(60, 141), range(150, 241)
 LIMIT = 4.0  # mean abs difference (0..255) below which a frame repeats itself: between tiled (<= 1.9) and real (>= 6.6)
 FLAT = 3.0  # grey std (0..255) below which a frame is uniform, not tiled
+SHARP = 4.0  # a tiled frame's best downward shift scores under 1/SHARP of the median over DOWN (smooth frames: ~1/1.6)
 
 
 def tile_scores(video: str) -> np.ndarray:
-    """Per frame, how far it is from repeating itself both down and across (grey, 270 x 480); inf for a flat frame."""
+    """Per frame, how far it is from repeating itself both down and across (grey, 270 x 480); inf for a flat frame
+    and for a smooth one (no sharp minimum among the downward shifts)."""
     raw = subprocess.run(["ffmpeg", "-v", "error", "-i", video, "-vf", f"scale={W}:{H}:flags=area", "-f", "rawvideo",
                           "-pix_fmt", "gray", "-"], capture_output=True, check=True).stdout
     frames = np.frombuffer(raw, np.uint8).reshape(-1, H, W).astype(np.int16)
@@ -40,8 +45,14 @@ def tile_scores(video: str) -> np.ndarray:
         if f.std() < FLAT:
             out[i] = np.inf
             continue
-        down = min(float(np.abs(f[s:] - f[:-s]).mean()) for s in DOWN)
-        out[i] = down if down >= LIMIT else max(down, min(float(np.abs(f[:, s:] - f[:, :-s]).mean()) for s in ACROSS))
+        curve = np.array([np.abs(f[s:] - f[:-s]).mean() for s in DOWN])
+        down = float(curve.min())
+        if down >= LIMIT:
+            out[i] = down
+        elif down * SHARP >= float(np.median(curve)):
+            out[i] = np.inf  # smooth: about as close at every shift, so no tile offset
+        else:
+            out[i] = max(down, min(float(np.abs(f[:, s:] - f[:, :-s]).mean()) for s in ACROSS))
     return out
 
 

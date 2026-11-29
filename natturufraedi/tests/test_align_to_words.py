@@ -135,8 +135,9 @@ def test_words_json_is_the_script_word_for_word():
     assert [w["i"] for w in words] == list(range(len(words)))
     assert all(0 <= w["start"] <= w["end"] for w in words)
     assert all(a["start"] <= b["start"] for a, b in zip(words, words[1:]))
-    total = round(words[-1]["end"] * 30) + 18  # Task 7: TOTAL = frameOf(last word end) + 18
-    assert 1800 <= total <= 2700
+    pipe = json.loads((ROOT / "pipeline.json").read_text())
+    total = round(words[-1]["end"] * pipe["fps"]) + pipe["tail"]  # TOTAL = frameOf(last word end) + tail
+    assert 1800 <= total <= pipe["maxTotal"]
 
 
 PICK = FOLDER / "pick.json"

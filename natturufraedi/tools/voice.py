@@ -2,13 +2,21 @@
 """ElevenLabs narration for one chapter folder (hljod/kafliNN), generalised from the Geysir short's voice/tts.py.
 
 Usage: voice.py <folder> narration              write <folder>/narration.txt from handrit/kafli-NN.md (no API call)
-       voice.py <folder> <n>                    narration.txt, then take-<n>.mp3 + take-<n>.align.json (costs quota)
+       voice.py <folder> <n>                    handrit_check --strict, narration.txt, then take-<n>.mp3 +
+                                                take-<n>.align.json (costs quota)
        voice.py <folder> pick <n> <words.json> [--pause-after <word>#<nth> <seconds>]...
                                                 take n -> voice.wav (atempo, 48 kHz mono), voice.mp3 and words.json
        voice.py <folder> pick                   the same again from <folder>/pick.json
 
 narration.txt is always rewritten from the script's Raddtexti (handrit_check.raddtexti) and never edited by hand.
-A take is never overwritten: each one costs about 1.5k characters of the month's quota.
+A take is never overwritten: each one costs about 1.5k characters of the month's quota. Before paying, take runs the
+script through handrit_check --strict (estimated over 90 s: refused). The API's response is saved first, as
+take-<n>.response.json; take-<n>.mp3 and take-<n>.align.json are then written as .part files and renamed together,
+and the response is deleted. After a kill, the same take number finishes from the saved response without paying.
+
+pick resolves every --pause-after and checks TOTAL (frameOf(last word end) + tail, at most maxTotal) before it writes
+voice.wav, voice.mp3, words.json or pick.json, so a typo or an over-long take leaves the last good pick untouched.
+fps, tail, tempo and maxTotal come from pipeline.json.
 
 --pause-after splices digital silence into voice.wav after a word (addressed as wordAt does: normalised text and
 nth occurrence), at the quietest point between the word's last letter and the next word, and moves every later
@@ -33,14 +41,15 @@ sys.path.insert(0, str(TOOLS))
 from align_to_words import dump_words, speech_ends, words_from_alignment  # noqa: E402
 from handrit_check import check, raddtexti  # noqa: E402
 
+PIPELINE = json.loads((ROOT / "pipeline.json").read_text(encoding="utf-8"))
 VOICE_ID = "vuKNwSXHmXUQ2BKzoJCH"  # "Íslensk kennslurödd (kona)", the user's teacher voice
 MODEL = "eleven_v4"
 LANG = "is"
-TEMPO = 1.12  # generated at speed 1.0, then ffmpeg atempo; word times are divided by this
+TEMPO = PIPELINE["tempo"]  # generated at speed 1.0, then ffmpeg atempo; word times are divided by this
 SETTINGS = {"stability": 0.5, "similarity_boost": 0.75, "speed": 1.0}  # as the Geysir takes
-FPS = 30
-TAIL = 18  # frames after the last word, as Task 7's TOTAL = frameOf(last word end) + 18
-TOTAL_RANGE = (1800, 2700)  # 60–90 s
+FPS = PIPELINE["fps"]
+TAIL = PIPELINE["tail"]  # frames after the last word: TOTAL = frameOf(last word end) + TAIL
+MIN_TOTAL, MAX_TOTAL = 1800, PIPELINE["maxTotal"]  # 60–90 s
 SR = 48000
 FADE = 0.004  # seconds of fade on each side of a splice
 URL = f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE_ID}/with-timestamps?output_format=mp3_44100_128"
@@ -54,10 +63,11 @@ def handrit_for(folder: str | os.PathLike) -> pathlib.Path:
     return ROOT / "handrit" / f"kafli-{m.group(1)}.md"
 
 
-def write_narration(folder: str | os.PathLike) -> str:
-    """Writes <folder>/narration.txt = the script's Raddtexti; refuses a script the checker rejects."""
+def write_narration(folder: str | os.PathLike, strict: bool = False) -> str:
+    """Writes <folder>/narration.txt = the script's Raddtexti; refuses a script the checker (strict: --strict)
+    rejects."""
     md = handrit_for(folder)
-    errs = check(str(md))
+    errs = check(str(md), strict)
     if errs:
         raise SystemExit(f"{md}: " + "; ".join(errs))
     text = raddtexti(str(md))
@@ -76,25 +86,36 @@ def tts(text: str) -> dict:
         raise SystemExit(f"HTTP {e.code} {e.read()[:500].decode(errors='replace')}")
 
 
-def _write(path: pathlib.Path, data: bytes) -> None:
+def _part(path: pathlib.Path, data: bytes) -> pathlib.Path:
+    """data written to <path>.part (renamed into place by the caller once everything is written)"""
     part = path.with_name(path.name + ".part")
     part.write_bytes(data)
-    os.replace(part, path)
+    return part
 
 
 def take(folder: str | os.PathLike, n: int) -> None:
     folder = pathlib.Path(folder)
     mp3, align = folder / f"take-{n}.mp3", folder / f"take-{n}.align.json"
-    if mp3.exists() or align.exists():
+    raw = folder / f"take-{n}.response.json"
+    if (mp3.exists() or align.exists()) and not raw.exists():
         raise SystemExit(f"{mp3} already exists; a new take needs a new number")
-    text = write_narration(folder)
-    print(f"take {n}: {len(text)} characters, voice {VOICE_ID}, {MODEL}, {LANG}")
-    d = tts(text)
-    _write(mp3, base64.b64decode(d["audio_base64"]))
+    if raw.exists():  # paid for already: the text sent is the narration.txt written just before the call
+        text = (folder / "narration.txt").read_text(encoding="utf-8").strip()
+        print(f"take {n}: finishing from {raw} (no API call)")
+        d = json.loads(raw.read_text(encoding="utf-8"))
+    else:
+        text = write_narration(folder, strict=True)
+        print(f"take {n}: {len(text)} characters, voice {VOICE_ID}, {MODEL}, {LANG}")
+        d = tts(text)
+        os.replace(_part(raw, json.dumps(d, ensure_ascii=False).encode()), raw)  # the paid response, before anything else
     meta = {k: d.get(k) for k in ("alignment", "normalized_alignment")}
     meta["request"] = {"voice_id": VOICE_ID, "model_id": MODEL, "language_code": LANG,
                        "voice_settings": SETTINGS, "text": text}
-    _write(align, json.dumps(meta, ensure_ascii=False).encode())
+    parts = [(_part(mp3, base64.b64decode(d["audio_base64"])), mp3),
+             (_part(align, json.dumps(meta, ensure_ascii=False).encode()), align)]
+    for part, final in parts:
+        os.replace(part, final)
+    raw.unlink()
     a = d.get("alignment") or {}
     print(mp3, "chars", len(a.get("characters", [])), "end", (a.get("character_end_times_seconds") or [0])[-1])
 
@@ -198,37 +219,51 @@ def write_wav(path: str | os.PathLike, x: np.ndarray, sr: int) -> None:
 
 def pick(folder: str | os.PathLike, n: int, words_path: str | os.PathLike,
          pauses: list[tuple[str, float]] = ()) -> None:
+    """take n -> voice.wav, voice.mp3, words.json and pick.json: all of it worked out and checked first (every pause
+    word found, TOTAL within MIN_TOTAL-MAX_TOTAL), then written as .part files and renamed into place"""
     folder = pathlib.Path(folder)
+    words_path = pathlib.Path(words_path)
     mp3, wav, out = folder / f"take-{n}.mp3", folder / "voice.wav", folder / "voice.mp3"
+    finals = [wav, out, words_path, folder / "pick.json"]
+    parts = [f.with_name(f.name + ".part") for f in finals]
     ff = ["ffmpeg", "-y", "-v", "error"]
-    subprocess.run(ff + ["-i", str(mp3), "-af", f"atempo={TEMPO}", "-ar", str(SR), "-ac", "1", str(wav)], check=True)
-    alignment = json.loads((folder / f"take-{n}.align.json").read_text(encoding="utf-8"))["alignment"]
-    words = [{**w, "speech_end": e}
-             for w, e in zip(words_from_alignment(alignment, TEMPO), speech_ends(alignment, TEMPO))]
-    splices = []
-    if pauses:
-        x, sr = read_wav(wav)
-        for ref, seconds in pauses:
-            y, words, splice = pause_after(x, sr, words, ref, seconds)
-            before, after = quiet_run(x, sr, splice["at_sample"]), quiet_run(y, sr, splice["at_sample"])
-            x = y
-            splices.append(splice)
-            print(f"pause after {ref}: splice at {splice['at_sample'] / sr:.3f} s, +{splice['samples']} samples; "
-                  f"silence {before[1] - before[0]:.2f} s -> {after[1] - after[0]:.2f} s")
-        write_wav(wav, x, sr)
-    subprocess.run(ff + ["-i", str(wav), "-b:a", "192k", str(out)], check=True)
-    pathlib.Path(words_path).parent.mkdir(parents=True, exist_ok=True)
-    words = dump_words(words, str(words_path))
-    rel = pathlib.Path(words_path).resolve().relative_to(ROOT)
-    record = {"take": n, "words": str(rel), "pause_after": [[r, s] for r, s in pauses], "splices": splices}
-    (folder / "pick.json").write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    dur = duration(wav)
-    last = round(words[-1]["end"] * FPS)
-    total = last + TAIL
-    print(f"{wav}: {dur:.3f} s = {round(dur * FPS)} frames; {len(words)} words, last word ends at frame {last}, "
-          f"TOTAL = {last} + {TAIL} = {total}")
-    if not TOTAL_RANGE[0] <= total <= TOTAL_RANGE[1]:
-        raise SystemExit(f"TOTAL {total} is outside {TOTAL_RANGE[0]}–{TOTAL_RANGE[1]} frames (60–90 s)")
+    try:
+        subprocess.run(ff + ["-i", str(mp3), "-af", f"atempo={TEMPO}", "-ar", str(SR), "-ac", "1", "-f", "wav", str(parts[0])],
+                       check=True)
+        alignment = json.loads((folder / f"take-{n}.align.json").read_text(encoding="utf-8"))["alignment"]
+        words = [{**w, "speech_end": e}
+                 for w, e in zip(words_from_alignment(alignment, TEMPO), speech_ends(alignment, TEMPO))]
+        splices = []
+        if pauses:
+            x, sr = read_wav(parts[0])
+            for ref, seconds in pauses:
+                y, words, splice = pause_after(x, sr, words, ref, seconds)
+                before, after = quiet_run(x, sr, splice["at_sample"]), quiet_run(y, sr, splice["at_sample"])
+                x = y
+                splices.append(splice)
+                print(f"pause after {ref}: splice at {splice['at_sample'] / sr:.3f} s, +{splice['samples']} samples; "
+                      f"silence {before[1] - before[0]:.2f} s -> {after[1] - after[0]:.2f} s")
+            write_wav(parts[0], x, sr)
+        last = round(round(words[-1]["end"], 3) * FPS)  # as words.json stores it (to the millisecond)
+        total = last + TAIL
+        dur = duration(parts[0])
+        print(f"{wav}: {dur:.3f} s = {round(dur * FPS)} frames; {len(words)} words, last word ends at frame {last}, "
+              f"TOTAL = {last} + {TAIL} = {total}")
+        if not MIN_TOTAL <= total <= MAX_TOTAL:
+            raise SystemExit(f"TOTAL {total} is outside {MIN_TOTAL}–{MAX_TOTAL} frames (60–90 s); nothing was written")
+        # every check has passed: write the rest, then put all four in place
+        subprocess.run(ff + ["-i", str(parts[0]), "-b:a", "192k", "-f", "mp3", str(parts[1])], check=True)
+        words_path.parent.mkdir(parents=True, exist_ok=True)
+        dump_words(words, str(parts[2]))
+        resolved = words_path.resolve()
+        rel = resolved.relative_to(ROOT) if resolved.is_relative_to(ROOT) else resolved
+        record = {"take": n, "words": str(rel), "pause_after": [[r, s] for r, s in pauses], "splices": splices}
+        parts[3].write_text(json.dumps(record, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        for part, final in zip(parts, finals):
+            os.replace(part, final)
+    finally:
+        for part in parts:
+            part.unlink(missing_ok=True)
 
 
 def _pick_args(folder: str, args: list[str]) -> tuple[int, str, list[tuple[str, float]]]:
@@ -247,7 +282,7 @@ def _pick_args(folder: str, args: list[str]) -> tuple[int, str, list[tuple[str, 
 
 
 def main(argv: list[str]) -> int:
-    usage = "\n".join(__doc__.strip().splitlines()[2:7])
+    usage = "\n".join(__doc__.strip().splitlines()[2:8])
     if len(argv) == 2 and argv[1] == "narration":
         text = write_narration(argv[0])
         print(f"{argv[0]}/narration.txt: {len(text)} characters")

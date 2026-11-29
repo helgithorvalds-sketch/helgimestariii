@@ -3,13 +3,14 @@
 // shifted fixture proves it: move every word by +1.0 s and every word-anchored frame moves by exactly +30.
 import { describe, it, expect } from "vitest";
 import words from "../src/kaflar/kafli01/words.json";
-import { build as buildStory, SHOTS, TOTAL, is3D, FPS, TL, camAt, boatsFor, HARBOUR_MOUTH } from "../src/kaflar/kafli01/story";
+import { build as buildStory, SHOTS, TOTAL, TAIL, is3D, FPS, TL, camAt, boatsFor, HARBOUR_MOUTH } from "../src/kaflar/kafli01/story";
 import { build as buildCues, CUES, captions, PAUSE_Q } from "../src/kaflar/kafli01/cues";
 import { captionTop } from "../src/kaflar/kafli01/Overlays";
 import { kvikaColumn } from "../src/kaflar/kafli01/boards";
 import { passengers, wakeSpots } from "../src/kaflar/kafli01/deck";
 import { Fleet } from "../src/shared/kit/boats";
 import { frameOf, wordAt, type Word } from "../src/shared/timing";
+import PIPELINE from "../pipeline.json";
 
 const W = words as Word[];
 // Task 6's scene set (handrit/kafli-01.md, Skotlisti)
@@ -27,11 +28,13 @@ describe("kafli01 timeline", () => {
     });
     expect(SHOTS[SHOTS.length - 1].b).toBe(TOTAL);
   });
-  it("TOTAL = the last word's end + 18 frames, inside 1800-2700", () => {
-    expect(TOTAL).toBe(Math.round(W[W.length - 1].end * FPS) + 18);
+  it("TOTAL = the last word's end + the tail (pipeline.json), inside 1800-maxTotal", () => {
+    expect(PIPELINE.tail).toBe(18);
+    expect(TAIL).toBe(PIPELINE.tail);
+    expect(TOTAL).toBe(Math.round(W[W.length - 1].end * FPS) + PIPELINE.tail);
     expect(TOTAL).toBe(2674);
     expect(TOTAL).toBeGreaterThanOrEqual(1800);
-    expect(TOTAL).toBeLessThanOrEqual(2700);
+    expect(TOTAL).toBeLessThanOrEqual(PIPELINE.maxTotal);
   });
   it("every scene is in the Task 6 set, each one is used, and only bord is flat", () => {
     for (const s of SHOTS) {

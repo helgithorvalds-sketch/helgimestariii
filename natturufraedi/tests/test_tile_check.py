@@ -43,6 +43,26 @@ def test_tiled_frames_are_caught_and_others_are_not(tmp_path):
     assert s[5] >= tile_check.LIMIT  # repeating in one direction only is not the fault
 
 
+def _starry_sky(seed):
+    """a smooth dark night sky (K05, K10): a gentle vertical gradient with sparse stars. It repeats itself almost as
+    well at every shift (std ~5, mean |shifted difference| ~2 everywhere), but has no one tile offset."""
+    rng = np.random.default_rng(seed)
+    y, x = np.mgrid[0:1920, 0:1080]
+    sky = 12 + 12 * (y / 1919.0) + 0.0 * x
+    for _ in range(150):
+        cx, cy, r = rng.integers(2, 1078), rng.integers(2, 1500), rng.integers(1, 3)
+        sky[cy - r:cy + r, cx - r:cx + r] = rng.integers(120, 256)
+    return sky
+
+
+def test_a_smooth_starry_sky_is_not_tiled_but_a_tiled_one_is(tmp_path):
+    sky = _starry_sky(7)
+    sky_tiled = np.tile(sky[600:980, 100:880], (6, 2))[:1920, :1080]
+    s = tile_check.tile_scores(_video(tmp_path, [sky, sky_tiled]))
+    assert s[0] >= tile_check.LIMIT  # no sharp minimum at any offset: not the capture fault
+    assert s[1] < tile_check.LIMIT  # the same sky as a mosaic of one tile still is
+
+
 TOOL = str(Path(__file__).resolve().parents[1] / "tools" / "tile_check.py")
 
 
@@ -71,3 +91,6 @@ def test_any_error_exits_2_with_a_message(tmp_path):
     (fake / "numpy.py").write_text("raise ImportError('No module named numpy (test)')\n")
     r = _run(str(bad), env={**__import__("os").environ, "PYTHONPATH": str(fake)})
     assert r.returncode == 2 and "tile_check: error" in r.stderr
+    (fake / "numpy.py").write_text("raise RuntimeError('numpy is broken (test)')\n")  # any import failure, not only ImportError
+    r = _run(str(bad), env={**__import__("os").environ, "PYTHONPATH": str(fake)})
+    assert r.returncode == 2 and "tile_check: error" in r.stderr and "numpy is broken" in r.stderr

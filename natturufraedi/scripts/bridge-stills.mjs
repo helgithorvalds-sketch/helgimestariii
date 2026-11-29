@@ -1,15 +1,16 @@
-// usage: node scripts/bridge-stills.mjs <outPrefix> <frame,frame,...> [scale]  (bundles once, GPU via ANGLE, jpeg)
-// BRIDGE_ENTRY=src/sandboxes/<name>/index.tsx renders a sandbox copy instead of the main project entry.
+// usage: COMP=<Comp> node scripts/bridge-stills.mjs <outPrefix> <frame,frame,...> [scale=0.5]   -> <outPrefix><frame>.jpg
+// Bundles once, then renders each frame as a jpeg (quality 88). COMP defaults to GeysirShort.
+// Env: REMOTION_GL (default swangle: CPU WebGL, as render_chunks.sh; on a machine with a GPU, angle), REMOTION_BROWSER
+// (the browser executable), REMOTION_TMP (the bundle temp folder). BRIDGE_ENTRY=src/sandboxes/<name>/index.tsx renders
+// a sandbox copy instead of the main project entry.
 import fs from "node:fs";
-// each bundle copies public/ (~1.3 GB) into the temp dir; C: is full, so keep bundles on D:
-// Remotion bundles fill the temp folder (~1.3 GB each): set REMOTION_TMP to a folder on a big drive
 if (process.env.REMOTION_TMP) { fs.mkdirSync(process.env.REMOTION_TMP, { recursive: true }); process.env.TEMP = process.env.TMP = process.env.REMOTION_TMP; }
 import { bundle } from "@remotion/bundler";
 import { renderStill, selectComposition } from "@remotion/renderer";
 import path from "node:path";
 const [prefix, frames, scale = "0.5"] = process.argv.slice(2);
 const browserExecutable = process.env.REMOTION_BROWSER;
-const chromiumOptions = { gl: process.env.REMOTION_GL || "angle" };
+const chromiumOptions = { gl: process.env.REMOTION_GL || "swangle" };
 const serveUrl = await bundle({ entryPoint: path.resolve(process.env.BRIDGE_ENTRY || "src/index.ts"), publicDir: path.resolve("public") });
 const composition = await selectComposition({ serveUrl, id: process.env.COMP || "GeysirShort", browserExecutable, chromiumOptions });
 const onBrowserLog = (l) => { if (l.type === "error" || l.type === "warning") console.log(`[${l.type}]`, l.text.slice(0, 300)); };

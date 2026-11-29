@@ -1,65 +1,104 @@
-# „Sápan í Geysi" — Icelandic animated science short
+# Náttúrufræði — vertical Icelandic science shorts for 7th grade
 
-A ~67 s vertical (1080×1920) cartoon short about why people once poured **soap** into Geysir — and why it worked.
-Built with two Claude skills:
-
-- **claude-animated-shorts** (cartoon 3D style): one three.js world of Haukadalur rendered in Remotion — flat bean-head
-  characters, ink outlines, painted textures, lens blur, the template's look modules (`src/shared/look/{ink,lensblur,grade,shade,cardshade,lights,paint,toon,fx}.ts`).
-- **video-shotcraft** (motion grammar): word-by-word captions, number/title slams, the BÚMM burst, the BANNAÐ stamp and
-  three explainer boards (`Overlays.tsx`).
+Ten 60–90 s vertical (1080×1920, 30 fps) cartoon shorts, one per chapter (`Kafli 01`–`Kafli 10`), each a Remotion 4 +
+three.js film with Icelandic narration (ElevenLabs), word-by-word captions, explainer boards, music and sound effects.
+Spec: `../docs/superpowers/specs/2026-11-27-natturufraedi-myndbond-design.md`; plan for chapters 2–10:
+`../docs/superpowers/plans/2026-11-29-natturufraedi-kaflar-2-10.md`. Kafli 1 is finished: `final/kafli-01.mp4`.
 
 | Path | What |
 |---|---|
-| `SCRIPT.md` | Facts with sources + the Icelandic script |
-| `voice/` | Narration (ElevenLabs eleven_v4, your "Íslensk kennslurödd" voice, 1.12× tempo) and `words.json` word timings |
-| `src/kaflar/geysir/story.ts` | Shots, cameras, eruptions, lens blur — all timed to the words |
-| `src/kaflar/geysir/world.ts`, `cast.ts`, `build.ts` | The geothermal field, the cast (ranger in a lopapeysa, guests, kid) and 2D effects |
-| `audio/mix.py` | Offline soundtrack: voice + ducked music + 46 SFX cues, mastered to −14 LUFS |
-| `final/` | Finished film |
+| `handrit/kafli-NN.md` | A chapter's script: facts with sources, Handrit, Skotlisti and the exact voice copy (Raddtexti) |
+| `hljod/kafliNN/` | Its narration (takes, `voice.wav`, `voice.mp3`, `pick.json`) and music record (`music.json`, takes) |
+| `src/kaflar/kafliNN/` | Its film: `KafliNN.tsx`, world, cast, `story.ts` (timeline), `cues.ts`, overlays, boards, `words.json` |
+| `src/kaflar/registry.ts` | Every chapter's timeline by composition id, for `tools/export_shots.ts` |
+| `src/shared/` | Looks, cast, kit, overlays and timing shared by every chapter (a change here must pass `tools/regress.sh`) |
+| `audio/mixkit.py`, `audio/kafliNN_mix.py` | The mix engine, and each chapter's mix as data on it |
+| `pipeline.json` | fps, the tail after the last word, the longest TOTAL, the voice tempo and the measured speaking rate |
+| `tools/`, `scripts/` | The pipeline below; `tests/` its tests |
+| `final/kafli-NN.mp4` | The delivered films |
 
-Credits: music generated with ElevenLabs Music v2.5 (via Higgsfield); sound effects CC0 from Freesound
-(`public/audio/sfx/FREESOUND-CREDITS.md`); fonts Inter + Plus Jakarta Sans (OFL).
+## Toolchain
+
+The byte-identical guarantees (a mix's wav, the regression stills) hold within this environment only:
+node 22.23.5, Remotion 4.0.484, three 0.170.0, TypeScript 6.0.3, vitest 5.1.2; Python 3.13 with numpy 2.5.3 and
+Pillow 13.0.0; ffmpeg 6.1.1 (with libmp3lame); Playwright's Chromium build 1243. Rendering is CPU-only:
 
 ```bash
-npm install
-npx remotion studio src/index.ts                                   # preview
-npx remotion render src/index.ts GeysirShort out/picture.mp4 --muted
-python3 audio/mix.py                                               # public/audio/mix.wav
-ffmpeg -i out/picture.mp4 -i public/audio/mix.wav -map 0:v:0 -map 1:a:0 -c:v copy -c:a aac -b:a 192k final/geysir.mp4
+export REMOTION_GL=swangle REMOTION_BROWSER=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome REMOTION_TMP=/tmp/remotion-tmp
 ```
 
----
-
-## Náttúrufræði (seed notes)
-
-This project was seeded from `geysir-short/` on branch `origin/claude/blissful-mayer-7dzw09`
-at commit **b259498** (Geysir short), minus `public/audio/mix.wav`, `voice/*.mp3`, `voice/*.align.json` and `final/`.
-Template licence: `LICENSE-claude-animated-shorts.txt` (MIT).
-
-Rendering in a GPU-less container (CPU SwiftShader WebGL):
-
-```
-REMOTION_GL=swangle \
-REMOTION_BROWSER=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome \
-REMOTION_TMP=/tmp/remotion-tmp COMP=GeysirShort \
-node scripts/bridge-stills.mjs out/baseline/g_ 100,800,1500 0.5
-python3 tools/still_check.py out/baseline/*.jpg     # black/white frame guard
-python3 -m pytest tests -q
-```
-
-- `REMOTION_GL` (added to `scripts/bridge-stills.mjs`, default still `angle`) must be `swangle` without a GPU;
-  plain `angle` fails with "A WebGL context could not be created".
+- `REMOTION_GL=swangle` is CPU WebGL (SwiftShader); plain `angle` fails without a GPU ("A WebGL context could not be
+  created"). `scripts/bridge-stills.mjs`, `tools/render_chunks.sh` and `tools/regress.sh` default to it.
 - `REMOTION_BROWSER` points at Playwright's Chromium (otherwise Remotion tries to download one).
-- A cold run (bundle + 3 stills) takes about 13 s here.
+- A cold still (bundle + one frame) takes well under a minute at scale 0.5.
 
-Chapter narration (`hljod/kafliNN/`, words for `src/kaflar/kafliNN/words.json`). A take costs about 1.3k ElevenLabs
-characters and the Scribe check about 1.5 min, so run each once:
+## A chapter, from script to final
 
-```
-python3 tools/voice.py hljod/kafli01 narration                             # narration.txt = Raddtexti (no API call)
-python3 tools/voice.py hljod/kafli01 2                                     # take-2.mp3 + take-2.align.json
-python3 tools/voice.py hljod/kafli01 pick 2 src/kaflar/kafli01/words.json --pause-after "kólnar#0" 0.62
-        # voice.wav (atempo 1.12, +0.62 s silence after "kólnar?"), voice.mp3, words.json; recorded in pick.json
-python3 tools/voice.py hljod/kafli01 pick                                  # the same pick again, from pick.json
-python3 tools/stt_check.py hljod/kafli01/voice.wav --out hljod/kafli01/take-2.stt.json
-```
+Commands run from `natturufraedi/`; `NN` is the chapter (`02`), `KafliNN` its composition (`Kafli02`).
+
+1. **Script.** The Raddtexti must fit 90 s with its prediction pause: about 219 words. The estimate is
+   words / 2.48 + 0.6 s + 1.0 s per pause (each Skotlisti row with "spáhlé").
+   ```bash
+   python3 tools/handrit_check.py --strict handrit/kafli-NN.md
+   ```
+2. **Voice** (ElevenLabs; about 1.5k characters of the monthly quota per take, at most 3 takes a chapter).
+   `take` runs the `--strict` check first; a killed take finishes from its saved response without paying again.
+   ```bash
+   python3 tools/voice.py hljod/kafliNN narration                 # narration.txt = the Raddtexti (no API call)
+   python3 tools/voice.py hljod/kafliNN 1                         # take-1.mp3 + take-1.align.json (costs quota)
+   python3 tools/stt_check.py hljod/kafliNN/take-1.mp3 --out hljod/kafliNN/take-1.stt.json   # >= 95 % heard
+   python3 tools/voice.py hljod/kafliNN pick 1 src/kaflar/kafliNN/words.json --pause-after "<word>#<nth>" 1.0
+           # voice.wav (atempo 1.12, the pause spliced in), voice.mp3, words.json, pick.json; checked before written
+   ```
+3. **World** (Recipe W): `src/kaflar/kafliNN/` with its `KafliNN.tsx` (a `ChapterFilm` wrapper), registered in
+   `src/Root.tsx` and `src/kaflar/registry.ts`. Stills and the regression check:
+   ```bash
+   COMP=KafliNN node scripts/bridge-stills.mjs out/kNNw/s_ 10,30,50 0.5
+   python3 tools/still_check.py out/kNNw/*.jpg
+   tools/regress.sh                                               # every finished film byte-identical
+   ```
+4. **Timeline** (Recipe T): `story.ts`, `cues.ts`, `Overlays.tsx` and boards from `words.json`; then
+   ```bash
+   npx tsx tools/export_shots.ts KafliNN                          # out/kafliNN/shots.json
+   ```
+5. **Sound** (Recipe S): write `hljod/kafliNN/music.json` (the sections anchored to shot, cue or word ids, with
+   their styles; see `tools/music.py`), then
+   ```bash
+   python3 tools/music.py NN plan                                 # the request, no API call
+   python3 tools/music.py NN generate                             # hljod/kafliNN/music-take-<k>.mp3 (costs quota; at most 2)
+   git mv hljod/kafliNN/music-take-<k>.mp3 public/audio/music/kafliNN.mp3   # the chosen take; set "chosen" and its "file"
+   python3 audio/kafliNN_mix.py                                   # public/audio/kafliNN-mix.wav (git-ignored)
+   ```
+   `audio/kafliNN_mix.py` is the chapter's data only: a `mixkit.Chapter(nn, effects, music_sections, beds, pause,
+   loop)` and `mixkit.run(CH)`. The mix stops, naming the section, when a re-voice has moved the music's boundaries.
+6. **Final render** (Recipe R), from the committed tree only (a git worktree of HEAD), in the background:
+   ```bash
+   setsid nohup tools/render_frozen.sh KafliNN out/kafliNN > out/kafliNN/render.log 2>&1 &
+   ```
+   Chunks of 300 frames, one browser tab, a tile check on each. `out/kafliNN/render.json` records the sources the
+   chunks came from; after a fix, chunks from other sources render again unless named in `KEEP`:
+   ```bash
+   KEEP=chunk-0,chunk-300 tools/render_chunks.sh KafliNN out/kafliNN   # only the other chunks render again
+   ```
+7. **Mux, QA and bless.**
+   ```bash
+   tools/mux_final.sh out/kafliNN/picture.mp4 public/audio/kafliNN-mix.wav final/kafli-NN.mp4   # wav = frames x 1600 samples
+   python3 scripts/short_qa.py final/kafli-NN.mp4 out/kafliNN/qa out/kafliNN/shots.json
+   tools/regress.sh --bless KafliNN                               # after adding "KafliNN <frame> <frame>" to tools/regress.txt
+   ```
+
+Tests: `npx vitest run && npx tsc --noEmit && python3 -m pytest -q`, and with the render env
+`bash tests/test_render_chunks.sh`, `bash tests/test_render_frozen.sh` (needs `src/` committed) and
+`bash tests/test_regress.sh`.
+
+## The Geysir short: the frozen reference
+
+This project was seeded from `geysir-short/` (branch `origin/claude/blissful-mayer-7dzw09`, commit **b259498**),
+minus `public/audio/mix.wav`, `voice/*.mp3`, `voice/*.align.json` and `final/`. Its files are kept as the frozen
+reference and are never edited: `SCRIPT.md`, `voice/` (`tts.py`, `narration.txt`, `words.json`), `audio/mix.py`,
+`src/kaflar/geysir/` and `public/audio/music/geysir-music.mp3`. Its composition `GeysirShort` is in
+`tools/regress.txt`, so a shared-kit change that alters it fails the regression check. Template licence:
+`LICENSE-claude-animated-shorts.txt` (MIT).
+
+Credits: music generated with ElevenLabs Music; sound effects CC0 from Freesound
+(`public/audio/sfx/FREESOUND-CREDITS.md`); fonts Inter + Plus Jakarta Sans (OFL).

@@ -7,16 +7,26 @@
 # - Chunk a..b renders with --frames=a-b into <outdir>/chunk-<a>.mp4 (--muted --codec h264 --crf 16).
 #   It is written to chunk-<a>.part.mp4 and renamed only when the render succeeds, so a killed render never
 #   leaves a file under the final name.
+# - <outdir>/render.json records what the chunks there are rendered from: {comp, total, chunk, src_hash}, src_hash being
+#   the sha256 over every file under src/ and public/ (except public/audio/), package-lock.json and pipeline.json (path
+#   and content, sorted). When it does not match this run (a src edit, a re-voice, another composition or chunk size),
+#   the chunks there are stale: they are deleted and rendered again, except those named in KEEP (KEEP=chunk-0,chunk-300
+#   re-uses those two, e.g. after a fix that cannot touch them). Then render.json is written for this run, so every
+#   chunk in <outdir> afterwards was rendered from these sources.
 # - A chunk is skipped when its file exists, decodes to exactly b-a+1 frames (ffprobe -count_frames) and has no frame
 #   that came out as a mosaic of one repeated tile (tools/tile_check.py). A missing, partial, corrupt or tiled chunk is
 #   rendered again. Safe to re-run after a restart: finished chunks stay.
+# - Before anything else it checks for ffprobe, ffmpeg, python3 and numpy (the tile check), so a missing tool fails at
+#   once (exit 2), not after a chunk has been rendered.
 # - One browser tab (--concurrency=1): on CPU (swangle) two tabs were no faster (one 60-frame test: 260 s vs 254 s) and
 #   about 1 frame in 11 of every 3D shot came out tiled (Kafli01, 235 frames); one tab rendered none.
-# - To redo a part of the film after a change, delete those chunk files and re-run.
+# - To redo a part of the film after a change, re-run with KEEP naming the chunks the change cannot reach; the others
+#   render again. (Deleting chunk files, as before, still re-renders exactly those when nothing else changed.)
 # - Joined with ffmpeg -f concat -c copy; picture.mp4 must decode to TOTAL frames or the script fails.
 #
 # Env (Ruling 5, CPU-only container): REMOTION_GL (default swangle), REMOTION_BROWSER (browser executable),
-# REMOTION_TMP (bundle temp dir). TILE_CHECK: the tile checker to run instead of tools/tile_check.py (a test seam).
+# REMOTION_TMP (bundle temp dir). RENDER_CHUNKS_TILE_CHECK: the tile checker to run instead of tools/tile_check.py (a
+# test seam). KEEP: comma-separated chunk names to re-use although render.json does not match.
 set -euo pipefail
 
 usage="usage: render_chunks.sh <comp> <outdir> [chunk=300]"
@@ -24,6 +34,14 @@ comp=${1:?$usage}
 outdir=${2:?$usage}
 chunk=${3:-300}
 [[ $chunk =~ ^[1-9][0-9]*$ ]] || { echo "chunk must be a positive integer: $chunk" >&2; exit 2; }
+
+missing=()
+for tool in ffprobe ffmpeg python3; do command -v "$tool" > /dev/null || missing+=("$tool"); done
+if ((${#missing[@]})); then echo "render_chunks: preflight: not found: ${missing[*]}" >&2; exit 2; fi
+if ! why=$(python3 -c 'import numpy' 2>&1); then
+  echo "render_chunks: preflight: python3 cannot import numpy (the tile check needs it): $(tail -n 1 <<< "$why")" >&2
+  exit 2
+fi
 
 mkdir -p "$outdir"
 outdir=$(cd "$outdir" && pwd)
@@ -43,7 +61,7 @@ frames() {
 # the tile check on chunk file $1 (first film frame $2): returns 0 when no frame is tiled and 1 when some are (listed on
 # stderr). Any other exit is the checker failing (no python3 or numpy, ffmpeg cannot read the file ...): that is never
 # taken for tiled frames; the run stops with the checker's code and leaves the file where it is.
-if [[ -n ${TILE_CHECK:-} ]]; then checker=("$TILE_CHECK"); else checker=(python3 tools/tile_check.py); fi
+if [[ -n ${RENDER_CHUNKS_TILE_CHECK:-} ]]; then checker=("$RENDER_CHUNKS_TILE_CHECK"); else checker=(python3 tools/tile_check.py); fi
 tiles() {
   local out rc=0
   out=$("${checker[@]}" "$1" "$2" 2>&1) || rc=$?
@@ -65,6 +83,21 @@ fi
 total=$(awk -v c="$comp" '$1 == c { print $4 }' <<< "$comps")
 [[ $total =~ ^[0-9]+$ ]] || { echo "no frame count for composition '$comp'" >&2; exit 1; }
 echo "$comp: $total frames, chunks of $chunk -> $outdir"
+
+# what the chunks are rendered from; stale chunks (another render.json) go unless KEEP names them
+src_hash=$( { find src public -type f ! -path 'public/audio/*' -print0; printf '%s\0' package-lock.json pipeline.json; } \
+  | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1)
+want=$(printf '{"comp": "%s", "total": %d, "chunk": %d, "src_hash": "%s"}' "$comp" "$total" "$chunk" "$src_hash")
+if [[ ! -f $outdir/render.json || $(< "$outdir/render.json") != "$want" ]]; then
+  echo "render.json does not match this run ($want): chunks not in KEEP=${KEEP:-} are rendered again"
+  for f in "$outdir"/chunk-*.mp4; do
+    [[ -e $f ]] || continue
+    name=$(basename "$f" .mp4)
+    if [[ ,${KEEP:-}, == *,"$name",* ]]; then echo "keep $name (KEEP)"; else rm -f "$f"; echo "stale $name: deleted"; fi
+  done
+  echo "$want" > "$outdir/render.json.part"
+  mv -f "$outdir/render.json.part" "$outdir/render.json"
+fi
 
 list="$outdir/concat.txt"
 : > "$list"

@@ -95,3 +95,109 @@ def test_pause_after_an_unknown_word_raises_word_not_found():
         pause_after(samples, SR, words, "storknar#1", 0.62)
     with pytest.raises(ValueError, match="word not found: hraun#0"):
         pause_after(samples, SR, words, "hraun", 0.62)
+
+
+# ---------------- take and pick write nothing they have not checked (review I3, Minor 1) ----------------
+import base64  # noqa: E402
+import json  # noqa: E402
+import shutil  # noqa: E402
+
+K1 = ROOT / "hljod" / "kafli01"
+K1_WORDS = ROOT / "src" / "kaflar" / "kafli01" / "words.json"
+
+
+def _no_paid_call(*a, **k):
+    raise AssertionError("a paid API call was made")
+
+
+def test_the_constants_come_from_pipeline_json():
+    import voice
+    pipe = json.loads((ROOT / "pipeline.json").read_text())
+    assert (voice.FPS, voice.TAIL, voice.TEMPO, voice.MAX_TOTAL) == (pipe["fps"], pipe["tail"], pipe["tempo"], pipe["maxTotal"])
+    assert (voice.TAIL, voice.MAX_TOTAL) == (18, 2700)
+
+
+def test_take_runs_the_strict_check_before_it_pays(tmp_path, monkeypatch):
+    """Kafli 4 as committed is estimated at 93 s: the take stops before the API is called and writes no take file"""
+    import voice
+    monkeypatch.setattr(voice, "tts", _no_paid_call)
+    folder = tmp_path / "kafli04"
+    with pytest.raises(SystemExit, match="90 s"):
+        voice.take(folder, 1)
+    assert not list(folder.glob("take-*")) if folder.exists() else True
+
+
+FAKE = {"audio_base64": base64.b64encode(b"ID3 a paid take").decode(),
+        "alignment": {"characters": list("Hæ"), "character_start_times_seconds": [0.0, 0.1],
+                      "character_end_times_seconds": [0.1, 0.2]},
+        "normalized_alignment": {"characters": list("Hæ"), "character_start_times_seconds": [0.0, 0.1],
+                                 "character_end_times_seconds": [0.1, 0.2]}}
+
+
+def test_a_kill_between_the_mp3_and_the_alignment_keeps_the_paid_response(tmp_path, monkeypatch):
+    """the raw API response is saved before anything else; the mp3 and align.json appear together or not at all; a
+    retry finishes from the saved response without paying again"""
+    import voice
+    folder = tmp_path / "kafli01"  # Kafli 1's script passes --strict
+    monkeypatch.setattr(voice, "tts", lambda text: FAKE)
+    write_bytes = pathlib.Path.write_bytes
+
+    def killed_at_the_alignment(self, data):
+        if ".align.json" in self.name:
+            raise RuntimeError("killed (test)")
+        return write_bytes(self, data)
+
+    monkeypatch.setattr(pathlib.Path, "write_bytes", killed_at_the_alignment)
+    with pytest.raises(RuntimeError, match="killed"):
+        voice.take(folder, 1)
+    assert not (folder / "take-1.mp3").exists() and not (folder / "take-1.align.json").exists()
+    assert json.loads((folder / "take-1.response.json").read_text()) == FAKE
+
+    monkeypatch.setattr(pathlib.Path, "write_bytes", write_bytes)
+    monkeypatch.setattr(voice, "tts", _no_paid_call)
+    voice.take(folder, 1)  # the retry: from the saved response
+    assert (folder / "take-1.mp3").read_bytes() == b"ID3 a paid take"
+    align = json.loads((folder / "take-1.align.json").read_text())
+    assert align["alignment"] == FAKE["alignment"] and align["request"]["text"] == (folder / "narration.txt").read_text().strip()
+    assert not (folder / "take-1.response.json").exists() and not list(folder.glob("*.part"))
+    with pytest.raises(SystemExit, match="already exists"):
+        voice.take(folder, 1)  # a finished take is never overwritten
+
+
+@pytest.fixture
+def k1_copy(tmp_path):
+    """Kafli 1's picked voice folder and words.json, copied: pick works on the copies"""
+    folder = tmp_path / "kafli01"
+    folder.mkdir()
+    for name in ("take-2.mp3", "take-2.align.json", "voice.wav", "voice.mp3", "pick.json"):
+        shutil.copy2(K1 / name, folder / name)
+    words = tmp_path / "words.json"
+    shutil.copy2(K1_WORDS, words)
+    return folder, words
+
+
+@pytest.mark.parametrize("pauses, error", [
+    ([("kólnar#0", 0.62), ("nope#0", 1.0)], "word not found: nope#0"),  # a typo in the second pause word
+    ([("kólnar#0", 30.0)], "outside"),  # TOTAL over maxTotal
+], ids=["unknown-word", "too-long"])
+def test_pick_checks_everything_before_it_writes_anything(k1_copy, pauses, error):
+    import voice
+    folder, words = k1_copy
+    files = [folder / "voice.wav", folder / "voice.mp3", folder / "pick.json", words]
+    before = [f.read_bytes() for f in files]
+    with pytest.raises((ValueError, SystemExit), match=error):
+        voice.pick(folder, 2, words, pauses)
+    assert [f.read_bytes() for f in files] == before
+    assert not list(folder.glob("*.part")) and not list(words.parent.glob("*.part"))
+
+
+def test_pick_still_makes_the_committed_kafli_1_voice(k1_copy):
+    """the same pick as the pilot's (take 2, 0.62 s after "kólnar?"): voice.wav and words.json byte for byte"""
+    import voice
+    folder, words = k1_copy
+    (folder / "voice.wav").unlink()
+    voice.pick(folder, 2, words, [("kólnar#0", 0.62)])
+    assert (folder / "voice.wav").read_bytes() == (K1 / "voice.wav").read_bytes()
+    assert words.read_bytes() == K1_WORDS.read_bytes()
+    rec, was = json.loads((folder / "pick.json").read_text()), json.loads((K1 / "pick.json").read_text())
+    assert {k: v for k, v in rec.items() if k != "words"} == {k: v for k, v in was.items() if k != "words"}

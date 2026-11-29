@@ -6,6 +6,7 @@
 // 3D shots render the Heimaey world; "bord" shots are flat explainer boards (Overlays.tsx) with no 3D layer.
 // The world's contract (geography, eruption, boats, ShotDef, stateOf) lives in geo.ts and is re-exported from here.
 import words from "./words.json";
+import PIPELINE from "../../../pipeline.json";
 import { frameOf, wordAt, type Word } from "../../shared/timing";
 import {
   FPS, V3, clamp01, LAND_Y, ELDFELL, STOFA, FISSURE, lavaFront, lavaLobe, flankAt, hoseCrew,
@@ -15,8 +16,8 @@ export * from "./geo";
 
 /** cuts and beats land this many frames before their word (the captions' lead) */
 export const CUT = 2;
-/** frames the picture holds after the last word ends */
-export const TAIL = 18;
+/** frames the picture holds after the last word ends (pipeline.json, shared with voice.py and handrit_check.py) */
+export const TAIL = PIPELINE.tail;
 
 // ---------------- camera grammar (as the Geysir short's story.ts) ----------------
 export type Cam = { pos: V3; look: V3; fov: number; roll: number };

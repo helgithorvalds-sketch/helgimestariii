@@ -1,0 +1,20 @@
+// Every chapter's timeline by composition id, for tools/export_shots.ts (shots.json for the mix, the QA and the
+// final render). A static table: a new chapter adds one line here when its story.ts and cues.ts exist (Recipe W).
+import * as K01 from "./kafli01/story";
+import { CUES as K01_CUES } from "./kafli01/cues";
+
+/** a shot as shots.json lists it */
+export type RegistryShot = {
+  id: number; a: number; b: number; row?: number; scene: string; light: string; set?: string;
+  anchor?: { word: string; nth: number };
+};
+/** an overlay cue as shots.json lists it */
+export type RegistryCue = { kind: string; id: string; word: string; nth: number; lead: number; a: number; b: number };
+export type ChapterTimeline = {
+  SHOTS: RegistryShot[]; TOTAL: number; XFADE: Record<number, number>; FLASHES: number[]; FPS: number;
+  CUES: RegistryCue[];
+};
+
+export const REGISTRY: Record<string, ChapterTimeline> = {
+  Kafli01: { SHOTS: K01.SHOTS, TOTAL: K01.TOTAL, XFADE: K01.XFADE, FLASHES: K01.FLASHES, FPS: K01.FPS, CUES: K01_CUES },
+};

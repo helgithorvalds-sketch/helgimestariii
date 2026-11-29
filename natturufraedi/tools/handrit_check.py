@@ -1,26 +1,39 @@
 #!/usr/bin/env python3
 """Checks a chapter script (handrit) before its voice is generated.
 
-Usage: handrit_check.py <md>...  -> prints each file's errors (or OK and its word count); exit 1 on any error.
+Usage: handrit_check.py [--strict] <md>...  -> prints each file's errors (or OK, its word count and its estimated
+       length); exit 1 on any error. --strict (voice.py runs it before every paid take) also fails a script whose
+       estimated length is over 90 s: words / 2.48 + 0.6 s (the picture's tail) + 1.0 s per prediction pause (each
+       Skotlisti row with "spáhlé"; the Raddtexti's "..." are spoken trailing-off, not pauses). With one pause that
+       allows 219 words. The rate, tail and limit come from pipeline.json.
 
 File format, headings in this order:
     # Kafli NN – <titill>
-    ## Staðreyndir og heimildir   one bullet per fact: "<fact> — <https://…>"
+    ## Staðreyndir og heimildir   one bullet ("- " or "* ") per fact: "<fact> — <https://…>"; a bullet may run on
+                                  over indented lines, the source too
     ## Handrit                    table | Taktur | Lína |
     ## Skotlisti                  table | # | Á skjá | Persóna – tilfinning | Yfirlag |
     ## Raddtexti                  the exact voice copy ([audio tags] allowed)
 """
+import json
+import pathlib
 import re
 import sys
 import unicodedata
+
+PIPELINE = json.loads((pathlib.Path(__file__).resolve().parent.parent / "pipeline.json").read_text(encoding="utf-8"))
 
 SECTIONS = ["Staðreyndir og heimildir", "Handrit", "Skotlisti", "Raddtexti"]
 BEATS = ["Krókur", "Sögusvið", "Stigmögnun", "Spurningin", "Vendipunktur", "Afleiðing", "Bakhlaup"]
 ABBREVIATIONS = ["t.d.", "o.s.frv.", "þ.e.", "km", "m.", "°C", "%", "ca.", "u.þ.b.",
                  "kl.", "o.fl.", "skv.", "nr.", "ppm", "℃"]
 SKOTLISTI_COLS = ["#", "Á skjá", "Persóna – tilfinning", "Yfirlag"]
-MIN_WORDS, MAX_WORDS = 150, 230  # the cap stays; near it a chapter is trimmed at its own voice step
-WORDS_PER_S = 2.48  # measured: Chapter 1's voice, 218 words in 87.9 s after tempo (230 words is about 93 s)
+MIN_WORDS, MAX_WORDS = 150, 230  # the format's cap; the length itself is checked by --strict
+WORDS_PER_S = PIPELINE["rate"]  # measured: Chapter 1's voice, 218 words in 87.9 s after tempo
+TAIL_S = PIPELINE["tail"] / PIPELINE["fps"]  # the picture holds 0.6 s after the last word
+PAUSE_S = 1.0  # each prediction pause, spliced in by voice.py pick --pause-after
+MAX_SECONDS = PIPELINE["maxTotal"] / PIPELINE["fps"]  # 90 s: TOTAL <= maxTotal frames
+PAUSE_MARK = "spáhlé"  # a Skotlisti row with this word holds the prediction pause
 
 TITLE = re.compile(r"^# Kafli \d{2} – \S.*$")
 TAG = re.compile(r"\[[^\]]*\]")
@@ -74,6 +87,22 @@ def _first_table(body: str) -> list[list[str]]:
     return rows
 
 
+def _facts(body: str) -> list[str]:
+    """The fact bullets ("- " or "* "), each joined with its continuation lines (indented, up to a blank line or the
+    next bullet), without the bullet mark."""
+    facts, open_ = [], False
+    for line in body.splitlines():
+        s = line.strip()
+        if s.startswith(("- ", "* ")):
+            facts.append(s[2:])
+            open_ = True
+        elif s and open_ and line[:1].isspace():
+            facts[-1] += " " + s
+        else:
+            open_ = False
+    return facts
+
+
 def word_count(voice: str) -> int:
     """Spoken words: [tags] removed, tokens without a letter or digit (–, ...) not counted."""
     return sum(1 for tok in TAG.sub(" ", voice).split() if re.search(r"\w", tok))
@@ -86,8 +115,18 @@ def raddtexti(path: str) -> str:
     return body.get("Raddtexti", "").strip()
 
 
-def check(path: str) -> list[str]:
-    """Icelandic error messages for the script at path; empty when it is OK."""
+def estimate(path: str) -> tuple[float, int, int]:
+    """(estimated length in seconds, spoken words, prediction pauses) of the script's voice once picked"""
+    with open(path, encoding="utf-8") as f:
+        _, body = _sections(f.read())
+    n = word_count(body.get("Raddtexti", "").strip())
+    rows = _first_table(body.get("Skotlisti", ""))[1:]
+    pauses = sum(1 for r in rows if PAUSE_MARK in " ".join(r).lower())
+    return n / WORDS_PER_S + TAIL_S + PAUSE_S * pauses, n, pauses
+
+
+def check(path: str, strict: bool = False) -> list[str]:
+    """Icelandic error messages for the script at path; empty when it is OK. strict: also its estimated length."""
     with open(path, encoding="utf-8") as f:
         text = f.read()
     errs: list[str] = []
@@ -105,12 +144,12 @@ def check(path: str) -> list[str]:
         errs.append("Hlutarnir eru í rangri röð; röðin á að vera: " + ", ".join(SECTIONS) + ".")
 
     if "Staðreyndir og heimildir" in body:
-        facts = [l.strip() for l in body["Staðreyndir og heimildir"].splitlines() if l.strip().startswith("- ")]
+        facts = _facts(body["Staðreyndir og heimildir"])
         if not facts:
             errs.append("Engar staðreyndir: hver staðreynd er punktur með heimild (slóð).")
         for fact in facts:
             if not URL.search(fact):
-                errs.append(f"Staðreynd án heimildar (vantar slóð): {fact[2:]}")
+                errs.append(f"Staðreynd án heimildar (vantar slóð): {fact}")
 
     if "Handrit" in body:
         rows = _first_table(body["Handrit"])
@@ -137,21 +176,32 @@ def check(path: str) -> list[str]:
             errs.append("Raddtexti má ekki innihalda skammstöfun (skrifaðu fullum stöfum): " + ", ".join(abbrs))
         n = word_count(voice)
         if not MIN_WORDS <= n <= MAX_WORDS:
-            errs.append(f"Raddtexti: orðafjöldi {n} er utan marka {MIN_WORDS}–{MAX_WORDS} (60–90 s).")
+            errs.append(f"Raddtexti: orðafjöldi {n} er utan marka {MIN_WORDS}–{MAX_WORDS}.")
+        if strict:
+            s, n, pauses = estimate(path)
+            if s > MAX_SECONDS:
+                errs.append(f"Raddtexti: áætluð lengd {s:.1f} s ({n} orð, {pauses} spáhlé) er yfir {MAX_SECONDS:.0f} s; "
+                            "styttu hann um heilar setningar.")
     return errs
 
 
 def main(argv: list[str]) -> int:
+    strict = "--strict" in argv
+    paths = [a for a in argv if a != "--strict"]
+    if not paths:
+        print(__doc__)
+        return 2
     bad = False
-    for p in argv:
-        errs = check(p)
+    for p in paths:
+        errs = check(p, strict)
         if errs:
             bad = True
             for e in errs:
                 print(f"{p}: {e}")
         else:
-            n = word_count(raddtexti(p))
-            print(f"{p}: OK – {n} orð, um {n / WORDS_PER_S:.0f} s")
+            s, n, pauses = estimate(p)
+            over = f" – yfir {MAX_SECONDS:.0f} s, svo --strict hafnar honum" if s > MAX_SECONDS else ""
+            print(f"{p}: OK – {n} orð og {pauses} spáhlé, um {s:.1f} s{over}")
     return 1 if bad else 0
 
 

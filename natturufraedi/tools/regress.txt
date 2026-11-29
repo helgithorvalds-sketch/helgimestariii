@@ -1,0 +1,7 @@
+# The stills tools/regress.sh renders (scale 0.5) and compares byte for byte with tests/fixtures/regress/<Comp>/.
+# <Comp> <frame>...   A finished chapter adds one 3D shot and one board (Recipe R), then: tools/regress.sh --bless <Comp>
+# GeysirShort: the frozen reference short (the pilot's out/baseline/g_*.jpg)
+GeysirShort 100 800 1500
+# Kafli01: the middles of shots 1, 5, 9, 12, 17, 22, 26 and 30 (shot 5 at 360, not its middle 347: that is the white
+# BÚMM flash); the approved pilot's look reference (ledger Ruling 3)
+Kafli01 50 360 623 905 1376 1797 2147 2470
