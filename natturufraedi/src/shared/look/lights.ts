@@ -3,8 +3,9 @@
 // 180 = behind camera), el = elevation. lit/shade/lift are LINEAR RGB multipliers for shade.ts (may exceed 1).
 // Field names follow lighting.md 9.1 exactly (the CHAR and POST agents read them); values are tuned on renders.
 type C3 = [number, number, number];
-/** every light a shot can ask for (Geysir uses day / golden; Heimaey adds night and the eruption) */
-export type Light = "day" | "golden" | "night" | "eruption";
+/** every light a shot can ask for (Geysir uses day / golden; Heimaey adds night and the eruption; Kafli 2 adds the
+ *  overcast winter day) */
+export type Light = "day" | "golden" | "night" | "eruption" | "overcast";
 export type LightPreset = {
   az: number; el: number;
   lit: C3; shade: C3; lift: C3; lambert: number; sideK: number; term: number;      // world two-tone (shade.ts)
@@ -57,6 +58,18 @@ export const LIGHTS: Record<Light, LightPreset> = {
     sunCol: "#ff7a2a", sunI: 3.0, sky: "#2a3f73", ground: "#1a1424", hemiI: 0.3,
     bias: -0.0004, normalBias: 0.02, charGain: 0.88,
   },
+  // an overcast winter day (Kafli 2's skafrenningur): a weak, high, cool key through the cloud, shade lifted close to
+  // the lit side (soft shadows, form from the ink and a soft terminator), a pale grey sky and fog; snow stays white in
+  // the light and blue-grey in the shade
+  overcast: {
+    az: 40, el: 30,
+    lit: [1.2, 1.23, 1.32], shade: [0.6, 0.66, 0.82], lift: [0.05, 0.06, 0.1], lambert: 0.3, sideK: 0.9, term: 0.35,
+    charTint: [0.94, 0.96, 1.02], charShade: 0.9, charGrad: 0.05, bodyGrad: 0.16, sideTint: [0.9, 0.93, 1.0],
+    blob: [0.7, 0.72, 0.8], actorShadow: false,
+    top: "#9ea9b7", hor: "#dfe3e8", skyCurve: [0.0, 0.5, 0.6], fog: "#d6dce3", fogNear: 30, fogFar: 340, sunDisc: "#000000",
+    sunCol: "#eef2ff", sunI: 1.6, sky: "#e6ebf2", ground: "#b8bcc4", hemiI: 0.7,
+    bias: -0.0004, normalBias: 0.02, charGain: 0.98,
+  },
 };
 
 /** world-only look per light (sky stops by elevation in degrees, river colours, cloud palette). All colours are
@@ -102,5 +115,13 @@ export const LOOK: Record<Light, WorldLook> = {
     // shaded faces turned to the lens keep their own colour (a hull stays red, a wall blue) instead of all going violet
     bounce: [0.24, 0.15, 0.1],
     sat: 1.05,
+  },
+  overcast: {
+    // a pale grey dome, a touch bluer overhead; grey glacial water; flat grey-white clouds
+    sky: { c: ["#e2e5e9", "#d6dbe1", "#c5ccd5", "#b3bcc7", "#a1abb8"], e: [0, 3, 8, 16, 40] },
+    water: { near: "#7d8f9c", mid: "#6b7d8b", far: "#93a1ad", crest: "#e8eef2", trough: "#56687a", glint: "#f2f5f8", shade: [0.7, 0.74, 0.84] },
+    cloud: { lit: "#eef0f3", mid: "#d5dae0", shade: "#b6bec9" },
+    bounce: [0, 0, 0],
+    sat: 0.9,
   },
 };

@@ -2,6 +2,8 @@
 // the lava lobe), the hose crews, the boats, the shot definition and a shot's story state. story.ts builds the timeline
 // on top of it and re-exports all of it; build / cast / world / deck read the world from here.
 import type { Light } from "../../shared/look/lights";
+/** the lights Kafli 1 uses (the shared presets also hold later chapters' ones) */
+export type K1Light = Extract<Light, "day" | "golden" | "night" | "eruption">;
 
 export const FPS = 30;
 export type V3 = [number, number, number];
@@ -222,7 +224,7 @@ export const boatsFor = (s: ShotDef, f: number) => boatsAt(s.scene, f / FPS, s.b
 // ---------------- shots ----------------
 export type Scene = "stofa" | "nott" | "hofn" | "hraun" | "slongur" | "idag" | "bord";
 export type ShotDef = {
-  id: number; a: number; b: number; light: Light; scene: Scene; sunAz?: number; sunEl?: number;
+  id: number; a: number; b: number; light: K1Light; scene: Scene; sunAz?: number; sunEl?: number;
   /** eruption light: the world point the fire key comes from (default: the fissure level with the look target, or
    *  Eldfell's vent once the cone stands). Put it off the lens axis for an orange rim / back light. */
   keyFrom?: V3;

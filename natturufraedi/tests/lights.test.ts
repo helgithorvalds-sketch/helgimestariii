@@ -1,0 +1,40 @@
+// The light presets (shared/look/lights.ts, grade.ts) are opt-in: a new one (Kafli 2's overcast winter, Task 2.1)
+// never changes the presets the finished films use, and it reads as what it is named for.
+import { describe, it, expect } from "vitest";
+import { createHash } from "node:crypto";
+import * as THREE from "three";
+import { LIGHTS, LOOK, type Light } from "../src/shared/look/lights";
+import { GRADES, GRADE_STRENGTH } from "../src/shared/look/grade";
+
+/** sha256 of the day / golden / night / eruption presets, world looks, grades and grade strengths before Task 2.1 */
+const FINISHED = "2e4f5c66951470e2d673dcf87c6cfd1411298183746bd2eeb93ab3b150f443af";
+const sat = (hex: string) => { const c = new THREE.Color(hex); const hsl = { h: 0, s: 0, l: 0 }; c.getHSL(hsl); return hsl.s; };
+
+describe("light presets", () => {
+  it("the finished films' presets are byte-for-byte as they were", () => {
+    const ks = ["day", "golden", "night", "eruption"] as const;
+    const pick = (o: Record<string, unknown>) => Object.fromEntries(ks.map((k) => [k, o[k]]));
+    const s = JSON.stringify({ L: pick(LIGHTS), K: pick(LOOK), G: pick(GRADES), S: pick(GRADE_STRENGTH) });
+    expect(createHash("sha256").update(s).digest("hex")).toBe(FINISHED);
+  });
+  it("every light has a preset, a world look, a grade and a strength", () => {
+    for (const l of Object.keys(LIGHTS) as Light[]) {
+      expect(LOOK[l], l).toBeDefined();
+      expect(GRADES[l], l).toBeDefined();
+      expect(GRADE_STRENGTH[l], l).toBeGreaterThan(0);
+      const e = LOOK[l].sky.e;
+      expect(e.length).toBe(5);
+      e.slice(1).forEach((v, i) => expect(v, l).toBeGreaterThan(e[i]));
+    }
+  });
+  it("overcast winter: a weak, high, cool key; soft shadows; a pale grey sky; less colour than day", () => {
+    const O = LIGHTS.overcast, D = LIGHTS.day;
+    expect(O.sunI).toBeLessThan(D.sunI);
+    const contrast = (L: typeof O) => L.lit.reduce((a, b) => a + b) / L.shade.reduce((a, b) => a + b);
+    expect(contrast(O)).toBeLessThan(contrast(D) * 0.75);
+    expect(O.lit[2]).toBeGreaterThan(O.lit[0]); // cool
+    for (const c of LOOK.overcast.sky.c) expect(sat(c), c).toBeLessThan(0.35);
+    expect(LOOK.overcast.sat).toBeLessThan(LOOK.day.sat);
+    expect(GRADES.overcast.sat[1]).toBeLessThan(GRADES.day.sat[1]);
+  });
+});

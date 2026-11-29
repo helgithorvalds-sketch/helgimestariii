@@ -182,11 +182,19 @@ export const GRADE_ERUPTION: GradeParams = {
   tintS: [0.03, -0.012], tintM: [0.004, -0.004], tintH: [-0.022, 0.016],
   vig: [0.28, 0.38],
 };
-export const GRADES: Record<Light, GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, night: GRADE_NIGHT, eruption: GRADE_ERUPTION };
+// Kafli 2 (2026-11-29): an overcast winter day: a gentle S that keeps the snow off pure white, a little less colour, a
+// cool blue shadow tint, a soft vignette.
+export const GRADE_OVERCAST: GradeParams = {
+  ky: [0.02, 0.11, 0.28, 0.58, 0.82, 0.94, 1],
+  sat: [0.95, 0.96, 0.95],
+  tintS: [0.022, -0.006], tintM: [0.008, -0.002], tintH: [0, 0],
+  vig: [0.18, 0.42],
+};
+export const GRADES: Record<Light, GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, night: GRADE_NIGHT, eruption: GRADE_ERUPTION, overcast: GRADE_OVERCAST };
 /** One strength (0..1, the effect's `amount`) per preset, set against the NEW world (bridge_world, 2026-10-31): full-strength
  *  presets overshot (day median Y' .59-.67 vs target .571, golden .58 vs .52); day 0.65 / golden 0.45 land at
  *  .54-.62 / ~.52. Re-fit the presets (grade.md 5.C) after the merge and raise these again. */
-export const GRADE_STRENGTH: Record<Light, number> = { day: 1, golden: 1, night: 1, eruption: 1 };
+export const GRADE_STRENGTH: Record<Light, number> = { day: 1, golden: 1, night: 1, eruption: 1, overcast: 1 };
 /** Apply the preset of a light to the effect (only touches uniforms when the light changes). */
 export function gradeFor(fx: GradeEffect, light: Light) {
   const tag = fx as unknown as { _light?: string };

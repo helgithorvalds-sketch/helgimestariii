@@ -2,11 +2,15 @@
 // keeps its own): applyLook puts a light preset (lights.ts LIGHTS) and a world look (LOOK) onto the shared uniforms,
 // the world's two-tone (shade.ts TONE), the cast cards (CHAR, and CARD_K's gain: the preset's charGain, else the
 // Geysir 1.03, so a night face sits lower than a day face) and the sky and fog. The sky is skyMaterial's five colour
-// stops by elevation. A world blends its own presets first (Kafli 1's storm) and sets its sun and hemisphere itself.
+// stops by elevation. A world blends its own presets first (Kafli 1's storm).
+// The lights themselves (moved from Kafli 1's world.ts on their first reuse, Kafli 2): shotSun freezes the key per shot
+// relative to the camera's heading, lightRig puts a preset on the hemisphere and the sun, aimSun points the sun and its
+// shadow camera at the shot's focus; skyDome and cloudCard are the sky's dome and its painted cloud cards.
 import * as THREE from "three";
 import type { LightPreset, WorldLook } from "./lights";
 import { TONE, CHAR, untone } from "./shade";
 import { CARD_K, CARD_GAIN } from "./cardshade";
+import { NOINK } from "./ink";
 
 const SKY_VERT = "varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }";
 const SKY_FRAG = `uniform vec3 c0, c1, c2, c3, c4; uniform vec4 e; varying vec3 vP;
@@ -45,4 +49,51 @@ export function applyLook(L: LightPreset, K: WorldLook, to: LookTargets = {}) {
     untone(L.fog, to.fog.color);
     [to.fog.near, to.fog.far] = to.fogRange ?? [L.fogNear, L.fogFar];
   }
+}
+
+/** the sky dome: a sphere of skyMaterial (radius 3500 m; a world moves it onto the camera every frame), drawn first
+ *  (renderOrder -1), never culled, never inked */
+export function skyDome(radius = 3500) {
+  const mat = skyMaterial();
+  const mesh = new THREE.Mesh(new THREE.SphereGeometry(radius, 48, 24), mat);
+  mesh.renderOrder = -1; mesh.frustumCulled = false; mesh.layers.set(NOINK);
+  return { mesh, mat };
+}
+/** a painted cloud card: a unit plane, unlit, see-through, never fogged or inked; a world sizes and places it, turns it
+ *  to the lens about y, and gives it a cloudHD map for its light */
+export function cloudCard() {
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, fog: false, color: new THREE.Color(1.1, 1.1, 1.1) }));
+  m.layers.set(NOINK);
+  return m;
+}
+
+/** a camera framing as shotSun reads it */
+type Framing = { pos: readonly number[]; look: readonly number[] };
+/** the key light frozen for a whole shot (the Geysir short's rule): measured from the camera's mean horizontal heading
+ *  over frames [a, b) (every third), az degrees around (0 = straight ahead = backlight, +90 = screen right, 180 =
+ *  behind the camera) and el degrees up. Unit vector toward the sun. A world caches it per shot id. */
+export function shotSun(cam: (f: number) => Framing, a: number, b: number, az: number, el: number) {
+  let fx = 0, fz = 0;
+  for (let f = a; f < b; f += 3) {
+    const c = cam(f), x = c.look[0] - c.pos[0], z = c.look[2] - c.pos[2], n = Math.hypot(x, z) || 1;
+    fx += x / n; fz += z / n;
+  }
+  const n = Math.hypot(fx, fz) || 1; fx /= n; fz /= n;
+  const azr = THREE.MathUtils.degToRad(az), elr = THREE.MathUtils.degToRad(el);
+  const hx = fx * Math.cos(azr) - fz * Math.sin(azr), hz = fz * Math.cos(azr) + fx * Math.sin(azr);
+  return new THREE.Vector3(hx * Math.cos(elr), Math.sin(elr), hz * Math.cos(elr)).normalize();
+}
+/** a light preset onto a world's hemisphere and sun: colours and intensities (a world scales the intensities after
+ *  this: a flicker, a storm) */
+export function lightRig(L: LightPreset, hemi: THREE.HemisphereLight, sun: THREE.DirectionalLight) {
+  hemi.color.set(L.sky); hemi.groundColor.set(L.ground); hemi.intensity = L.hemiI;
+  sun.color.set(L.sunCol); sun.intensity = L.sunI;
+}
+/** the sun 900 m out from focus along dir (unit, toward the sun), its shadow camera R m around the focus (near 400,
+ *  far 1500), and the preset's shadow bias, normalBias scaled by R / 12 */
+export function aimSun(sun: THREE.DirectionalLight, L: LightPreset, focus: THREE.Vector3, dir: THREE.Vector3, R: number) {
+  sun.position.copy(focus).addScaledVector(dir, 900); sun.target.position.copy(focus);
+  const sc = sun.shadow.camera;
+  sc.left = -R; sc.right = R; sc.top = R; sc.bottom = -R; sc.near = 400; sc.far = 1500; sc.updateProjectionMatrix();
+  sun.shadow.bias = L.bias; sun.shadow.normalBias = L.normalBias * (R / 12);
 }
