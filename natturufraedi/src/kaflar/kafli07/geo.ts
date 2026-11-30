@@ -36,7 +36,7 @@ export const QUAY_LIGHTS: [number, number][] = Array.from({ length: 14 }, (_, i)
 export const BEACON_LAMPS: [number, number, number, string][] = [[300, 4.5 + 9.7, -142, "#ff5a4a"], [330, 4.5 + 9.7, -194, "#5ae07a"]];
 /** the night street: the east-west street at z = 100 between the rows of houses (asphalt z 96..104), its lamps at
  *  x 8, 40, 72, 104; the kids (in reflective vests, with torches and boxes) and Amma under the lamp at x 40; the parked
- *  pale car on the street's south edge past the lamp at x 72 and the puffling under it (row 2); where the puffling lands,
+ *  green car on the street's south edge past the lamp at x 72 and the puffling under it (row 2); where the puffling lands,
  *  under the lamp at x 72 (row 8); Sóley lifting it over the open box at her feet, Amma's torch on it, Kári's empty box
  *  (row 10); the garden fence in front of the yellow house and the cat on it, a car coming slowly down the street far
  *  off (row 9) */
@@ -47,7 +47,7 @@ export const GATA = (() => {
     soley: [40, Y, 99.4] as V3, kari: [41.2, Y, 100.5] as V3, amma: [38.5, Y, 100.7] as V3,
     /** the neighbours out with them (row 1): a father and his daughter, further down the street */
     pabbi: [33.4, Y, 101.4] as V3, stelpa: [32.2, Y, 99.7] as V3,
-    car: { x: 92, z: 102.55, yaw: 0, body: "#d8d2c4" },
+    car: { x: 92, z: 102.55, yaw: 0, body: "#4f6f5a" },
     pysja: [92.35, Y, 102.3] as V3,
     land: [71.3, Y, 103.2] as V3,
     pick: { soley: [44.3, Y, 101.2] as V3, box: [44.32, Y, 100.5] as V3, amma: [45.45, Y, 101.45] as V3, kari: [43.1, Y, 101.35] as V3 },
