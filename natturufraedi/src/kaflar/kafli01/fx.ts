@@ -11,6 +11,8 @@ export { fxPuff, steamBillows, fxSteamCol, wispLayers, fxSteamWisp } from "../..
 export { fxMoon } from "../../shared/look/fx";
 // (the window's painted view moved to shared/sets/stofa-paint.ts with the living room, Kafli 7)
 export { fxWindowView } from "../../shared/sets/stofa-paint";
+// (the sea's glints, whitecaps and the boats' wake moved to shared/look/fx-world.ts on their first reuse, Kafli 7)
+export { fxGlints, fxWhitecap, fxWake } from "../../shared/look/fx-world";
 
 /** a fire fountain's shapes on its 300 x 1000 canvas for flicker phase ph: the jet's outline (widening upward, a ragged
  *  crown) and its spatter [x, y, r]. Spatter bursts off the crown, never sits inside it: two blobs side by side on the
@@ -77,15 +79,6 @@ export const fxSpray = (p: Pen, seed: number) => {
   for (let i = 0; i < 4; i++) p.dot(20 + 120 * r1(seed + i), 32 + (r1(seed + i + 9) > 0.5 ? 1 : -1) * (19 + 8 * r1(seed + i + 3)), 3.5 + 2 * r1(seed + i + 5), "#e6f5fc");
 };
 
-/** foam wake on the water (400 x 400, lying flat): a V of white scallops opening backward (-y) */
-export const fxWake = (p: Pen, seed: number) => {
-  for (let i = 0; i < 14; i++) {
-    const t = i / 13, s = i % 2 ? 1 : -1, x = 200 + s * (20 + 150 * t), y = 60 + 320 * t, r = 16 + 14 * (1 - t) * r1(seed + i);
-    p.ell(x, y, r * 1.4, r, "#f4fbff", 3);
-  }
-  p.ell(200, 50, 40, 26, "#ffffff", 3);
-};
-
 /** a length of fire hose lying on the ground (256 x 32), seen from above: grey canvas with dark edges (never the
  *  mustard of the men's oilskin trousers) */
 export const fxHose = (p: Pen) => {
@@ -107,20 +100,8 @@ export const fxImpact = (p: Pen, ph: number) => {
   for (let i = 0; i < 6; i++) p.ell(20 + 160 * r1(i + ph * 3), 20 + 60 * r1(i + 11 + ph), 6 + 5 * r1(i + 5), 8 + 5 * r1(i + 5), "#e9f6fd", 3);
 };
 
-/** fire reflected on rippled water (128 x 256, lying flat): stacked horizontal glints, longer near the middle */
-export const fxGlints = (p: Pen, seed: number) => {
-  for (let i = 0; i < 22; i++) {
-    const y = 6 + i * 11.4 + 4 * r1(seed + i), w = 20 + 80 * r1(seed + i + 30) * Math.sin(Math.PI * (0.2 + 0.6 * (i / 22))), x = 64 + (r1(seed + i + 60) - 0.5) * 40;
-    p.stroke([[x - w / 2, y], [x - w / 6, y - 1.5], [x + w / 6, y + 1.5], [x + w / 2, y]], 3.5 + 2 * r1(seed + i + 90), "#ffffff");
-  }
-};
-
 /** a rain streak (16 x 128) */
 export const fxRain = (p: Pen) => { p.stroke([[8, 6], [8, 122]], 4, "rgba(225,235,245,0.75)"); };
-/** a whitecap on the storm sea (256 x 96, lying flat) */
-export const fxWhitecap = (p: Pen, seed: number) => {
-  for (let i = 0; i < 7; i++) { const x = 30 + 196 * (i / 6), y = 52 + 14 * Math.sin(i * 1.7 + seed); p.ell(x, y, 26 + 10 * r1(seed + i), 12 + 5 * r1(seed + i + 3), "#f1f7fb", 2); }
-};
 /** a glowing kvika bubble swelling on the lava front (128 x 128): orange skin, a hot yellow core and a split */
 export const fxBubble = (p: Pen, ph: number) => {
   const r = 30 + 26 * ph;

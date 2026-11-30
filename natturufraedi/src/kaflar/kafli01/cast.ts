@@ -9,7 +9,8 @@ import { bodyFront, bodySide, Expr, sideHoseTip } from "../../shared/look/toon";
 import { Stage, CamInfo, card, blob, lidAt, hh, q, SU } from "../../shared/cast/cards";
 import { EYJAMADUR, FLOTTAFOLK } from "./folk";
 import { fxGlow, fxBreaker } from "../../shared/look/fx";
-import { fxFountain, fxBomb, fxWake, fxMoon, fxPuff, fxHose, fxImpact, fxGlints, fxRain, fxWhitecap, fxJet, fxSteamCol, fxSteamWisp, fxLobe, fxBubbleSoft, fxAshFlake, lavaBomb } from "./fx";
+import { seaPath } from "../../shared/look/fx-world";
+import { fxFountain, fxBomb, fxWake, fxMoon, fxPuff, fxHose, fxImpact, fxRain, fxWhitecap, fxJet, fxSteamCol, fxSteamWisp, fxLobe, fxBubbleSoft, fxAshFlake, lavaBomb } from "./fx";
 import { FPS, LAND_Y, ELDFELL, ELDFELL_H, FISSURE, ShotDef, stateAt, hoseCrew, hookCrew, hoseLine, lobeEdge, lavaLobe, BoatPose, BEATS } from "./story";
 export { boatsAt, N_BOATS } from "./story";
 import { fissureX, groundAt, coastDist, seaEdge, lavaTopAt, MOLE_W, MOLE_CREST, onMole } from "./build";
@@ -124,15 +125,7 @@ const nott = (c: Ctx, s: ShotDef) => {
   });
   if (f > tear + 18) ashFlakes(c, 200, 51, 18);
 };
-/** fire light on rippled water: flat additive glint cards from (x, z) toward the lens, `len` m long, `w` wide */
-const seaPath = (c: Ctx, x: number, z: number, len: number, w: number, tint: [number, number, number], seed: number, opacity = 0.9) => {
-  const dx = c.cam.pos.x - x, dz = c.cam.pos.z - z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l, n = Math.max(2, Math.round(len / 9));
-  for (let k = 0; k < n; k++) {
-    const s0 = (len * (k + 0.5)) / n;
-    c.out.fx.push({ key: `glints${(seed + k) % 3}`, cw: 128, ch: 256, draw: (p) => fxGlints(p, (seed + k) % 3), x: x + ux * s0, y: 0.06, z: z + uz * s0,
-      w: w * (1 - 0.35 * (k / n)), h: len / n + 1, flat: true, rot: Math.atan2(-ux, -uz), mode: "add", tint, opacity: opacity * (1 - 0.5 * (k / n)) });
-  }
-};
+// (seaPath, the light on rippled water, moved to shared/look/fx-world.ts on its first reuse, Kafli 7)
 const hofn = (c: Ctx, boats: BoatPose[]) => {
   const { cam, f, out, t } = c;
   boats.forEach((b, i) => {
@@ -153,7 +146,7 @@ const hofn = (c: Ctx, boats: BoatPose[]) => {
   // the fire's light on the water, running from behind the nearest boat toward the lens
   const near = boats.reduce((m, b) => (Math.hypot(b.x - cam.pos.x, b.z - cam.pos.z) < Math.hypot(m.x - cam.pos.x, m.z - cam.pos.z) ? b : m), boats[0]);
   const fx0 = near.x + (FISSURE.x - near.x) * 0.06, fz0 = near.z + (ELDFELL[2] + 120 - near.z) * 0.06;
-  seaPath(c, fx0, fz0, Math.hypot(fx0 - cam.pos.x, fz0 - cam.pos.z) - 4, 9, T3(1.1, 0.42, 0.1), 3, 0.85);
+  seaPath(c.out, c.cam, fx0, fz0, Math.hypot(fx0 - cam.pos.x, fz0 - cam.pos.z) - 4, 9, T3(1.1, 0.42, 0.1), 3, 0.85);
   // the fire's glow just behind the crowd: an orange halo that backlights the silhouettes on deck
   const bx = near.x + (FISSURE.x - near.x) * 0.03, bz = near.z + (ELDFELL[2] + 120 - near.z) * 0.03;
   glow(c, bx, Fleet.DECK + 2.2, bz, 26, T3(0.55, 0.22, 0.06), 0.8);
@@ -261,7 +254,7 @@ const hraun = (c: Ctx, D: number, row: number, front: number, cool: number, D0 =
       else if (row < 24) plume(c, x, 0.5, z, 6, 34 * (0.5 + 0.5 * hot), 9, 1, T3(0.75 + 0.65 * hot, 0.75, 0.6 + 0.0 * hot), T3(0.5 + 0.4 * (1 - hot), 0.55 + 0.35 * (1 - hot), 0.82), 40 + i, 0.07, { soft: 0.72 * (0.45 + 0.55 * hot), spread: 0.4, lean: 0.6 });
     }
     if (hot > 0.15 && i % 3 === 0) glow(c, x, 5, z, 40, T3(0.75 * hot, 0.28 * hot, 0.06 * hot), 0.85);
-    if (hot > 0.15 && i % 4 === 1) seaPath(c, x, z, 70, 14, T3(1.1 * hot, 0.38 * hot, 0.08 * hot), i, 0.8);
+    if (hot > 0.15 && i % 4 === 1) seaPath(c.out, c.cam, x, z, 70, 14, T3(1.1 * hot, 0.38 * hot, 0.08 * hot), i, 0.8);
   });
   if (row === 24 && front > 0) { // behind the dark, cooled front the kvika still glows and bulges over its top, held back
     const { ax, az, len, half } = lavaLobe(D), px = -az, pz = ax;

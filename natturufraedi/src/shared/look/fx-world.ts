@@ -1,9 +1,13 @@
 // World effect drawings shared by every chapter (moved from Kafli 1's fx.ts on their first reuse, Kafli 4; Kafli 1
 // re-exports them): the inked cartoon puff (ash or coal smoke, tone 0; steam, tone 1), the soft billowing steam
-// column and the thin swaying steam wisp. Every drawing is a pure function of its arguments, so the card pool caches
-// canvases by key.
+// column and the thin swaying steam wisp. The sea's (moved from Kafli 1's fx.ts and cast.ts on their first reuse,
+// Kafli 7: its moonlit and sunlit sea, its returning boat): light glinting on rippled water and the path of glints it
+// lays toward the lens (seaPath), a whitecap, a boat's foam wake. Every drawing is a pure function of its arguments, so
+// the card pool caches canvases by key.
+import * as THREE from "three";
 import { Pen } from "./toon";
 import { r1 } from "../math";
+import type { Stage } from "../cast/cards";
 
 type P2 = [number, number];
 
@@ -79,5 +83,39 @@ export const fxSteamWisp = (p: Pen, seed: number) => {
     gr.addColorStop(0, `rgba(${rgb},0)`); gr.addColorStop(0.22, `rgba(${rgb},${a})`); gr.addColorStop(0.5, `rgba(${rgb},${a * 0.75})`); gr.addColorStop(1, `rgba(${rgb},0)`);
     g.save(); g.filter = `blur(${blur}px)`; g.fillStyle = gr;
     g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.closePath(); g.fill(); g.restore();
+  }
+};
+
+// ---------------- the sea (moved from Kafli 1, Kafli 7) ----------------
+/** foam wake on the water (400 x 400, lying flat): a V of white scallops opening backward (-y) */
+export const fxWake = (p: Pen, seed: number) => {
+  for (let i = 0; i < 14; i++) {
+    const t = i / 13, s = i % 2 ? 1 : -1, x = 200 + s * (20 + 150 * t), y = 60 + 320 * t, r = 16 + 14 * (1 - t) * r1(seed + i);
+    p.ell(x, y, r * 1.4, r, "#f4fbff", 3);
+  }
+  p.ell(200, 50, 40, 26, "#ffffff", 3);
+};
+
+/** fire reflected on rippled water (128 x 256, lying flat): stacked horizontal glints, longer near the middle */
+export const fxGlints = (p: Pen, seed: number) => {
+  for (let i = 0; i < 22; i++) {
+    const y = 6 + i * 11.4 + 4 * r1(seed + i), w = 20 + 80 * r1(seed + i + 30) * Math.sin(Math.PI * (0.2 + 0.6 * (i / 22))), x = 64 + (r1(seed + i + 60) - 0.5) * 40;
+    p.stroke([[x - w / 2, y], [x - w / 6, y - 1.5], [x + w / 6, y + 1.5], [x + w / 2, y]], 3.5 + 2 * r1(seed + i + 90), "#ffffff");
+  }
+};
+
+/** a whitecap on the storm sea (256 x 96, lying flat) */
+export const fxWhitecap = (p: Pen, seed: number) => {
+  for (let i = 0; i < 7; i++) { const x = 30 + 196 * (i / 6), y = 52 + 14 * Math.sin(i * 1.7 + seed); p.ell(x, y, 26 + 10 * r1(seed + i), 12 + 5 * r1(seed + i + 3), "#f1f7fb", 2); }
+};
+
+/** light on rippled water (moved from Kafli 1's cast.ts, where it laid the fire's light on the harbour): flat additive
+ *  glint cards from (x, z) toward the lens at `cam`, `len` m long, `w` wide, into `out` */
+export const seaPath = (out: Stage, cam: { pos: THREE.Vector3 }, x: number, z: number, len: number, w: number, tint: [number, number, number], seed: number, opacity = 0.9) => {
+  const dx = cam.pos.x - x, dz = cam.pos.z - z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l, n = Math.max(2, Math.round(len / 9));
+  for (let k = 0; k < n; k++) {
+    const s0 = (len * (k + 0.5)) / n;
+    out.fx.push({ key: `glints${(seed + k) % 3}`, cw: 128, ch: 256, draw: (p) => fxGlints(p, (seed + k) % 3), x: x + ux * s0, y: 0.06, z: z + uz * s0,
+      w: w * (1 - 0.35 * (k / n)), h: len / n + 1, flat: true, rot: Math.atan2(-ux, -uz), mode: "add", tint, opacity: opacity * (1 - 0.5 * (k / n)) });
   }
 };

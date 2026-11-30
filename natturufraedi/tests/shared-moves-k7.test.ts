@@ -53,3 +53,20 @@ describe("Heimaey today through kafli01/heimaey.ts", () => {
     expect(ash).toBe(0);
   }, 60000);
 });
+
+//  - the sea's effects, from Kafli 1's fx.ts (the glints on rippled water, a whitecap, a boat's wake) and cast.ts (the
+//    path of glints toward the lens) to shared/look/fx-world.ts, beside the steam that moved there in Kafli 4.
+describe("the sea's effects moved to shared/look/fx-world.ts", () => {
+  it("Kafli 1's fxGlints, fxWhitecap and fxWake are the shared ones (re-exports, not copies)", async () => {
+    const k1 = await import("../src/kaflar/kafli01/fx"), sh = await import("../src/shared/look/fx-world");
+    for (const k of ["fxGlints", "fxWhitecap", "fxWake"] as const) { expect(typeof sh[k], k).toBe("function"); expect(k1[k], k).toBe(sh[k]); }
+  });
+  it("seaPath lays its glint cards from the point toward the lens, flat and additive, fading as they come", async () => {
+    const { seaPath } = await import("../src/shared/look/fx-world");
+    const out = { places: [], fx: [] as { x: number; z: number; flat?: boolean; mode?: string; opacity?: number; key: string }[] };
+    seaPath(out as never, { pos: new THREE.Vector3(0, 10, 100) }, 0, 0, 90, 10, [1, 1, 1], 4, 0.8);
+    expect(out.fx.length).toBe(10);
+    out.fx.forEach((g, k) => { expect(g.flat).toBe(true); expect(g.mode).toBe("add"); expect(g.x).toBeCloseTo(0, 9); expect(g.z).toBeCloseTo(4.5 + 9 * k, 9); if (k) expect(g.opacity!).toBeLessThan(out.fx[k - 1].opacity!); });
+    expect(out.fx[0].key).toBe("glints1");
+  });
+});
