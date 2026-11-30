@@ -33,3 +33,23 @@ describe("stofa moved to shared/sets/stofa.ts", () => {
     expect(a.getObjectByName("view")).toBeDefined();
   });
 });
+
+//  - Heimaey today, importable through kaflar/kafli01/heimaey.ts: the pilot's own geography and builders, re-exported
+//    unchanged (the same functions and numbers, not copies), and the island put together from them.
+describe("Heimaey today through kafli01/heimaey.ts", () => {
+  it("re-exports the pilot's own geography and builders (the very same objects)", async () => {
+    const H = await import("../src/kaflar/kafli01/heimaey"), geo = await import("../src/kaflar/kafli01/geo"), build = await import("../src/kaflar/kafli01/build"), deck = await import("../src/kaflar/kafli01/deck");
+    for (const k of ["LAND_Y", "QUAY", "HARBOUR_MOUTH", "ELDFELL", "HELGAFELL", "HEIMAKLETTUR", "MOLE_W", "MOLE_E", "LAVA_STOP", "lavaLobe", "boatsAt", "onMole"] as const) expect(H[k], k).toBe(geo[k]);
+    for (const k of ["COAST", "coastDist", "groundAt", "STREETS_X", "STREETS_Z", "townPlan", "buildSea", "buildIsland", "buildTown", "buildHarbour", "buildMountains", "buildEldfellToday", "LavaLobe", "lavaTodayMat"] as const) expect(H[k], k).toBe(build[k]);
+    expect(H.boatMatrix).toBe(deck.boatMatrix);
+  });
+  it("buildHeimaeyToday: the same island every time, today's Eldfell and the mossy new land, no ash", async () => {
+    const { buildHeimaeyToday, lavaTodayMat } = await import("../src/kaflar/kafli01/heimaey");
+    const a = buildHeimaeyToday(), b = buildHeimaeyToday();
+    expect(digest(a.group)).toEqual(digest(b.group));
+    expect(a.newLand.material).toBe(lavaTodayMat());
+    expect(a.group.children).toContain(a.sea); expect(a.group.children).toContain(a.ground); expect(a.group.children).toContain(a.eldfell);
+    let ash = 0; a.group.traverse((o) => { if (o.name === "ash") ash++; });
+    expect(ash).toBe(0);
+  }, 60000);
+});
