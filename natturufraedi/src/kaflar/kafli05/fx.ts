@@ -9,15 +9,32 @@ import { r1 } from "../../shared/math";
 type P2 = [number, number];
 
 // ---------------- the spark ----------------
-/** the spark (256 x 128): a jagged bolt across the card, left to right, a blue glow round a white core, a fork or two;
- *  drawn additive and tinted past 1, so the bloom takes it */
-export const fxSpark = (p: Pen, seed: number) => {
-  const g = p.g, pts: P2[] = [[8, 64]];
+/** the spark's jagged path across its 256 x 128 card, left to right, and the forks off it (seeded: four flickers) */
+const boltPts = (seed: number) => {
+  const pts: P2[] = [[8, 64]];
   for (let i = 1; i < 7; i++) pts.push([8 + (240 * i) / 7, 64 + (i % 2 ? -1 : 1) * (14 + 22 * r1(seed * 7 + i))]);
   pts.push([248, 64]);
-  const path = (q: P2[], w: number, col: string) => { g.strokeStyle = col; g.lineWidth = w; g.lineJoin = "round"; g.lineCap = "round"; g.beginPath(); q.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke(); };
-  path(pts, 26, "rgba(60,110,255,0.3)"); path(pts, 12, "rgba(120,175,255,0.9)"); path(pts, 5, "#ffffff");
-  for (const k of [2, 4]) { const [x, y] = pts[k], f: P2[] = [[x, y], [x + 18, y + (r1(seed + k) - 0.5) * 50], [x + 34, y + (r1(seed + k + 9) - 0.5) * 60]]; path(f, 6, "rgba(140,190,255,0.7)"); path(f, 2, "#ffffff"); }
+  const forks = [2, 4].map((k): P2[] => { const [x, y] = pts[k]; return [[x, y], [x + 18, y + (r1(seed + k) - 0.5) * 50], [x + 34, y + (r1(seed + k + 9) - 0.5) * 60]]; });
+  return { pts, forks };
+};
+const pathOf = (g: CanvasRenderingContext2D, q: P2[], w: number, col: string) => {
+  g.strokeStyle = col; g.lineWidth = w; g.lineJoin = "round"; g.lineCap = "round";
+  g.beginPath(); q.forEach(([x, y], i) => (i ? g.lineTo(x, y) : g.moveTo(x, y))); g.stroke();
+};
+/** the spark as light (256 x 128): the jagged bolt, a blue glow round a white core, its forks; drawn additive and
+ *  tinted past 1, so the bloom takes it */
+export const fxSpark = (p: Pen, seed: number) => {
+  const g = p.g, { pts, forks } = boltPts(seed);
+  pathOf(g, pts, 26, "rgba(60,110,255,0.3)"); pathOf(g, pts, 12, "rgba(120,175,255,0.9)"); pathOf(g, pts, 5, "#ffffff");
+  for (const f of forks) { pathOf(g, f, 6, "rgba(140,190,255,0.7)"); pathOf(g, f, 2, "#ffffff"); }
+};
+/** the same bolt as a comic cut-out (256 x 128), for a lit room where light alone washes out on a pale door: plum ink
+ *  round a saturated blue body, a white core; drawn with a normal blend (Task 5.1 review 1, O2) */
+export const fxSparkInk = (p: Pen, seed: number) => {
+  const g = p.g, { pts, forks } = boltPts(seed);
+  pathOf(g, pts, 24, INK); for (const f of forks) pathOf(g, f, 13, INK);
+  pathOf(g, pts, 15, "#3c78ff"); for (const f of forks) pathOf(g, f, 7, "#3c78ff");
+  pathOf(g, pts, 5, "#ffffff"); for (const f of forks) pathOf(g, f, 2.5, "#ffffff");
 };
 /** the flash's star (256 x 256): eight thin rays round a white core */
 export const fxStar = (p: Pen) => {

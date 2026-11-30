@@ -122,6 +122,47 @@ describe("kafli05 world contract", () => {
   });
 });
 
+describe("kafli05 the spark (Task 5.1 review 1: I2, the finger; row 6's flash on the lit door)", () => {
+  beforeAll(() => fakeCanvas());
+  type Fx = { key: string; x: number; y: number; z: number; w: number; mode?: string };
+  /** a shot at its spark's peak, staged and seen from its own lens */
+  const staged = async (r: number) => {
+    const { stage } = await import("../src/kaflar/kafli05/cast");
+    const s = row(r)[0];
+    let f = s.a; for (let g = s.a; g < s.b; g++) if (stateOf(s, g).spark > stateOf(s, f).spark) f = g;
+    const c = camAt(s.id, f), cam = new THREE.PerspectiveCamera(c.fov, 1080 / 1920, 0.04, 100);
+    cam.position.set(...c.pos); cam.lookAt(...c.look); cam.updateMatrixWorld();
+    const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+    const info = { pos: cam.position, right, sun: new THREE.Vector3(0, 1, 0) };
+    return { s, f, info, cam, st: stage(s, s.id, f, info, up, [0.3, 0.3, 0.3], new THREE.Vector3(...c.look), c.fov) };
+  };
+  it("rows 6 and 9: the finger points at the lever, and the bolt leaves from the fingertip, not from the hand", async () => {
+    const { fingerAt, LEVER } = await import("../src/kaflar/kafli05/cast");
+    for (const r of [6, 9]) {
+      const { s, f, info, cam, st } = await staged(r);
+      const P = (v: readonly number[]) => new THREE.Vector3(v[0], v[1], v[2]).project(cam), A = 1080 / 1920;
+      const fg = fingerAt(s, f, info), hand = P(fg.hand), tip = P(fg.tip), lever = P(inRoom(LEVER));
+      // the finger (hand -> tip) points at the lever on screen, within 25 degrees, and its tip is nearer it than the hand
+      const a = Math.atan2(tip.y - hand.y, (tip.x - hand.x) * A), b = Math.atan2(lever.y - hand.y, (lever.x - hand.x) * A);
+      expect(Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))), `row ${r} finger`).toBeLessThan(0.44);
+      expect(Math.hypot(lever.x - tip.x, lever.y - tip.y), `row ${r}`).toBeLessThan(Math.hypot(lever.x - hand.x, lever.y - hand.y));
+      // the bolt's middle lies between the tip and the lever on screen
+      const bolt = (st.fx as Fx[]).find((x) => /^spark\d/.test(x.key))!, m = P([bolt.x, bolt.y, bolt.z]);
+      expect(Math.hypot(m.x - (tip.x + lever.x) / 2, m.y - (tip.y + lever.y) / 2), `row ${r} bolt`).toBeLessThan(0.02);
+    }
+  });
+  it("by lamplight (row 6) the bolt is also an inked cut-out (normal blend, 1.4x), the additive star and glow over it; in the dark (row 9) it is light alone", async () => {
+    const six = (await staged(6)).st.fx as Fx[], nine = (await staged(9)).st.fx as Fx[];
+    const ink = six.find((x) => /^sparkInk/.test(x.key)), add6 = six.find((x) => /^spark\d/.test(x.key));
+    expect(ink, "row 6 inked bolt").toBeDefined(); expect(ink!.mode).toBe("cut");
+    expect(ink!.w).toBeCloseTo(1.4 * add6!.w, 3);
+    for (const k of ["star", "glow"]) expect(six.some((x) => x.key === k && x.mode === "add"), k).toBe(true);
+    expect(six.findIndex((x) => /^sparkInk/.test(x.key))).toBeLessThan(six.findIndex((x) => x.key === "star"));
+    expect(nine.some((x) => /^sparkInk/.test(x.key))).toBe(false);
+    expect(nine.some((x) => /^spark\d/.test(x.key) && x.mode === "add")).toBe(true);
+  });
+});
+
 describe("kafli05 set builders", () => {
   let B: Record<string, (seed: number) => THREE.Object3D>;
   beforeAll(async () => {

@@ -297,6 +297,10 @@ const buildPane = (kind: "clear" | "frost") => {
   return m;
 };
 
+/** the house's own lit window (opt-in outside): the kit's lit glass and glow mask on a material of its own, a steady
+ *  glow (never the kit's page-wide glassLit, whose glow another set may set per draw: a world's draws of one material
+ *  share the uniforms the first of them uploaded, Task 5.1 review 1, I1) */
+const outsideLit = () => M("outsideLit", () => ({ map: glassLitMat().map, emissive: new THREE.Color(1.0, 0.72, 0.36), emissiveMap: glassLitMat().emissiveMap, emissiveIntensity: 1.2 }));
 /** the house round the room (opt-in, HerbergiOpts.outside), in the room's frame: the house is 12.4 m wide (x) and 9 m
  *  deep behind the window wall (+z), its ground 0.5 m under the room's floor; two storeys and a gable roof ridged
  *  along x; the window wall's outer face (z0 - 0.2, toward the garden at -z) with the room's window, its outer frame
@@ -330,7 +334,7 @@ const buildOutside = (o: { wall: string; snow: boolean }) => {
   g.add(sill);
   // the other windows: a lit one downstairs to the left (another room), two dark ones upstairs
   const pane = (x0: number, x1: number, yA: number, yB: number, lit: boolean) => {
-    b.add(quad(V(x1, yA, zf - 0.02), V(x0, yA, zf - 0.02), V(x0, yB, zf - 0.02), V(x1, yB, zf - 0.02)), lit ? glassLitMat() : glassMat());
+    b.add(quad(V(x1, yA, zf - 0.02), V(x0, yA, zf - 0.02), V(x0, yB, zf - 0.02), V(x1, yB, zf - 0.02)), lit ? outsideLit() : glassMat());
     b.add(box(V(x0 - 0.1, yA - 0.1, zf - 0.16), V(x1 + 0.1, yA - 0.02, zf + 0.01)), white);
     if (o.snow) b.add(roundBox(x1 - x0 + 0.22, 0.07, 0.16, 0.03, 3).translate((x0 + x1) / 2, yA + 0.0, zf - 0.08), snow);
   };

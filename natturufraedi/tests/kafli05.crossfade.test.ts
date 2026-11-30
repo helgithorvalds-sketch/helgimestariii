@@ -2,10 +2,13 @@
 // Worlds across a crossfade and the material caches are page-wide, so nothing a World changes per frame may be
 // written onto a shared material in update(). What Kafli 5 changes per frame is set per draw, bracketing each of the
 // World's own meshes: the spark's blue light on the door's metal handle, the town's lit windows; the aurora's motion
-// lives on each set's own materials. Each test poses two real Worlds and draws their meshes as the renderer would.
+// lives on each set's own materials. Each test poses two real Worlds and calls their meshes' draw hooks (before, the
+// draw, after) in a renderer's order; that cannot see three's uniform cache, so the per-draw guard
+// (tests/helpers/perDraw.ts) also checks that every mesh sharing a per-draw material is hooked (Task 5.1 review 1, I1).
 import { describe, it, expect, beforeAll } from "vitest";
 import * as THREE from "three";
 import { fakeCanvas } from "./helpers/canvas";
+import { expectPerDrawSafe } from "./helpers/perDraw";
 import { SHOTS } from "../src/kaflar/kafli05/story";
 
 type W = { root: THREE.Object3D; update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene): THREE.Vector3 };
@@ -65,5 +68,12 @@ describe("the town's lit windows and the aurora, per World", () => {
     const t = (w: W) => { let v = NaN; w.root.getObjectByName("aurora")!.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.ShaderMaterial; if ((o as THREE.Mesh).isMesh && Number.isNaN(v)) v = m.uniforms.uTime.value as number; }); return v; };
     expect(t(A)).not.toBeCloseTo(t(B), 3);
     expect(t(A)).toBeCloseTo((r2.a + 3) / 30, 6); expect(t(B)).toBeCloseTo((r29.a + 15) / 30, 6);
+  }, 120000);
+});
+
+describe("the per-draw guard: no per-draw material is shared with an unhooked mesh in the same World", () => {
+  it("every shot posed: the handle's metal, the town's lit windows and the house's own window each drawn only by hooked meshes", () => {
+    const W = new World(), cam = new THREE.PerspectiveCamera(), sc = new THREE.Scene();
+    for (const s of SHOTS) { W.update(s.id, s.a + 10, cam, sc); expectPerDrawSafe(W.root, `row ${s.row} ${s.set ?? ""}`); }
   }, 120000);
 });

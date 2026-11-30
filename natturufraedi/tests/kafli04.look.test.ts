@@ -6,6 +6,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 import * as THREE from "three";
 import { fakeCanvas } from "./helpers/canvas";
+import { expectPerDrawSafe } from "./helpers/perDraw";
 import { SHOTS, streamAt, laugarH, streamWaterY, POOL_WATER_Y, ROOFS_1930, WARM_ROOFS, WALLS_1930, WARM_WALLS } from "../src/kaflar/kafli04/story";
 
 type W = { root: THREE.Object3D; update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene): THREE.Vector3 };
@@ -157,4 +158,11 @@ describe("W-L the stream's water faces the sky", () => {
       expect(b.clone().sub(a).cross(c.clone().sub(a)).y, `triangle ${i / 3}`).toBeGreaterThan(0);
     }
   });
+});
+
+describe("kafli04 the per-draw guard (Task 5.1 review 1, I1): no per-draw material shared with an unhooked mesh in a World", () => {
+  it("posed on every shot (each set built: the warm seventy, the classroom's radiator, the bike's calliper and rim), every mesh of a material that some mesh sets per draw is hooked", () => {
+    const w = new World(), c = cam(), s0 = sc();
+    for (const s of SHOTS) { w.update(s.id, s.a + 10, c, s0); expectPerDrawSafe(w.root, `row ${s.row} ${s.set ?? ""}`); }
+  }, 180000);
 });

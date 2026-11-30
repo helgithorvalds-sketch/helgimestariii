@@ -8,14 +8,14 @@
 // aurora in parkas and hats, their breath smoking in the frost.
 import * as THREE from "three";
 import { SOLEY, KARI, SEEDS, drawKari } from "../../shared/cast/recurring";
-import { Stage, CamInfo, card, blob, lidAt, hh, q, handOn, facingTo, fromCard, facePts } from "../../shared/cast/cards";
+import { Stage, CamInfo, card, blob, lidAt, hh, q, handOn, onCard, facingTo, fromCard, facePts, SU } from "../../shared/cast/cards";
 import { bodyFront, Pen, Outfit, Expr, type FrontOpts, type Reach } from "../../shared/look/toon";
 import { fxGlow, fxMoon, fxSteam } from "../../shared/look/fx";
 import { HANDLE, WINDOW, ROOM } from "../../shared/sets/herbergi";
 import { roomGlows } from "../../shared/sets/herbergi-fx";
 import { lot, shoreX, type V3 } from "../../shared/sets/himinn-geo";
-import { ShotDef, stateAt, FACES, FPS, inRoom, SPOTS, ROOM_YAW, type Faces } from "./story";
-import { fxSpark, fxStar, fxCrackle, hufa, staticHair, snowClumps, book, mirror, drawHand, HAND_TIP, fxGlassAurora, fxWindowPool, fxStreak } from "./fx";
+import { ShotDef, stateAt, stateOf, FACES, FPS, inRoom, SPOTS, ROOM_YAW, type Faces } from "./story";
+import { fxSpark, fxSparkInk, fxStar, fxCrackle, hufa, staticHair, snowClumps, book, mirror, drawHand, HAND_TIP, fxGlassAurora, fxWindowPool, fxStreak } from "./fx";
 
 type St = ReturnType<typeof stateAt>;
 type Ctx = { cam: CamInfo; up: THREE.Vector3; t: number; f: number; out: Stage; contact: [number, number, number]; st: St; s: ShotDef; w: Faces };
@@ -30,8 +30,10 @@ const SPARK: [number, number, number] = [1.7, 2.3, 3.4];
 /** Sóley's card: her outfit, the hair standing up behind her head (drawn first, so the head hides its roots), the hat
  *  coming off in her hand (drawn over the body, her hand's dot on its brim), snow on her shoulders */
 type Sol = { expr: Expr; outfit?: Outfit; mode?: "stand" | "sit"; facing: -1 | 0 | 1; look?: number; lookY?: number; blink?: number; reach?: Reach[]; hair?: number; hat?: number; hatSide?: -1 | 1; snow?: boolean; point?: boolean;
-  /** her first reach hand's index finger out along the arm (to the handle) */
-  finger?: boolean };
+  /** her first reach hand's index finger out along the arm (raised: "look!") */
+  finger?: boolean;
+  /** her first reach hand's index finger toward this point of the card, its tip there (at the handle: fingerAt) */
+  fingerTip?: [number, number] };
 /** where the hat is (design units: its brim's middle, its turn) when it is k off her head (0 on .. 1 off), and the
  *  hand's point on its brim */
 const hatAt = (k: number, side: -1 | 1, facing: -1 | 0 | 1, mode: "stand" | "sit" = "stand") => {
@@ -47,7 +49,8 @@ const drawSol = (pp: Pen, light: number, a: Sol) => {
     ...(reach.length ? { reach } : {}), ...(a.point ? { point: 1 } : {}) };
   bodyFront(pp, a.outfit ?? SOLEY, o);
   if (a.snow) for (const s of [-1, 1]) { const [x, y] = P.shoulder(s); snowClumps(pp, x, y - 3 * P.u, P.u, 7 + s); }
-  if (a.finger && a.reach?.length) {
+  if (a.fingerTip && a.reach?.length) { const h = a.reach[0].to; pp.stroke([h, a.fingerTip], 3.8 * P.u); pp.dot(a.fingerTip[0], a.fingerTip[1], 2.2 * P.u); }
+  else if (a.finger && a.reach?.length) {
     const r = a.reach[0], S = P.shoulder(r.side), dx = r.to[0] - S[0], dy = r.to[1] - S[1], l = Math.hypot(dx, dy) || 1, tip: [number, number] = [r.to[0] + (dx / l) * 17 * P.u, r.to[1] + (dy / l) * 17 * P.u];
     pp.stroke([r.to, tip], 3.8 * P.u); pp.dot(tip[0], tip[1], 2.2 * P.u);
   }
@@ -57,10 +60,29 @@ const drawSol = (pp: Pen, light: number, a: Sol) => {
 // ---------------- the room ----------------
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 /** the handle's lever where a finger meets it (the room's frame): its room-side face, a little toward the door's edge */
-const LEVER: V3 = [HANDLE[0] + 0.016, HANDLE[1], HANDLE[2] + 0.03];
+export const LEVER: V3 = [HANDLE[0] + 0.016, HANDLE[1], HANDLE[2] + 0.03];
+/** where a world point appears on a card standing at `at` (turned to the lens about y): the point of the card's plane
+ *  on the lens's ray to it, so a drawn mark there and the point line up on screen */
+const rayOnCard = (cam: CamInfo, at: V3, P: V3): V3 => {
+  const nx = cam.pos.x - at[0], nz = cam.pos.z - at[2], l = Math.hypot(nx, nz) || 1, n = [nx / l, 0, nz / l];
+  const d = [P[0] - cam.pos.x, P[1] - cam.pos.y, P[2] - cam.pos.z], t = ((at[0] - cam.pos.x) * n[0] + (at[2] - cam.pos.z) * n[2]) / (d[0] * n[0] + d[2] * n[2]);
+  return [cam.pos.x + d[0] * t, cam.pos.y + d[1] * t, cam.pos.z + d[2] * t];
+};
+/** Sóley's hand at the handle (rows 6, 9; Task 5.1 review 1, I2): where she stands, her facing, her reach to just above
+ *  the lever's end, her finger from the hand toward the lever as the lens sees it (its tip a little short of it: the
+ *  spark's gap), in card units (tipD) and in the world (hand, tip; and `lever`, the lever's point on her card's plane) */
+export const fingerAt = (s: ShotDef, f: number, cam: CamInfo) => {
+  // (by lamplight the gap is wider, so the flash's inked bolt has room to read on the pale door; in the dark it is light)
+  const dark = stateOf(s, f).lamps === "off", at = inRoom(dark ? SPOTS.door : SPOTS.door6), fac = facingTo(cam, at, inRoom(HANDLE)), P = facePts(SEEDS.soley, fac);
+  const hand = rayOnCard(cam, at, inRoom(add(LEVER, dark ? [0.05, 0.13, 0.05] : [0.09, 0.25, 0.09]))), lever = rayOnCard(cam, at, inRoom(LEVER)), gap = (dark ? 14 : 34) * P.u;
+  const to = onCard(cam, at, KID_SCALE, hand), lv = onCard(cam, at, KID_SCALE, lever), reach: Reach = { side: to[0] >= 300 ? 1 : -1, to: [q(to[0], 1), q(to[1], 1)] };
+  const dx = lv[0] - reach.to[0], dy = lv[1] - reach.to[1], l = Math.hypot(dx, dy) || 1, len = Math.min(16 * P.u, Math.max(5 * P.u, l - gap)); // (what is left is the spark's gap: the bolt's length)
+  const tipD: [number, number] = [q(reach.to[0] + (dx / l) * len, 1), q(reach.to[1] + (dy / l) * len, 1)];
+  return { at, fac, reach, tipD, hand: fromCard(cam, at, KID_SCALE, reach.to, 0), tip: fromCard(cam, at, KID_SCALE, tipD, 0), lever };
+};
 /** the spark between two world points: its jagged bolt turned along them as the lens sees them, the flash's star and a
  *  wide blue glow round it, all as bright as the spark is now */
-const spark = (c: Ctx, a: V3, b: V3, k: number, big0: number, pull = 0.09) => {
+const spark = (c: Ctx, a: V3, b: V3, k: number, big0: number, pull = 0.09, ink = false) => {
   if (k <= 0.02) return;
   // (its cards slide `pull` m along the view ray toward the lens, sized to keep their look: a billboard right at the gap
   // would cut into the door, and her braid can stand between)
@@ -69,10 +91,14 @@ const spark = (c: Ctx, a: V3, b: V3, k: number, big0: number, pull = 0.09) => {
   const m: V3 = [m0[0] + toLens.x, m0[1] + toLens.y, m0[2] + toLens.z], d = [(b[0] - a[0]) * sc, (b[1] - a[1]) * sc, (b[2] - a[2]) * sc];
   const sx = d[0] * c.cam.right.x + d[1] * c.cam.right.y + d[2] * c.cam.right.z, sy = d[0] * c.up.x + d[1] * c.up.y + d[2] * c.up.z, len = Math.hypot(...d);
   const T = (s: number): [number, number, number] => [SPARK[0] * s, SPARK[1] * s, SPARK[2] * s], ph = Math.floor(c.f / 2) % 4;
-  c.out.fx.push({ key: "glow", cw: 256, ch: 256, draw: fxGlow, x: m[0], y: m[1], z: m[2], w: 0.5 * big, h: 0.5 * big, mode: "add", tint: [0.08 * k, 0.2 * k, 0.85 * k], opacity: 1 });
+  // (the bolt spans the gap, a hair short of its ends; its inked cut-out 1.4x, so it touches the fingertip and the lever)
+  const bw = Math.max(len * 0.9, 0.03 * big), bh = Math.max(bw * 0.55, 0.02 * big), rot = Math.atan2(sy, sx), gl = ink ? 0.26 : 0.5;
+  // (by lamplight the light alone washes out to white on the pale door: under it the bolt as an inked comic cut-out)
+  if (ink && k > 0.3) c.out.fx.push({ key: `sparkInk${ph}`, cw: 256, ch: 128, draw: (p) => fxSparkInk(p, ph + 1), x: m[0], y: m[1], z: m[2], w: 1.4 * bw, h: 1.4 * bh, rot, mode: "cut" });
+  c.out.fx.push({ key: "glow", cw: 256, ch: 256, draw: fxGlow, x: m[0], y: m[1], z: m[2], w: gl * big, h: gl * big, mode: "add", tint: [0.08 * k, 0.2 * k, 0.85 * k], opacity: ink ? 0.7 : 1 });
   c.out.fx.push({ key: "star", cw: 256, ch: 256, draw: fxStar, x: m[0], y: m[1], z: m[2], w: 0.06 * big, h: 0.06 * big, mode: "add", tint: [0.8 * k, 1.3 * k, 2.6 * k] });
   // (the bolt's tint keeps its blue under the tone map: white only in its core)
-  c.out.fx.push({ key: `spark${ph}`, cw: 256, ch: 128, draw: (p) => fxSpark(p, ph + 1), x: m[0], y: m[1], z: m[2], w: Math.max(len * 2.2, 0.09 * big), h: Math.max(len * 1.1, 0.05 * big), rot: Math.atan2(sy, sx), mode: "add", tint: [0.9 * k, 1.45 * k, 2.8 * k] });
+  c.out.fx.push({ key: `spark${ph}`, cw: 256, ch: 128, draw: (p) => fxSpark(p, ph + 1), x: m[0], y: m[1], z: m[2], w: bw, h: bh, rot, mode: "add", tint: [0.9 * k, 1.45 * k, 2.8 * k] });
 };
 /** the window's light on the floor (the moon's blue in the dark, the aurora's green), a little into the room */
 const windowPool = (c: Ctx, tint: [number, number, number]) => {
@@ -88,14 +114,12 @@ const room = (c: Ctx) => {
   const pov = !!w.atWindow && s.set !== "glugginn";
   const spot = w.atWindow ? SPOTS.winS : w.reach === "handle" ? (dark ? SPOTS.door : SPOTS.door6) : w.reach === "switch" ? SPOTS.switch : s.row === 4 ? SPOTS.enter : s.row === 5 ? SPOTS.middle : s.row === 1 ? SPOTS.hook : w.mirror ? SPOTS.soleyMid : w.point ? SPOTS.winS11 : null;
   if (w.soley && spot && !pov) {
-    const at = W(spot), toHandle = w.reach === "handle", toSwitch = w.reach === "switch";
-    const fac: -1 | 0 | 1 = toHandle || toSwitch ? facingTo(c.cam, at, W(HANDLE)) : w.soleyLook ? (w.soleyLook > 0 ? 1 : -1) : 0;
-    // her hand: on the handle (a centimetre off it, where the spark jumps), or on the switch's rocker
-    // (from above the lever's end: the spark's gap then crosses the lever, not along it, so the bolt reads as a bolt)
-    const target = toHandle ? W(add(LEVER, [0.045, 0.085, 0.035])) : toSwitch ? W([-2.05, 1.22, 1.44]) : null;
-    const reach: Reach[] = target ? [handOn(c.cam, at, KID_SCALE, target)] : w.point && !w.outdoor ? [{ side: 1, to: [452, 352] }] : [];
+    const toHandle = w.reach === "handle", toSwitch = w.reach === "switch", fg = toHandle ? fingerAt(s, c.f, c.cam) : null, at = fg ? fg.at : W(spot);
+    const fac: -1 | 0 | 1 = fg ? fg.fac : toSwitch ? facingTo(c.cam, at, W(HANDLE)) : w.soleyLook ? (w.soleyLook > 0 ? 1 : -1) : 0;
+    // her hand: just above the handle's lever, its finger toward it (fingerAt), or on the switch's rocker
+    const reach: Reach[] = fg ? [fg.reach] : toSwitch ? [handOn(c.cam, at, KID_SCALE, W([-2.05, 1.22, 1.44]))] : w.point && !w.outdoor ? [{ side: 1, to: [452, 352] }] : [];
     const sol: Sol = { expr: w.soley, outfit: w.parka ? SOLEY_PARKA : SOLEY, facing: fac, look: w.soleyLook ?? fac, lookY: w.soleyY ?? 0, blink: w.soley === "shock" || w.soley === "pained" ? 0 : ls,
-      reach, hair: w.hair, hat: w.hatInHand ? st.hat : undefined, hatSide: 1, snow: w.parka, finger: toHandle || !!w.point };
+      reach, hair: w.hair, hat: w.hatInHand ? st.hat : undefined, hatSide: 1, snow: w.parka, finger: !!w.point, ...(fg ? { fingerTip: fg.tipD } : {}) };
     c.out.places.push(card(c.cam, "soley", { ...sol, reach: reach.map((r) => r.to), f: undefined, outfit: w.parka ? 1 : 0 }, (pp, light) => drawSol(pp, light, sol), at[0], at[1], at[2], KID_SCALE));
     if (!w.atWindow || c.s.set !== "glugginn") blob(c.out, at[0], at[1], at[2], c.contact, KID_SCALE);
     // the crackle in the hat's wool, at its brim over her hair
@@ -106,8 +130,8 @@ const room = (c: Ctx) => {
         c.out.fx.push({ key: `crackle${ph}`, cw: 256, ch: 128, draw: (p) => fxCrackle(p, ph + 2), x: pt[0], y: pt[1], z: pt[2], w: 0.16, h: 0.08, rot: (i - 1) * 0.3, mode: "add", tint: [SPARK[0] * st.crackle, SPARK[1] * st.crackle, SPARK[2] * st.crackle] });
       }
     }
-    // the spark between her fingertip and the handle (rows 6, 9); in the dark (row 9) its blue lights her face
-    if (st.spark > 0 && toHandle && target) spark(c, target, W(LEVER), st.spark, dark ? 1.6 : 2.2, dark ? 0.5 : 0.09);
+    // the spark from her fingertip to the handle (rows 6, 9; inked by lamplight); in the dark (row 9) its blue lights her face
+    if (st.spark > 0 && fg) spark(c, fg.tip, fg.lever, st.spark, dark ? 1.6 : 2.2, dark ? 0.5 : 0.09, !dark);
     if (st.spark > 0 && toHandle && dark) {
       const P = facePts(SEEDS.soley, fac), fp = fromCard(c.cam, at, KID_SCALE, [300 + fac * 20, P.hc + 10], 0.1);
       c.out.fx.push({ key: "glow", cw: 256, ch: 256, draw: fxGlow, x: fp[0], y: fp[1], z: fp[2], w: 0.5, h: 0.5, mode: "add", tint: [0.12 * st.spark, 0.3 * st.spark, 1.1 * st.spark], opacity: 0.95 });
@@ -116,7 +140,7 @@ const room = (c: Ctx) => {
   // ---- the close-up: her pointing hand, its fingertip a centimetre off the lever (row 8) ----
   if (w.finger) {
     const tip = W(add(LEVER, [0.012, 0.004, 0.006])), sc = 0.26, rx = c.cam.right.x, rz = c.cam.right.z, rl = Math.hypot(rx, rz) || 1;
-    const x = (HAND_TIP[0] - 300) * 0.00216 * sc, y = (975 - HAND_TIP[1]) * 0.00216 * sc, foot: V3 = [tip[0] - (rx / rl) * x, tip[1] - y, tip[2] - (rz / rl) * x];
+    const x = (HAND_TIP[0] - 300) * SU * sc, y = (975 - HAND_TIP[1]) * SU * sc, foot: V3 = [tip[0] - (rx / rl) * x, tip[1] - y, tip[2] - (rz / rl) * x];
     c.out.places.push(card(c.cam, "hand", {}, (pp, light) => drawHand(pp, light), foot[0], foot[1], foot[2], sc));
     if (st.spark > 0) spark(c, tip, W(LEVER), st.spark, 1);
   }

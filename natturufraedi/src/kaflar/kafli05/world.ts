@@ -7,7 +7,7 @@
 // page-wide material); the light rig (shared/look/rig.ts: the key frozen per shot, the preset on the hemisphere and
 // the sun, applyLook's two-tone, cards, sky, fog and far ink); then the cast and effect cards (cast.ts).
 import * as THREE from "three";
-import { V, kmat } from "../../shared/kit/batch";
+import { V, kmat, key } from "../../shared/kit/batch";
 import { LIGHTS, LOOK } from "../../shared/look/lights";
 import { applyLook, skyDome, shotSun, lightRig, aimSun } from "../../shared/look/rig";
 import { NOINK } from "../../shared/look/ink";
@@ -60,7 +60,9 @@ export class World {
     this.root.add(this.room);
     this.view = this.room.getObjectByName("view")!;
     // (the set's own red húfa on the hook by the door: in this chapter the hat is in her hand, or on her head)
-    this.room.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (m.material as THREE.Material) === kmat("set:herbergi:hufa", () => ({}))) m.visible = false; });
+    // (found by its own colour, not by asking kmat's cache for its key: an empty factory there would make it if missing)
+    const hufa = new THREE.Color("#c8402f").getHex();
+    this.room.traverse((o) => { const m = o as THREE.Mesh; if (m.isMesh && (m.material as THREE.MeshLambertMaterial).color?.getHex() === hufa) m.visible = false; });
     this.handlePerDraw();
     this.cards = new Cards(this.root);
   }
@@ -69,7 +71,13 @@ export class World {
    *  World's two meshes lights it just before its own draw and puts it back just after (the other World never sees it) */
   private handlePerDraw() {
     const handle = this.room.getObjectByName("handle") as THREE.Mesh;
+    // (the handle and its lever on a metal of this chapter's own: the set's metal is also the radiator's pipe, and a
+    // World's draws of one material all share the uniforms the first of them uploaded (three sorts them together), so
+    // an unhooked pipe would carry or swallow the spark's light; Task 5.1 review 1, I1. Not a clone: Material.copy
+    // drops the two-tone's onBeforeCompile)
+    const metal = kmat(key("05", "handleMetal"), () => ({ color: (handle.material as THREE.MeshLambertMaterial).color.clone() }));
     for (const mesh of [handle, ...(handle.children as THREE.Mesh[])]) {
+      mesh.material = metal;
       const keep = { c: new THREE.Color(), i: 0, on: false }, before = mesh.onBeforeRender, after = mesh.onAfterRender;
       mesh.onBeforeRender = (...a) => {
         before.apply(mesh, a);
