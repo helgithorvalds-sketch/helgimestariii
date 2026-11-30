@@ -10,7 +10,8 @@ import * as THREE from "three";
 import { drawKari, drawSoley } from "../../shared/cast/recurring";
 import { Stage, CamInfo, card, blob, lidAt, hh, q, handOn, facingTo } from "../../shared/cast/cards";
 import { bodyFront, Outfit, SKINS, Pen, Expr } from "../../shared/look/toon";
-import { BED, LAMP, ROOM } from "../../shared/sets/herbergi";
+import { BED } from "../../shared/sets/herbergi";
+import { roomGlows } from "../../shared/sets/herbergi-fx";
 import { fxGlow } from "../../shared/look/fx";
 import { fxArrow, fxHeat, fxHeatRim, fxHeatWisp, fxDrip, fxGlint, fxMist, fxSweat } from "./fx";
 import { ShotDef, stateAt, crowd, kidsAt, hikerAt, N_HIKERS, hikePath, arrowAt, N_ARROWS, STONE, EDGE, HERB_AT, FACES, FPS, okHeight, type V3 } from "./story";
@@ -171,13 +172,8 @@ const room = (c: Ctx, s: ShotDef) => {
       drawKari(pp, w.kari!, { facing: kl > 0 ? 1 : -1, look: kl, light, blink: lk, ...(w.point ? { point: 1, lookY: -1.5 } : {}), ...(w.carry ? { reach: carry } : {}) }), kp[0], kp[1], kp[2], KID_SCALE));
     blob(c.out, kp[0], kp[1], kp[2], c.contact, KID_SCALE);
   }
-  // the lamp's warm pool and the fairy lights' sparks (the room is lit by them)
-  const lp = W(LAMP);
-  c.out.fx.push({ key: "glow", cw: 256, ch: 256, draw: fxGlow, x: lp[0], y: lp[1] + 0.02, z: lp[2] + 0.1, w: 1.1, h: 1.0, mode: "add", tint: th ? [1.0, 0.8, 0.3] : [0.7, 0.42, 0.16], opacity: 0.8 });
-  for (let i = 0; i < 12; i++) {
-    const u = i / 11, x = -2.02 + 1.72 * u, k3 = (x + 2.02) / 0.57 % 1, fy = 2.12 - 0.16 * Math.sin(Math.PI * k3) - 0.03, fp = W([x, fy, ROOM.z0 + 0.06]);
-    c.out.fx.push({ key: "glow", cw: 256, ch: 256, draw: fxGlow, x: fp[0], y: fp[1], z: fp[2], w: 0.16, h: 0.16, mode: "add", tint: [0.9, 0.62, 0.3], opacity: 0.7 + 0.3 * Math.sin(c.t * 3 + i) });
-  }
+  // the lamp's warm pool and the fairy lights' sparks (the room is lit by them; shared/sets/herbergi-fx.ts)
+  roomGlows(c.out, W, c.t, th ? [1.0, 0.8, 0.3] : [0.7, 0.42, 0.16]);
   // under the pile she sweats
   if (w.sweat) for (let i = 0; i < 3; i++) {
     const u = (c.t * 0.9 + i / 3) % 1;

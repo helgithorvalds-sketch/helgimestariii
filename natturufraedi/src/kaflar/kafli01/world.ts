@@ -12,7 +12,7 @@ import { Fleet } from "../../shared/kit/boats";
 import { cloudHD } from "../../shared/look/paint";
 import { LIGHTS, LOOK, LightPreset } from "../../shared/look/lights";
 import { untone } from "../../shared/look/shade";
-import { applyLook, skyDome, cloudCard, shotSun, lightRig, aimSun } from "../../shared/look/rig";
+import { applyLook, skyDome, cloudCard, shotSun, lightRig, aimSun, starField } from "../../shared/look/rig";
 import { NOINK } from "../../shared/look/ink";
 import { Cards, CamInfo } from "../../shared/cast/cards";
 import { FPS, SHOTS, ShotDef, K1Light, camAt, stateAt, LAND_Y, ELDFELL, FISSURE, LAVA_STOP, V3, lavaLobe, clamp01, boatsFor, CALM_BASIN } from "./story";
@@ -65,15 +65,7 @@ export class World {
     // ---- sky (5 stops by elevation), stars ----
     ({ mesh: this.sky, mat: this.skyMat } = skyDome());
     R.add(this.sky);
-    const sp: number[] = [];
-    for (let i = 0; i < 900; i++) {
-      const a = Math.sin(i * 12.9898) * 43758.5453, b = Math.sin(i * 78.233) * 12345.678;
-      const az = (a - Math.floor(a)) * Math.PI * 2, el = Math.asin(0.12 + 0.88 * (b - Math.floor(b)));
-      sp.push(Math.cos(el) * Math.cos(az) * 3000, Math.sin(el) * 3000, Math.cos(el) * Math.sin(az) * 3000);
-    }
-    const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(sp, 3));
-    this.stars = new THREE.Points(sg, new THREE.PointsMaterial({ color: new THREE.Color(1.1, 1.1, 1.25), size: 2.2, sizeAttenuation: false, fog: false, depthWrite: false }));
-    this.stars.frustumCulled = false; this.stars.layers.set(NOINK); this.stars.renderOrder = -0.5;
+    this.stars = starField(); // (moved to shared/look/rig.ts on its first reuse, Kafli 5's sky)
     R.add(this.stars);
     this.sun.castShadow = true; this.sun.shadow.mapSize.set(4096, 4096);
     R.add(this.hemi, this.sun, this.sun.target);

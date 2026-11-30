@@ -5,7 +5,7 @@
 // soft see-through, additive glow, or HDR-bright (colour > 1, so the bloom catches fire and kvika).
 // Cards, effects and blobs live on the NOINK layer so the world ink pass never outlines their quads.
 import * as THREE from "three";
-import { Pen, fxContact } from "../look/toon";
+import { Pen, fxContact, headBlob } from "../look/toon";
 import { NOINK } from "../look/ink";
 import { cardShade, blobMaterial, CARD_K } from "../look/cardshade";
 
@@ -160,6 +160,13 @@ export const fromCard = (cam: CamInfo, at: P3, sc: number, d: readonly [number, 
 export const handOn = (cam: CamInfo, at: P3, sc: number, P: P3) => { const to = onCard(cam, at, sc, P); return { side: (to[0] >= 300 ? 1 : -1) as -1 | 1, to: [q(to[0], 1), q(to[1], 1)] as [number, number] }; };
 /** which way a card on the ground looks: toward a point, as the lens sees it (-1 left, 1 right) */
 export const facingTo = (cam: CamInfo, from: P3, to: P3): -1 | 1 => ((to[0] - from[0]) * cam.right.x + (to[2] - from[2]) * cam.right.z >= 0 ? 1 : -1);
+
+/** a teen card's face points (design units; moved from Kafli 4's cast.ts on its first reuse, Kafli 5): the head's
+ *  middle (hc), its crown and half-width (a), the nose, mouth and a shoulder, standing (default) or sitting */
+export const facePts = (seed: number, facing: -1 | 0 | 1, mode: "stand" | "sit" = "stand") => {
+  const H = headBlob(seed, 114, facing), HH = 2 * H.b, u = (2 * H.a) / 100, chin = 975 - (mode === "sit" ? 1.2 : 2.3) * HH, hc = chin - H.b, fx = 300 + 7 * u * facing;
+  return { u, hc, crown: hc - H.b, a: H.a, chin, nose: [fx, hc + 0.18 * H.b] as [number, number], mouth: [fx, hc + 0.45 * H.b] as [number, number], shoulder: (s: number): [number, number] => [300 + s * 0.3 * 2 * H.a, chin + 0.12 * HH] };
+};
 
 // ---------------- life: blinks ----------------
 const LID = [0.5, 1, 1, 0.5];

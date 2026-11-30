@@ -7,8 +7,8 @@
 // in the street. The machine hall's pulses, the water rushing down the shaft, the map lines' ends.
 import * as THREE from "three";
 import { drawKari, drawSoley, SOLEY, KARI, SEEDS } from "../../shared/cast/recurring";
-import { Stage, CamInfo, card, blob, lidAt, hh, q, handOn, facingTo, fromCard } from "../../shared/cast/cards";
-import { bodyFront, Outfit, SKINS, Pen, Expr, headBlob, type FrontOpts } from "../../shared/look/toon";
+import { Stage, CamInfo, card, blob, lidAt, hh, q, handOn, facingTo, fromCard, facePts } from "../../shared/cast/cards";
+import { bodyFront, Outfit, SKINS, Pen, Expr, type FrontOpts } from "../../shared/look/toon";
 import { fxGlow, fxSteam } from "../../shared/look/fx";
 import { fxPuff, fxSteamCol, fxSteamWisp } from "../../shared/look/fx-world";
 import { SPOTS, TAP_MOUTH, TAP_LEVER, COUNTER, SINK } from "../../shared/sets/eldhus";
@@ -24,11 +24,7 @@ type Ctx = { cam: CamInfo; up: THREE.Vector3; t: number; f: number; out: Stage; 
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 export const KID_SCALE = 0.95;
 
-/** a teen card's face points (design units, stand mode): the head's middle and the nose, mouth and a shoulder */
-const facePts = (seed: number, facing: -1 | 0 | 1) => {
-  const H = headBlob(seed, 114, facing), HH = 2 * H.b, u = (2 * H.a) / 100, chin = 975 - 2.3 * HH, hc = chin - H.b, fx = 300 + 7 * u * facing;
-  return { u, hc, nose: [fx, hc + 0.18 * H.b] as [number, number], mouth: [fx, hc + 0.45 * H.b] as [number, number], shoulder: (s: number): [number, number] => [300 + s * 0.3 * 2 * H.a, chin + 0.12 * HH] };
-};
+// (facePts, a teen card's face points, moved to shared/cast/cards.ts on its first reuse, Kafli 5)
 // ---------------- today: the bathroom ----------------
 const bath = (c: Ctx, s: ShotDef) => {
   const W = (p: V3) => add(BAD_AT, p), fc = FACES(s.row!), [hx, hy, hz] = SHOWER_HEAD, floor = SHOWER.tray;

@@ -78,6 +78,21 @@ export function skyDome(radius = 3500) {
   mesh.renderOrder = -1; mesh.frustumCulled = false; mesh.layers.set(NOINK);
   return { mesh, mat };
 }
+/** the night's stars (moved from Kafli 1's world.ts on its first reuse, Kafli 5's sky): n points scattered over the
+ *  sky above 7 degrees on a sphere of radius r (deterministic, the same every time), unfogged, never inked, drawn just
+ *  after the sky dome; a world moves it onto the camera every frame */
+export function starField(n = 900, r = 3000, color = new THREE.Color(1.1, 1.1, 1.25), size = 2.2) {
+  const sp: number[] = [];
+  for (let i = 0; i < n; i++) {
+    const a = Math.sin(i * 12.9898) * 43758.5453, b = Math.sin(i * 78.233) * 12345.678;
+    const az = (a - Math.floor(a)) * Math.PI * 2, el = Math.asin(0.12 + 0.88 * (b - Math.floor(b)));
+    sp.push(Math.cos(el) * Math.cos(az) * r, Math.sin(el) * r, Math.cos(el) * Math.sin(az) * r);
+  }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(sp, 3));
+  const stars = new THREE.Points(sg, new THREE.PointsMaterial({ color, size, sizeAttenuation: false, fog: false, depthWrite: false }));
+  stars.frustumCulled = false; stars.layers.set(NOINK); stars.renderOrder = -0.5;
+  return stars;
+}
 /** a painted cloud card: a unit plane, unlit, see-through, never fogged or inked; a world sizes and places it, turns it
  *  to the lens about y, and gives it a cloudHD map for its light */
 export function cloudCard() {

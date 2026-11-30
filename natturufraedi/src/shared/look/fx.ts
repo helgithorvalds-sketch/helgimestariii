@@ -159,3 +159,9 @@ export const fxBreaker = (p: Pen, ph: number) => {
   p.poly([[8, 300], [40, 262], [100, 250], [160, 256], [220, 268], [250, 300]], "#cfe2ee", 5);
   for (let i = 0; i < 7; i++) { const x = 30 + 196 * r1(i + ph * 9), y = 300 - 290 * h * (0.7 + 0.3 * r1(i + 4)); p.ell(x, y, 7 + 5 * r1(i), 9 + 5 * r1(i), "#e9f2f8", 3); }
 };
+
+/** the moon (128 x 128): pale disc, a few soft maria (moved from Kafli 1's fx.ts on its first reuse, Kafli 5) */
+export const fxMoon = (p: Pen) => {
+  p.ell(64, 64, 54, 54, "#f3f1e4", 0);
+  p.ell(48, 52, 14, 11, "#dcdcd0", 0); p.ell(78, 74, 10, 8, "#dcdcd0", 0); p.ell(70, 40, 7, 6, "#e2e2d6", 0);
+};

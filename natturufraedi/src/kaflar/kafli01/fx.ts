@@ -7,6 +7,8 @@ type P2 = [number, number];
 import { r1 } from "../../shared/math";
 // (the steam and smoke drawings moved to shared/look/fx-world.ts on their first reuse, Kafli 4; re-exported here)
 export { fxPuff, steamBillows, fxSteamCol, wispLayers, fxSteamWisp } from "../../shared/look/fx-world";
+// (the moon moved to shared/look/fx.ts on its first reuse, Kafli 5's sky)
+export { fxMoon } from "../../shared/look/fx";
 
 /** a fire fountain's shapes on its 300 x 1000 canvas for flicker phase ph: the jet's outline (widening upward, a ragged
  *  crown) and its spatter [x, y, r]. Spatter bursts off the crown, never sits inside it: two blobs side by side on the
@@ -80,12 +82,6 @@ export const fxWake = (p: Pen, seed: number) => {
     p.ell(x, y, r * 1.4, r, "#f4fbff", 3);
   }
   p.ell(200, 50, 40, 26, "#ffffff", 3);
-};
-
-/** the moon (128 x 128): pale disc, a few soft maria */
-export const fxMoon = (p: Pen) => {
-  p.ell(64, 64, 54, 54, "#f3f1e4", 0);
-  p.ell(48, 52, 14, 11, "#dcdcd0", 0); p.ell(78, 74, 10, 8, "#dcdcd0", 0); p.ell(70, 40, 7, 6, "#e2e2d6", 0);
 };
 
 /** Heimaey seen from Amma's window today (1024 x 768): summer sky, the harbour, Heimaklettur, red-brown Eldfell with
