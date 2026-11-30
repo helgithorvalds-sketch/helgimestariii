@@ -9,7 +9,8 @@ import { bodyFront, bodySide, Expr, sideHoseTip } from "../../shared/look/toon";
 import { Stage, CamInfo, card, blob, lidAt, hh, q, SU } from "../../shared/cast/cards";
 import { EYJAMADUR, FLOTTAFOLK } from "./folk";
 import { fxGlow, fxBreaker } from "../../shared/look/fx";
-import { seaPath } from "../../shared/look/fx-world";
+import { seaPath, plume, inkPx } from "../../shared/look/fx-world";
+export { plume, inkPx };
 import { fxFountain, fxBomb, fxWake, fxMoon, fxPuff, fxHose, fxImpact, fxRain, fxWhitecap, fxJet, fxSteamCol, fxSteamWisp, fxLobe, fxBubbleSoft, fxAshFlake, lavaBomb } from "./fx";
 import { FPS, LAND_Y, ELDFELL, ELDFELL_H, FISSURE, ShotDef, stateAt, hoseCrew, hookCrew, hoseLine, lobeEdge, lavaLobe, BoatPose, BEATS } from "./story";
 export { boatsAt, N_BOATS } from "./story";
@@ -48,29 +49,8 @@ const fountain = (c: Ctx, x: number, y: number, z: number, H: number, seed: numb
 /** additive glow halo (tint linear, kept < 1 at the core so it does not bloom by itself) */
 const glow = (c: Ctx, x: number, y: number, z: number, s: number, tint: [number, number, number], opacity = 1) =>
   c.out.fx.push({ key: "glow", cw: 256, ch: 256, draw: fxGlow, x, y, z, w: s, h: s * 0.8, mode: "add", tint, opacity });
-/** outline width (canvas px) that draws ~`target` px on the full frame for a card `size` m wide drawn on `canvas` px */
-const inkPx = (c: Ctx, x: number, y: number, z: number, size: number, canvas: number, target = 3.2) => {
-  const d = Math.max(1, Math.hypot(x - c.cam.pos.x, y - c.cam.pos.y, z - c.cam.pos.z)), screen = (size * c.kpx) / d;
-  return Math.round(Math.max(1.5, Math.min(18, (target * canvas) / Math.max(1, screen))) * 2) / 2;
-};
-type PlumeOpts = { soft?: number; spread?: number; lean?: number };
-/** a column of inked cartoon puffs rising from (x, y, z): ash plume (tone 0) or steam (tone 1); bot / top = tint at the
- *  foot (lit by the fire) and the head of the column. Puffs are drawn back to front so the column reads as one cloud.
- *  The outline keeps one weight on screen whatever the puff's size or distance. opts.soft = see-through opacity. */
-const plume = (c: Ctx, x: number, y: number, z: number, n: number, H: number, size: number, tone: number, bot: [number, number, number], top: [number, number, number], seed: number, rate = 0.05, opts: PlumeOpts = {}) => {
-  const ps: { u: number; k: number }[] = [];
-  for (let k = 0; k < n; k++) ps.push({ u: (c.t * rate + k / n + hh(k, seed) * 0.3) % 1, k });
-  ps.sort((a, b) => b.u - a.u);
-  for (const { u, k } of ps) {
-    const side = (hh(k, seed + 1) - 0.5) * 2, sz = size * (0.55 + 1.1 * u) * (0.8 + 0.4 * hh(k, seed + 3)), tint = bot.map((v, i) => v + (top[i] - v) * Math.min(1, u * 1.6)) as [number, number, number];
-    const toward = 0.4 + 0.02 * k, spread = size * (0.25 + 0.85 * u) * side * (opts.spread ?? 1), lean = H * 0.28 * u * u * (opts.lean ?? 1); // wind leans the head
-    const big = size > 30, cw = big ? 512 : 256, ch = big ? 448 : 224;
-    const px = x + c.cam.right.x * (spread + lean) + (c.cam.pos.x - x) * 0.002 * toward, py = y + H * u + 0.12 * size * Math.sin(k * 2.3);
-    const pz = z + c.cam.right.z * (spread + lean) + (c.cam.pos.z - z) * 0.002 * toward, ink = inkPx(c, px, py, pz, sz, 256);
-    c.out.fx.push({ key: `puff${tone > 0.5 ? 1 : 0}|${k % 4}|${ink}`, cw, ch, draw: (p) => { if (big) p.g.scale(2, 2); fxPuff(p, tone, k % 4, ink); }, x: px, y: py, z: pz,
-      w: sz, h: sz * 0.875, tint, rot: side * 0.2, ...(opts.soft ? { mode: "soft" as const, opacity: opts.soft * Math.min(1, (1 - u) * 4) } : {}) });
-  }
-};
+// (inkPx and plume, the constant-weight outline and the column of inked puffs, moved to shared/look/fx-world.ts on
+// their first reuse, Kafli 6's power-plant steam: re-exported here)
 /** the fissure: a curtain of overlapping fountains (tallest near Eldfell's vent; once the cone stands, the fire is
  *  mostly in its crater), glows hugging the curtain, and the ash plume leaning away over it */
 const fissureFx = (c: Ctx, fis: number, cone: number) => {
