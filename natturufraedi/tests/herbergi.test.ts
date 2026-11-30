@@ -41,6 +41,41 @@ describe("herbergi options", () => {
   });
 });
 
+describe("herbergi options for Kafli 5 (opt-in: glass in the window, the house's outside round it)", () => {
+  it("the pane and the outside are there exactly when asked for; each only adds its own part", () => {
+    expect(names(H.buildHerbergi(base)).has("pane")).toBe(false);
+    expect(names(H.buildHerbergi(base)).has("outside")).toBe(false);
+    const strip = (g: THREE.Object3D, part: string) => { const o = g.getObjectByName(part); expect(o, part).toBeDefined(); o!.parent!.remove(o!); return digest(g); };
+    expect(strip(H.buildHerbergi({ ...base, pane: "frost" }), "pane")).toEqual(digest(H.buildHerbergi(base)));
+    expect(strip(H.buildHerbergi({ ...base, pane: "clear" }), "pane")).toEqual(digest(H.buildHerbergi(base)));
+    expect(strip(H.buildHerbergi({ ...base, outside: { wall: "#3f6fa8", snow: true } }), "outside")).toEqual(digest(H.buildHerbergi(base)));
+  });
+  it("the pane fills the window's hole in the back wall; it is glass, not a thing: never inked, never written to depth; frost only changes its picture", async () => {
+    const { NOINK } = await import("../src/shared/look/ink");
+    const { WINDOW, ROOM } = H;
+    const f = H.buildHerbergi({ ...base, pane: "frost" }).getObjectByName("pane") as THREE.Mesh, c = H.buildHerbergi({ ...base, pane: "clear" }).getObjectByName("pane") as THREE.Mesh;
+    const box = new THREE.Box3().setFromObject(f);
+    expect(box.min.x).toBeGreaterThanOrEqual(WINDOW.x0 - 0.01); expect(box.max.x).toBeLessThanOrEqual(WINDOW.x1 + 0.01);
+    expect(box.min.y).toBeGreaterThanOrEqual(WINDOW.y0 - 0.01); expect(box.max.y).toBeLessThanOrEqual(WINDOW.y1 + 0.01);
+    expect(box.max.z).toBeLessThan(ROOM.z0); expect(box.min.z).toBeGreaterThan(ROOM.z0 - 0.2);
+    for (const m of [f, c]) { expect(m.layers.mask).toBe(1 << NOINK); expect((m.material as THREE.Material).depthWrite).toBe(false); expect((m.material as THREE.Material).transparent).toBe(true); }
+    expect((f.material as THREE.MeshLambertMaterial).map).not.toBe((c.material as THREE.MeshLambertMaterial).map);
+  });
+  it("the outside is the house's wall round the window (its outer face toward the garden), the outer sill under the window, snow on it when asked", () => {
+    const { WINDOW, ROOM } = H;
+    const o = H.buildHerbergi({ ...base, outside: { wall: "#3f6fa8", snow: true } }).getObjectByName("outside")!;
+    const box = new THREE.Box3().setFromObject(o);
+    expect(box.min.x).toBeLessThan(ROOM.x0 - 1); expect(box.max.x).toBeGreaterThan(ROOM.x1 + 1);   // wider than the room
+    expect(box.max.y).toBeGreaterThan(ROOM.h + 1);                                                   // up past its ceiling
+    expect(box.min.z).toBeLessThan(ROOM.z0 - 0.15);                                                  // out in front of the back wall
+    expect(o.getObjectByName("outerSill")).toBeDefined();
+    expect(o.getObjectByName("snow")).toBeDefined();
+    expect(H.buildHerbergi({ ...base, outside: { wall: "#3f6fa8", snow: false } }).getObjectByName("outside")!.getObjectByName("snow")).toBeUndefined();
+    const sill = new THREE.Box3().setFromObject(o.getObjectByName("outerSill")!);
+    expect(sill.max.y).toBeLessThanOrEqual(WINDOW.y0 + 0.01); expect(sill.min.z).toBeLessThan(ROOM.z0 - 0.2);
+  });
+});
+
 describe("herbergi layout", () => {
   it("the bed stands against the back wall inside the room; its mattress top is a sitting height", () => {
     const { ROOM, BED } = H;

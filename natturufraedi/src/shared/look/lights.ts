@@ -7,8 +7,8 @@ type C3 = [number, number, number];
  *  overcast winter day and the daylight inside a car; Kafli 3 adds the evening in Sóley's room; the daylight pack
  *  (Task 0.3) adds the clear day, the warm day (Kafli 3's August on Ok) and the mist: DAYLIGHT; Kafli 4 adds 1930,
  *  "fortid": a daylight preset whose grade is a warm sepia, for Reykjavík in 1930, and "salur", the machine hall under
- *  its lamps deep in the rock) */
-export type Light = "day" | "golden" | "night" | "eruption" | "overcast" | "cabin" | "evening" | "clearday" | "warmday" | "mist" | "fortid" | "salur";
+ *  its lamps deep in the rock; Kafli 5 adds "aurora", the night under the northern lights: spec 7.5's aurora green) */
+export type Light = "day" | "golden" | "night" | "eruption" | "overcast" | "cabin" | "evening" | "clearday" | "warmday" | "mist" | "fortid" | "salur" | "aurora";
 /** the daylight pack's presets (Task 0.3, the plan's Daylight look rules), for every daylight world to opt into:
  *  - a near-neutral key (|r - b| <= 0.08: the warmth goes in the grade's highlights, never in the albedo multiply);
  *  - the shade lifted to >= [0.40, 0.40, 0.48], so a shadow on warm ground reads as shadow, not navy paint;
@@ -152,6 +152,19 @@ export const LIGHTS: Record<Light, LightPreset> = {
     sunCol: "#ffe2b8", sunI: 2.0, sky: "#8a7a6a", ground: "#5a5048", hemiI: 0.45,
     bias: -0.0004, normalBias: 0.02, charGain: 0.97,
   },
+  // the northern lights (Kafli 5: Akureyri on a January night, and Sóley's dark room lit through its window): spec 7.5's
+  // aurora green. A dim green-cyan key from the sky (snow lit pale green, never white), the shade a deep teal-navy (its
+  // green never under its red: no violet), faces a little green and dimmer than by day; a dark night sky with a teal
+  // horizon (the curtains themselves are the set's HDR light, the bloom's); nothing anywhere magenta
+  aurora: {
+    az: 115, el: 34,
+    lit: [0.26, 0.52, 0.46], shade: [0.06, 0.1, 0.19], lift: [0.02, 0.035, 0.06], lambert: 0.35, sideK: 0.84, term: 0.2,
+    charTint: [0.86, 1.0, 0.94], charShade: 0.82, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.62, 0.92, 0.86],
+    blob: [0.45, 0.55, 0.6], actorShadow: false,
+    top: "#081530", hor: "#173a4c", skyCurve: [0.0, 0.5, 0.6], fog: "#173a4c", fogNear: 400, fogFar: 26000, sunDisc: "#000000",
+    sunCol: "#9fffd0", sunI: 1.0, sky: "#1f4a5a", ground: "#101a2a", hemiI: 0.3,
+    bias: -0.0004, normalBias: 0.02, charGain: 0.86,
+  },
   // 1930 (Kafli 4: Reykjavík, Þvottalaugar, Austurbæjarskóli on 9 November 1930): a daylight preset by the pack's rules
   // (a near-neutral key, the shade lifted, the fog the horizon's haze blue); the past's warm sepia is its grade's
   fortid: {
@@ -265,6 +278,14 @@ export const LOOK: Record<Light, WorldLook> = {
     water: { near: "#3f7f9a", mid: "#36698a", far: "#8aa0b4", crest: "#d4e6ee", trough: "#24506e", glint: "#fff1d6", shade: [0.5, 0.54, 0.7] },
     cloud: { lit: "#fff6e8", mid: "#ebe2d6", shade: "#bdb8cc" },
     bounce: [0.02, 0.012, 0.0],
+    sat: 1.0,
+  },
+  aurora: {
+    // a dark night sky with a teal-navy horizon (= the fog); dark water with green glints; dim teal clouds
+    sky: { c: ["#173a4c", "#13304a", "#0f2645", "#0b1c3c", "#081530"], e: [0, 4, 10, 22, 45] },
+    water: { near: "#0f2238", mid: "#0c1c32", far: "#14304a", crest: "#4fb89a", trough: "#071226", glint: "#a8ffd8", shade: [0.36, 0.5, 0.6] },
+    cloud: { lit: "#3f7a78", mid: "#24485e", shade: "#14263e" },
+    bounce: [0, 0.02, 0.02],
     sat: 1.0,
   },
   salur: {

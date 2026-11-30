@@ -8,7 +8,9 @@ import { ctex } from "../look/paint";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Batch, kmat, box, slab, quad, tri, V } from "./batch";
 
-export type HouseOpts = { w: number; d: number; h: number; wall: string; roof: string; trim?: string; seed: number };
+export type HouseOpts = { w: number; d: number; h: number; wall: string; roof: string; trim?: string; seed: number;
+  /** opt-in (Kafli 5's winter town): a layer of snow on the roof's slopes and its ridge, as a group "snow" */
+  snow?: boolean };
 
 /** the classic palette: wall colours and roof colours (on-screen targets before light) */
 export const WALLS = { red: "#c94a2c", blue: "#3f6fa8", yellow: "#e9bf4c", white: "#efe9dc" } as const;
@@ -94,6 +96,8 @@ export const glassLitMat = () => kmat("kit:glassLit", () => ({ map: windowTex(tr
 export const setWindowGlow = (k: number) => { glassLitMat().emissiveIntensity = k; };
 const doorMat = (col: string) => kmat("kit:door" + col, () => ({ map: doorTex(col) }));
 export const ashMat = () => kmat("kit:ash", () => ({ map: rep(ashTex()), alphaTest: 0.5, side: THREE.DoubleSide }));
+/** snow on the roofs (opt-in, HouseOpts.snow): a cool white */
+export const snowMat = () => kmat("kit:snowRoof", () => ({ color: "#e6edf5" }));
 
 /** the top of a house's chimney (on its back slope) in the house's own frame: what barujarnshus builds the chimney to
  *  (its cap sits on it), and where a chapter's chimney smoke rises from (moved out of barujarnshus on its first reuse,
@@ -167,7 +171,22 @@ export const barujarnshus = (o: HouseOpts): THREE.Group => {
   const g = new THREE.Group();
   b.build(g);
   for (const m of ash.build(g, false)) { m.name = "ash"; m.visible = false; }
+  if (o.snow) g.add(roofSnow(w, h, rh, a, L, th, og));
   return g;
+};
+/** the snow on a roof (opt-in, HouseOpts.snow): a soft layer on each slope, a little in from the barge boards and
+ *  over the eaves, and a rounded cap on the ridge; group "snow" */
+const roofSnow = (w: number, h: number, rh: number, a: number, L: number, th: number, og: number) => {
+  const sb = new Batch(), S = snowMat(), sg = new THREE.Group(), run = L * Math.cos(a); // (run: the slope's horizontal reach, eave included)
+  for (const s of [-1, 1]) {
+    const m = new THREE.Matrix4().makeTranslation(0, h + rh - (run / 2) * Math.tan(a), (s * run) / 2)
+      .multiply(new THREE.Matrix4().makeRotationX(s * a)).multiply(new THREE.Matrix4().makeTranslation(0, th + 0.1, 0));
+    sb.add(slab(w + 2 * og - 0.26, 0.2, L - 0.1, m), S);
+  }
+  sb.add(new THREE.CylinderGeometry(0.2, 0.2, w + 2 * og - 0.3, 10, 1).rotateZ(Math.PI / 2).scale(1, 0.75, 1).translate(0, h + rh + th + 0.12, 0), S);
+  sg.name = "snow";
+  sb.build(sg);
+  return sg;
 };
 
 /** builds each house shape (w, d, h, seed) once and stamps it into a Batch as often as asked, in any wall and roof
@@ -177,7 +196,7 @@ export class HouseCache {
   private shapes = new Map<string, THREE.Mesh[]>();
   private static W = "#010101"; private static R = "#020202";
   add(b: Batch, o: HouseOpts, m: THREE.Matrix4, glass?: THREE.Material) {
-    const k = `${o.w}|${o.d}|${o.h}|${o.seed}|${o.trim ?? ""}`;
+    const k = `${o.w}|${o.d}|${o.h}|${o.seed}|${o.trim ?? ""}${o.snow ? "|snow" : ""}`;
     let ms = this.shapes.get(k);
     if (!ms) {
       const g = barujarnshus({ ...o, wall: HouseCache.W, roof: HouseCache.R }), list: THREE.Mesh[] = [];

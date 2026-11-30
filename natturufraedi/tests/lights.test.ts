@@ -77,6 +77,32 @@ describe("light presets", () => {
       expect(lift[2] - lift[0], l).toBeLessThanOrEqual(0.025);
     }
   });
+  it("aurora green (Kafli 5, spec 7.5): a night with a green key from the sky, deep teal-navy shade (never violet), no magenta anywhere; not a daylight preset", () => {
+    const A = (LIGHTS as Record<string, typeof LIGHTS.day>).aurora, K = (LOOK as Record<string, typeof LOOK.day>).aurora;
+    expect(A, "aurora preset").toBeDefined(); expect(K, "aurora look").toBeDefined();
+    expect(DAYLIGHT).not.toContain("aurora");
+    // the key: green over red and blue (the aurora's light), dim like a night
+    expect(A.lit[1]).toBeGreaterThan(A.lit[0] * 1.3); expect(A.lit[1]).toBeGreaterThan(A.lit[2]);
+    expect(A.lit[1]).toBeLessThan(1.1);
+    // the shade: a deep teal-navy, its green never under its red (violet is red + blue over green)
+    expect(A.shade[1]).toBeGreaterThanOrEqual(A.shade[0]); expect(Math.max(...A.shade)).toBeLessThan(0.3);
+    expect(A.lift[1]).toBeGreaterThanOrEqual(A.lift[0]);
+    // no magenta: no colour of the preset or its look has both red and blue over green
+    const mag = (hex: string) => { const c = new THREE.Color(hex); return c.r > c.g + 0.02 && c.b > c.g + 0.02; };
+    const hexes = [A.top, A.hor, A.fog, A.sky, A.ground, A.sunCol, ...K.sky.c, K.cloud.lit, K.cloud.mid, K.cloud.shade, K.water.near, K.water.mid, K.water.far, K.water.crest, K.water.glint];
+    for (const h of hexes) expect(mag(h), h).toBe(false);
+    const v3 = (c: number[]) => c[0] > c[1] + 0.02 && c[2] > c[1] + 0.02;
+    expect(v3(A.charTint)).toBe(false); expect(v3(A.sideTint)).toBe(false); expect(v3(A.lit)).toBe(false);
+    // a dark night sky, a touch of teal at its horizon
+    const lum = (hex: string) => { const c = new THREE.Color(hex).convertLinearToSRGB(); return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; };
+    for (const h of K.sky.c) expect(lum(h), h).toBeLessThan(0.3);
+    expect(A.fog).toBe(K.sky.c[0]);
+    // faces dimmer than by day; the grade never pushes the shadows or mids toward magenta (Cr <= 0)
+    expect(A.charGain!).toBeLessThan(1);
+    const G = (GRADES as Record<string, typeof GRADES.day>).aurora;
+    expect(G).toBeDefined(); expect(GRADE_STRENGTH.aurora).toBeGreaterThan(0);
+    expect(G.tintS[1]).toBeLessThanOrEqual(0); expect(G.tintM[1]).toBeLessThanOrEqual(0);
+  });
   it("Kafli 4's machine hall (salur): a warm interior of its own, its shade near-neutral (not the evening's violet); not a daylight preset", () => {
     const H = (LIGHTS as Record<string, typeof LIGHTS.day>).salur;
     expect(H, "salur preset").toBeDefined();

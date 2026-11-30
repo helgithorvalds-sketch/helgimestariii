@@ -245,13 +245,22 @@ export const GRADE_SALUR: GradeParams = {
   tintS: [-0.004, 0.006], tintM: [-0.008, 0.008], tintH: [-0.012, 0.006],
   vig: [0.24, 0.4],
 };
+// Kafli 5 (2026-11-30): the northern lights: the night's curve (deep, never crushed blacks), a touch more colour in the
+// mids and highlights for the green, the shadows pulled blue and away from red, the mids a little toward green (Cb and
+// Cr both negative: never magenta), a heavy vignette that pools the eye on the sky's light.
+export const GRADE_AURORA: GradeParams = {
+  ky: [0.015, 0.11, 0.27, 0.56, 0.81, 0.93, 1],
+  sat: [1.0, 1.08, 1.06],
+  tintS: [0.03, -0.016], tintM: [-0.006, -0.012], tintH: [-0.01, -0.006],
+  vig: [0.26, 0.4],
+};
 export const GRADES: Record<Light, GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, night: GRADE_NIGHT, eruption: GRADE_ERUPTION, overcast: GRADE_OVERCAST, cabin: GRADE_CABIN,
-  evening: GRADE_EVENING, clearday: GRADE_CLEARDAY, warmday: GRADE_WARMDAY, mist: GRADE_MIST, fortid: GRADE_FORTID, salur: GRADE_SALUR };
+  evening: GRADE_EVENING, clearday: GRADE_CLEARDAY, warmday: GRADE_WARMDAY, mist: GRADE_MIST, fortid: GRADE_FORTID, salur: GRADE_SALUR, aurora: GRADE_AURORA };
 /** One strength (0..1, the effect's `amount`) per preset, set against the NEW world (bridge_world, 2026-10-31): full-strength
  *  presets overshot (day median Y' .59-.67 vs target .571, golden .58 vs .52); day 0.65 / golden 0.45 land at
  *  .54-.62 / ~.52. Re-fit the presets (grade.md 5.C) after the merge and raise these again. */
 export const GRADE_STRENGTH: Record<Light, number> = { day: 1, golden: 1, night: 1, eruption: 1, overcast: 1, cabin: 1, evening: 1,
-  clearday: 1, warmday: 1, mist: 1, fortid: 1, salur: 1 };
+  clearday: 1, warmday: 1, mist: 1, fortid: 1, salur: 1, aurora: 1 };
 /** Apply the preset of a light to the effect (only touches uniforms when the light changes). */
 export function gradeFor(fx: GradeEffect, light: Light) {
   const tag = fx as unknown as { _light?: string };

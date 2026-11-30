@@ -201,3 +201,41 @@ export const poolTex = () => ctex(K("pool"), 256, 256, (g) => {
   g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
 });
 
+
+/** the window's glass (opt-in, Kafli 5; 512 x 512 over the whole window): "clear" a faint cool sheen with two soft
+ *  diagonal glints; "frost" the same with frost (héla) grown in from the corners and along the edges: white feathers
+ *  branching inward over a milky rim, the middle left clear to see out */
+export const paneTex = (kind: "clear" | "frost") => ctex(K("pane-" + kind), 512, 512, (g, r) => {
+  g.clearRect(0, 0, 512, 512);
+  g.fillStyle = "rgba(210,226,240,0.06)"; g.fillRect(0, 0, 512, 512);
+  for (const [x, w] of [[120, 46], [300, 22]] as const) {
+    const gr = g.createLinearGradient(x, 0, x + w, 0); gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.5, "rgba(255,255,255,0.16)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.save(); g.translate(256, 256); g.rotate(-0.5); g.translate(-256, -256); g.fillStyle = gr; g.fillRect(x, -200, w, 900); g.restore();
+  }
+  if (kind === "clear") return;
+  // the milky rim: thickest in the corners, thinning along the edges toward their middles
+  for (const [cx, cy] of [[0, 0], [512, 0], [0, 512], [512, 512]] as const) {
+    const gr = g.createRadialGradient(cx, cy, 0, cx, cy, 230);
+    gr.addColorStop(0, "rgba(240,246,252,0.85)"); gr.addColorStop(0.45, "rgba(232,240,250,0.4)"); gr.addColorStop(1, "rgba(232,240,250,0)");
+    g.fillStyle = gr; g.fillRect(0, 0, 512, 512);
+  }
+  for (const [x, y, w, h] of [[0, 0, 512, 34], [0, 478, 512, 34], [0, 0, 34, 512], [478, 0, 34, 512]] as const) { g.fillStyle = "rgba(236,243,250,0.35)"; g.fillRect(x, y, w, h); }
+  // the feathers: a stem from the rim inward, side branches off it, each branch its own twigs
+  g.lineCap = "round";
+  const fern = (x: number, y: number, a: number, len: number, w: number, depth: number) => {
+    let px = x, py = y;
+    const n = 6;
+    for (let i = 1; i <= n; i++) {
+      const qx = x + Math.cos(a) * (len * i) / n, qy = y + Math.sin(a) * (len * i) / n;
+      g.strokeStyle = `rgba(255,255,255,${0.55 + 0.25 * r()})`; g.lineWidth = w * (1 - i / (n + 2));
+      g.beginPath(); g.moveTo(px, py); g.lineTo(qx, qy); g.stroke();
+      if (depth > 0) for (const s of [-1, 1]) if (r() < 0.8) fern(qx, qy, a + s * (0.7 + 0.3 * r()), len * (0.32 + 0.12 * r()) * (1 - i / (n + 1)), w * 0.6, depth - 1);
+      px = qx; py = qy;
+    }
+  };
+  for (let i = 0; i < 46; i++) {
+    const side = i % 4, t = r() * 512, inward = [Math.PI / 2, -Math.PI / 2, 0, Math.PI][side];
+    const [x, y] = [[t, 0], [t, 512], [0, t], [512, t]][side], corner = Math.min(t, 512 - t) < 140 ? 1.6 : 0.8;
+    fern(x, y, inward + (r() - 0.5) * 1.1, (40 + 70 * r()) * corner, 3.2, 2);
+  }
+});

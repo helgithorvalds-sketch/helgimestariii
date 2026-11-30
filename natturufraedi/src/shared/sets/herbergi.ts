@@ -10,7 +10,8 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Batch, kmat, box, quad, slab, roundBox, V, rp } from "../kit/batch";
 import { hh } from "../math";
-import { plasterTex, floorTex, rugTex, duvetTex, pillowTex, curtainTex, posterTex, corkTex, viewTex, poolTex } from "./herbergi-paint";
+import { plasterTex, floorTex, rugTex, duvetTex, pillowTex, curtainTex, posterTex, corkTex, viewTex, poolTex, paneTex } from "./herbergi-paint";
+import { wallMat, roofMat, concreteMat, glassMat, glassLitMat } from "../kit/houses";
 import { NOINK } from "../look/ink";
 /** how many duvet covers duvetMat has (0 = Sóley's) */
 export { DUVETS as DUVET_COVERS } from "./herbergi-paint";
@@ -28,6 +29,12 @@ export type HerbergiOpts = {
   radiator: boolean;
   /** a torch lying on the desk */
   torch: boolean;
+  /** opt-in (Kafli 5): glass in the window: clear, or with frost (héla) grown in from its corners and edges */
+  pane?: "clear" | "frost";
+  /** opt-in (Kafli 5): the house's outside round the room: its corrugated walls (`wall`) and roof, the window's outer
+   *  frame and sill seen from the garden, a lit and a dark window beside it; snow on the sill, the roof and its eave
+   *  (with icicles) when `snow`. It never casts shadows (the key lights the room as if from its lamp) */
+  outside?: { wall: string; snow: boolean };
 };
 
 /** the room's walls: x from x0 (left wall, the door) to x1 (right wall, the desk), z from z0 (back wall, the bed and
@@ -274,10 +281,74 @@ export function buildHerbergi(o: HerbergiOpts): THREE.Group {
   // ---- the rug ----
   const rug = new THREE.Mesh(new THREE.CircleGeometry(0.95, 48).rotateX(-Math.PI / 2).translate(0.35, 0.006, -0.25), M("rug", () => ({ map: rugTex(), alphaTest: 0.5 })));
   rug.receiveShadow = true; g.add(rug);
+  if (o.pane) g.add(buildPane(o.pane));
+  if (o.outside) g.add(buildOutside(o.outside));
   b0.build(g, false, true);
   b.build(g);
   return g;
 }
+
+/** the window's glass (opt-in): one pane over the whole window inside its frame, see-through; on NOINK and not in the
+ *  depth buffer (glass is not a thing the ink outlines or that hides what is behind it from the ink) */
+const buildPane = (kind: "clear" | "frost") => {
+  const W = WINDOW, m = new THREE.Mesh(new THREE.PlaneGeometry(W.x1 - W.x0, W.y1 - W.y0).translate((W.x0 + W.x1) / 2, (W.y0 + W.y1) / 2, ROOM.z0 - 0.03),
+    M("pane-" + kind, () => ({ map: paneTex(kind), transparent: true, depthWrite: false, side: THREE.DoubleSide })));
+  m.name = "pane"; m.layers.set(NOINK); m.renderOrder = 3; m.castShadow = false; m.receiveShadow = false;
+  return m;
+};
+
+/** the house round the room (opt-in, HerbergiOpts.outside), in the room's frame: the house is 12.4 m wide (x) and 9 m
+ *  deep behind the window wall (+z), its ground 0.5 m under the room's floor; two storeys and a gable roof ridged
+ *  along x; the window wall's outer face (z0 - 0.2, toward the garden at -z) with the room's window, its outer frame
+ *  and sill, a lit window to the left and two dark ones upstairs; snow on the sill, the roof and its eave, icicles */
+const buildOutside = (o: { wall: string; snow: boolean }) => {
+  const g = new THREE.Group(), b = new Batch(), W = WINDOW, zf = ROOM.z0 - 0.2, zb = zf + 9, xl = -6.2, xr = 6.2, y0 = -0.9, ye = 5.6;
+  g.name = "outside";
+  const wall = wallMat(o.wall), white = M("trim", () => ({ color: "#f3efe6" })), con = concreteMat(), snow = M("snowOut", () => ({ color: "#e6edf5" }));
+  // the window wall's outer face (facing -z), round the window's hole; uv 2 m a repeat, the corrugations upright
+  const front = (xa: number, xb: number, ya: number, yb: number) => b.add(quad(V(xb, ya, zf), V(xa, ya, zf), V(xa, yb, zf), V(xb, yb, zf), -xa / 2, yb / 2, -xb / 2, ya / 2), wall);
+  front(xl, W.x0, y0, ye); front(W.x1, xr, y0, ye); front(W.x0, W.x1, y0, W.y0); front(W.x0, W.x1, W.y1, ye);
+  // the other three walls (facing out), the gables on the sides
+  b.add(quad(V(xl, y0, zb), V(xl, y0, zf), V(xl, ye, zf), V(xl, ye, zb), 4.5, ye / 2), wall);
+  b.add(quad(V(xr, y0, zf), V(xr, y0, zb), V(xr, ye, zb), V(xr, ye, zf), 4.5, ye / 2), wall);
+  b.add(quad(V(xr, y0, zb), V(xl, y0, zb), V(xl, ye, zb), V(xr, ye, zb), 6.2, ye / 2), wall);
+  const zm = (zf + zb) / 2, rh = 2.4;
+  for (const [x, s] of [[xl, -1], [xr, 1]] as const) b.add(new THREE.BufferGeometry().setFromPoints(s < 0 ? [V(x, ye, zf), V(x, ye, zb), V(x, ye + rh, zm)] : [V(x, ye, zb), V(x, ye, zf), V(x, ye + rh, zm)]), wall); // (wound to face out)
+  b.add(box(V(xl - 0.1, y0 - 0.5, zf - 0.1), V(xr + 0.1, y0 + 0.4, zb + 0.1), 2), con); // the plinth
+  // the roof's two slopes (overhanging 0.45 m at the eaves, 0.3 at the gables) and the barge boards
+  const a = Math.atan2(rh, zm - zf), L = (zm - zf + 0.45) / Math.cos(a);
+  for (const s of [-1, 1]) {
+    const m = new THREE.Matrix4().makeTranslation(0, ye + rh - ((L * Math.cos(a)) / 2) * Math.tan(a), zm + (s * L * Math.cos(a)) / 2).multiply(new THREE.Matrix4().makeRotationX(s * a));
+    b.add(slab(xr - xl + 0.6, 0.16, L, m, 2), roofMat("#3f4652"));
+    if (o.snow) b.add(slab(xr - xl + 0.4, 0.26, L - 0.05, m.clone().multiply(new THREE.Matrix4().makeTranslation(0, 0.2, 0))), snow);
+  }
+  // the room's window from outside: its frame, and the outer sill under it (snow on it when asked)
+  for (const [xa, xb, ya, yb] of [[W.x0 - 0.1, W.x1 + 0.1, W.y1, W.y1 + 0.1], [W.x0 - 0.1, W.x0, W.y0, W.y1], [W.x1, W.x1 + 0.1, W.y0, W.y1]] as const)
+    b.add(box(V(xa, ya, zf - 0.07), V(xb, yb, zf + 0.01)), white);
+  const sill = new THREE.Mesh(box(V(W.x0 - 0.16, W.y0 - 0.1, zf - 0.2), V(W.x1 + 0.16, W.y0 - 0.02, zf + 0.01)), white);
+  sill.name = "outerSill"; sill.receiveShadow = true;
+  g.add(sill);
+  // the other windows: a lit one downstairs to the left (another room), two dark ones upstairs
+  const pane = (x0: number, x1: number, yA: number, yB: number, lit: boolean) => {
+    b.add(quad(V(x1, yA, zf - 0.02), V(x0, yA, zf - 0.02), V(x0, yB, zf - 0.02), V(x1, yB, zf - 0.02)), lit ? glassLitMat() : glassMat());
+    b.add(box(V(x0 - 0.1, yA - 0.1, zf - 0.16), V(x1 + 0.1, yA - 0.02, zf + 0.01)), white);
+    if (o.snow) b.add(roundBox(x1 - x0 + 0.22, 0.07, 0.16, 0.03, 3).translate((x0 + x1) / 2, yA + 0.0, zf - 0.08), snow);
+  };
+  pane(-4.6, -3.4, 0.92, 2.06, true); pane(-3.4, -2.2, 3.4, 4.6, false); pane(2.2, 3.4, 3.4, 4.6, false);
+  b.build(g, false, true);
+  if (o.snow) {
+    const sg = new THREE.Group(), sb = new Batch();
+    sg.name = "snow";
+    sb.add(roundBox(W.x1 - W.x0 + 0.34, 0.09, 0.2, 0.04, 4).translate((W.x0 + W.x1) / 2, W.y0 - 0.0, zf - 0.1), snow); // on the sill
+    for (let i = 0; i < 26; i++) { // icicles along the front eave
+      const x = xl + 0.2 + ((xr - xl - 0.4) * (i + 0.5 * hh(i, 7))) / 26, l = 0.12 + 0.34 * hh(i, 9);
+      sb.add(new THREE.ConeGeometry(0.025 + 0.015 * hh(i, 8), l, 5).rotateX(Math.PI).translate(x, ye + 0.02 - l / 2, zf - 0.42), M("icicle", () => ({ color: "#dce8f4" })));
+    }
+    sb.build(sg, false, true);
+    g.add(sg);
+  }
+  return g;
+};
 
 /** the room's lights for this frame (0 off .. 1 on, or brighter): the bedside lamp, the ceiling lamp, the fairy lights.
  *  Per room: the emissive parts read them as they draw, so two rooms on a page (a crossfade) keep their own */
