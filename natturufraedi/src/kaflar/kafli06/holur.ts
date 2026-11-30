@@ -136,7 +136,8 @@ const buildPump = (seed: number) => {
   const cm = mat("crust", () => ({ map: rp(crustTex()), color: "#ffffff" }));
   b.add(crust, cm);
   for (let i = 0; i < 46; i++) { const a = hh(i, 61) * Math.PI * 2, yy = -0.2 - (L - 0.45) * hh(i, 62), r = 0.025 + 0.03 * hh(i, 63); b.add(new THREE.OctahedronGeometry(r, 0).scale(1, 1.6, 1).rotateZ(0.6 * (hh(i, 64) - 0.5)).translate(Math.cos(a) * (R + 0.05), yy, Math.sin(a) * (R + 0.05)), cm); }
-  b.add(new THREE.CylinderGeometry(0.02, 0.02, L, 6).translate(R + 0.06, -L / 2, 0), mat("cableBlack", () => ({ color: "#26232a" })));
+  // (its taped cable has its own material: the pump's materials are darkened per draw, so no unhooked mesh may share one)
+  b.add(new THREE.CylinderGeometry(0.02, 0.02, L, 6).translate(R + 0.06, -L / 2, 0), mat("pumpCable", () => ({ color: "#26232a" })));
   b.build(p);
   return p;
 };

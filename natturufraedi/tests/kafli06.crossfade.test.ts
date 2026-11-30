@@ -2,11 +2,15 @@
 // Worlds across a crossfade and the material caches are page-wide, so nothing a World changes per frame may be
 // written onto a shared material in update(). What Kafli 6 changes per frame lives on each World's own objects (the
 // pump on the crane's cable, the gauge's needle, the crystals in the cut's pores, the melting ice, the tipped blocks),
-// and the one change on a shared material (the control box's blinking red lamp) is set per draw. Each test poses two
-// real Worlds and draws their meshes as the renderer would.
+// and the changes on shared materials (the control box's blinking red lamp, the pump darkened in shadow) are set per
+// draw. Each test poses two real Worlds and calls their meshes' own draw hooks by hand (which cannot see the GPU's
+// uniform caching); the shared guard (tests/helpers/perDraw.ts) covers that: within a posed World, every mesh that uses
+// a material some mesh hooks must itself be hooked (three r170 draws one material's meshes back to back and uploads
+// its uniforms once).
 import { describe, it, expect, beforeAll } from "vitest";
 import * as THREE from "three";
 import { fakeCanvas } from "./helpers/canvas";
+import { expectPerDrawSafe } from "./helpers/perDraw";
 import { SHOTS } from "../src/kaflar/kafli06/story";
 
 type W = { root: THREE.Object3D; update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene): THREE.Vector3 };
@@ -46,6 +50,13 @@ describe("the control box's red lamp, per draw", () => {
     expect(a).toBeGreaterThan(1); expect(b).toBe(0);
     expect(mat.emissiveIntensity).toBe(rest);
   }, 120000);
+});
+
+describe("the shared per-draw guard", () => {
+  it("one World posed on every sampler shot in turn (every set built): no material is both hooked and used unhooked", () => {
+    const W = new World(), cam = new THREE.PerspectiveCamera(), sc = new THREE.Scene();
+    for (const s of SHOTS) { W.update(s.id, s.a + 10, cam, sc); expectPerDrawSafe(W.root, `row ${s.row} ${s.set ?? ""}`); }
+  }, 180000);
 });
 
 describe("the pump in shadow (row 8), per draw", () => {
