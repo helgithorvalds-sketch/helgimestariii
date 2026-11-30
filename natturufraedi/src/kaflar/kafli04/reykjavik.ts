@@ -18,7 +18,7 @@ export const mat = (name: string, make: () => THREE.MeshLambertMaterialParameter
 const MID: [number, number] = [600, -300];
 export const LAND_R = 42000;
 
-const GRASS = C("#97a072"), GRASS2 = C("#7c875c"), MUD = C("#9a8e78"), SHORE = C("#5e5c60"), ROCK = C("#7a7670"), SNOW = C("#eef1f4"), FARC = C("#7d8a78");
+const GRASS = C("#8fa278"), GRASS2 = C("#738a62"), MUD = C("#968e7c"), SHORE = C("#5e5c60"), ROCK = C("#7a7670"), SNOW = C("#eef1f4"), FARC = C("#7d8a78");
 /** the land's tint: meadows and gardens in broad greens, muddier in the town, a dark stony shore, Esja's slopes greener
  *  low and rocky high with snow on its ridge; thresholds on vnoise (no lattice) */
 export const landCol = (x: number, z: number, y: number, slope: number, seed: number, c: THREE.Color) => {

@@ -30,7 +30,7 @@ type Glow = { lamp: number; mist: number };
 export function buildBad(o: { seed: number }): THREE.Group {
   const g = new THREE.Group(), b = new Batch(), b0 = new Batch(), { x0, x1, z0, z1, h } = ROOM, S = SHOWER;
   g.name = "bad"; g.userData.glow = { lamp: 1, mist: 0 } as Glow;
-  const tile = M("tile", () => ({ map: rp(wallTileTex()), color: "#a9ddd0" })), tileW = M("tileW", () => ({ map: rp(wallTileTex()), color: "#f2f4f2" }));
+  const tile = M("tile", () => ({ map: rp(wallTileTex()), color: "#a9ddd0" })), tileW = M("tileB", () => ({ map: rp(wallTileTex()), color: "#8fb6dc" }));
   const paint = M("paint", () => ({ map: rp(paintTex()), color: "#f1e4cc" })), white = M("white", () => ({ color: "#f6f4ee" }));
   const chrome = M("chrome", () => ({ color: "#e2e6ee" }));
   const TH = 1.3; // tiles to shoulder height, paint above

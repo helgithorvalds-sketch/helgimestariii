@@ -81,14 +81,14 @@ export function build(): Timeline {
     (f, a) => dolly(atLaugar(-33, 17.5, 1.6), atLaugar(-12, 2, 1.4), pushK(f, a, 0.002), { fov: 46 }),                                   // 3
     (f, a) => dolly(atLaugar(10.2, 7.6, 1.35), atLaugar(13.4, 2.2, 1.0), pushK(f, a, 0.002), { fov: 44 }),                               // 4
     (f, a) => zoom(rvk(3930, -1090, 520), rvk(900, -40, 0), 40, pushK(f, a, 0.0015)),                                                   // 5
-    (f, a) => dolly(K([-0.75, 1.12, 0.68]), K([-3.1, 0.95, 0.3]), pushK(f, a, 0.003), { fov: 50 }),                                     // 6
-    (f, a) => zoom(rvk(880, 1760, 300), rvk(330, -300, 0), 40, pushK(f, a, 0.0015)),                                                    // 7
+    (f, a) => dolly(K([-0.75, 1.2, 0.68]), K([-3.1, 1.12, 0.3]), pushK(f, a, 0.003), { fov: 50 }),                                     // 6
+    (f, a) => zoom(rvk(800, 1450, 230), rvk(330, -300, 0), 40, pushK(f, a, 0.0015)),                                                    // 7
     (f, a) => zoom(rvk(820, 1650, 280), rvk(250, -350, 0), 40, pushK(f, a, 0.0015)),                                                    // 8 loft
     (f, a) => dolly(add(streetAt(STREET.x0 + 76, 0.3), [0, 1.5, 0]), add(streetAt(STREET.x0 + 120, -0.3), [0, 2.4, 0]), pushK(f, a, 0.002), { fov: 44 }), // 8 gata
     (f, a) => zoom(rvk(-2700, 2550, 2300), rvk(6200, -2200, 0), 42, pushK(f, a, 0.0015)),                                                // 9
     (f, a) => dolly(B([-0.55, 0.98, 0.95]), B([0.45, 1.5, -0.85]), pushK(f, a, 0.003), { fov: 48 }),                                    // 11
     (f, a) => dolly(E([-0.75, 1.28, 0.85]), E([0.12, 1.15, -0.85]), pushK(f, a, 0.003), { fov: 44 }),                                   // 15
-    (f, a) => dolly(onRoad(0.025, 3.6, -2.0, 1.7), onRoad(0.025, 0.1, 0.0, 0.95), pushK(f, a, 0.002), { fov: 46 }),                       // 18
+    (f, a) => dolly(onRoad(0.025, 1.4, 4.2, 2.3), onRoad(0.025, 0.2, -2.0, 0.55), pushK(f, a, 0.002), { fov: 48 }),                       // 18
     (f, a) => dolly(onRoad(0.405, 1.2, 0.62, 0.8), onRoad(0.405, 0.47, 0, 0.56), pushK(f, a, 0.003), { fov: 38 }),                      // 19
     (f, a) => dolly(onRoad(1, 2.6, 1.6, 1.15), onRoad(1, 0.3, -0.25, 0.72), pushK(f, a, 0.003), { fov: 46 }),                            // 20
     (f, a) => zoom(Lo([200, 420, 1300]), Lo([-30, -90, 0]), 40, pushK(f, a, 0.0015)),                                                     // 24

@@ -233,8 +233,8 @@ export const GRADE_MIST: GradeParams = {
 // whites, a third of the colour gone, brown-warm shadows, mids and highlights, a heavy vignette (an old photograph).
 export const GRADE_FORTID: GradeParams = {
   ky: [0.035, 0.12, 0.29, 0.58, 0.82, 0.93, 0.985],
-  sat: [0.7, 0.72, 0.68],
-  tintS: [-0.02, 0.016], tintM: [-0.035, 0.022], tintH: [-0.03, 0.014],
+  sat: [0.76, 0.8, 0.74],
+  tintS: [-0.018, 0.014], tintM: [-0.026, 0.016], tintH: [-0.03, 0.014],
   vig: [0.3, 0.38],
 };
 export const GRADES: Record<Light, GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, night: GRADE_NIGHT, eruption: GRADE_ERUPTION, overcast: GRADE_OVERCAST, cabin: GRADE_CABIN,
