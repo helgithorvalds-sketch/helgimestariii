@@ -2,6 +2,7 @@
 // the lava lobe), the hose crews, the boats, the shot definition and a shot's story state. story.ts builds the timeline
 // on top of it and re-exports all of it; build / cast / world / deck read the world from here.
 import type { Light } from "../../shared/look/lights";
+import { STOFA_SPOTS } from "../../shared/sets/stofa-geo";
 /** the lights Kafli 1 uses (the shared presets also hold later chapters' ones) */
 export type K1Light = Extract<Light, "day" | "golden" | "night" | "eruption">;
 
@@ -28,15 +29,17 @@ export const HELGAFELL: V3 = [170, LAND_Y, 440];
 export const HEIMAKLETTUR = { x: 20, z: -335, ax: 330, az: 100, h: 190 };
 /** where young Amma stands in the street the night the ground tears (the sampler's nott shot) */
 export const AMMA_STREET: V3 = [44, LAND_Y, 50.82];
-/** Amma's living room today: a set far off the island (the window shows a painted Heimaey) */
+/** Amma's living room today (the shared set stofa): a set far off the island (the window shows a painted Heimaey) */
 export const STOFA: V3 = [0, 0, 4000];
 
-/** the living room: Amma in her armchair front and centre (seat 0.42 m; a sitting card's torso sits 0.095 m above its
- *  soles), the kids standing either side just behind her; the old photo she holds, for the close-up (row 4) */
-export const SOLEY_SPOT: V3 = [STOFA[0] - 0.6, STOFA[1], STOFA[2] + 0.78];
-export const KARI_SPOT: V3 = [STOFA[0] + 0.6, STOFA[1], STOFA[2] + 0.88];
-export const AMMA_SOFA: V3 = [STOFA[0], STOFA[1] + 0.42 - 0.095, STOFA[2] + 1.27];
-export const PHOTO: V3 = [STOFA[0], STOFA[1] + 0.98, STOFA[2] + 1.52];
+/** the living room (the shared set stofa, placed at STOFA): Amma in her armchair front and centre, the kids standing
+ *  either side just behind her; the old photo she holds, for the close-up (row 4); Sóley's spot for the hug (row 30) */
+const inStofa = (p: V3): V3 => [STOFA[0] + p[0], STOFA[1] + p[1], STOFA[2] + p[2]];
+export const SOLEY_SPOT: V3 = inStofa(STOFA_SPOTS.soley);
+export const KARI_SPOT: V3 = inStofa(STOFA_SPOTS.kari);
+export const AMMA_SOFA: V3 = inStofa(STOFA_SPOTS.amma);
+export const PHOTO: V3 = inStofa(STOFA_SPOTS.photo);
+export const HUG_SPOT: V3 = inStofa(STOFA_SPOTS.hug);
 /** Amma's bedroom window, 1973 (row 5), a small set off the island: the house's outer wall faces east (+x) through WIN;
  *  the room floor is at WIN's height and the sill 1.0 m above it */
 export const WIN: V3 = [0, 0, -4000];

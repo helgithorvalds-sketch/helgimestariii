@@ -11,12 +11,8 @@ import { bodyFront, bodySide, Expr, Pen } from "../../shared/look/toon";
 import { drawAmma, drawKari, drawSoley, AMMA_UNG, SEEDS, KARI } from "../../shared/cast/recurring";
 import { card, blob, lidAt, Stage, CamInfo } from "../../shared/cast/cards";
 import { fxPsss } from "./fx";
-import { SOLEY_SPOT, KARI_SPOT, AMMA_SOFA, PHOTO, STOFA, V3 } from "./geo";
+import { SOLEY_SPOT, KARI_SPOT, AMMA_SOFA, PHOTO, HUG_SPOT } from "./geo";
 import { BEATS } from "./story";
-
-const at = (p: V3, d: V3): V3 => [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
-/** Sóley's spot beside the armchair for the hug: at Amma's left shoulder, leaning in */
-const HUG_SPOT: V3 = at(STOFA, [-0.56, 0, 1.34]);
 
 /** the old photo (480 x 600): cream frame, young Amma in 1973 before a red house; sepia until she comes alive (k 0..1) */
 export const drawPhoto = (p: Pen, k: number, wave: number) => {

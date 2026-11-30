@@ -15,11 +15,12 @@ import { untone } from "../../shared/look/shade";
 import { applyLook, skyDome, cloudCard, shotSun, lightRig, aimSun, starField } from "../../shared/look/rig";
 import { NOINK } from "../../shared/look/ink";
 import { Cards, CamInfo } from "../../shared/cast/cards";
-import { FPS, SHOTS, ShotDef, K1Light, camAt, stateAt, LAND_Y, ELDFELL, FISSURE, LAVA_STOP, V3, lavaLobe, clamp01, boatsFor, CALM_BASIN } from "./story";
-import { buildIsland, buildTown, buildHarbour, buildMountains, buildEldfell1973, buildEldfellToday, buildFissure, buildStofa, buildSea,
+import { FPS, SHOTS, ShotDef, K1Light, camAt, stateAt, LAND_Y, ELDFELL, FISSURE, LAVA_STOP, V3, lavaLobe, clamp01, boatsFor, CALM_BASIN, STOFA } from "./story";
+import { buildIsland, buildTown, buildHarbour, buildMountains, buildEldfell1973, buildEldfellToday, buildFissure, buildSea,
   LavaLobe, lavaMat, lavaTodayMat, GROUND_MAPS, COOL_SPOTS, WALL_GLOW } from "./build";
 import { stage, poseFleet, N_BOATS, crewFor, hosePaths } from "./cast";
 import { buildWindow } from "./window";
+import { buildStofa } from "../../shared/sets/stofa";
 import { buildHold, setHold, HoldSet } from "./hold";
 import { NewLand, GapRuler } from "./newland";
 
@@ -105,7 +106,7 @@ export class World {
     this.calm = new THREE.Mesh(bg, new THREE.MeshBasicMaterial({ color: "#8fa6b2", side: THREE.DoubleSide }));
     this.calm.visible = false; this.island.add(this.calm);
     this.gapRuler = new GapRuler(this.island);
-    this.stofa = buildStofa(R);
+    this.stofa = buildStofa(); this.stofa.position.set(...STOFA); R.add(this.stofa); // (the shared set, Kafli 7)
     this.win = buildWindow(R);
     this.hold = buildHold(R);
     this.cards = new Cards(R);
