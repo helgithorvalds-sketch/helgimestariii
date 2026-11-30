@@ -70,3 +70,17 @@ describe("the sea's effects moved to shared/look/fx-world.ts", () => {
     expect(out.fx[0].key).toBe("glints1");
   });
 });
+
+//  - the car, from Kafli 2's sets.ts to shared/kit/car.ts (Kafli 7's car parked on the street): Kafli 2 re-exports it;
+//    its default is Kafli 2's mustard car to the vertex, a body colour is an option.
+describe("the car moved to shared/kit/car.ts", () => {
+  it("Kafli 2's buildCar is the shared one; the default car is the same every time; a colour only changes the body's material", async () => {
+    const k2 = await import("../src/kaflar/kafli02/sets"), kit = await import("../src/shared/kit/car");
+    expect(k2.buildCar).toBe(kit.buildCar);
+    const a = kit.buildCar({ seed: 2 }), b = kit.buildCar(), c = kit.buildCar({ body: "#3f6fa8" });
+    expect(digest(a)).toEqual(digest(b)); expect(digest(c)).toEqual(digest(a));
+    const cols = (g: THREE.Object3D) => { const s: string[] = []; g.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshLambertMaterial; if ((o as THREE.Mesh).isMesh) s.push(m.color.getHexString()); }); return s; };
+    expect(cols(a)).toContain("dca23a"); expect(cols(c)).toContain("3f6fa8"); expect(cols(c)).not.toContain("dca23a");
+    for (const n of ["glass", "front"]) expect(a.getObjectByName(n), n).toBeDefined();
+  });
+});
