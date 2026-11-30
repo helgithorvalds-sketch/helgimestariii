@@ -5,7 +5,7 @@
 import * as THREE from "three";
 import { Batch, kmat, key, box, quad, slab, V, rp, C, mixC } from "../../shared/kit/batch";
 import { hh } from "../../shared/math";
-import { barujarnshus, WALLS, ROOFS } from "../../shared/kit/houses";
+import { barujarnshus, WALLS, ROOFS, glassLitMat } from "../../shared/kit/houses";
 import { heightfield, polarHill, noise } from "../../shared/kit/terrain";
 import { ctex } from "../../shared/look/paint";
 import { twoTone } from "../../shared/look/shade";
@@ -56,7 +56,7 @@ const segDist = (px: number, py: number, [ax, ay]: [number, number], [bx, by]: [
   return Math.hypot(px - ax - dx * k, py - ay - dy * k);
 };
 /** when the frost gets where (512 x 256 over the face, grey: white = first): it creeps out of the crack, a band
- *  0.3-0.6 m wide round the flake and along the seams; the frost material's alphaTest = 1 - frost shows it spreading */
+ *  0.3-0.45 m wide round the flake and along the seams, a fringe beyond the rime's solid rim; the frost material's alphaTest = 1 - frost shows it spreading */
 const frostArrival = () => ctex(key("02", "frostArrival2"), 512, 256, (g) => {
   const img = g.createImageData(512, 256), d = img.data, fx = FLAKE.c[0] - BERG[0], fy = FLAKE.c[1] - BERG[1];
   const O = flakeOutline(1.1).map(([x, y]) => [x + fx, y + fy] as [number, number]), lines = [...seams(), [...O, O[0]]];
@@ -64,21 +64,85 @@ const frostArrival = () => ctex(key("02", "frostArrival2"), 512, 256, (g) => {
     const x = FACE.x0 + ((i + 0.5) / 512) * (FACE.x1 - FACE.x0), y = FACE.y1 - ((j + 0.5) / 256) * (FACE.y1 - FACE.y0);
     let dist = Infinity;
     for (const L of lines) for (let k = 0; k < L.length - 1; k++) dist = Math.min(dist, segDist(x, y, L[k], L[k + 1]));
-    const n = Math.sin(i * 0.21) * Math.sin(j * 0.33) + 0.5 * Math.sin(i * 0.57 + j * 0.41), a = Math.round(255 * Math.max(0.02, Math.min(1, 1 - dist / 0.55 + 0.12 * n))), k = (j * 512 + i) * 4;
+    const n = Math.sin(i * 0.21) * Math.sin(j * 0.33) + 0.5 * Math.sin(i * 0.57 + j * 0.41), a = Math.round(255 * Math.max(0.02, Math.min(1, 1 - dist / 0.42 + 0.12 * n))), k = (j * 512 + i) * 4;
     d[k] = d[k + 1] = d[k + 2] = a; d[k + 3] = 255;
   }
   g.putImageData(img, 0, 0);
 });
-export const basaltMat = () => mat("basalt2", () => ({ vertexColors: true, map: rp(basaltTex()) }));
+/** the cliff's basalt: its shade lifted (twoTone's lift x 2.2), so the columns' far facets read as grey rock in shade,
+ *  never navy, under a raking key (Task 2.1 review 3) */
+export const basaltMat = () => kmatLift(key("02", "basalt3"), () => ({ vertexColors: true, map: rp(basaltTex()) }), 2.2);
+const LIFTED = new Map<string, THREE.MeshLambertMaterial>();
+/** a cached two-tone Lambert material with its shade lifted by k (kmat's, with twoTone's liftK) */
+const kmatLift = (k: string, make: () => THREE.MeshLambertMaterialParameters, lift: number) => {
+  let m = LIFTED.get(k);
+  if (!m) { m = twoTone(new THREE.MeshLambertMaterial(make()), lift); LIFTED.set(k, m); }
+  return m;
+};
 // albedos: lit by the day key they land on screen near #6a6c74 / #50525a (blue-grey basalt), shaded near #3a3c48
 const ROCK0 = "#8c8f98", ROCK1 = "#6c6f78", GAP = C("#141317");
 /** the face's relief at (x, y) (m, in the set's frame): columns, ledges, and the flake's recess */
-const faceZ = (x: number, y: number) => {
+const faceZ = (x: number, y: number, recess = true) => {
   const tri = Math.abs(((x / 0.95 + 0.15 * Math.sin(y * 0.4)) % 1 + 1) % 1 * 2 - 1);
-  let z = 0.2 * (1 - tri) + 0.18 * noise(x * 3, y * 3) + 0.25 * Math.sin(y * 0.7 + x * 0.1) - 0.35 * Math.max(0, Math.sin(y * 1.3)) ** 8;
+  // (columns 0.14 m proud and a soft 0.05 m grain: steeper facets and a 0.18 m grain turned half the face from the key)
+  let z = 0.14 * (1 - tri) + 0.05 * noise(x * 3, y * 3) + 0.25 * Math.sin(y * 0.7 + x * 0.1) - 0.35 * Math.max(0, Math.sin(y * 1.3)) ** 8;
   const fx = FLAKE.c[0] - BERG[0], fy = FLAKE.c[1] - BERG[1];
-  if (inFlake(x - fx, y - fy, 1.1)) z -= 0.42; // the flake's bed: a recess a little larger than it, so a crack shows all round
+  if (recess && inFlake(x - fx, y - fy, 1.1)) z -= 0.42; // the flake's bed: a recess a little larger than it, so a crack shows all round
   return z;
+};
+/** the rime's reach (512 x 64, grey; u along the crack, a 1.2 m tile; down the canvas out from the crack): 1 at the crack
+ *  falling to 0 at a jagged edge of crystal fingers, so an alphaTest of 1 - frost grows a solid rim outward */
+const rimeAlpha = () => ctex(key("02", "rimeAlpha"), 512, 64, (g, r) => {
+  const img = g.createImageData(512, 64), d = img.data;
+  const edge = Array.from({ length: 512 }, (_, i) => 0.62 + 0.14 * Math.sin((i / 512) * Math.PI * 2 * 3) + 0.1 * Math.sin((i / 512) * Math.PI * 2 * 7 + 1));
+  for (let k = 0; k < 26; k++) { const c = r() * 512, w = 6 + 10 * r(), h = 0.15 + 0.2 * r(); for (let i = -w; i <= w; i++) { const j = ((Math.round(c + i) % 512) + 512) % 512; edge[j] += h * (1 - Math.abs(i) / w); } }
+  for (let j = 0; j < 64; j++) for (let i = 0; i < 512; i++) {
+    const v = (j + 0.5) / 64, a = Math.round(255 * Math.max(0.02, Math.min(1, 1 - v / Math.min(1, edge[i])))), k = (j * 512 + i) * 4;
+    d[k] = d[k + 1] = d[k + 2] = a; d[k + 3] = 255;
+  }
+  g.putImageData(img, 0, 0);
+});
+/** the rime's colour (256 x 64, the same tile): white ice with short pale-blue feathers along it */
+const rimeTex = () => ctex(key("02", "rimeCol"), 256, 64, (g, r) => {
+  g.fillStyle = "#ffffff"; g.fillRect(0, 0, 256, 64);
+  g.lineCap = "round";
+  for (let i = 0; i < 40; i++) {
+    const x = r() * 256, y = 6 + r() * 52, l = 8 + r() * 14, a = (r() - 0.5) * 1.2;
+    g.strokeStyle = r() > 0.5 ? "rgba(150,196,230,0.7)" : "rgba(200,226,246,0.8)"; g.lineWidth = 1.5 + r() * 1.5;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke();
+  }
+});
+/** the rime's ribbons on the face (the set's frame): out from the crack round the flake (0.24 m) and either side of
+ *  the seams (0.14 m), each a strip from the crack (v 1) to its outer edge (v 0), lying on the face's relief z(x, y) */
+const rimeGeo = (z: (x: number, y: number) => number) => {
+  const fx = FLAKE.c[0] - BERG[0], fy = FLAKE.c[1] - BERG[1], pos: number[] = [], uv: number[] = [], idx: number[] = [];
+  const strip = (pts: [number, number][], out: (i: number) => [number, number], w: number) => {
+    const base = pos.length / 3, o0 = out(0), ccw = (pts[1][0] - pts[0][0]) * o0[1] - (pts[1][1] - pts[0][1]) * o0[0] > 0;
+    let u = 0;
+    pts.forEach(([x, y], i) => {
+      if (i) u += Math.hypot(x - pts[i - 1][0], y - pts[i - 1][1]) / 1.2;
+      const [nx, ny] = out(i), x1 = x + nx * w, y1 = y + ny * w;
+      pos.push(x, y, z(x, y) + 0.03, x1, y1, z(x1, y1) + 0.03); uv.push(u, 1, u, 0); // (v 1 = the canvas's top row: the crack)
+      // (wound to face out of the cliff, +z, whichever side of its line the strip lies)
+      if (i) { const a = base + (i - 1) * 2; idx.push(...(ccw ? [a, a + 2, a + 1, a + 1, a + 2, a + 3] : [a, a + 1, a + 2, a + 1, a + 3, a + 2])); }
+    });
+  };
+  // round the flake: its bed's edge (scale 1.1), sampled densely, the strip outward (radially)
+  const loop = flakeOutline(1.12), dense: [number, number][] = [];
+  loop.forEach(([x, y], i) => { const [x2, y2] = loop[(i + 1) % loop.length]; for (let k = 0; k < 6; k++) dense.push([fx + x + ((x2 - x) * k) / 6, fy + y + ((y2 - y) * k) / 6]); });
+  dense.push(dense[0]);
+  strip(dense, (i) => { const [x, y] = dense[i], l = Math.hypot(x - fx, y - fy) || 1; return [(x - fx) / l, (y - fy) / l]; }, 0.24);
+  // either side of each seam
+  for (const L of seams()) {
+    const pts: [number, number][] = [];
+    L.forEach(([x, y], i) => { if (!i) return pts.push([x, y]); const [x0, y0] = L[i - 1]; for (let k = 1; k <= 6; k++) pts.push([x0 + ((x - x0) * k) / 6, y0 + ((y - y0) * k) / 6]); });
+    const nrm = (i: number): [number, number] => { const [ax, ay] = pts[Math.max(0, i - 1)], [bx, by] = pts[Math.min(pts.length - 1, i + 1)], l = Math.hypot(bx - ax, by - ay) || 1; return [-(by - ay) / l, (bx - ax) / l]; };
+    strip(pts, nrm, 0.14); strip(pts, (i) => { const [a, b] = nrm(i); return [-a, -b]; }, 0.14);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx);
+  geo.computeVertexNormals();
+  return geo;
 };
 /** the cliff set: the face ("face"), its frost ("frost", alphaTest set per frame), the crack's seams, the talus with
  *  moss tufts, the grassy top, the flake ("flake", centred at FLAKE.c with its foot hinge below), its pieces
@@ -102,6 +166,12 @@ export function buildBerg(o: { seed: number }): THREE.Group {
   const frost = new THREE.Mesh(fg, twoTone(new THREE.MeshLambertMaterial({ map: tile, alphaMap: frostArrival(), alphaTest: 0.999, color: "#ffffff" })));
   frost.name = "frost"; frost.position.copy(fm.position); frost.receiveShadow = true;
   g.add(frost);
+  // the rime: a continuous white rim along the crack, round the flake and up and down its seams, growing out of the
+  // crack as the frost comes (its alphaMap is the distance from the crack; world.ts sets its alphaTest with the frost's)
+  const rime = new THREE.Mesh(rimeGeo((x, y) => faceZ(x, y, false) + 0.05 * Math.sin(x * 1.7 + s) * Math.sin(y * 2.1 - s)),
+    twoTone(new THREE.MeshLambertMaterial({ map: rp(rimeTex()), alphaMap: rp(rimeAlpha()), alphaTest: 0.999, color: "#ffffff" }), 2.2));
+  rime.name = "rime"; rime.position.copy(fm.position); rime.receiveShadow = true;
+  g.add(rime);
   // the crack's seams up and down the face
   const crack = new Batch(), ink = mat("crackInk", () => ({ color: "#151213" }));
   for (const [pts, w] of seams().map((p, i) => [p, i ? 0.04 : 0.055] as const)) pts.slice(1).forEach(([x1, y1], i) => {
@@ -115,14 +185,16 @@ export function buildBerg(o: { seed: number }): THREE.Group {
   const tm = new THREE.Mesh(tal, mat("talus2", () => ({ vertexColors: true, map: rp(screeTex()) })));
   tm.position.set(bx, by, bz); tm.receiveShadow = true;
   g.add(tm);
-  const tb = new Batch(), moss = mat("moss", () => ({ color: "#6f8a44" })), grass = mat("cliffGrass", () => ({ color: "#7a9a4c" }));
+  const tb = new Batch(), moss = mat("moss2", () => ({ color: "#66784a" })), grass = mat("cliffGrass2", () => ({ color: "#6b8048" })); // (muted: lime read as plastic)
   for (let i = 0; i < 34; i++) { // mossy tufts on the scree, for scale
     const x = -9 + 18 * hh(i, 101), z = 0.6 + 9 * hh(i, 102) ** 1.4, r = 0.12 + 0.22 * hh(i, 103);
     tb.add(new THREE.SphereGeometry(r, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.3, 0.6, 1).translate(x, talusY(x, z + bz) - by - 0.02, z), moss);
   }
-  tb.add(box(V(FACE.x0, FACE.y1 - 0.25, -8), V(FACE.x1, FACE.y1 + 0.3, 0.35)), grass);
-  for (let i = 0; i < 26; i++) { const x = FACE.x0 + 0.5 + 19 * hh(i, 104), r = 0.15 + 0.2 * hh(i, 105); tb.add(new THREE.SphereGeometry(r, 8, 5).scale(1.4, 0.8, 1).translate(x, FACE.y1 + 0.3, 0.25), grass); }
-  const tg = new THREE.Group(); tg.position.set(bx, by, bz); tb.build(tg); g.add(tg);
+  // the grassy top casts no shadow: its tufts hung soft drips of shade down the face
+  const gb = new Batch();
+  gb.add(box(V(FACE.x0, FACE.y1 - 0.25, -8), V(FACE.x1, FACE.y1 + 0.3, 0.35)), grass);
+  for (let i = 0; i < 26; i++) { const x = FACE.x0 + 0.5 + 19 * hh(i, 104), r = 0.15 + 0.2 * hh(i, 105); gb.add(new THREE.SphereGeometry(r, 8, 5).scale(1.4, 0.8, 1).translate(x, FACE.y1 + 0.3, 0.25), grass); }
+  const tg = new THREE.Group(); tg.position.set(bx, by, bz); tb.build(tg); gb.build(tg, false, true); g.add(tg);
   // a jagged slab: the outline extruded, its front weathered rock like the face, its broken sides and back fresh grey
   const slabGeo = (pts: [number, number][], t: number, seed: number) => {
     const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))), { depth: t, bevelEnabled: false, steps: 1 }).translate(0, 0, -t / 2);
@@ -185,6 +257,10 @@ export function buildSkafl(o: { seed: number }): THREE.Group {
   // the house: red walls, a green roof under snow (the kit's "ash" roof covers, in snow)
   const house = barujarnshus({ w: HOUSE.w, d: HOUSE.d, h: HOUSE.h, wall: WALLS.red, roof: ROOFS.green, seed: 11 + s });
   house.traverse((c) => { if (c.name === "ash") { (c as THREE.Mesh).material = snowMat(); c.visible = true; c.scale.set(1, 1, 1); } });
+  // its lit windows on a material of this World's own, glowing warm in the winter dusk (the kit's page-wide lit glass
+  // is never written: a crossfade draws two Worlds)
+  const lit = glassLitMat(), win = twoTone(new THREE.MeshLambertMaterial({ map: lit.map, emissive: lit.emissive.clone(), emissiveMap: lit.emissiveMap, emissiveIntensity: 1.1 }));
+  house.traverse((c) => { const m = c as THREE.Mesh; if (m.isMesh && m.material === lit) m.material = win; });
   house.position.set(sx, sy, sz);
   g.add(house);
   // the drift in the lee (east): steep against the wall, a long tail downwind; built full size, world.ts scales y

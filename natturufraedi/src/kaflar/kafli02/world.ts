@@ -7,7 +7,6 @@
 // ink fog on the scene); then the cast and effect cards (cast.ts).
 import * as THREE from "three";
 import { V } from "../../shared/kit/batch";
-import { setWindowGlow } from "../../shared/kit/houses";
 import { LIGHTS, LOOK } from "../../shared/look/lights";
 import { untone } from "../../shared/look/shade";
 import { applyLook, skyDome, cloudCard, shotSun, lightRig, aimSun, placeClouds } from "../../shared/look/rig";
@@ -126,7 +125,6 @@ export class World {
     if (w === "sneid") setSneid(this.sneid, st.melt);
     if (w === "berg") this.poseBerg(st.frost, st.ice, st.spall);
     if (w === "skafl") (this.skafl.getObjectByName("drift") as THREE.Mesh).scale.y = Math.max(0.02, st.drift);
-    setWindowGlow(w === "skafl" ? 1.1 : 0);
     // ---- light rig ----
     lightRig(L, this.hemi, this.sun);
     const Rr = w === "bill" ? 3 : w === "berg" ? 9 : w === "botn" ? 12 : w === "air" ? 320 : THREE.MathUtils.clamp(dist * 1.1 + 10, 14, 320);
@@ -150,6 +148,8 @@ export class World {
   private poseBerg(frost: number, ice: number, spall: number) {
     const fm = (this.berg.getObjectByName("frost") as THREE.Mesh).material as THREE.MeshLambertMaterial;
     fm.alphaTest = Math.min(0.999, Math.max(0.001, 1 - 0.97 * frost));
+    // the rime along the crack leads the feathers out of it (this World's own material, like the frost's)
+    ((this.berg.getObjectByName("rime") as THREE.Mesh).material as THREE.MeshLambertMaterial).alphaTest = Math.min(0.999, Math.max(0.001, 1 - 1.15 * frost));
     const wedge = this.berg.getObjectByName("crackIce") as THREE.Mesh, wm = wedge.material as THREE.MeshLambertMaterial;
     wm.color.set("#4f9fd6").lerp(new THREE.Color("#cfe8fa"), Math.min(1, ice * 1.6));
     wedge.visible = spall < 0.3;

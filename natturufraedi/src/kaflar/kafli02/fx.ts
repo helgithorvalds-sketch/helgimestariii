@@ -56,11 +56,22 @@ export const fxSnowStreak = (p: Pen) => {
   gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.55, "rgba(255,255,255,0.95)"); gr.addColorStop(1, "rgba(255,255,255,0)");
   g.fillStyle = gr; g.beginPath(); g.ellipse(64, 12, 62, 7, 0, 0, Math.PI * 2); g.fill();
 };
-/** a snowflake (32 x 32, soft): a white dot with a soft edge */
-export const fxFlake = (p: Pen) => {
-  const g = p.g, gr = g.createRadialGradient(16, 16, 0, 16, 16, 15);
-  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.55, "rgba(255,255,255,0.9)"); gr.addColorStop(1, "rgba(255,255,255,0)");
-  g.fillStyle = gr; g.fillRect(0, 0, 32, 32);
+/** a blown snowflake (48 x 16, soft): a short streak along the wind, 3:1, bright at its head */
+export const fxFlakeStreak = (p: Pen) => {
+  const g = p.g, gr = g.createLinearGradient(0, 0, 48, 0);
+  gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.7, "rgba(255,255,255,0.95)"); gr.addColorStop(1, "rgba(255,255,255,0.6)");
+  g.fillStyle = gr; g.beginPath(); g.ellipse(24, 8, 23, 5.5, 0, 0, Math.PI * 2); g.fill();
+};
+/** snow smoking off a ridge or a drift's crest (256 x 96, soft): a plume streaming right (downwind) from its root at
+ *  the left, dense and narrow at the root, widening, lifting and thinning out */
+export const fxSnowPlume = (p: Pen, seed: number) => {
+  const g = p.g;
+  for (let i = 0; i < 16; i++) {
+    const u = i / 15, x = 22 + 200 * u + 12 * (r1(seed + i) - 0.5), y = 70 - 26 * u + 12 * (r1(seed + i + 5) - 0.5), rx = 18 + 44 * u, ry = 9 + 16 * u;
+    const gr = g.createRadialGradient(x, y, 0, x, y, rx);
+    gr.addColorStop(0, `rgba(255,255,255,${(0.95 * (1 - u) ** 0.55).toFixed(3)})`); gr.addColorStop(1, "rgba(255,255,255,0)");
+    g.save(); g.translate(x, y); g.scale(1, ry / rx); g.translate(-x, -y); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rx, 0, Math.PI * 2); g.fill(); g.restore();
+  }
 };
 /** a low band of blowing snow (512 x 96, soft): wisps along the wind, densest at the foot */
 export const fxSnowHaze = (p: Pen, seed: number) => {

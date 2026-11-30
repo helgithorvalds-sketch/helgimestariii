@@ -182,7 +182,7 @@ export function setSneid(g: THREE.Object3D, m: number) {
   const cave = g.getObjectByName("cave")!, R = I.cavR * (0.55 + 0.45 * m), H = I.cavH * (0.45 + 0.55 * m);
   cave.scale.set(R, H, 1);
   const end = I.lake0 + (I.lake1 - I.lake0) * m ** 0.7, lake = g.getObjectByName("lake")!, chan = g.getObjectByName("chan")!;
-  lake.position.set(I.lake0 + 4, 0, 0); lake.scale.set(Math.max(0.01, end - I.lake0 - 4), Math.max(0.01, I.lift * m * 0.64), 1); // (a wider dark gap over it) lake.visible = m > 0.02;
+  lake.position.set(I.lake0 + 4, 0, 0); lake.scale.set(Math.max(0.01, end - I.lake0 - 4), Math.max(0.01, I.lift * m * 0.64), 1); lake.visible = m > 0.02; // (a wider dark gap over it)
   const gap = g.getObjectByName("gap")!; // the dark under the shelf, between the water and the lifted ice
   gap.position.set(I.lake0 + 14, 0, 0); gap.scale.set(Math.max(0.01, end - I.lake0 - 24), Math.max(0.01, I.lift * m * 0.95), 1); gap.visible = m > 0.05;
   const c0 = I.vent + 0.45 * R; // the meltwater leaves the cavity past the vent
@@ -257,15 +257,17 @@ export function buildLog(o: { seed: number }): THREE.Group {
     for (let k = 0; k < n; k++) { const a = k * 2; idx.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
     const geo = new THREE.BufferGeometry();
     geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
-    b.add(geo, wallM);
+    wb.add(geo, wallM);
   };
-  const zp = ROAD_Z - LOG.pit;
+  // (the pit's walls cast no shadow: under a key from behind the lens the west wall threw a wedge of shade across the
+  // cut face, which is the subject; they take light and shade of their own)
+  const zp = ROAD_Z - LOG.pit, wb = new Batch();
   wall([x0, ROAD_Z], [x0, zp]); wall([x0, zp], [x1, zp]); wall([x1, zp], [x1, ROAD_Z]);
   b.add(box(V(x0, -LOG.depth - 0.5, zp), V(x1, -LOG.depth, ROAD_Z)), mat("logFloor", () => ({ color: "#4a4643" })));
   // the asphalt's edge, a slab standing a hand proud of the face with a white edge line on top
   b.add(box(V(x0, top - 0.34, ROAD_Z - 0.08), V(x1, top + 0.02, ROAD_Z + 0.2)), mat("logAsphalt", () => ({ color: "#3a3b40" })));
   b.add(box(V(x0, top + 0.02, ROAD_Z - 0.06), V(x1, top + 0.03, ROAD_Z + 0.06)), mat("logEdge", () => ({ color: "#efece4" })));
-  b.build(g);
+  b.build(g); wb.build(g, false, true);
   // the flood layers' cobbles and boulders, half out of the face (they catch the light and cast shadows)
   const cob = new Batch(), stone = mat("logStone", () => ({ color: "#8b857c" }));
   for (const [y0, y1, n, r0] of [[-4.6, -2.75, 26, 0.16], [-9.5, -7.3, 18, 0.3]] as const) for (let i = 0; i < n; i++) {
