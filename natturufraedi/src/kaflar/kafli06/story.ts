@@ -35,7 +35,7 @@ export function build(): Timeline {
     // 1: wide: the plant on the heath under its steam; a greyish gas cloud drifts to the borehole and sinks into it
     { row: 1, scene: "hellisheidi", set: "heidi", ar: "2013", light: "clearday", gas: [0.62, 0.72] },
     // 1: the lens sinks into the cut: white crystals grow slowly in the porous rock
-    { row: 1, scene: "hellisheidi", set: "sneid", light: "clearday", crystal: [0.55, 0.65] },
+    { row: 1, scene: "hellisheidi", set: "sneid", light: "clearday", crystal: [0.72, 0.8] },
     // 2: 2012: the scientists in hard hats and high-visibility vests at the wellhead in the thin snow
     { row: 2, scene: "hellisheidi", set: "borhola", ar: "2012", light: "clearday" },
     // 6: the monitoring well: the gauge's needle falls, the red lamp blinks on the control box

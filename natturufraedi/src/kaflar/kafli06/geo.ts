@@ -146,6 +146,22 @@ export const pipeAt = (P: Pipe, k: number): V3 => {
 export const DOMES: { at: V3; r: number }[] = [
   { at: BORHOLA, r: 3.6 }, { at: onLand(-74, 44), r: 3.1 }, { at: onLand(118, -46), r: 3.4 }, { at: onLand(34, 104), r: 3.0 }, { at: onLand(-190, -40), r: 3.2 },
 ];
+/** the near lava round the wells and the domes: low moss-capped lava hummocks (w across, d deep, h tall, turned yaw),
+ *  a band of them from just off each pad (or dome) out to ~45 m, never on a pad, a track or a dome */
+export const HUMMOCKS: { x: number; z: number; w: number; d: number; h: number; yaw: number }[] = (() => {
+  const out: { x: number; z: number; w: number; d: number; h: number; yaw: number }[] = [];
+  const anchors: [number, number][] = [[BORHOLA[0], BORHOLA[2]], [MAELIHOLA[0], MAELIHOLA[2]], ...DOMES.filter((d) => d.at !== BORHOLA).map((d) => [d.at[0], d.at[2]] as [number, number])];
+  anchors.forEach(([ax, az], ai) => {
+    for (let k = 0, n = 0; n < 22 && k < 400; k++) {
+      const q = ai * 1000 + k, r = 7 + 38 * hh(q, 81), a = 6.283 * hh(q, 82), x = ax + Math.cos(a) * r, z = az + Math.sin(a) * r;
+      const h = 0.4 + 0.8 * hh(q, 83) ** 1.3, w = h * (1.8 + 1.6 * hh(q, 84)), d = w * (0.6 + 0.35 * hh(q, 85));
+      if (padK(x, z) > 0 || trackK(x, z) > 0 || DOMES.some((m) => Math.hypot(x - m.at[0], z - m.at[2]) < m.r + 2.5 + w / 2)) continue;
+      if (out.some((o) => Math.hypot(o.x - x, o.z - z) < 0.55 * (o.w + w))) continue;
+      out.push({ x, z, w, d, h, yaw: 6.283 * hh(q, 86) }); n++;
+    }
+  });
+  return out;
+})();
 /** the monitoring well's steel casing top (y) */
 export const CASING_TOP = MAELIHOLA[1] + 0.75;
 /** the small crane (a truck crane parked on the pad): the truck's middle on the ground, its boom's foot and its tip
@@ -166,16 +182,30 @@ export const BOX = { at: add(MAELIHOLA, [2.4, 0, -1.6]), h: 1.45 };
 /** the cut's face (z = 0) from the surface down: its width and depth, where the porous basalt starts (y), and the
  *  borehole's x */
 export const SNEID = { w: 46, depth: 120, poreTop: -64, bore: 0, boreR: 0.45 };
-/** the pores cut into the face where the lens comes close (round, x, y, r in m; deterministic, never overlapping) */
+/** a pore's rim radius at angle a (radians, in the face's plane): its mean radius r on a slight ellipse turned its own
+ *  way and lumped by three hashed harmonics, so no pore is a perfect circle (a button) */
+export const poreR = (p: { i: number; r: number }, a: number) => {
+  const e = 0.1 + 0.1 * hh(p.i, 45), rot = 6.283 * hh(p.i, 46);
+  let k = 1 + e * Math.cos(2 * (a - rot));
+  for (let h = 3; h <= 5; h++) k += 0.05 * Math.sin(h * a + 6.283 * hh(p.i, 44 + h));
+  return p.r * k;
+};
+/** the points round a pore's rim (the face's hole and the cup share them, so their edge is one line for the ink) */
+export const RIM_N = 40;
+export const poreRim = (p: { i: number; x: number; y: number; r: number }): [number, number][] =>
+  Array.from({ length: RIM_N }, (_, j) => { const a = (2 * Math.PI * j) / RIM_N, r = poreR(p, a); return [p.x + r * Math.cos(a), p.y + r * Math.sin(a)]; });
+const rimMax = (p: { i: number; r: number }) => { let m = 0; for (let j = 0; j < RIM_N; j++) m = Math.max(m, poreR(p, (2 * Math.PI * j) / RIM_N)); return m; };
+/** the pores cut into the face where the lens comes close (x, y and mean radius r in m; deterministic, their rims
+ *  never touching) */
 export const PORES: { i: number; x: number; y: number; r: number }[] = (() => {
-  const out: { i: number; x: number; y: number; r: number }[] = [];
-  for (let k = 0; out.length < 230 && k < 6000; k++) {
-    const x = -13 + 26 * hh(k, 41), y = -104 + 38 * hh(k, 42), r = 0.34 + 1.0 * hh(k, 43) ** 1.6;
-    if (Math.abs(x - SNEID.bore) < SNEID.boreR + r + 0.5) continue; // clear of the borehole
-    if (out.some((p) => Math.hypot(p.x - x, p.y - y) < p.r + r + 0.22)) continue;
-    out.push({ i: out.length, x, y, r });
+  const out: { i: number; x: number; y: number; r: number; m: number }[] = [];
+  for (let k = 0; out.length < 230 && k < 8000; k++) {
+    const x = -13 + 26 * hh(k, 41), y = -104 + 38 * hh(k, 42), r = 0.34 + 1.0 * hh(k, 43) ** 1.6, m = rimMax({ i: out.length, r });
+    if (Math.abs(x - SNEID.bore) < SNEID.boreR + m + 0.5) continue; // clear of the borehole
+    if (out.some((p) => Math.hypot(p.x - x, p.y - y) < p.m + m + 0.22)) continue;
+    out.push({ i: out.length, x, y, r, m });
   }
-  return out;
+  return out.map(({ i, x, y, r }) => ({ i, x, y, r }));
 })();
 /** the crystals' reach into pore p at growth k (0..1): none at 0, each pore starting a little later than the last,
  *  never filling it to its rim */
@@ -244,7 +274,7 @@ export const eraOf = (s: ShotDef): Era => s.ar ?? "2013";
  *  above and the cut low (el 14-18) to model the land; the kitchen from its window's side. A shot's own sunAz / sunEl
  *  override it */
 export const KEYS: Record<Scene | SubSet, { az: number; el: number }> = {
-  hellisheidi: { az: 115, el: 26 }, heidi: { az: 116, el: 16 }, sneid: { az: -118, el: 16 }, borhola: { az: -118, el: 26 }, maeli: { az: 118, el: 28 },
+  hellisheidi: { az: 115, el: 26 }, heidi: { az: 116, el: 16 }, sneid: { az: -128, el: 16 }, borhola: { az: -118, el: 26 }, maeli: { az: 118, el: 28 },
   eldhus: { az: 120, el: 40 }, bord: { az: 115, el: 26 },
 };
 export const keyOf = (s: ShotDef) => {

@@ -38,9 +38,9 @@ export const snowNearTex = () => ctex(K("snowNear"), 1024, 1024, (g, r) => {
 });
 /** the heath's broad soft macro (300 m tile): darker olive hollows, paler yellow-green crowns, a few grey lava
  *  patches; soft shapes at alpha <= 0.15, no rims (the texture budget) */
-export const heathMacro = () => budgetMacroTex(K("heathMacro2"), "#ffffff", [
-  { n: 60, rx: [40, 120], ry: [26, 80], rgb: [78, 92, 60], alpha: 0.12 },
-  { n: 40, rx: [30, 90], ry: [20, 60], rgb: [222, 228, 196], alpha: 0.12 },
+export const heathMacro = () => budgetMacroTex(K("heathMacro3"), "#ffffff", [
+  { n: 60, rx: [40, 120], ry: [26, 80], rgb: [74, 84, 68], alpha: 0.12 },
+  { n: 40, rx: [30, 90], ry: [20, 60], rgb: [222, 226, 210], alpha: 0.12 },
   { n: 26, rx: [10, 34], ry: [8, 24], rgb: [84, 84, 92], alpha: 0.12 },
 ], 0.05);
 /** the snow-dusted heath's macro: soft greyer patches where the moss shows, white drifts */
@@ -112,14 +112,14 @@ export const crustTex = () => ctex(K("crust"), 512, 512, (g, r) => {
 /** the cut's face (1024 x 2048 over SNEID.w x SNEID.depth, y down): moss and soil on top, young broken lava, broad
  *  dark basalt flows with rusty scoria between them (soft wavy edges, a few cracks), and the porous basalt below with
  *  its painted vesicles (the near ones are real holes in the face) */
-export const sneidTex = (seed: number) => ctex(K("sneid3-" + seed), 1024, 2048, (g, r) => {
+export const sneidTex = (seed: number) => ctex(K("sneid8-" + seed), 1024, 2048, (g, r) => {
   const H = 2048, Y = (m: number) => (m / 120) * H; // metres down -> px
   const band = (y0: number, y1: number, col: string, wob: number, ph: number) => {
     g.fillStyle = col; g.beginPath(); g.moveTo(0, Y(y0)); for (let x = 0; x <= 1024; x += 16) g.lineTo(x, Y(y0) + wob * Math.sin(x / 130 + ph + seed) + 0.4 * wob * Math.sin(x / 47 + 2 * ph)); g.lineTo(1024, Y(y1) + 40); g.lineTo(0, Y(y1) + 40); g.closePath(); g.fill();
   };
   g.fillStyle = "#4a4a52"; g.fillRect(0, 0, 1024, H);
   band(0, 1.2, "#7e8c5e", 4, 0); band(0.9, 9, "#5e5a58", 10, 1); band(8.5, 22, "#46474f", 18, 2); band(21, 27, "#8a5a46", 14, 3);
-  band(26, 41, "#4f5058", 22, 4); band(40, 46, "#7d6352", 12, 5); band(45, 62, "#44464e", 20, 6); band(61, 64.5, "#6e5850", 10, 7); band(64, 120, "#55555c", 16, 8);
+  band(26, 41, "#4f5058", 22, 4); band(40, 46, "#7d6352", 12, 5); band(45, 62, "#44464e", 20, 6); band(61, 64.5, "#6e5850", 10, 7); band(64, 120, "#55524f", 16, 8);
   // (the lens comes close to the porous zone's middle, where the texture is magnified: there only soft mottling, no
   // speckle or crack that would blow up into blocks and streaks)
   const hero = (x: number, y: number) => x > 180 && x < 844 && y > Y(60) && y < Y(108);
@@ -127,13 +127,20 @@ export const sneidTex = (seed: number) => ctex(K("sneid3-" + seed), 1024, 2048, 
   for (let i = 0; i < 140; i++) { const x = r() * 1024, y = Y(9 + r() * 52); g.fillStyle = "rgba(20,18,24,0.35)"; g.beginPath(); g.ellipse(x, y, 4 + r() * 10, 3 + r() * 6, r() * 3, 0, 7); g.fill(); }
   g.strokeStyle = "rgba(16,14,20,0.45)"; g.lineWidth = 3;
   for (let i = 0; i < 22; i++) { let x = r() * 1024, y = Y(10 + r() * 42); g.beginPath(); g.moveTo(x, y); for (let k = 0; k < 4; k++) { x += (r() - 0.5) * 50; y = Math.min(Y(58), y + 20 + r() * 40); g.lineTo(x, y); } g.stroke(); }
-  g.save(); g.filter = "blur(14px)";
-  for (let i = 0; i < 60; i++) { const x = 180 + r() * 664, y = Y(60 + r() * 48), s = 30 + r() * 60; g.fillStyle = r() > 0.5 ? "rgba(255,255,255,0.05)" : "rgba(20,20,30,0.07)"; g.beginPath(); g.ellipse(x, y, s, s * 0.7, r() * 3, 0, 7); g.fill(); }
+  // the near porous basalt (where the face has its real pores): dark rock in two broad tonal masses, its own small
+  // unfilled vesicles soft-edged (painted large and blurred, so magnified they stay soft blobs, not blocks)
+  // (a warm grey: the cool shade of the daylight key would turn a neutral or bluish one lavender)
+  g.save(); g.filter = "blur(6px)"; g.fillStyle = "#5c5955"; g.fillRect(180, Y(62), 664, Y(108) - Y(62)); g.restore();
+  g.save(); g.filter = "blur(40px)";
+  for (const [x, y, rx, ry, col] of [[360, Y(76), 220, 140, "rgba(122,118,112,0.45)"], [690, Y(95), 200, 170, "rgba(58,55,52,0.45)"]] as const) { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, 0.4, 0, 7); g.fill(); }
+  g.restore();
+  g.save(); g.filter = "blur(2px)";
+  for (let i = 0; i < 90; i++) { const x = 190 + r() * 644, y = Y(63 + r() * 44), s = 3.5 + r() * 4.5; g.fillStyle = "rgba(48,45,42,0.32)"; g.beginPath(); g.ellipse(x, y, s, s * (0.6 + 0.3 * r()), r() * 3, 0, 7); g.fill(); g.fillStyle = "rgba(150,145,138,0.22)"; g.beginPath(); g.ellipse(x - s * 0.2, y - s * 0.35, s * 0.6, s * 0.28, 0, 0, 7); g.fill(); }
   g.restore();
   for (let i = 0; i < 520; i++) { // the porous zone's painted vesicles, deep teal (water-filled), a pale rim of crystal;
-    // none where the face has its real pores (x within 13 m of the middle, 66-104 m down)
+    // none where the face has its real pores and the lens comes close (x within ~15 m of the middle, 58-108 m down)
     const x = r() * 1024, y = Y(64.5 + r() * 55), s = 5 + r() * 16;
-    if (x > 200 && x < 824 && y > Y(65) && y < Y(105)) continue;
+    if (x > 170 && x < 854 && y > Y(58) && y < Y(108)) continue;
     g.fillStyle = "#2a5a70"; g.beginPath(); g.ellipse(x, y, s, s * 0.85, 0, 0, 7); g.fill();
     g.strokeStyle = "rgba(236,232,220,0.4)"; g.lineWidth = 1 + s * 0.12; g.beginPath(); g.ellipse(x, y, s * 0.75, s * 0.62, 0, 0, 7); g.stroke();
   }

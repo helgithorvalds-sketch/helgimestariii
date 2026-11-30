@@ -215,3 +215,97 @@ describeDaylightChapter({
   nn: "06", story: async () => (await import("../src/kaflar/kafli06/story")) as never, world: async () => (await import("../src/kaflar/kafli06/world")) as never,
   indoor: (s) => s.scene === "eldhus", aerial: [1],
 });
+
+describe("the plant's steam (fix round 1, review I2)", () => {
+  it("never pops: a puff that is gone the next frame had already faded out (the shared plume's rise, its head fading)", async () => {
+    fakeCanvas();
+    const { stage } = await import("../src/kaflar/kafli06/cast");
+    const { camAt } = await import("../src/kaflar/kafli06/story");
+    const s = SHOTS.find((x) => x.row === 1 && x.set === "heidi")!;
+    const puffs = (f: number) => {
+      const c = camAt(s.id, f), cam = new THREE.PerspectiveCamera(c.fov ?? 40);
+      cam.position.set(...c.pos); cam.lookAt(...c.look); cam.updateMatrixWorld();
+      const right = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 0), up = new THREE.Vector3().setFromMatrixColumn(cam.matrixWorld, 1);
+      return stage(s, s.id, f, { pos: cam.position, right, sun: new THREE.Vector3(0, 1, 0) }, up, [0.4, 0.4, 0.4], cam.fov).fx.filter((p) => p.key.startsWith("puff"));
+    };
+    let popped = 0, checked = 0;
+    for (let f = s.a; f < s.a + 600; f++) { // twenty seconds of the plant's steam (longer than any puff's rise)
+      const A = puffs(f), B = puffs(f + 1);
+      for (const p of A) {
+        checked++;
+        const kept = B.some((q) => Math.hypot(q.x - p.x, q.y - p.y, q.z - p.z) < 1.0); // (a frame's rise is well under a metre)
+        if (!kept && (p.opacity ?? 1) > 0.12) popped++;
+      }
+    }
+    expect(checked).toBeGreaterThan(5000);
+    expect(popped).toBe(0);
+  }, 120000);
+});
+
+describe("the cut (fix round 1, review W1 / M3 / M6)", () => {
+  it("no pore is a button: each rim's radius varies round it by at least 15 % (a lumpy, turned ellipse), never touching a neighbour", async () => {
+    const { poreRim, RIM_N } = await import("../src/kaflar/kafli06/geo");
+    expect(RIM_N).toBeGreaterThanOrEqual(40);
+    for (const p of PORES) {
+      const rim = poreRim(p), rs = rim.map(([x, y]) => Math.hypot(x - p.x, y - p.y));
+      expect(rim.length).toBe(RIM_N);
+      expect((Math.max(...rs) - Math.min(...rs)) / p.r, `pore ${p.i}`).toBeGreaterThan(0.15);
+      expect(Math.max(...rs)).toBeLessThan(1.45 * p.r);
+    }
+    for (const p of PORES) for (const q of PORES) if (p.i < q.i) {
+      const d = Math.hypot(p.x - q.x, p.y - q.y), rp = Math.max(...poreRim(p).map(([x, y]) => Math.hypot(x - p.x, y - p.y))), rq = Math.max(...poreRim(q).map(([x, y]) => Math.hypot(x - q.x, y - q.y)));
+      expect(d, `pores ${p.i} and ${q.i}`).toBeGreaterThan(rp + rq);
+    }
+  });
+  it("the face's holes and the cups share their rims point for point (one tessellation: no dashed ink)", async () => {
+    fakeCanvas();
+    const { buildSneid } = await import("../src/kaflar/kafli06/sneid");
+    const { poreRim } = await import("../src/kaflar/kafli06/geo");
+    const g = buildSneid({ seed: 6 }), face = g.getObjectByName("face") as THREE.Mesh, cups = g.getObjectByName("pores")!;
+    const key = (x: number, y: number) => `${Math.fround(x)},${Math.fround(y)}`; // (positions are stored as float32)
+    const fp = face.geometry.attributes.position as THREE.BufferAttribute, faceSet = new Set<string>();
+    for (let i = 0; i < fp.count; i++) faceSet.add(key(fp.getX(i), fp.getY(i)));
+    const cupSet = new Set<string>();
+    cups.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh) return; const p = m.geometry.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) if (Math.abs(p.getZ(i)) < 1e-6) cupSet.add(key(p.getX(i), p.getY(i))); });
+    for (const p of PORES) for (const [x, y] of poreRim(p)) { expect(faceSet.has(key(x, y)), `face rim of pore ${p.i}`).toBe(true); expect(cupSet.has(key(x, y)), `cup rim of pore ${p.i}`).toBe(true); }
+  });
+  it("crystals grow irregularly: 5-14 per pore, more of them on the lower wall", async () => {
+    const { XTALS } = await import("../src/kaflar/kafli06/sneid");
+    const per = new Map<number, number>(); let low = 0;
+    for (const x of XTALS) { per.set(x.pore, (per.get(x.pore) ?? 0) + 1); if (Math.sin(x.a) < 0) low++; }
+    for (const p of PORES) { const n = per.get(p.i) ?? 0; expect(n, `pore ${p.i}`).toBeGreaterThanOrEqual(5); expect(n, `pore ${p.i}`).toBeLessThanOrEqual(14); }
+    expect(new Set(per.values()).size).toBeGreaterThan(4);
+    expect(low / XTALS.length).toBeGreaterThan(0.58);
+  });
+  it("the cut's lens sees past the sky dome (far clip > the dome's 3500 m radius)", async () => {
+    fakeCanvas();
+    const { CLIP } = await import("../src/kaflar/kafli06/world");
+    expect(CLIP.sneid[1]).toBeGreaterThanOrEqual(4000);
+  });
+});
+
+describe("the heath reads as moss-covered lava (fix round 1, review X2)", () => {
+  it("the summer moss is a grey-green woolly moss (hraungambri), not a lawn: hue 78-95 degrees, saturation <= 0.25", async () => {
+    fakeCanvas();
+    const { MOSS } = await import("../src/kaflar/kafli06/heidi");
+    for (const [name, hex] of Object.entries(MOSS)) {
+      const c = new THREE.Color(hex), hsl = { h: 0, s: 0, l: 0 }, rgb = { r: 0, g: 0, b: 0 }; c.getHSL(hsl, THREE.SRGBColorSpace); c.getRGB(rgb, THREE.SRGBColorSpace);
+      const mx = Math.max(rgb.r, rgb.g, rgb.b), sat = (mx - Math.min(rgb.r, rgb.g, rgb.b)) / mx; // (HSV saturation, in sRGB)
+      expect(hsl.h * 360, name).toBeGreaterThanOrEqual(78); expect(hsl.h * 360, name).toBeLessThanOrEqual(95);
+      expect(sat, name).toBeLessThanOrEqual(0.25);
+    }
+  });
+  it("a near band of low moss-capped lava hummocks round every pad and dome; none on a pad, a track or a dome", async () => {
+    const { HUMMOCKS, padK, trackK } = await import("../src/kaflar/kafli06/geo");
+    const anchors = [BORHOLA, MAELIHOLA, ...DOMES.map((d) => d.at)];
+    for (const a of anchors) {
+      const near = HUMMOCKS.filter((h) => { const d = Math.hypot(h.x - a[0], h.z - a[2]); return d > 6 && d < 45; });
+      expect(near.length, `round ${a[0].toFixed(0)}, ${a[2].toFixed(0)}`).toBeGreaterThanOrEqual(12);
+    }
+    for (const h of HUMMOCKS) {
+      expect(padK(h.x, h.z)).toBe(0); expect(trackK(h.x, h.z)).toBe(0);
+      for (const d of DOMES) expect(Math.hypot(h.x - d.at[0], h.z - d.at[2])).toBeGreaterThan(d.r + 2);
+      expect(h.h).toBeGreaterThanOrEqual(0.4); expect(h.h).toBeLessThanOrEqual(1.2);
+    }
+  });
+});

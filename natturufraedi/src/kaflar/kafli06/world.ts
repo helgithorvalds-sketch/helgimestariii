@@ -34,7 +34,7 @@ export const WEATHER: readonly Where[] = [], INDOOR: readonly Where[] = ["eldhus
 /** fog distances (m) per framing: outdoors the sky's horizon colour, full only at the horizon */
 export const FOG: Record<Where, [number, number]> = { heidi: [1600, 30000], borhola: [900, 30000], maeli: [900, 30000], sneid: [400, 30000], eldhus: [30, 200] };
 /** the lens's near / far planes per framing */
-export const CLIP: Record<Where, [number, number]> = { heidi: [1, 32000], borhola: [0.05, 32000], maeli: [0.05, 32000], sneid: [0.05, 2000], eldhus: [0.03, 40] };
+export const CLIP: Record<Where, [number, number]> = { heidi: [1, 32000], borhola: [0.05, 32000], maeli: [0.05, 32000], sneid: [0.05, 6000], eldhus: [0.03, 40] }; // (the cut's lens sees past the 3500 m sky dome)
 /** the far ink per framing (the daylight pack's per-frame ink frame): from above, lines on the wells, the pipes, the
  *  plant and Hengill's ridges; on the ground, lines on the near things only (not on the moss's soft hummocks far off) */
 const FAR_INK: Partial<Record<Where, { fadeNear: number; fadeFar: number }>> = { heidi: { fadeNear: 1500, fadeFar: 6000 }, borhola: { fadeNear: 60, fadeFar: 300 }, maeli: { fadeNear: 60, fadeFar: 300 }, sneid: { fadeNear: 200, fadeFar: 600 } };

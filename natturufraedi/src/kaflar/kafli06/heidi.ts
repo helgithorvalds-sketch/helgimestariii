@@ -1,7 +1,8 @@
 // Kafli 6's set `heidi`: Hellisheiði, the mossy lava heath round the Carbfix wells, in summer (2013, today) or under the
 // thin snow of 2012. The ground is a graded polar grid round the wells: broad soft fields of woolly moss over gentle
 // hummocks and lava swells (non-periodic vnoise), the dark lava showing in soft masses, moss-capped lava boulders
-// scattered near the wells, gravel pads and the pipes' gravel tracks; Skarðsmýrarfjall,
+// scattered on the lava, a band of low moss-capped lava hummocks round the pads and domes, gravel pads and the pipes'
+// gravel tracks; Skarðsmýrarfjall,
 // Húsmúli and Hengill rise to the north and north-east. The steam pipes run from the production wells' silver huts to
 // the plant on their supports with their expansion arches; Hellisheiðarvirkjun (buildPlant) stands on its levelled
 // site some 750 m north-east: the power house and its turbine hall, the office wing, the row of cooling towers
@@ -12,7 +13,7 @@ import { Batch, box, quad, roundBox, V, rp, C, key, kmat } from "../../shared/ki
 import { gradedPolarGround } from "../../shared/kit/terrain";
 import { withMacro, DAYLIGHT_FADE } from "../../shared/look/macro";
 import { sm, vnoise, hh } from "../../shared/math";
-import { heathH, trackK, padK, PIPES, pipeAt, pipeLength, PIPE_R, PIPE_LIFT, PLANT, PLANT_PARTS, HEATH_R, SEED } from "./geo";
+import { heathH, trackK, padK, PIPES, pipeAt, pipeLength, PIPE_R, PIPE_LIFT, PLANT, PLANT_PARTS, HEATH_R, SEED, HUMMOCKS } from "./geo";
 import { mossNearTex, snowNearTex, heathMacro, snowMacro, plantWallTex, louvreTex, corrugTex } from "./paint";
 
 export const mat = (name: string, make: () => THREE.MeshLambertMaterialParameters) => kmat(key("06", name), make);
@@ -20,8 +21,12 @@ export type Season = "sumar" | "vetur";
 
 // the woolly moss's grey-greens (sage crowns, olive hollows), the lava showing dark between the cushions, the pads' and
 // tracks' gravel; the mountains: mossy feet, brown-grey scree and dark rock up high, snow in Hengill's gullies
-const MOSS_L = C("#adb68c"), MOSS_M = C("#8c9a6a"), MOSS_D = C("#5f6a49"), LAVA = C("#4d4d54"), GRAVEL = C("#9a958e");
-const SCREE = C("#8e8274"), ROCK = C("#5e5650"), SLOPE_MOSS = C("#7e8a60"), SNOW = C("#eef2f6"), SNOW_SH = C("#dfe6ee"), MOSS_SNOW = C("#7d8a6c");
+/** the summer moss (hraungambri, the woolly fringe-moss on the lava): grey-greens, a little toward blue-green (the look
+ *  chain lifts their chroma, so they land grey-green on screen, not lawn): pale crowns, the body, the hollows, the
+ *  mountains' mossy feet */
+export const MOSS = { light: "#a4b09a", mid: "#869678", dark: "#5e6a54", slope: "#7a866c" } as const;
+const MOSS_L = C(MOSS.light), MOSS_M = C(MOSS.mid), MOSS_D = C(MOSS.dark), LAVA = C("#4d4d54"), GRAVEL = C("#9a958e");
+const SCREE = C("#8e8274"), ROCK = C("#5e5650"), SLOPE_MOSS = C(MOSS.slope), SNOW = C("#eef2f6"), SNOW_SH = C("#dfe6ee"), MOSS_SNOW = C("#7d8a6c");
 /** the heath's colour at a ground point (vertex colour): summer moss in broad soft fields (paler sage on the swells and
  *  the hummocks' crowns, olive in the hollows), the dark lava showing through in soft masses between the cushions,
  *  the gravel of the pads and tracks; the mountains' mossy feet, brown-grey scree and dark rock on their steep
@@ -85,7 +90,7 @@ export function buildHeidi(o: { seed: number; season: Season }): THREE.Group {
   b.build(huts); g.add(huts);
   // ---- lava boulders round the wells: dark low-poly blocks, moss on their tops (in winter, snow), sparse accents ----
   const rocks = new THREE.Group(), rb = new Batch(); rocks.name = "rocks";
-  const rockM = mat("lavaRock", () => ({ color: "#57565c" })), capM = mat(summer ? "rockMoss" : "rockSnow", () => ({ color: summer ? "#97a374" : "#eef2f6" }));
+  const rockM = mat("lavaRock", () => ({ color: "#57565c" })), capM = mat(summer ? "rockMoss3" : "rockSnow", () => ({ color: summer ? "#8a9a7e" : "#eef2f6" }));
   for (let i = 0, n = 0; i < 900 && n < 170; i++) {
     const r = 18 + 300 * hh(i, s + 21) ** 1.4, a = 6.283 * hh(i, s + 22), x = Math.cos(a) * r, z = Math.sin(a) * r;
     if (padK(x, z) > 0.01 || trackK(x, z) > 0.01 || vnoise(x - s * 11, z, 1 / 110) < 0.12) continue; // on the lava, off the pads and tracks
@@ -95,6 +100,17 @@ export function buildHeidi(o: { seed: number; season: Season }): THREE.Group {
     rb.add(new THREE.SphereGeometry(0.62, 10, 4, 0, 6.283, 0, 1.1).applyMatrix4(new THREE.Matrix4().makeTranslation(0, 0.22, 0).premultiply(m)), capM);
   }
   rb.build(rocks); g.add(rocks);
+  // ---- the near lava round the pads and domes: low lava hummocks, dark rock showing at their sides and in the cracks,
+  // a cushion of moss (in winter, snow) on each; near-lens accents with ink, the far heath stays broad tones ----
+  const hums = new THREE.Group(), hb = new Batch(); hums.name = "hummocks";
+  const cushion = mat(summer ? "mossCushion2" : "snowCushion", () => ({ color: summer ? "#8a9a7e" : "#eef2f6" }));
+  for (const [i, h] of HUMMOCKS.entries()) {
+    const y = heathH(h.x, h.z, s), m = new THREE.Matrix4().makeTranslation(h.x, y - 0.12 * h.h, h.z).multiply(new THREE.Matrix4().makeRotationY(h.yaw));
+    hb.add(new THREE.DodecahedronGeometry(0.5, 0).applyMatrix4(new THREE.Matrix4().makeScale(h.w * 0.94, h.h * 0.9, h.d * 0.94)).translate(0, 0.3 * h.h, 0).applyMatrix4(m), rockM);
+    const cap = new THREE.SphereGeometry(0.5, 16, 7, 0, 6.283, 0, 1.2 + 0.25 * hh(i, 87)).applyMatrix4(new THREE.Matrix4().makeScale(h.w, h.h * 1.5, h.d));
+    hb.add(cap.translate(0.05 * h.w * (hh(i, 88) - 0.5), 0.28 * h.h, 0).applyMatrix4(m), cushion);
+  }
+  hb.build(hums); g.add(hums);
   const plant = buildPlant({ seed: s, snow: !summer }); g.add(plant);
   return g;
 }

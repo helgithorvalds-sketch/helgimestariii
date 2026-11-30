@@ -1,5 +1,5 @@
 // Kafli 6's people and effects per shot, as card placements (shared/cast/cards.ts). Hellisheiði: the plant's steam
-// (soft columns from the fan stacks and silencers, inked billows rolling downwind into one white bank), the production
+// (soft columns from the fan stacks and silencers, and a few of the shared plumes of inked billows over them), the production
 // huts' wisps, the greyish gas cloud drifting to the borehole and sinking into it (row 1); the scientists in hard hats
 // and high-visibility vests (shared cards, toon's opt-in hardhat and vest): at the wellhead in the snow, one on the
 // valve wheel and one with a tablet (2), nervous at the control box while its red lamp glows (6), well back while the
@@ -12,35 +12,36 @@ import { drawKari, drawSoley, SEEDS } from "../../shared/cast/recurring";
 import { Stage, CamInfo, card, blob, lidAt, hh, q, handOn, facingTo, fromCard, facePts } from "../../shared/cast/cards";
 import { bodyFront, SKINS, type Expr, type Outfit, type Pen } from "../../shared/look/toon";
 import { fxGlow, fxSoda, fxBubble, fxSparkle } from "../../shared/look/fx";
-import { fxPuff, fxSteamCol, fxSteamWisp } from "../../shared/look/fx-world";
+import { fxSteamCol, fxSteamWisp, plume } from "../../shared/look/fx-world";
 import { fxGas, fxFlake, fxThought, beardOn, gloveOn, glassIce, bottleMouth } from "./fx";
 import { ShotDef, stateAt, FACES, FPS, PLANT, PIPES, BORHOLA, MAELIHOLA, BOX, ELDHUS_AT, pumpAt, heathH, KITCHEN, type V3 } from "./story";
 import { PROPS_AT } from "./props";
 
 type St = ReturnType<typeof stateAt>;
-type Ctx = { cam: CamInfo; up: THREE.Vector3; t: number; f: number; out: Stage; contact: [number, number, number]; st: St; fov: number };
+/** kpx: full-frame screen px per metre at 1 m from the lens (1920 / 2 tan(fov / 2)), for the shared plume's ink */
+type Ctx = { cam: CamInfo; up: THREE.Vector3; t: number; f: number; out: Stage; contact: [number, number, number]; st: St; kpx: number };
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 export const KID_SCALE = 0.95;
-/** the wind over the heath (unit, horizontal): the steam leans and drifts with it */
-const WIND = new THREE.Vector3(0.88, 0, 0.3).normalize();
-/** an inked card's outline width (canvas px of its 256-wide drawing) that keeps about 3.5 px on a 1920-high frame */
-const inkFor = (c: Ctx, w: number, at: V3) => {
-  const d = c.cam.pos.distanceTo(new THREE.Vector3(...at)), px = (w / (2 * d * Math.tan((c.fov * Math.PI) / 360))) * 1920;
-  return Math.round(Math.min(14, Math.max(3, (3.5 * 256) / Math.max(1, px))));
-};
+const T3 = (a: number, b: number, c: number): [number, number, number] => [a, b, c];
 
 // ---------------- Hellisheiði: the steam, the gas ----------------
-/** the plant's steam: a soft column from each stack's mouth and inked billows rising and rolling downwind */
+/** the plant's steam: a soft column from each stack's mouth, and above them a few plumes of inked billows (the shared
+ *  plume: puffs rising from the source, growing, spreading and leaning downwind, each fading out before it rises again,
+ *  drawn back to front so a plume reads as one cloud): two over the row of fan stacks, each its own rate and size, and
+ *  one over the silencers */
 const steam = (c: Ctx) => {
   PLANT.stacks.forEach((s, k) => {
-    const sil = k >= PLANT.stacks.length - 2, sc = sil ? 0.75 : 1;
+    const sc = k >= PLANT.stacks.length - 2 ? 0.75 : 1;
     c.out.fx.push({ key: `col${k % 4}`, cw: 128, ch: 320, draw: (p) => fxSteamCol(p, k % 4), x: s[0], y: s[1] + 15 * sc, z: s[2], w: 15 * sc, h: 34 * sc, mode: "soft", opacity: 0.9, upright: true });
-    for (let i = 0; i < 6; i++) {
-      const rise = (c.t * 2.2 + 9 * hh(k, i)) % 34, up = (16 + 36 * i + rise) * sc, drift = (7 * i + 4 * i * i) * sc, r = (10 + 7 * i) * sc * (0.85 + 0.3 * hh(k * 7 + i, 3));
-      const at: V3 = [s[0] + WIND.x * drift, s[1] + up, s[2] + WIND.z * drift], ink = inkFor(c, 2 * r, at), seed = (k * 3 + i) % 4;
-      c.out.fx.push({ key: `puff${seed}|${ink}`, cw: 256, ch: 224, draw: (p) => fxPuff(p, 1, seed, ink), x: at[0], y: at[1], z: at[2], w: 2 * r, h: 1.75 * r, mode: "soft", opacity: Math.min(1, 1.05 - 0.09 * i) });
-    }
   });
+  const fans = PLANT.stacks.slice(0, PLANT.stacks.length - 2), sil = PLANT.stacks.slice(PLANT.stacks.length - 2);
+  const mid = (ps: V3[]): V3 => [ps.reduce((a, p) => a + p[0], 0) / ps.length, Math.max(...ps.map((p) => p[1])), ps.reduce((a, p) => a + p[2], 0) / ps.length];
+  const groups: { at: V3; n: number; H: number; size: number; rate: number; seed: number }[] = [
+    { at: mid(fans.slice(0, 4)), n: 18, H: 240, size: 64, rate: 0.03, seed: 61 },
+    { at: mid(fans.slice(4)), n: 16, H: 210, size: 56, rate: 0.034, seed: 67 },
+    { at: mid(sil), n: 10, H: 130, size: 30, rate: 0.042, seed: 79 },
+  ];
+  for (const g of groups) plume(c, g.at[0], g.at[1] + 8, g.at[2], g.n, g.H, g.size, 1, T3(0.97, 0.97, 1.0), T3(1.02, 1.02, 1.04), g.seed, g.rate, { soft: 0.97, spread: 0.75, lean: 1.0 });
   // the production wells' huts: a wisp from each one's short stack
   for (const [i, P] of PIPES.entries()) {
     const [x, z] = P.pts[0], y = heathH(x, z);
@@ -185,7 +186,7 @@ const kitchen = (c: Ctx, s: ShotDef) => {
 
 /** everything on stage for shot s at frame f */
 export const stage = (s: ShotDef, id: number, f: number, cam: CamInfo, up: THREE.Vector3, contact: [number, number, number], fov: number): Stage => {
-  const out: Stage = { places: [], fx: [] }, st = stateAt(id, f), c: Ctx = { cam, up, t: f / FPS, f, out, contact, st, fov };
+  const out: Stage = { places: [], fx: [] }, st = stateAt(id, f), kpx = 1920 / (2 * Math.tan((fov * Math.PI) / 360)), c: Ctx = { cam, up, t: f / FPS, f, out, contact, st, kpx };
   if (s.scene === "hellisheidi" && s.set !== "sneid") hellisheidi(c, s);
   else if (s.scene === "eldhus") kitchen(c, s);
   return out;
