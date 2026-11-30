@@ -122,7 +122,7 @@ export const LIGHTS: Record<Light, LightPreset> = {
   // lifted, a haze-blue horizon (saturated enough that the grade never takes it to a pale band)
   warmday: {
     az: 115, el: 26,
-    lit: [1.53, 1.49, 1.46], shade: [0.44, 0.44, 0.54], lift: [0.05, 0.05, 0.1], lambert: 0.35, sideK: 0.86, term: 0.18,
+    lit: [1.53, 1.49, 1.46], shade: [0.46, 0.46, 0.5], lift: [0.04, 0.04, 0.06], lambert: 0.35, sideK: 0.86, term: 0.18, // (shade near-neutral: on Ok's grey a bluer one reads violet)
     charTint: [1.0, 0.95, 0.9], charShade: 0.88, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.9, 0.9, 0.98],
     blob: [0.6, 0.58, 0.66], actorShadow: false,
     top: "#3f78c8", hor: "#a0b3d2", skyCurve: [0.0, 0.5, 0.6], fog: "#a0b3d2", fogNear: 600, fogFar: 40000, sunDisc: "#000000",

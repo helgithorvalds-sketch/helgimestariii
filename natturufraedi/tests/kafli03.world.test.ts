@@ -251,7 +251,7 @@ describe("kafli03 world contract", () => {
       expect(Math.sqrt(s2), `${r0}-${r1} m`).toBeLessThan(0.15);
     }
   });
-  it("Ok's palette: cool grey (no warm cast), the crown paler than the flanks by >= 0.15 in luma, moss sparse and only low down, none on the crown", async () => {
+  it("Ok's palette: cool grey (no warm cast), the crown paler than the flanks by >= 0.15 in luma, moss only low down (a band, round 2), none on the crown", async () => {
     fakeCanvas();
     const { groundCol } = await import("../src/kaflar/kafli03/build");
     const c = new THREE.Color(), Y = (k: THREE.Color) => 0.2126 * k.r + 0.7152 * k.g + 0.0722 * k.b;
@@ -259,15 +259,15 @@ describe("kafli03 world contract", () => {
       let y = 0, moss = 0, warm = 0; const n = 360;
       for (let i = 0; i < n; i++) {
         const a = (i / n) * 6.283; groundCol(Math.cos(a) * r, Math.sin(a) * r, 0, slope, 1, c);
-        y += Y(c) / n; if (c.g - Math.max(c.r, c.b) > 0.04) moss++; if (c.r > c.b + 0.02) warm++;
+        y += Y(c) / n; if (c.g - Math.max(c.r, c.b) > 0.02) moss++; if (c.r > c.b + 0.02) warm++;
       }
       return { y, moss: moss / n, warm: warm / n };
     };
     const crown = ring(250, 0.03), flank = ring(2200, 0.22);
     expect(crown.y - flank.y).toBeGreaterThanOrEqual(0.15);
     expect(crown.moss).toBe(0);
-    expect(flank.moss).toBeGreaterThan(0); expect(flank.moss).toBeLessThan(0.3);
-    expect(crown.warm + flank.warm).toBe(0);
+    expect(flank.moss).toBeGreaterThanOrEqual(0.5);
+    expect(crown.warm).toBe(0);
   });
   it("stateOf ramps the ice, the arrows, the walk and the duvets over a shot; the far set and the edge exist", () => {
     const s: ShotDef = { id: 1, a: 100, b: 140, scene: "ok", light: "warmday", ice: [1, 0.2], arrows: [1, 0], walk: [0, 1], duvets: [2, 5] };

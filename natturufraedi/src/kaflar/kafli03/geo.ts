@@ -6,7 +6,7 @@
 // timeline on top of it and re-exports it; build / props / cast / world read the world from here.
 import type { Light } from "../../shared/look/lights";
 import type { Expr } from "../../shared/look/toon";
-import { clamp01, smooth, sm, hh, noise } from "../../shared/math";
+import { clamp01, smooth, sm, hh, noise, vnoise } from "../../shared/math";
 export { clamp01, smooth };
 
 export const FPS = 30;
@@ -46,7 +46,7 @@ export const okHeight = (x: number, z: number) => {
   const spur = Math.exp(-((across / 60) ** 2)) * sm(850, 1050, along) * (1 - sm(1500, 1750, along));
   // the rubble's lumps, only where the mesh is fine enough to carry them: further out its rings sample the sines
   // too sparsely and they alias into radial stripes (rows 3, 7-9); the macro and the vertex tint take over there
-  h += 2.2 * noise(x * 0.9, z * 0.9) * sm(0, 120, r) * (1 - 0.92 * spur) * (1 - sm(220, 420, r)); // (no finer term: its 10-25 m waves alias on the rings)
+  h += 2.4 * vnoise(x + 17, z - 29, 1 / 40) * sm(0, 120, r) * (1 - 0.92 * spur) * (1 - sm(220, 420, r)); // (vnoise: noise's 27 m sine striped the crown's slope tint from the air; no finer term: it aliased on the rings)
   h += 7 * noise(x * 0.011 + 4, z * 0.011 - 2) * (1 - sm(500, 1000, r));
   const env = sm(750, 1900, r) * (1 - sm(5500, 8000, r)) * (1 - spur), ph = th * 6.5 + 1.1 * Math.sin(r * 0.0016) + 0.3 * Math.sin(th * 17);
   h -= env * 22 * (1 - Math.abs(Math.sin(ph))) ** 2; // (V-creases: the ink takes them; no finer ones, whose low-sun shadows streak)
@@ -70,7 +70,7 @@ export const iceThick = (x: number, z: number, k: number) => {
   const r = Math.hypot(x - ICE.cx, z - ICE.cz) / ICE.R;
   if (r >= 1.3) return 0;
   const dome = Math.max(0, 1 - r * r) ** 0.55; // (a convex dome that still ends in a low wall at its margin, not a feather)
-  const keep = 0.75 * dome + (0.08 * noise(x * 0.12 + 11, z * 0.12) + 0.05 * noise(x * 0.4, z * 0.4 + 5)) * (0.4 + 0.6 * dome)
+  const keep = 0.78 * dome + (0.14 * vnoise(x + 90, z, 1 / 380) + 0.06 * vnoise(x, z + 40, 1 / 140)) * (0.4 + 0.6 * dome) // (vnoise: noise's sines left rows of slivers at the margin)
     + 0.06 * Math.max(-1, Math.min(1, -(z - ICE.cz) / ICE.R)) + 0.58 * lasts(x, z);
   return ICE.H * Math.max(0, keep - (1 - Math.min(1, k)) * 1.15);
 };
@@ -175,7 +175,7 @@ export const farHeight = (x: number, z: number, seed = SEED) => {
   const r = Math.hypot(x, z);
   return okProfile(Math.min(r, 12000)) - 0.004 * Math.max(0, r - 12000) + sm(7200, 12000, r) * (28 * noise(x * 0.0021 + seed, z * 0.0021) + 10 * noise(x * 0.008, z * 0.008 - seed));
 };
-/** Langjökull to the north-east (~18 km): a big convex ice dome sitting on the highland, its foot sunk into it all
+/** Langjökull to the north-east (about 19.4 km, hypot(11800, 15400)): a big convex ice dome sitting on the highland, its foot sunk into it all
  *  round (so it never floats), its top well over the land; middle, radius and top (y) */
 export const LANGJOKULL = (() => {
   const x = 11800, z = -15400, R = 6200;

@@ -191,3 +191,13 @@ export const viewTex = (season: string) => ctex(K("view-akureyri-" + season), 10
   // street lights along the shore road
   for (let i = 0; i < 12; i++) { const x = 40 + i * 88; g.fillStyle = "rgba(255,210,130,0.35)"; g.beginPath(); g.arc(x, 520, 14, 0, 7); g.fill(); g.fillStyle = "#fff0c0"; g.beginPath(); g.arc(x, 520, 4, 0, 7); g.fill(); }
 });
+
+/** the lamp's warm pool on the wall behind it (256 x 256, alpha 0 at the edge): a soft radial falloff, brightest a
+ *  little above the shade, the shade's cut-off a faint darker band under it */
+export const poolTex = () => ctex(K("pool"), 256, 256, (g) => {
+  g.clearRect(0, 0, 256, 256);
+  const gr = g.createRadialGradient(128, 112, 4, 128, 128, 128);
+  gr.addColorStop(0, "rgba(255,255,255,1)"); gr.addColorStop(0.3, "rgba(255,255,255,0.6)"); gr.addColorStop(0.65, "rgba(255,255,255,0.18)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
+});
+

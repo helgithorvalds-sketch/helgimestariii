@@ -11,6 +11,7 @@ import { okHeight, okBed, iceThick, ICE, CRATER, LAKE_Y, STONE, STONE_FACE, PLAQ
 import { rubbleTex, dirtyIceTex, boulderTex, okMacroTex, pebbleTex, trickleTex, stoneFaceTex } from "./paint";
 import { withMacro, DAYLIGHT_FADE } from "../../shared/look/macro";
 import { ctex } from "../../shared/look/paint";
+import { NOINK } from "../../shared/look/ink";
 
 /** a Kafli 3 material (cache key k03:name) */
 export const mat = (name: string, make: () => THREE.MeshLambertMaterialParameters) => kmat(key("03", name), make);
@@ -19,18 +20,21 @@ const haloTex = () => ctex(key("03", "halo"), 128, 128, (g) => {
   for (let k = 0; k < 16; k++) { const m = 4 + k * 1.5; g.fillStyle = `rgba(255,255,255,${0.045 + 0.02 * k})`; g.fillRect(m, m, 128 - 2 * m, 128 - 2 * m); }
 });
 
-const SCREE = C("#9c9fa3"), PALE = C("#b9bbbd"), DARK = C("#5d5f66"), MOSS = C("#6f9a4e"), FAR = C("#8a8d90");
+const SCREE = C("#9c9fa3"), PALE = C("#b9bbbd"), DARK = C("#5d5f66"), MOSS = C("#6f9a4e"), MOSSG = C("#647856"), FAR = C("#5f6650"), FARD = C("#474c3e");
 
-/** the ground's tint at (x, z), the texture budget's broad tones with real value masses (Task 3.1 round 1): cool grey
- *  scree, paler in broad soft fields on the crown; the flanks darker with distance from it and the steep ring and the
- *  gullies' creases darker still (so Ok reads as a mountain from the air); true-green moss as sparse accents on the
- *  lower flanks only, none on the crown. Thresholds on the non-periodic vnoise, never on noise (no lattice). The small
- *  painted shapes are the macro texture's, by world position */
+/** the ground's tint at (x, z), the texture budget's broad tones with real value masses (Task 3.1 rounds 1-2): cool
+ *  grey scree, paler in broad soft fields on the crown; the flanks darker with distance from it and the steep ring and
+ *  the gullies' creases darker still (so Ok reads as a mountain from the air); a green-grey moss band on the lower
+ *  flanks from about 1 km out (Ok's real look: mossy lower slopes under a grey scree crown), true-green accents
+ *  above it, none on the crown; olive toward the far land. Thresholds on the non-periodic vnoise, never on noise (no
+ *  lattice). The small painted shapes are the macro texture's, by world position */
 export const groundCol = (x: number, z: number, _y: number, slope: number, seed: number, c: THREE.Color) => {
   const r = Math.hypot(x, z), v1 = vnoise(x + 300 * seed, z, 1 / 420), v2 = vnoise(x, z - 500 * seed, 1 / 260), v3 = vnoise(x - 700 * seed, z + 90, 1 / 160);
   c.copy(SCREE).lerp(PALE, (1 - sm(450, 1150, r)) * (0.55 + 0.35 * sm(-0.4, 0.6, v1)));
   c.lerp(DARK, Math.min(0.78, 0.5 * sm(700, 2600, r) + 0.45 * sm(0.1, 0.32, slope) + 0.15 * sm(0.1, 0.6, v2)));
-  c.lerp(MOSS, 0.42 * sm(0.4, 0.6, v3) * sm(950, 1500, r) * (1 - sm(4500, 6500, r)));
+  const out = 1 - sm(5500, 7200, r);
+  c.lerp(MOSSG, sm(900, 1600, r) * (0.5 + 0.22 * sm(-0.3, 0.5, v3)) * out); // the band: green-grey, not lawn
+  c.lerp(MOSS, 0.3 * sm(0.4, 0.6, v3) * sm(950, 1500, r) * out);             // true-green accents
   c.lerp(FAR, sm(4000, 7000, r) * 0.5);
   return c;
 };
@@ -238,7 +242,7 @@ export function buildEdge(o: { seed: number }): THREE.Group {
   const pos: number[] = [], col: number[] = [], uv: number[] = [], idx: number[] = [], c = new THREE.Color();
   // cool white on top with grit bands (a touch blue, so the warm grade never turns it cream), a bright lit lip, the
   // front face translucent blue with vertical runnels, deep blue under the undercut
-  const TOP = C("#e4eef6"), GRIT = C("#a9abae"), LIPC = C("#ffffff"), FACE = C("#b7dcf2"), RUN = C("#6fa6cf"), UNDER = C("#2f6390");
+  const TOP = C("#e4eef6"), GRIT = C("#a9abae"), LIPC = C("#ffffff"), FACE = C("#c4dbe9"), RUN = C("#88abc6"), UNDER = C("#3d6183");
   for (let i = 0; i <= NX; i++) {
     const x = -2.4 + (4.8 * i) / NX, t = lipTaper(x), f = lipFront(x, s), runnel = sm(0.55, 0.95, Math.sin(x * 26 + 3 * Math.sin(x * 7)));
     LIP.forEach(([z0, y0], j) => {
@@ -256,14 +260,14 @@ export function buildEdge(o: { seed: number }): THREE.Group {
   const geo = new THREE.BufferGeometry();
   geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3)); geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(idx); geo.computeVertexNormals();
-  const ice = new THREE.Mesh(geo, mat("edgeIce4", () => ({ vertexColors: true, map: rp(dirtyIceTex()), side: THREE.DoubleSide })));
+  const ice = new THREE.Mesh(geo, mat("edgeIce5", () => ({ vertexColors: true, map: rp(dirtyIceTex()), side: THREE.DoubleSide })));
   ice.name = "edgeIce"; ice.castShadow = true; ice.receiveShadow = true;
   g.add(ice);
   // the ground round it, fine (the mountain's grid is metres coarse here): wet pebbles (a 0.9 m tile), darker and
   // wetter along the trickle and in front of the lip
   const N = 64, gp: number[] = [], gc: number[] = [], gu: number[] = [], gi: number[] = [];
   for (let k = 0; k <= N; k++) for (let i = 0; i <= N; i++) {
-    const x = -4 + (8 * i) / N, z = -3 + (9 * k) / N, wet = Math.max(Math.exp(-((x - 0.2) ** 2) / 2.5 - ((z - 1.2) ** 2) / 5) * sm(-0.6, 0.2, z), Math.exp(-(((x - trickleX(Math.max(0, z + 0.3) / 5.2, s)) / 0.45) ** 2)) * sm(-0.4, 0, z));
+    const x = -4 + (8 * i) / N, z = -3 + (9 * k) / N, wet = Math.max(Math.exp(-((x - 0.2) ** 2) / 2.5 - ((z - 1.2) ** 2) / 5) * sm(-0.6, 0.2, z), Math.exp(-(((x - trickleX(Math.max(0, z + 0.3) / 5.2, s)) / 0.16) ** 2)) * sm(-0.4, 0, z));
     gp.push(ex + x, ey + gy(x, z) - 0.01, ez + z); gu.push(x / 0.9, z / 0.9);
     c.copy(SCREE).lerp(PALE, 0.25).multiplyScalar(1.15 - 0.55 * wet); gc.push(c.r, c.g, c.b);
   }
@@ -273,21 +277,21 @@ export function buildEdge(o: { seed: number }): THREE.Group {
   gg.setIndex(gi); gg.computeVertexNormals();
   const patch = new THREE.Mesh(gg, mat("pebbles", () => ({ vertexColors: true, map: rp(pebbleTex()) }))); patch.receiveShadow = true; patch.name = "edgeGround";
   g.add(patch);
-  // the trickle: a shallow sheet from under the lip, meandering toward the lens and widening (0.15 -> 0.4 m), its
-  // middle the sky's blue-grey with flecks of foam, dark wet margins either side
-  const pts: number[] = [], ix: number[] = [], uvs: number[] = [], tc: number[] = [], MARGIN = C("#2b2e35"), WATER = C("#5c7c99"), across = [-1, -0.62, 0, 0.62, 1];
+  // the trickle: a thin film of water from under the lip, meandering toward the lens (0.06 -> 0.15 m across), see-through
+  // (the dark wet pebbles under it show), broken into runs with glints of the sky; on NOINK, so no ink outlines it
+  const pts: number[] = [], ix: number[] = [], uvs: number[] = [], tc: number[] = [], WATER = C("#ffffff"), THREAD = C("#ffffff"), across = [-1, 0, 1]; // (the colours are the texture's)
   for (let k = 0; k <= 80; k++) {
-    const t = k / 80, z = -0.3 + 5.2 * t, x = trickleX(t, s), w = 0.075 + 0.125 * t + 0.03 * Math.sin(t * 17 + s);
+    const t = k / 80, z = -0.3 + 5.2 * t, x = trickleX(t, s), w = 0.03 + 0.035 * t + 0.008 * Math.sin(t * 17 + s);
     for (const sd of across) {
-      pts.push(ex + x + sd * w, ey + gy(x + sd * w, z) + 0.012, ez + z); uvs.push(0.5 + 0.5 * sd, t * 9);
-      c.copy(WATER).lerp(MARGIN, Math.abs(sd) > 0.9 ? 0.85 : Math.abs(sd) > 0.5 ? 0.3 : 0); tc.push(c.r, c.g, c.b);
+      pts.push(ex + x + sd * w, ey + gy(x + sd * w, z) + 0.012, ez + z); uvs.push(0.5 + 0.5 * sd, t * 14);
+      c.copy(sd === 0 ? THREAD : WATER); tc.push(c.r, c.g, c.b);
     }
     if (k) for (let e = 0; e < across.length - 1; e++) { const a = (k - 1) * across.length + e, bb = a + across.length; ix.push(a, bb, a + 1, a + 1, bb, bb + 1); }
   }
   const tg = new THREE.BufferGeometry(); tg.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); tg.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   tg.setAttribute("color", new THREE.Float32BufferAttribute(tc, 3)); tg.setIndex(ix); tg.computeVertexNormals();
-  const trickle = new THREE.Mesh(tg, mat("trickle4", () => ({ vertexColors: true, map: rp(trickleTex()), polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 })));
-  trickle.name = "trickle"; trickle.receiveShadow = true; g.add(trickle);
+  const trickle = new THREE.Mesh(tg, mat("trickle6", () => ({ vertexColors: true, map: rp(trickleTex()), transparent: true, opacity: 0.75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 })));
+  trickle.name = "trickle"; trickle.receiveShadow = true; trickle.layers.set(NOINK); trickle.userData.across = across.length; g.add(trickle);
   // wet pebbles, and a few bigger stones the ice is letting go of
   const b = new Batch(), peb = mat("pebble", () => ({ map: rp(boulderTex()), color: "#8a8a92" }));
   for (let k = 0; k < 70; k++) {
@@ -300,8 +304,15 @@ export function buildEdge(o: { seed: number }): THREE.Group {
 }
 
 // ---------------- the far land ----------------
-/** the highland beyond Ok (6-40 km): rolling gravel and moss flats, Skjaldbreiður's shield to the south-east, and
- *  the white domes of Þórisjökull and Langjökull to the north-east, their edges blue-grey, hazed by the fog */
+/** the far land's tint at (x, z): a mid-dark olive highland (moss heath and dark lava fields in broad patches), darker
+ *  than Ok's scree so the white domes (Langjökull, the cap) sit on it, not on a pale band */
+export const farCol = (x: number, z: number, s: number, c: THREE.Color) => {
+  const n = vnoise(x + 400 * s, z, 1 / 2600);
+  return c.copy(FAR).lerp(MOSS, sm(0.25, 0.6, n) * 0.35).lerp(FARD, sm(-0.25, -0.6, n) * 0.6);
+};
+/** the highland beyond Ok (6-40 km): rolling olive moss heath and dark lava flats (farCol), Skjaldbreiður's shield
+ *  to the south-east, a fell to the north-west, and Langjökull's white dome to the north-east (lobed, nunataks, its
+ *  shade side blue-grey), all hazed by the fog */
 export function buildFar(o: { seed: number }): THREE.Group {
   const g = new THREE.Group(), s = o.seed, rings = [6600];
   while (rings[rings.length - 1] < 40000) { const r = rings[rings.length - 1]; rings.push(r + 0.035 * r); }
@@ -309,9 +320,7 @@ export function buildFar(o: { seed: number }): THREE.Group {
   for (let i = 0; i < rings.length; i++) for (let j = 0; j < NA; j++) {
     const a = (j / NA) * Math.PI * 2, x = Math.cos(a) * rings[i], z = Math.sin(a) * rings[i];
     pos.push(x, farHeight(x, z, s), z); uv.push(x / 60, z / 60);
-    const n = vnoise(x + 400 * s, z, 1 / 2600);
-    c.copy(FAR).lerp(MOSS, sm(0.25, 0.6, n) * 0.35).lerp(DARK, sm(-0.25, -0.6, n) * 0.45);
-    col.push(c.r, c.g, c.b);
+    farCol(x, z, s, c); col.push(c.r, c.g, c.b);
   }
   for (let i = 0; i < rings.length - 1; i++) for (let j = 0; j < NA; j++) { const a = i * NA + j, b = i * NA + ((j + 1) % NA), cc = a + NA, d = b + NA; idx.push(a, b, cc, b, d, cc); }
   const geo = new THREE.BufferGeometry();

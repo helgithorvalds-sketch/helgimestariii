@@ -95,15 +95,15 @@ export function build(): Timeline {
     6: (f) => dolly(onPlaque(0, 0.84, 0.62), onPlaque(0, 0.86, 0), pushK(f, sh(6).a, 0.003), { fov: 40 }),
     // 31: close on the last sentence
     31: (f) => dolly(onPlaque(0, 0.69, 0.8), onPlaque(0, 0.7, 0), pushK(f, sh(31).a, 0.002), { fov: 40 }),
-    // 12: from the room's left, back: Sóley on her bed's edge left of middle, the lamp and the dusk window behind
-    12: (f) => dolly(R([-1.35, 1.0, 0.55]), R([-0.25, 0.86, -1.55]), pushK(f, sh(12).a, 0.003), { fov: 44 }),
+    // 12: from the room's front: Sóley on her bed's edge left of middle, the bedside lamp and its warm pool right of her
+    12: (f) => dolly(R([-0.2, 1.0, 0.7]), R([-0.36, 0.86, -1.5]), pushK(f, sh(12).a, 0.003), { fov: 44 }), // (the lamp and its pool on the wall right of her)
     // 16: low in the room, looking up at Kári: the ceiling and its lamp over him, the dusk window behind
     16: (f) => dolly(R([0.02, 0.55, 0.95]), R([0.3, 1.38, -0.45]), pushK(f, sh(16).a, 0.003), { fov: 50 }),
     // 21 / 22: Sóley in her duvet, her head poking out
     21: (f) => dolly(R([-0.55, 1.2, 0.2]), R([-1.0, 0.92, -1.5]), pushK(f, sh(21).a, 0.003), { fov: 40 }),
     22: (f) => dolly(R([-0.55, 1.2, 0.2]), R([-1.0, 0.92, -1.5]), pushK(f, sh(22).a, 0.003), { fov: 40 }),
     // 28: back in the room: the pile of duvets on the bed, Kári by it with another bundle
-    28: (f) => dolly(R([-0.55, 1.2, 1.5]), R([-0.42, 0.88, -1.2]), pushK(f, sh(28).a, 0.003), { fov: 46 }),
+    28: (f) => dolly(R([-0.38, 1.2, 1.5]), R([-0.28, 0.88, -1.2]), pushK(f, sh(28).a, 0.003), { fov: 46 }), // (Kári and both ends of his bundle in frame)
   };
   const CAMS: Record<number, Key[]> = Object.fromEntries(SHOTS.map((s) => [s.id, [{ f: s.a, s: C[camOf(s)] }]]));
   // ---- lens: every shot (the daylight pack outdoors: simplify with depth of field, not fog; aerials a tilt-shift) ----

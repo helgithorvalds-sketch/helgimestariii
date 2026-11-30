@@ -19,12 +19,12 @@ import { SHOTS, ShotDef, camAt, stateAt, SEED, keyOf, kidsAt, HERB_AT, FACES } f
 import { buildOk, buildIceCap, setIceCap, buildStone, buildEdge, buildFar, mat } from "./build";
 import { buildCocoon, buildBundle } from "./props";
 import { plaqueFaceTex, plaqueLitTex } from "./paint";
-import { stage, SPOTS, BUNDLE_AT } from "./cast";
+import { stage, SPOTS, BUNDLE_AT, BUNDLE_ROT } from "./cast";
 
 /** which set a shot is on */
 export type Where = "ok" | "air" | "mist" | "skjoldur" | "jadar" | "herbergi";
 const where = (s: ShotDef): Where => (s.scene === "herbergi" ? "herbergi" : s.set === "jadar" ? "jadar" : s.scene === "skjoldur" ? "skjoldur"
-  : (s.mist ?? 0) > 0 ? "mist" : s.row === 7 || s.row === 9 || s.row === 3 ? "air" : "ok");
+  : (s.mist ?? 0) > 0 ? "mist" : s.row === 3 || s.row === 7 || s.row === 8 || s.row === 9 ? "air" : "ok");
 /** the farthest land the world draws (m): the far highland's outer ring */
 export const HORIZON = 40000;
 /** the set whose haze is weather (the mist), and the room: the daylight haze rule is not theirs */
@@ -51,7 +51,7 @@ const FAR_INK = { fadeNear: 9000, fadeFar: 26000 };
 /** the plaque's face: the engraved copper, the lit words as an HDR emissive (the bloom catches it; set per draw), and a
  *  brushed sheen: a warm streak of reflected light across the metal that slides as the lens moves (its own program) */
 const plaqueMat = () => {
-  const m = mat("plaqueFace2", () => ({ map: plaqueFaceTex(), emissive: new THREE.Color(1.0, 0.72, 0.36), emissiveMap: plaqueLitTex(0, 0), emissiveIntensity: 0 }));
+  const m = mat("plaqueFace3", () => ({ map: plaqueFaceTex(), emissive: new THREE.Color(1.0, 0.72, 0.36), emissiveMap: plaqueLitTex(0, 0), emissiveIntensity: 0 }));
   if (m.userData.sheen) return m;
   m.userData.sheen = true;
   const prev = m.onBeforeCompile, k0 = m.customProgramCacheKey.bind(m);
@@ -109,16 +109,36 @@ export class World {
     this.herb.add(this.room);
     for (let n = 1; n <= 5; n++) { const c = buildCocoon({ seed: SEED, n }); c.position.set(...SPOTS.cocoon); c.visible = false; this.herb.add(c); this.cocoons.push(c); }
     this.bundle = buildBundle({ seed: SEED }); this.bundle.visible = false; this.herb.add(this.bundle);
+    this.thermalPerDraw();
     this.cards = new Cards(R);
   }
 
-  /** the thermal view (row 22): every map in the room and the cocoons swapped for plain white while it lasts */
-  private saved = new Map<THREE.MeshLambertMaterial, THREE.Texture | null>(); private thermalOn = false;
-  private thermalMaps(on: boolean) {
-    if (on === this.thermalOn) return;
-    this.thermalOn = on;
-    if (on) this.herb.traverse((o) => { const m = (o as THREE.Mesh).material as THREE.MeshLambertMaterial; if ((o as THREE.Mesh).isMesh && m?.map && !this.saved.has(m)) { this.saved.set(m, m.map); m.map = WHITE; } });
-    else { for (const [m, t] of this.saved) m.map = t; this.saved.clear(); }
+  /** the thermal view (row 22) is this World's flag; the swap itself is per draw (thermalPerDraw) */
+  private thermalOn = false;
+  /** the thermal view, per draw: the room's and the cocoons' materials are page-wide (kmat's cache) and a crossfade
+   *  draws two Worlds, so each of this World's meshes swaps its map to plain white (and the window's view to the
+   *  thermal violet) just before its own draw and puts it back just after: the other World never sees it, and
+   *  nothing is left swapped when a layer is dropped. (map stays non-null: no recompile; not clones, which would
+   *  lose the two-tone's onBeforeCompile) */
+  private thermalPerDraw() {
+    this.herb.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh || Array.isArray(mesh.material)) return;
+      const isView = mesh.name === "view", m0 = mesh.material as THREE.MeshLambertMaterial;
+      if (!isView && !(m0.map && m0.isMeshLambertMaterial)) return; // (the room's prints; not the lamp's pool, which is light)
+      const before = mesh.onBeforeRender, after = mesh.onAfterRender, keep = { map: null as THREE.Texture | null, col: new THREE.Color() };
+      mesh.onBeforeRender = (...a) => {
+        before.apply(mesh, a);
+        if (!this.thermalOn) return;
+        const m = mesh.material as THREE.MeshLambertMaterial;
+        if (isView) { keep.col.copy(m.color); m.color.set(THERMAL.view); }
+        if (m.map) { keep.map = m.map; m.map = WHITE; }
+      };
+      mesh.onAfterRender = (...a) => {
+        if (this.thermalOn) { const m = mesh.material as THREE.MeshLambertMaterial; if (isView) m.color.copy(keep.col); if (keep.map) m.map = keep.map; keep.map = null; }
+        after.apply(mesh, a);
+      };
+    });
   }
 
   private shotSun(id: number, s: ShotDef) {
@@ -156,20 +176,21 @@ export class World {
       this.cocoons.forEach((cc, i) => (cc.visible = i + 1 === n));
       this.room.getObjectByName("duvet")!.visible = n === 0; // her duvet is round her
       this.bundle.visible = !!fc.carry;
-      if (fc.carry) { this.bundle.position.set(...BUNDLE_AT); this.bundle.rotation.set(0, 0.3, 0.06); }
+      if (fc.carry) { this.bundle.position.set(...BUNDLE_AT); this.bundle.rotation.set(...BUNDLE_ROT); }
       setHerbergi(this.room, { lamp: st.thermal ? 1.6 : 1, fairy: 1, ceiling: 0.55 });
     }
-    this.thermalMaps(inside && st.thermal);
+    this.thermalOn = inside && st.thermal;
     // ---- light rig ----
     const sunDir = this.shotSun(id, s);
     lightRig(L, this.hemi, this.sun);
     const Rr = inside ? 3.6 : w === "air" ? 320 : w === "jadar" ? 4 : THREE.MathUtils.clamp(dist * 1.1 + 8, 6, 320);
     aimSun(this.sun, L, focus, sunDir, Rr);
+    // (the aerials' shadow texels are 0.16 m under a 16-degree sun: three times the depth bias, or the crown acnes
+    // into a fine grid; a metre's shift of a shadow is nothing from 3 km)
+    if (w === "air") this.sun.shadow.bias = L.bias * 3;
     const fog = FOG[w], clear = s.clear ?? 1, th = st.thermal;
     applyLook(th ? { ...L, lit: THERMAL.lit, shade: THERMAL.shade } : L, th ? { ...K, sat: 0, bounce: [0, 0, 0] } : K,
       { sky: this.skyMat, fog: this.fog, fogRange: [fog[0] * clear, fog[1] * clear], scene, ...(w === "air" || w === "ok" || w === "skjoldur" ? { ink: FAR_INK } : {}) });
-    const view = this.room.getObjectByName("view") as THREE.Mesh;
-    (view.material as THREE.MeshBasicMaterial).color.set(th ? THERMAL.view : "#ffffff");
     this.sky.position.copy(cam.position); this.sky.visible = outdoors;
     scene.fog = this.fog; scene.background = null;
     // clouds in frame along the heading (the aerials see them further off and lower)

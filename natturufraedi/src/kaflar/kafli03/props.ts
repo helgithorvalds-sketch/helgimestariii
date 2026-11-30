@@ -40,8 +40,8 @@ export function buildCocoon(o: { seed: number; n: number }): THREE.Group {
 export function buildBundle(_o: { seed: number }): THREE.Group {
   const g = new THREE.Group(), b = new Batch();
   g.name = "bundle";
-  b.add(roundBox(0.62, 0.22, 0.44, 0.09, 6, 0.04), duvetMat(3));
-  b.add(roundBox(0.56, 0.17, 0.4, 0.07, 6, 0.03).rotateY(0.12).translate(0.02, 0.19, 0), duvetMat(1));
+  b.add(roundBox(0.9, 0.22, 0.3, 0.09, 6, 0.04), duvetMat(3)); // (0.3 deep: it fits behind his card's plane; 0.9 wide: its
+  b.add(roundBox(0.8, 0.17, 0.27, 0.07, 6, 0.03).rotateY(0.04).translate(0.02, 0.19, 0), duvetMat(1)); // ends show past him)
   b.build(g);
   return g;
 }

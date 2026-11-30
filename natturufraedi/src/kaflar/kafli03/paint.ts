@@ -59,11 +59,20 @@ export const pebbleTex = () => ctex(K("pebbles"), 1024, 1024, (g, r) => {
   }
 });
 
-/** the trickle's water (256 x 512, along v): a blue-grey film with flecks of foam and long glints running down it */
-export const trickleTex = () => ctex(K("trickle"), 256, 512, (g, r) => {
-  g.fillStyle = "#ffffff"; g.fillRect(0, 0, 256, 512);
-  for (let i = 0; i < 70; i++) { const x = 30 + r() * 196, y = r() * 512, l = 10 + r() * 40; g.strokeStyle = `rgba(255,255,255,${0.6 + 0.4 * r()})`; g.lineWidth = 2 + r() * 3; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 6, y + l); g.stroke(); }
-  for (let i = 0; i < 160; i++) { g.fillStyle = "rgba(150,170,190,0.45)"; g.fillRect(30 + r() * 196, r() * 512, 3, 6); }
+/** the trickle's water (64 x 512, along v; its alpha is the water): a thin see-through film broken into runs where it
+ *  slips between the pebbles, a brighter thread down its middle and short white glints where it catches the sky */
+export const trickleTex = () => ctex(K("trickle3"), 64, 512, (g, r) => {
+  g.clearRect(0, 0, 64, 512);
+  // long runs, short slips between them; the water a dark sky-grey film (the wet stones show through), lighter mid-thread
+  for (let y = -20; y < 512;) {
+    const l = 60 + r() * 120, w = 30 + r() * 26, x0 = 32 - w / 2 + (r() - 0.5) * 6;
+    g.fillStyle = "rgba(92,112,128,0.62)"; g.beginPath(); g.ellipse(x0 + w / 2, y + l / 2, w / 2, l / 2, 0, 0, 7); g.fill();
+    g.fillStyle = "rgba(150,170,186,0.4)"; g.beginPath(); g.ellipse(x0 + w / 2, y + l / 2, w * 0.14, l * 0.42, 0, 0, 7); g.fill();
+    y += l + 2 + r() * 7;
+  }
+  // glints: short white flecks where it catches the sky
+  g.strokeStyle = "rgba(255,255,255,0.95)"; g.lineCap = "round";
+  for (let i = 0; i < 22; i++) { const x = 20 + r() * 24, y = r() * 512; g.lineWidth = 1.2 + r() * 1.8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 3, y + 3 + r() * 9); g.stroke(); }
 });
 
 /** Ok's large-scale look (1024 x 1024, sampled by world position at 300 m and 83 m: shared/look/macro.ts), inside the
@@ -101,11 +110,11 @@ export const stoneFaceTex = () => ctex(K("stoneFace"), 1024, 1024, (g, r) => {
 });
 
 /** old dirty glacier ice (512 x 512, a 3 m tile): grey-white with grit bands, cryoconite holes and blue cracks */
-export const dirtyIceTex = () => ctex(K("dirtyIce"), 512, 512, (g, r) => {
+export const dirtyIceTex = () => ctex(K("dirtyIce2"), 512, 512, (g, r) => {
   g.fillStyle = "#eef2f4"; g.fillRect(0, 0, 512, 512);
   for (let i = 0; i < 40; i++) { const x = r() * 512, y = r() * 512, R = 14 + r() * 40; wrap((ox, oy) => { stone(g, r, x + ox, y + oy, R, 0.7); g.fillStyle = r() > 0.5 ? "rgba(255,255,255,0.5)" : "rgba(150,170,190,0.18)"; g.fill(); }, 512, 512); }
-  for (let i = 0; i < 1600; i++) { g.fillStyle = "rgba(70,66,66,0.45)"; g.fillRect(r() * 512, r() * 512, 1.5, 1.5); } // grit
-  for (let i = 0; i < 260; i++) { g.fillStyle = "rgba(60,56,58,0.55)"; g.beginPath(); g.arc(r() * 512, r() * 512, 1 + r() * 3, 0, 7); g.fill(); }
+  for (let i = 0; i < 900; i++) { g.fillStyle = "rgba(70,66,66,0.3)"; g.fillRect(r() * 512, r() * 512, 1.2, 1.2); } // grit
+  for (let i = 0; i < 50; i++) { g.fillStyle = "rgba(60,56,58,0.4)"; g.beginPath(); g.arc(r() * 512, r() * 512, 0.6 + r() * 1.2, 0, 7); g.fill(); } // (few and small: no leopard spots)
   g.strokeStyle = "rgba(80,140,190,0.55)"; g.lineCap = "round";
   for (let i = 0; i < 18; i++) { const x = r() * 512, y = r() * 512, l = 30 + r() * 80; g.lineWidth = 2 + r() * 2; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + l * 0.5, y + (r() - 0.5) * 30, x + l, y + (r() - 0.5) * 20); g.stroke(); }
 });
@@ -138,7 +147,7 @@ export const PLAQUE_ROWS = { last: [0.675, 0.725], ppm: 0.86 };
 
 /** the engraved face (880 x 1160): warm copper with a darker rim, verdigris creeping in from the edges, the screw
  *  heads at the corners, a raised border, the letters cut in (dark fill, a light lower edge) */
-export const plaqueFaceTex = () => ctex(K("plaqueFace2"), PW, PH, (g, r) => {
+export const plaqueFaceTex = () => ctex(K("plaqueFace3"), PW, PH, (g, r) => {
   const grd = g.createLinearGradient(0, 0, PW, PH);
   grd.addColorStop(0, "#8e5a3c"); grd.addColorStop(0.32, "#b07a52"); grd.addColorStop(0.45, "#c9966a"); grd.addColorStop(0.6, "#94603e"); grd.addColorStop(1, "#6e4430");
   g.fillStyle = grd; g.fillRect(0, 0, PW, PH);
@@ -150,7 +159,7 @@ export const plaqueFaceTex = () => ctex(K("plaqueFace2"), PW, PH, (g, r) => {
   g.fillStyle = ox; g.fillRect(0, 0, PW, PH);
   for (let i = 0; i < 70; i++) {
     const e = i % 5, x = e === 0 ? r() * 60 : e === 1 ? PW - r() * 60 : e === 4 ? 80 + r() * (PW - 160) : r() * PW, y = e === 2 ? r() * 60 : e === 3 ? PH - r() * 60 : e === 4 ? 80 + r() * (PH - 160) : r() * PH;
-    g.fillStyle = e === 4 ? "rgba(86,160,132,0.22)" : "rgba(86,166,138,0.45)"; g.beginPath(); g.ellipse(x, y, 8 + r() * 26, 5 + r() * 16, r() * 3, 0, 7); g.fill();
+    g.fillStyle = e === 4 ? "rgba(86,160,132,0.2)" : "rgba(86,166,138,0.36)"; g.beginPath(); g.ellipse(x, y, 4 + r() * 12, 3 + r() * 8, r() * 3, 0, 7); g.fill(); // (small: not paint dots)
   }
   g.strokeStyle = "#5a2e18"; g.lineWidth = 10; g.strokeRect(34, 34, PW - 68, PH - 68);
   g.strokeStyle = "rgba(255,214,170,0.45)"; g.lineWidth = 3; g.strokeRect(42, 42, PW - 84, PH - 84);

@@ -10,7 +10,8 @@ import * as THREE from "three";
 import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Batch, kmat, box, quad, slab, roundBox, V, rp } from "../kit/batch";
 import { hh } from "../math";
-import { plasterTex, floorTex, rugTex, duvetTex, pillowTex, curtainTex, posterTex, corkTex, viewTex } from "./herbergi-paint";
+import { plasterTex, floorTex, rugTex, duvetTex, pillowTex, curtainTex, posterTex, corkTex, viewTex, poolTex } from "./herbergi-paint";
+import { NOINK } from "../look/ink";
 /** how many duvet covers duvetMat has (0 = Sóley's) */
 export { DUVETS as DUVET_COVERS } from "./herbergi-paint";
 
@@ -77,7 +78,7 @@ export function buildHerbergi(o: HerbergiOpts): THREE.Group {
   const seed = o.seed ?? 3, g = new THREE.Group(), b = new Batch(), b0 = new Batch(), { x0, x1, z0, z1, h } = ROOM;
   g.name = "herbergi";
   g.userData.glow = { lamp: o.lamp ? 1 : 0, ceiling: 0, fairy: 1 } as Glow;
-  const wall = M("wall", () => ({ map: tiled(plasterTex()), color: "#6a82a0" }));
+  const wall = M("wall", () => ({ map: tiled(plasterTex()), color: "#4c5e7c" })); // (dusky: the lamp's pool and the window read on it; final, Task 3.1 round 2)
   const ceil = M("ceiling", () => ({ map: tiled(plasterTex()), color: "#efe6d6" }));
   const white = M("trim", () => ({ color: "#f3efe6" }));
   const oak = M("oak", () => ({ color: "#b07a4a" })), oakD = M("oakD", () => ({ color: "#8a5a36" }));
@@ -172,7 +173,12 @@ export function buildHerbergi(o: HerbergiOpts): THREE.Group {
     shade.castShadow = false; shade.receiveShadow = false; glowing(g, shade, "lamp");
     const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8).translate(LAMP[0], LAMP[1] - 0.01, LAMP[2]), glowMat("bulb", "#fff4d6", [3.2, 2.6, 1.6]));
     glowing(g, bulb, "lamp");
-    lamp.add(shade, bulb);
+    // its warm pool on the back wall (additive, on NOINK: light, not a thing), as bright as the lamp is, per room and draw
+    const pool = new THREE.Mesh(new THREE.PlaneGeometry(1.5, 1.3).translate(LAMP[0], LAMP[1] + 0.12, ROOM.z0 + 0.006),
+      new THREE.MeshBasicMaterial({ map: poolTex(), color: "#ffb35c", transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false }));
+    pool.name = "lampPool"; pool.layers.set(NOINK); pool.renderOrder = 2;
+    pool.onBeforeRender = () => { (pool.material as THREE.MeshBasicMaterial).opacity = 0.32 * ((g.userData.glow as Glow)?.lamp ?? 0); };
+    lamp.add(shade, bulb, pool);
     g.add(lamp);
   } else {
     b.add(box(V(S.x0 + 0.06, S.top, S.z0 + 0.08), V(S.x0 + 0.26, S.top + 0.04, S.z0 + 0.3)), M("bookRed", () => ({ color: "#b8402e" })));

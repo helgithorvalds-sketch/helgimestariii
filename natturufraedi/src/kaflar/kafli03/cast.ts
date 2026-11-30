@@ -118,7 +118,10 @@ const edge = (c: Ctx) => {
 /** where they are in the room (the set's frame; world = HERB_AT + this): Sóley on the bed's edge (rows 12, 16), the
  *  cocoon on the bed (rows 21-28), Kári in the middle of the room (16), Kári by the bed with more duvets (28) */
 /** Kári's bundle of duvets in row 28 (the room's frame): in front of him at his waist */
-export const BUNDLE_AT: V3 = [-0.16, 0.74, -0.72];
+// (just behind his card's plane, turned square to it, so his hands on its ends are drawn over it and his body over
+// its middle: a 3D bundle in front of a card would hide the hands)
+export const BUNDLE_AT: V3 = [0.07, 0.74, -1.18];
+export const BUNDLE_ROT: [number, number, number] = [0, -0.16, 0.06]; // (square to his card as row 28 sees it)
 export const SPOTS = { soleyBed: [-0.58, BED.top, -1.3] as V3, cocoon: [-1.02, BED.top, -1.52] as V3, kariStand: [0.32, 0, -0.42] as V3, kariPile: [0.02, 0, -0.96] as V3 };
 export const KID_SCALE = 0.95;
 const W = (l: V3): V3 => [HERB_AT[0] + l[0], HERB_AT[1] + l[1], HERB_AT[2] + l[2]];
@@ -163,7 +166,7 @@ const room = (c: Ctx, s: ShotDef) => {
     const kp = W(row === 28 ? SPOTS.kariPile : SPOTS.kariStand), kl = w.kariLook ?? -1;
     // carrying: both hands on the bundle's two ends (world.ts poses it at BUNDLE_AT)
     const bc = W(BUNDLE_AT), rx = Math.cos(Math.atan2(c.cam.pos.x - kp[0], c.cam.pos.z - kp[2])), rz = -Math.sin(Math.atan2(c.cam.pos.x - kp[0], c.cam.pos.z - kp[2]));
-    const carry = [handOn(c.cam, kp, KID_SCALE, [bc[0] - rx * 0.3, bc[1] - 0.02, bc[2] - rz * 0.3]), handOn(c.cam, kp, KID_SCALE, [bc[0] + rx * 0.3, bc[1] - 0.02, bc[2] + rz * 0.3])];
+    const carry = [handOn(c.cam, kp, KID_SCALE, [bc[0] - rx * 0.42, bc[1] - 0.02, bc[2] - rz * 0.42]), handOn(c.cam, kp, KID_SCALE, [bc[0] + rx * 0.42, bc[1] - 0.02, bc[2] + rz * 0.42])];
     c.out.places.push(card(c.cam, "kari", { e: w.kari, b: lk, pt: !!w.point, cr: w.carry ? carry : 0 }, (pp, light) =>
       drawKari(pp, w.kari!, { facing: kl > 0 ? 1 : -1, look: kl, light, blink: lk, ...(w.point ? { point: 1, lookY: -1.5 } : {}), ...(w.carry ? { reach: carry } : {}) }), kp[0], kp[1], kp[2], KID_SCALE));
     blob(c.out, kp[0], kp[1], kp[2], c.contact, KID_SCALE);

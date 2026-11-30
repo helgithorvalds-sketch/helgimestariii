@@ -62,6 +62,27 @@ describe("herbergi layout", () => {
     expect(SWITCH[2] < DOOR.z0 || SWITCH[2] > DOOR.z1).toBe(true);
     expect(SWITCH[1]).toBeGreaterThan(1.0); expect(SWITCH[1]).toBeLessThan(1.4);
   });
+  it("evening (Task 3.1 round 2): the walls are a dusky mid-dark blue (sRGB luma <= 0.38), so the lamp's pool reads on them", async () => {
+    const { kmat } = await import("../src/shared/kit/batch");
+    H.buildHerbergi({ ...base, lamp: true });
+    const c = kmat("set:herbergi:wall", () => ({})).color.clone().convertLinearToSRGB();
+    expect(0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b).toBeLessThanOrEqual(0.38);
+  });
+  it("the lamp throws a warm pool on the back wall behind it, glowing with the lamp (per room, per draw), never outlined; no lamp, no pool", async () => {
+    const { NOINK } = await import("../src/shared/look/ink");
+    expect(H.buildHerbergi(base).getObjectByName("lampPool")).toBeUndefined();
+    const a = H.buildHerbergi({ ...base, lamp: true }), p = a.getObjectByName("lampPool") as THREE.Mesh, m = p.material as THREE.MeshBasicMaterial;
+    expect(p.layers.mask).toBe(1 << NOINK);
+    expect(m.blending).toBe(THREE.AdditiveBlending); expect(m.depthWrite).toBe(false);
+    const box = new THREE.Box3().setFromObject(p), mid = box.getCenter(new THREE.Vector3());
+    expect(Math.abs(mid.z - H.ROOM.z0)).toBeLessThan(0.02);                              // on the back wall
+    expect(Math.abs(mid.x - H.LAMP[0])).toBeLessThan(0.15); expect(Math.abs(mid.y - H.LAMP[1])).toBeLessThan(0.3);
+    expect(box.max.x - box.min.x).toBeGreaterThan(0.8);                                   // a pool, not a dot
+    const draw = () => { p.onBeforeRender({} as THREE.WebGLRenderer, new THREE.Scene(), new THREE.PerspectiveCamera(), p.geometry, m, null as never); return m.opacity; };
+    H.setHerbergi(a, { lamp: 0 }); expect(draw()).toBe(0);
+    H.setHerbergi(a, { lamp: 1 }); const on = draw(); expect(on).toBeGreaterThan(0.2);
+    H.setHerbergi(a, { lamp: 1.6 }); expect(draw()).toBeGreaterThan(on);
+  });
   it("setHerbergi turns the lights on and off per room (two rooms on a page keep their own)", () => {
     const a = H.buildHerbergi({ ...base, lamp: true }), b = H.buildHerbergi({ ...base, lamp: true });
     H.setHerbergi(a, { lamp: 1, ceiling: 0, fairy: 1 }); H.setHerbergi(b, { lamp: 0, ceiling: 1, fairy: 0 });

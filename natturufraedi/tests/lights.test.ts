@@ -8,6 +8,8 @@ import { GRADES, GRADE_STRENGTH, tintRGB } from "../src/shared/look/grade";
 
 /** sha256 of the day / golden / night / eruption presets, world looks, grades and grade strengths before Task 2.1 */
 const FINISHED = "2e4f5c66951470e2d673dcf87c6cfd1411298183746bd2eeb93ab3b150f443af";
+/** sha256 of the evening preset, world look, grade and strength as frozen after Task 3.1 round 2 */
+const EVENING = "a8a6451e8ff8117515b8da1f92b993e2e3641d02da26bd78ffc77b2584e78bf0";
 const sat = (hex: string) => { const c = new THREE.Color(hex); const hsl = { h: 0, s: 0, l: 0 }; c.getHSL(hsl); return hsl.s; };
 
 describe("light presets", () => {
@@ -16,6 +18,10 @@ describe("light presets", () => {
     const pick = (o: Record<string, unknown>) => Object.fromEntries(ks.map((k) => [k, o[k]]));
     const s = JSON.stringify({ L: pick(LIGHTS), K: pick(LOOK), G: pick(GRADES), S: pick(GRADE_STRENGTH) });
     expect(createHash("sha256").update(s).digest("hex")).toBe(FINISHED);
+  });
+  it("the room's evening (Kafli 3; reused by Kafli 4's hall and chapters 5 and 10) is final after Task 3.1 round 2: frozen", () => {
+    const s = JSON.stringify({ L: LIGHTS.evening, K: LOOK.evening, G: GRADES.evening, S: GRADE_STRENGTH.evening });
+    expect(createHash("sha256").update(s).digest("hex")).toBe(EVENING);
   });
   it("every light has a preset, a world look, a grade and a strength", () => {
     for (const l of Object.keys(LIGHTS) as Light[]) {
