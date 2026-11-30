@@ -38,3 +38,32 @@ export const polarHill = (R: number, nr: number, na: number, prof: (r: number, a
   g.setAttribute("color", new THREE.BufferAttribute(cols, 3));
   return g;
 };
+
+/** a chapter's ground as a polar grid round `centre` (moved from Kafli 3's Ok, Kafli 4's 1930 land and hill on their
+ *  reuse): rings `step[0]` m apart near the middle, `step[1]` x r further out, out past rMax; `na` vertices a ring; the
+ *  height and the vertex colour (fed the vertex's position, read back from the float array, and its slope) are the
+ *  chapter's; uv = position / uvScale */
+export const gradedPolarGround = (o: { centre: [number, number]; rMax: number; step: [number, number]; na: number; uvScale: number;
+  height: (x: number, z: number) => number; colour: (x: number, z: number, y: number, slope: number, c: THREE.Color) => THREE.Color }) => {
+  const [cx, cz] = o.centre, NA = o.na, rings = [0];
+  while (rings[rings.length - 1] < o.rMax) { const r = rings[rings.length - 1]; rings.push(r + Math.max(o.step[0], o.step[1] * r)); }
+  const nv = 1 + (rings.length - 1) * NA, pos = new Float32Array(nv * 3), col = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
+  pos.set([cx, o.height(cx, cz), cz]);
+  for (let i = 1; i < rings.length; i++) for (let j = 0; j < NA; j++) {
+    const a = (j / NA) * Math.PI * 2, x = cx + Math.cos(a) * rings[i], z = cz + Math.sin(a) * rings[i], k = 1 + (i - 1) * NA + j;
+    pos.set([x, o.height(x, z), z], k * 3); uv.set([x / o.uvScale, z / o.uvScale], k * 2);
+  }
+  const idx: number[] = [];
+  for (let j = 0; j < NA; j++) idx.push(0, 1 + ((j + 1) % NA), 1 + j);
+  for (let i = 1; i < rings.length - 1; i++) for (let j = 0; j < NA; j++) {
+    const a = 1 + (i - 1) * NA + j, b = 1 + (i - 1) * NA + ((j + 1) % NA), c = a + NA, d = b + NA;
+    idx.push(a, b, c, b, d, c);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
+  geo.setIndex(idx); geo.computeVertexNormals();
+  const nrm = geo.attributes.normal as THREE.BufferAttribute, c = new THREE.Color();
+  for (let k = 0; k < nv; k++) { o.colour(pos[k * 3], pos[k * 3 + 2], pos[k * 3 + 1], 1 - nrm.getY(k), c); col.set([c.r, c.g, c.b], k * 3); }
+  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  return geo;
+};

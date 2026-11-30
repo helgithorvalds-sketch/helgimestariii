@@ -31,7 +31,7 @@ export function buildBad(o: { seed: number }): THREE.Group {
   const g = new THREE.Group(), b = new Batch(), b0 = new Batch(), { x0, x1, z0, z1, h } = ROOM, S = SHOWER;
   g.name = "bad"; g.userData.glow = { lamp: 1, mist: 0 } as Glow;
   const tile = M("tile", () => ({ map: rp(wallTileTex()), color: "#a9ddd0" })), tileW = M("tileB", () => ({ map: rp(wallTileTex()), color: "#8fb6dc" }));
-  const paint = M("paint", () => ({ map: rp(paintTex()), color: "#f1e4cc" })), white = M("white", () => ({ color: "#f6f4ee" }));
+  const paint = M("paintRose", () => ({ map: rp(paintTex()), color: "#cf9a82" })), white = M("white", () => ({ color: "#f6f4ee" }));
   const chrome = M("chrome", () => ({ color: "#e2e6ee" }));
   const TH = 1.3; // tiles to shoulder height, paint above
   // ---- floor, ceiling; walls: tiles below, paint above; the shower corner tiled to the ceiling ----
@@ -83,7 +83,7 @@ export function buildBad(o: { seed: number }): THREE.Group {
   for (const [dz, c] of [[-0.01, "#d9453c"], [0.015, "#3f8a4f"]] as const) bb.add(new THREE.CylinderGeometry(0.006, 0.006, 0.17, 6).rotateZ(0.15).translate(B.x - 0.1, B.top + 0.13, B.z - 0.22 + dz), M("brush" + c, () => ({ color: c })));
   bb.build(basin); g.add(basin);
   const Mr = MIRROR;
-  const mirror = new THREE.Mesh(quad(V(x0 + 0.02, Mr.y0, Mr.z1), V(x0 + 0.02, Mr.y0, Mr.z0), V(x0 + 0.02, Mr.y1, Mr.z0), V(x0 + 0.02, Mr.y1, Mr.z1)), M("mirror", () => ({ map: mirrorTex() })));
+  const mirror = new THREE.Mesh(quad(V(x0 + 0.02, Mr.y0, Mr.z1), V(x0 + 0.02, Mr.y0, Mr.z0), V(x0 + 0.02, Mr.y1, Mr.z0), V(x0 + 0.02, Mr.y1, Mr.z1)), M("mirror2", () => ({ map: mirrorTex() })));
   mirror.name = "mirror"; g.add(mirror);
   b.add(box(V(x0, Mr.y0 - 0.03, Mr.z0 - 0.03), V(x0 + 0.018, Mr.y1 + 0.03, Mr.z1 + 0.03)), M("mirrorFrame", () => ({ color: "#3a3440" })));
   const mist = new THREE.Mesh(quad(V(x0 + 0.024, Mr.y0, Mr.z1), V(x0 + 0.024, Mr.y0, Mr.z0), V(x0 + 0.024, Mr.y1, Mr.z0), V(x0 + 0.024, Mr.y1, Mr.z1)),

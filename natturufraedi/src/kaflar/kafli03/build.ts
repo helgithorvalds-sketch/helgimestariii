@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { Batch, kmat, key, box, V, rp, C } from "../../shared/kit/batch";
 import { hh, sm, noise, vnoise } from "../../shared/math";
-import { polarHill } from "../../shared/kit/terrain";
+import { polarHill, gradedPolarGround } from "../../shared/kit/terrain";
 import { okHeight, okBed, iceThick, ICE, CRATER, LAKE_Y, STONE, STONE_FACE, PLAQUE, EDGE, LANGJOKULL, hikePath, HIKE, farHeight } from "./geo";
 import { rubbleTex, dirtyIceTex, boulderTex, okMacroTex, pebbleTex, trickleTex, stoneFaceTex } from "./paint";
 import { withMacro, DAYLIGHT_FADE } from "../../shared/look/macro";
@@ -44,26 +44,9 @@ export const groundCol = (x: number, z: number, _y: number, slope: number, seed:
  *  7 m, the crater's lake, the boulders (round the stone, along the hikers' path, by the melting edge, and scattered),
  *  the 2019 snow drifts in the north gullies are the ice cap's last patches (world: setIceCap) */
 export function buildOk(o: { seed: number }): THREE.Group {
-  const g = new THREE.Group(), seed = o.seed, NA = 640, rings = [0];
-  while (rings[rings.length - 1] < 7300) { const r = rings[rings.length - 1]; rings.push(r + Math.max(2.5, 0.0105 * r)); }
-  const nv = 1 + (rings.length - 1) * NA, pos = new Float32Array(nv * 3), col = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
-  pos.set([0, okHeight(0, 0), 0]);
-  for (let i = 1; i < rings.length; i++) for (let j = 0; j < NA; j++) {
-    const a = (j / NA) * Math.PI * 2, x = Math.cos(a) * rings[i], z = Math.sin(a) * rings[i], k = 1 + (i - 1) * NA + j;
-    pos.set([x, okHeight(x, z), z], k * 3); uv.set([x / 7, z / 7], k * 2);
-  }
-  const idx: number[] = [];
-  for (let j = 0; j < NA; j++) idx.push(0, 1 + ((j + 1) % NA), 1 + j);
-  for (let i = 1; i < rings.length - 1; i++) for (let j = 0; j < NA; j++) {
-    const a = 1 + (i - 1) * NA + j, b = 1 + (i - 1) * NA + ((j + 1) % NA), c = a + NA, d = b + NA;
-    idx.push(a, b, c, b, d, c);
-  }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2));
-  geo.setIndex(idx); geo.computeVertexNormals();
-  const nrm = geo.attributes.normal as THREE.BufferAttribute, c = new THREE.Color();
-  for (let k = 0; k < nv; k++) { groundCol(pos[k * 3], pos[k * 3 + 2], pos[k * 3 + 1], 1 - nrm.getY(k), seed, c); col.set([c.r, c.g, c.b], k * 3); }
-  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  const g = new THREE.Group(), seed = o.seed;
+  // (the graded polar ground moved to shared/kit/terrain.ts on its reuse, Kafli 4)
+  const geo = gradedPolarGround({ centre: [0, 0], rMax: 7300, step: [2.5, 0.0105], na: 640, uvScale: 7, height: okHeight, colour: (x, z, y, sl, c) => groundCol(x, z, y, sl, seed, c) });
   const ground = new THREE.Mesh(geo, okGround());
   ground.name = "ground"; ground.receiveShadow = true; ground.matrixAutoUpdate = false;
   g.add(ground);

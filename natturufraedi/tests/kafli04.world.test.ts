@@ -12,7 +12,7 @@ import { fakeCanvas, digest } from "./helpers/canvas";
 import { describeDaylightChapter } from "./helpers/daylight";
 import { SHOTS, TOTAL, is3D } from "../src/kaflar/kafli04/story";
 import {
-  townPlan, WARM_N, SCHOOL, LAUGAR, REYKIR, landH, PIPE_1930, PIPE_1943, pathAt, pathLength, FACES, keyOf, KEYS, stateOf,
+  townPlan, WARM_N, SCHOOL, LAUGAR, REYKIR, OSKJUHLID, landH, PIPE_1930, PIPE_1943, pathAt, pathLength, FACES, keyOf, KEYS, stateOf,
   roadAt, ROAD, bikeAt, SHAFT, LAKE_Y, CHURCH_H, churchTop, type ShotDef,
 } from "../src/kaflar/kafli04/geo";
 
@@ -54,13 +54,13 @@ describe("kafli04 sampler timeline", () => {
     expect(row(5)[0].pipe).toBe("1930"); expect(row(9)[0].pipe).toBe("1943");
     expect(row(27)[0].churches![1]).toBe(5);
   });
-  it("lights: the 1930 scenes in the new warm-sepia 1930 light, today's outdoors in the clear day, the rooms in daylight, the hall under its lamps", () => {
+  it("lights: the 1930 scenes in the new warm-sepia 1930 light, today's outdoors in the clear day, the rooms in daylight, the hall in its own warm light", () => {
     for (const s of SHOTS) {
       const tag = `row ${s.row} ${s.scene}/${s.set ?? ""}`;
       if (["laugar", "skoli", "baer"].includes(s.scene)) expect(s.light, tag).toBe("fortid");
       if (s.scene === "brekka" || (s.scene === "virkjun" && s.set !== "salur")) expect(s.light, tag).toBe("clearday");
       if (s.scene === "bad" || s.scene === "eldhus") expect(s.light, tag).toBe("day");
-      if (s.set === "salur") expect(s.light, tag).toBe("evening");
+      if (s.set === "salur") expect(s.light, tag).toBe("salur");
     }
   });
   it("outdoor keys from beside or behind the lens's shoulder (|az| 100-130, el 22-32); the aerials and maps lower (el 14-18)", () => {
@@ -131,7 +131,8 @@ describe("kafli04 world contract", () => {
     expect(d(pathAt(PIPE_1930, 0), LAUGAR)).toBeLessThan(30);
     expect(d(pathAt(PIPE_1930, 1), SCHOOL)).toBeLessThan(60);
     expect(pathLength(PIPE_1930)).toBeGreaterThan(1800); expect(pathLength(PIPE_1930)).toBeLessThan(3500);
-    expect(d(pathAt(PIPE_1943, 0), REYKIR)).toBeLessThan(30);
+    expect(d(pathAt(PIPE_1943, 1), REYKIR)).toBeLessThan(30);   // row 9: it grows from the town out to Reykir
+    expect(d(pathAt(PIPE_1943, 0), OSKJUHLID)).toBeLessThan(80);
     expect(pathLength(PIPE_1943)).toBeGreaterThan(3 * pathLength(PIPE_1930));
     for (const P of [PIPE_1930, PIPE_1943]) for (let k = 0.1; k <= 1; k += 0.1) {
       const p = pathAt(P, k); expect(p[1]).toBeCloseTo(landH(p[0], p[2]), 6); // it lies on the ground

@@ -63,7 +63,7 @@ export function build(): Timeline {
     // 27: five Hallgrímskirkjur stacked beside the shaft, falling short of its top
     { row: 27, scene: "virkjun", set: "sneid", light: "clearday", churches: [5, 5] },
     // 28: the machine hall: the huge wheel turns, glowing pulses run out along the cables
-    { row: 28, scene: "virkjun", set: "salur", light: "evening" },
+    { row: 28, scene: "virkjun", set: "salur", light: "salur" },
     // 30: the steam spreads through the bathroom and out of the window; the mirror mists
     { row: 30, scene: "bad", light: "day", steam: [0.85, 0.95] },
     // 31: Sóley at Kári's turns the tap on: a new hot stream into the sink
@@ -78,23 +78,23 @@ export function build(): Timeline {
   const C: ((f: number, a: number) => ReturnType<typeof zoom>)[] = [
     (f, a) => dolly(B([-0.72, 1.28, 1.15]), B([0.42, 1.12, -0.78]), pushK(f, a, 0.003), { fov: 46 }),                                   // 1
     (f, a) => dolly(E([0.95, 1.32, 0.85]), E([0.02, 1.12, -0.95]), pushK(f, a, 0.003), { fov: 46 }),                                    // 2
-    (f, a) => dolly(atLaugar(-33, 17.5, 1.6), atLaugar(-12, 2, 1.4), pushK(f, a, 0.002), { fov: 46 }),                                   // 3
-    (f, a) => dolly(atLaugar(10.2, 7.6, 1.35), atLaugar(13.4, 2.2, 1.0), pushK(f, a, 0.002), { fov: 44 }),                               // 4
-    (f, a) => zoom(rvk(3930, -1090, 520), rvk(900, -40, 0), 40, pushK(f, a, 0.0015)),                                                   // 5
+    (f, a) => dolly(atLaugar(12.5, -7.5, 2.2), atLaugar(12, 2.4, 0.8), pushK(f, a, 0.002), { fov: 44 }),                                   // 3
+    (f, a) => dolly(atLaugar(10.4, 7.4, 1.6), atLaugar(13.4, 2.4, 1.0), pushK(f, a, 0.002), { fov: 42 }),                               // 4
+    (f, a) => zoom(rvk(3650, -1000, 1800), rvk(1950, -410, 0), 42, pushK(f, a, 0.0015)),                                                   // 5
     (f, a) => dolly(K([-0.75, 1.2, 0.68]), K([-3.1, 1.12, 0.3]), pushK(f, a, 0.003), { fov: 50 }),                                     // 6
-    (f, a) => zoom(rvk(800, 1450, 230), rvk(330, -300, 0), 40, pushK(f, a, 0.0015)),                                                    // 7
-    (f, a) => zoom(rvk(820, 1650, 280), rvk(250, -350, 0), 40, pushK(f, a, 0.0015)),                                                    // 8 loft
+    (f, a) => zoom(rvk(615, 800, 230), rvk(400, 0, 0), 36, pushK(f, a, 0.0015)),                                                    // 7
+    (f, a) => zoom(rvk(640, 880, 300), rvk(380, -60, 0), 38, pushK(f, a, 0.0015)),                                                    // 8 loft
     (f, a) => dolly(add(streetAt(STREET.x0 + 76, 0.3), [0, 1.5, 0]), add(streetAt(STREET.x0 + 120, -0.3), [0, 2.4, 0]), pushK(f, a, 0.002), { fov: 44 }), // 8 gata
-    (f, a) => zoom(rvk(-2700, 2550, 2300), rvk(6200, -2200, 0), 42, pushK(f, a, 0.0015)),                                                // 9
+    (f, a) => zoom(rvk(-2600, 4300, 4600), rvk(3540, -2280, 0), 56, pushK(f, a, 0.0015)),                                                // 9
     (f, a) => dolly(B([-0.55, 0.98, 0.95]), B([0.45, 1.5, -0.85]), pushK(f, a, 0.003), { fov: 48 }),                                    // 11
     (f, a) => dolly(E([-0.75, 1.28, 0.85]), E([0.12, 1.15, -0.85]), pushK(f, a, 0.003), { fov: 44 }),                                   // 15
-    (f, a) => dolly(onRoad(0.025, 1.4, 4.2, 2.3), onRoad(0.025, 0.2, -2.0, 0.55), pushK(f, a, 0.002), { fov: 48 }),                       // 18
-    (f, a) => dolly(onRoad(0.405, 1.2, 0.62, 0.8), onRoad(0.405, 0.47, 0, 0.56), pushK(f, a, 0.003), { fov: 38 }),                      // 19
+    (f, a) => dolly(onRoad(0.025, 5, 2, 1.6), onRoad(0.025, 0, 0, 0.85), pushK(f, a, 0.002), { fov: 40 }),                       // 18
+    (f, a) => dolly(onRoad(0.405, 0.82, 0.45, 0.74), onRoad(0.405, 0.47, 0, 0.56), pushK(f, a, 0.003), { fov: 34 }),                      // 19
     (f, a) => dolly(onRoad(1, 2.6, 1.6, 1.15), onRoad(1, 0.3, -0.25, 0.72), pushK(f, a, 0.003), { fov: 46 }),                            // 20
-    (f, a) => zoom(Lo([200, 420, 1300]), Lo([-30, -90, 0]), 40, pushK(f, a, 0.0015)),                                                     // 24
+    (f, a) => zoom(Lo([700, 450, 1500]), Lo([0, -40, -200]), 40, pushK(f, a, 0.0015)),                                                     // 24
     (f, a) => zoom(Sn([-60, -190, 960]), Sn([-150, -235, 0]), 44, pushK(f, a, 0.0015)),                                                  // 26
     (f, a) => zoom(Sn([-60, -190, 960]), Sn([(SHAFT.x + CHURCH_X) / 2, -235, 0]), 44, pushK(f, a, 0.0015)),                              // 27
-    (f, a) => dolly(Sa([-11, 7.5, -7.2]), Sa([6, -1.0, 1.2]), pushK(f, a, 0.002), { fov: 54 }),                                           // 28
+    (f, a) => dolly(Sa([-12.5, 8, -2.5]), Sa([12, 0, 1.5]), pushK(f, a, 0.002), { fov: 45 }),                                           // 28
     (f, a) => dolly(B([1.15, 1.55, 1.6]), B([-1.25, 1.45, -0.25]), pushK(f, a, 0.002), { fov: 52 }),                                    // 30
     (f, a) => dolly(E([0.12, 1.25, 2.15]), E([0.12, 1.0, -0.9]), pushK(f, a, 0.003), { fov: 48 }),                                      // 31
     (f, a) => dolly(E([0.12, 1.22, 1.75]), E([0.12, 1.1, -0.7]), pushK(f, a, 0.003), { fov: 50 }),                                      // 32

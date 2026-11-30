@@ -70,4 +70,19 @@ describe("light presets", () => {
     expect(G.vig[0]).toBeGreaterThan(C.vig[0]);
     expect(GRADE_STRENGTH.fortid).toBeGreaterThan(0);
   });
+  it("V1: every daylight preset's shade and lift are near-neutral (blue over red <= 10 %, lift <= 0.025), so shade on grey ground reads grey, not violet", () => {
+    for (const l of DAYLIGHT) {
+      const { shade, lift } = LIGHTS[l];
+      expect(shade[2] / shade[0], l).toBeLessThanOrEqual(1.1);
+      expect(lift[2] - lift[0], l).toBeLessThanOrEqual(0.025);
+    }
+  });
+  it("Kafli 4's machine hall (salur): a warm interior of its own, its shade near-neutral (not the evening's violet); not a daylight preset", () => {
+    const H = (LIGHTS as Record<string, typeof LIGHTS.day>).salur;
+    expect(H, "salur preset").toBeDefined();
+    expect(H.lit[0]).toBeGreaterThan(H.lit[2] * 1.2);
+    expect(H.shade[2] / H.shade[0]).toBeLessThanOrEqual(1.05);
+    expect(DAYLIGHT).not.toContain("salur");
+    expect((GRADES as Record<string, unknown>).salur).toBeDefined();
+  });
 });

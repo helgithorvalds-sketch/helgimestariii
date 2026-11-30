@@ -4,6 +4,7 @@
 // Every drawing is a pure function of its arguments, so the pool caches canvases by key.
 import { Pen, INK, headBlob, reachArm, mix } from "../../shared/look/toon";
 import { r1 } from "../../shared/math";
+import { steamBillows } from "../../shared/look/fx-world";
 
 /** a falling stream of water (128 x 512): a bundle of bluish-white lines, wider at the bottom, broken into dashes that
  *  slide with the phase ph (0..1), a white core */
@@ -90,4 +91,24 @@ export const handOver = (p: Pen, jacket: string, seed: number, facing: number, s
   const [a, k, b] = reachArm([tcx + side * 0.85 * Ta, chin + 0.12 * HH], to, side, u, HH), c: P2 = [2 * k[0] - (a[0] + b[0]) / 2, 2 * k[1] - (a[1] + b[1]) / 2], pts: P2[] = [];
   for (let i = 0; i <= 10; i++) { const t = i / 10, s1 = 1 - t; pts.push([s1 * s1 * a[0] + 2 * s1 * t * c[0] + t * t * b[0], s1 * s1 * a[1] + 2 * s1 * t * c[1] + t * t * b[1]]); }
   p.stroke(pts.slice(4), 5.2 * u, mix(jacket, INK, 0.5)); p.dot(b[0], b[1], 6.5 * u);
+};
+
+/** a column of coal smoke (128 x 320): soft billows (the steam column's shapes) in a near-black brown-grey, thickest at
+ *  its foot, no ink, so a town's columns merge into a pall */
+export const fxSmokeCol = (p: Pen, seed: number) => {
+  const g = p.g;
+  steamBillows(seed).forEach(([x, y, r], i) => {
+    const a = 0.9 * (1 - i / 12), gr = g.createRadialGradient(x - r * 0.2, y - r * 0.2, 0, x, y, r);
+    gr.addColorStop(0, `rgba(56,50,50,${a})`); gr.addColorStop(0.6, `rgba(46,42,42,${a * 0.85})`); gr.addColorStop(1, "rgba(46,42,42,0)");
+    g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  });
+};
+/** a wet cloth being rinsed (128 x 96): a white crumpled cloth with a fold, inked */
+export const fxCloth = (p: Pen) => {
+  p.poly([[14, 40], [52, 18], [96, 26], [118, 52], [92, 80], [40, 78]], "#f4f0e6", 5);
+  p.stroke([[40, 44], [70, 36], [96, 50]], 3, "rgba(150,170,190,0.9)");
+};
+/** speed lines (256 x 64): three pale streaks, thinning to their tails */
+export const fxSpeed = (p: Pen) => {
+  for (const [y, x0, w] of [[14, 20, 7], [32, 0, 9], [50, 40, 6]] as const) p.poly([[x0, y - w / 2], [256, y - 1], [256, y + 1], [x0, y + w / 2]], "rgba(255,255,255,0.85)", 0);
 };

@@ -34,11 +34,18 @@ export const curtainTex = () => ctex(K("curtain"), 512, 512, (g) => {
     g.fillStyle = "#e8743a"; g.beginPath(); g.moveTo(x + o + 85, y + 58); g.lineTo(x + o + 93, y + 61); g.lineTo(x + o + 85, y + 63); g.fill();
   }
 });
-/** the mirror (256 x 256): a cool sky-grey with two bright diagonal glints, its frame's inner shadow */
-export const mirrorTex = () => ctex(K("mirror"), 256, 256, (g) => {
-  const gr = g.createLinearGradient(0, 0, 256, 256); gr.addColorStop(0, "#c9dbe8"); gr.addColorStop(1, "#8fa8be"); g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
-  g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = 18; g.beginPath(); g.moveTo(40, 150); g.lineTo(150, 40); g.stroke();
-  g.lineWidth = 8; g.beginPath(); g.moveTo(80, 190); g.lineTo(190, 80); g.stroke();
+/** the mirror (256 x 256): the room reflected in it (the rose wall over the mint tiles, the open door's white frame, a
+ *  towel on its hook), cooled and lightened like glass, with two bright diagonal glints */
+export const mirrorTex = () => ctex(K("mirror2"), 256, 256, (g) => {
+  g.fillStyle = "#d6a690"; g.fillRect(0, 0, 256, 150);
+  g.fillStyle = "#a9ddd0"; g.fillRect(0, 150, 256, 106);
+  g.strokeStyle = "rgba(120,120,128,0.5)"; g.lineWidth = 2; for (let x = 0; x < 256; x += 32) { g.beginPath(); g.moveTo(x, 150); g.lineTo(x, 256); g.stroke(); } for (let y = 150; y < 256; y += 32) { g.beginPath(); g.moveTo(0, y); g.lineTo(256, y); g.stroke(); }
+  g.fillStyle = "#f6f4ee"; g.fillRect(150, 20, 18, 236); g.fillRect(150, 20, 106, 14);
+  g.fillStyle = "#5a4a40"; g.fillRect(168, 34, 88, 222);
+  g.fillStyle = "#e8743a"; g.fillRect(40, 60, 46, 90); g.fillStyle = "#c95f2e"; g.fillRect(40, 60, 46, 10);
+  g.fillStyle = "rgba(220,235,245,0.35)"; g.fillRect(0, 0, 256, 256);
+  g.strokeStyle = "rgba(255,255,255,0.85)"; g.lineWidth = 16; g.beginPath(); g.moveTo(30, 170); g.lineTo(150, 50); g.stroke();
+  g.lineWidth = 7; g.beginPath(); g.moveTo(70, 210); g.lineTo(190, 90); g.stroke();
 });
 /** steam misting a mirror (256 x 256): a soft white veil, thicker at the bottom, with a few run-down drips */
 export const mistTex = () => ctex(K("mirrorMist"), 256, 256, (g, r) => {

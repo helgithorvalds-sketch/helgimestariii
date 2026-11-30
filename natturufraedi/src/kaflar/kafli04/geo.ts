@@ -68,14 +68,18 @@ export const LAUGAR_HALF = 80;
 const HALF = LAUGAR_HALF;
 /** the patch's ground (local): the land under it raised a little, a channel cut for the stream, the trench's spoil */
 export const laugarH = (x: number, z: number) => {
-  let h = landH(LAUGAR[0] + x, LAUGAR[2] + z) - LAUGAR[1] + 0.6 + 0.25 * vnoise(x, z, 1 / 6);
   let dS = Infinity; for (let t = 0; t <= 1; t += 0.01) { const [sx, sz] = streamAt(t); dS = Math.min(dS, Math.hypot(x - sx, z - sz)); }
-  h -= 0.55 * (1 - sm(0.9, 2.2, dS));
+  let h = landH(LAUGAR[0] + x, LAUGAR[2] + z) - LAUGAR[1] + 0.6 + 0.25 * vnoise(x, z, 1 / 6) * sm(2.5, 6, dS); // (the banks flat by the water)
+  h -= 0.3 * (1 - sm(0.8, 2.4, dS));                                       // a shallow channel: the water fills it to the banks
   const [ax, az] = TRENCH.a, [bx, bz] = TRENCH.b, L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, along = (x - ax) * ux + (z - az) * uz, across = -(x - ax) * uz + (z - az) * ux;
   if (along > 0 && along < L) { h -= TRENCH.depth * (1 - sm(TRENCH.w * 0.4, TRENCH.w * 0.6, Math.abs(across))); h += 0.5 * Math.exp(-(((across - 1.6) / 0.7) ** 2)); }
   const edge = Math.max(Math.abs(x), Math.abs(z)) / HALF;
   return h - 1.6 * sm(0.85, 1, edge) - 0.5 * (1 - sm(POOL.r - 0.2, POOL.r + 0.1, Math.hypot(x, z)));
 };
+/** the hot water's surface (local y): the stream's at its line a share t along it, a hand's breadth under its banks;
+ *  the pool's, up to its stone ring */
+export const streamWaterY = (t: number) => { const [x, z] = streamAt(t); return laugarH(x, z) + 0.29; };
+export const POOL_WATER_Y = laugarH(0, 0) + 0.47;
 /** a point of the patch in the world */
 export const atLaugar = (x: number, z: number, dy = 0): V3 => [LAUGAR[0] + x, LAUGAR[1] + laugarH(x, z) + dy, LAUGAR[2] + z];
 
@@ -84,10 +88,11 @@ export type House = { x: number; z: number; yaw: number; w: number; d: number; h
 /** how many houses the 1930 water heated (about seventy, round the school) */
 export const WARM_N = 70;
 /** 1930's palette: tarred and painted corrugated iron, mostly pale and grey, a few in colour; red and dark roofs */
-const WALLS_1930 = ["#c9c4ba", "#a9a49c", "#8f8b86", "#b7b2a8", "#d8d2c6", "#7d7a78", "#9aa4ae", "#c9c4ba"];
-const ROOFS_1930 = ["#5a5458", "#3f4a4e", "#6a5a52", "#4a4448", "#8a3a2e"];
-/** the warm seventy: warm paint and red roofs (with their windows aglow they stand out of the grey town) */
-const WARM_WALLS = ["#e8c070", "#e6a050", "#d9653c", "#f0d8a0", "#e8b860"], WARM_ROOFS = ["#b33a2e", "#c94a2c", "#a8402e"];
+export const WALLS_1930 = ["#c9c4ba", "#a9a49c", "#8f8b86", "#b7b2a8", "#d8d2c6", "#7d7a78", "#9aa4ae", "#c9c4ba"];
+/** the cold roofs: mid grey-browns (dark ones read as black beetles from the air) and a weathered red */
+export const ROOFS_1930 = ["#8a8078", "#7d7672", "#9a8a7a", "#857a70", "#9a6252"];
+/** the warm seventy: warm paint and red roofs, a step brighter (with their windows aglow they stand out of the grey) */
+export const WARM_WALLS = ["#f0c878", "#f2b060", "#e8784a", "#f6e0b0", "#eec068"], WARM_ROOFS = ["#c94a2c", "#d9603c", "#b8503a"];
 /** how packed the town is at (x, z) (0..1): the old centre by the harbour and the school's slope, Laugavegur's line */
 export const townCore = (x: number, z: number) => Math.max(Math.exp(-(((x + 700) / 800) ** 2) - ((z + 520) / 380) ** 2), Math.exp(-(((x - 250) / 650) ** 2) - ((z - 40) / 420) ** 2),
   0.8 * Math.exp(-(((z + 230) / 120) ** 2)) * (1 - sm(1400, 1900, x)));
@@ -145,8 +150,9 @@ export const pathAt = (P: Path, k: number): V3 => {
 };
 /** 1930: from the springs in Laugardalur along the line of Laugavegur to Austurbæjarskóli (about 2.5 km) */
 export const PIPE_1930 = pathOf([[LAUGAR[0], LAUGAR[2]], [2450, -560], [1900, -380], [1350, -190], [900, -40], [600, 60], [SCHOOL[0] + 40, SCHOOL[2]]]);
-/** 1943: from Reykir in Mosfellssveit down through the countryside to the tanks on Öskjuhlíð (about 15 km) */
-export const PIPE_1943 = pathOf([[REYKIR[0], REYKIR[2]], [11200, -4300], [8900, -3100], [6600, -1700], [4300, -300], [2300, 600], [700, 1100], [OSKJUHLID[0] + 60, OSKJUHLID[2]]]);
+/** 1943: the town reaching out (row 9): from the tanks on Öskjuhlíð up through the countryside to Reykir in
+ *  Mosfellssveit (about 15 km); drawn from its start, so it grows from the town toward Reykir */
+export const PIPE_1943 = pathOf([[OSKJUHLID[0] + 60, OSKJUHLID[2]], [700, 1100], [2300, 600], [4300, -300], [6600, -1700], [8900, -3100], [11200, -4300], [REYKIR[0], REYKIR[2]]]);
 
 // ---------------- the long hill in Akureyri (brekka.ts; its own frame, x east toward the fjord, z south) -------------
 /** the hillside's ground: rising west from the fjord's shore (x ~ 560), the fjord, the far shore's mountains */
@@ -158,12 +164,12 @@ export const hillH = (x: number, z: number, seed = SEED) => {
 /** the road down the hill: from its top (north) to its foot by the town (south), traversing the slope */
 const ROAD_A: [number, number] = [-170, -330], ROAD_B: [number, number] = [190, 300];
 export const ROAD = { a: ROAD_A, b: ROAD_B, length: Math.hypot(ROAD_B[0] - ROAD_A[0], ROAD_B[1] - ROAD_A[1]), half: 3.2 };
-/** the road's middle a share s (0 top .. 1 foot) of the way down: its line, eased flat at the foot; its height is the
- *  hill's on the straight cut between the ends (no bumps), so it only ever falls */
+/** the road's middle a share s (0 top .. 1 foot) of the way down: a straight line between its ends; its height falls
+ *  steepest at the top (about 11 %) and eases out at its foot, cut into the hill (brekkaH), so it only ever falls */
 export const roadAt = (s: number): V3 => {
   const u = clamp01(s), x = ROAD_A[0] + (ROAD_B[0] - ROAD_A[0]) * u, z = ROAD_A[1] + (ROAD_B[1] - ROAD_A[1]) * u;
   const y0 = hillH(ROAD_A[0], ROAD_A[1]), y1 = hillH(ROAD_B[0], ROAD_B[1]);
-  return [x, y0 + (y1 - y0) * (0.85 * u + 0.15 * (1 - (1 - u) ** 2)), z];
+  return [x, y0 + (y1 - y0) * (1 - (1 - u) ** 1.6), z]; // (steepest at the top, about 11 %, easing out at its foot)
 };
 /** the hill's ground with the road cut into it: within ~6 m of the road's middle the ground is the road's height,
  *  blending back to the hill by ~18 m (so the road is never buried and never floats) */

@@ -6,8 +6,9 @@ type C3 = [number, number, number];
 /** every light a shot can ask for (Geysir uses day / golden; Heimaey adds night and the eruption; Kafli 2 adds the
  *  overcast winter day and the daylight inside a car; Kafli 3 adds the evening in Sóley's room; the daylight pack
  *  (Task 0.3) adds the clear day, the warm day (Kafli 3's August on Ok) and the mist: DAYLIGHT; Kafli 4 adds 1930,
- *  "fortid": a daylight preset whose grade is a warm sepia, for Reykjavík in 1930) */
-export type Light = "day" | "golden" | "night" | "eruption" | "overcast" | "cabin" | "evening" | "clearday" | "warmday" | "mist" | "fortid";
+ *  "fortid": a daylight preset whose grade is a warm sepia, for Reykjavík in 1930, and "salur", the machine hall under
+ *  its lamps deep in the rock) */
+export type Light = "day" | "golden" | "night" | "eruption" | "overcast" | "cabin" | "evening" | "clearday" | "warmday" | "mist" | "fortid" | "salur";
 /** the daylight pack's presets (Task 0.3, the plan's Daylight look rules), for every daylight world to opt into:
  *  - a near-neutral key (|r - b| <= 0.08: the warmth goes in the grade's highlights, never in the albedo multiply);
  *  - the shade lifted to >= [0.40, 0.40, 0.48], so a shadow on warm ground reads as shadow, not navy paint;
@@ -111,7 +112,7 @@ export const LIGHTS: Record<Light, LightPreset> = {
   // grey-blue, a mid haze-blue horizon that the far land fades into; ink dissolves into it
   clearday: {
     az: 115, el: 28,
-    lit: [1.5, 1.48, 1.44], shade: [0.43, 0.44, 0.55], lift: [0.04, 0.05, 0.09], lambert: 0.35, sideK: 0.86, term: 0.2,
+    lit: [1.5, 1.48, 1.44], shade: [0.46, 0.46, 0.505], lift: [0.04, 0.04, 0.06], lambert: 0.35, sideK: 0.86, term: 0.2, // (shade near-neutral, as warmday's: a bluer one reads navy and violet on grey ground)
     charTint: [1.0, 0.96, 0.94], charShade: 0.88, charGrad: 0.07, bodyGrad: 0.2, sideTint: [0.92, 0.92, 0.98],
     blob: [0.6, 0.6, 0.68], actorShadow: false,
     top: "#3a78cc", hor: "#9fb4d4", skyCurve: [0.0, 0.5, 0.6], fog: "#9fb4d4", fogNear: 400, fogFar: 12000, sunDisc: "#000000",
@@ -140,11 +141,22 @@ export const LIGHTS: Record<Light, LightPreset> = {
     sunCol: "#eef2f8", sunI: 1.2, sky: "#dfe5ee", ground: "#9a9a98", hemiI: 0.8,
     bias: -0.0004, normalBias: 0.02, charGain: 0.98, inkFog: 1.0,
   },
+  // the machine hall deep in the rock (Kafli 4, row 28): warm lamps from above, the shade a near-neutral grey (the
+  // evening's dusk blue turned the hall's grey rock violet); no sky, a dark warm fog far down the hall
+  salur: {
+    az: 110, el: 40,
+    lit: [1.32, 1.16, 0.96], shade: [0.42, 0.4, 0.4], lift: [0.04, 0.035, 0.03], lambert: 0.4, sideK: 0.84, term: 0.2,
+    charTint: [1.0, 0.92, 0.84], charShade: 0.86, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.92, 0.9, 0.9],
+    blob: [0.55, 0.52, 0.5], actorShadow: false,
+    top: "#3a3430", hor: "#4a423c", skyCurve: [0.0, 0.5, 0.6], fog: "#3a3430", fogNear: 120, fogFar: 600, sunDisc: "#000000",
+    sunCol: "#ffe2b8", sunI: 2.0, sky: "#8a7a6a", ground: "#5a5048", hemiI: 0.45,
+    bias: -0.0004, normalBias: 0.02, charGain: 0.97,
+  },
   // 1930 (Kafli 4: Reykjavík, Þvottalaugar, Austurbæjarskóli on 9 November 1930): a daylight preset by the pack's rules
   // (a near-neutral key, the shade lifted, the fog the horizon's haze blue); the past's warm sepia is its grade's
   fortid: {
     az: 115, el: 24,
-    lit: [1.5, 1.47, 1.44], shade: [0.45, 0.44, 0.52], lift: [0.05, 0.05, 0.09], lambert: 0.35, sideK: 0.86, term: 0.2,
+    lit: [1.5, 1.47, 1.44], shade: [0.46, 0.45, 0.49], lift: [0.04, 0.04, 0.06], lambert: 0.35, sideK: 0.86, term: 0.2,
     charTint: [1.0, 0.96, 0.92], charShade: 0.88, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.92, 0.92, 0.98],
     blob: [0.6, 0.58, 0.64], actorShadow: false,
     top: "#5579b4", hor: "#a7b5c8", skyCurve: [0.0, 0.5, 0.6], fog: "#a7b5c8", fogNear: 600, fogFar: 30000, sunDisc: "#000000",
@@ -253,6 +265,14 @@ export const LOOK: Record<Light, WorldLook> = {
     water: { near: "#3f7f9a", mid: "#36698a", far: "#8aa0b4", crest: "#d4e6ee", trough: "#24506e", glint: "#fff1d6", shade: [0.5, 0.54, 0.7] },
     cloud: { lit: "#fff6e8", mid: "#ebe2d6", shade: "#bdb8cc" },
     bounce: [0.02, 0.012, 0.0],
+    sat: 1.0,
+  },
+  salur: {
+    // indoors under the rock: no sky shows; a warm bounce off the floor on shaded faces turned to the lens
+    sky: { c: ["#4a423c", "#443c36", "#3e3631", "#38312c", "#332c28"], e: [0, 4, 10, 22, 45] },
+    water: { near: "#2f6fae", mid: "#2a5f96", far: "#3a5a7a", crest: "#bfe2ee", trough: "#1e4a70", glint: "#fff1d6", shade: [0.5, 0.5, 0.55] },
+    cloud: { lit: "#8a7a6a", mid: "#6a5e52", shade: "#4a423c" },
+    bounce: [0.06, 0.04, 0.02],
     sat: 1.0,
   },
 };

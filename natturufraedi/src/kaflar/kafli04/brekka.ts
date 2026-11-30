@@ -11,8 +11,10 @@ import { HouseCache, WALLS, ROOFS } from "../../shared/kit/houses";
 import { withMacro, DAYLIGHT_FADE } from "../../shared/look/macro";
 import { hh, sm, vnoise } from "../../shared/math";
 import { hillH, brekkaH, roadAt, ROAD, ROAD_DIR, WHEEL_R, type V3 } from "./geo";
+import { gradedPolarGround } from "../../shared/kit/terrain";
 import { meadowMacro, grassNearTex } from "./paint";
 import { mat } from "./reykjavik";
+import { NOINK } from "../../shared/look/ink";
 
 const G1 = C("#7ba35c"), G2 = C("#5f8a4a"), GARDEN = C("#86aa66"), SHORE = C("#5e5c60"), ROCK = C("#7f7a72"), SNOW = C("#f2f4f6"), FAR = C("#6f8a6a");
 /** the hill's tint: bright summer grass in broad soft fields, the shore dark, the far mountains greener low, grey-brown
@@ -32,20 +34,9 @@ const across = (d: number, a: number): V3 => { const p = roadD(d); return [p[0] 
 export function buildBrekka(o: { seed: number }): THREE.Group {
   const g = new THREE.Group(), b = new Batch(), s = o.seed;
   g.name = "brekka";
-  // ---- the hill, the shore and the mountains across the fjord: a polar grid round the road's middle ----
-  const MIDX = 60, MIDZ = 0, NA = 360, rings = [0];
-  while (rings[rings.length - 1] < 9000) { const r = rings[rings.length - 1]; rings.push(r + Math.max(3, 0.025 * r)); }
-  const nv = 1 + (rings.length - 1) * NA, pos = new Float32Array(nv * 3), col = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
-  const P = (x: number, z: number) => [x, brekkaH(x, z, s) - 0.35, z];
-  pos.set(P(MIDX, MIDZ));
-  for (let i = 1; i < rings.length; i++) for (let j = 0; j < NA; j++) { const a = (j / NA) * Math.PI * 2, x = MIDX + Math.cos(a) * rings[i], z = MIDZ + Math.sin(a) * rings[i], k = 1 + (i - 1) * NA + j; pos.set(P(x, z), k * 3); uv.set([x / 4, z / 4], k * 2); }
-  const idx: number[] = [];
-  for (let j = 0; j < NA; j++) idx.push(0, 1 + ((j + 1) % NA), 1 + j);
-  for (let i = 1; i < rings.length - 1; i++) for (let j = 0; j < NA; j++) { const a = 1 + (i - 1) * NA + j, bb = 1 + (i - 1) * NA + ((j + 1) % NA); idx.push(a, bb, a + NA, bb, bb + NA, a + NA); }
-  const geo = new THREE.BufferGeometry(); geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
-  const nrm = geo.attributes.normal as THREE.BufferAttribute, c = new THREE.Color();
-  for (let k = 0; k < nv; k++) { hillCol(pos[k * 3], pos[k * 3 + 2], pos[k * 3 + 1], 1 - nrm.getY(k), s, c); col.set([c.r, c.g, c.b], k * 3); }
-  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  // ---- the hill, the shore and the mountains across the fjord: a graded polar grid round the road's middle ----
+  const geo = gradedPolarGround({ centre: [60, 0], rMax: 9000, step: [3, 0.025], na: 360, uvScale: 4, height: (x, z) => brekkaH(x, z, s) - 0.35, colour: (x, z, y, sl, c) => hillCol(x, z, y, sl, s, c) });
+  const c = new THREE.Color();
   const gm = mat("hill", () => ({ vertexColors: true, map: rp(grassNearTex()) }));
   if (!gm.userData.macro) { gm.userData.macro = true; withMacro(gm, rp(meadowMacro()), "k04hill", 300, 83, { fade: DAYLIGHT_FADE }); }
   const ground = new THREE.Mesh(geo, gm); ground.name = "ground"; ground.receiveShadow = true; ground.matrixAutoUpdate = false; g.add(ground);
@@ -130,7 +121,11 @@ const wheel = (name: string) => {
   wb.add(new THREE.TorusGeometry(WHEEL_R - 0.058, 0.012, 6, 40), mat("rim", () => ({ color: "#d4d8de" })));
   wb.add(new THREE.CylinderGeometry(0.03, 0.03, 0.09, 12).rotateX(Math.PI / 2), mat("hub", () => ({ color: "#9aa0a8" })));
   for (let i = 0; i < 18; i++) { const a = (i / 18) * Math.PI * 2; wb.add(new THREE.CylinderGeometry(0.003, 0.003, WHEEL_R - 0.07, 4).translate(0, (WHEEL_R - 0.07) / 2, 0).rotateZ(a).translate(0, 0, (i % 2 ? 0.02 : -0.02)), mat("spoke", () => ({ color: "#c9ced6" }))); }
-  wb.build(w); w.traverse((m) => ((m as THREE.Mesh).castShadow = true)); return w;
+  wb.build(w); w.traverse((m) => ((m as THREE.Mesh).castShadow = true));
+  // rolling, the spokes blur into a soft disc (poseBike shows it)
+  const blur = new THREE.Mesh(new THREE.CircleGeometry(WHEEL_R - 0.07, 32), new THREE.MeshBasicMaterial({ color: "#9aa0a8", transparent: true, opacity: 0.45, depthWrite: false, side: THREE.DoubleSide }));
+  blur.name = "blur"; blur.visible = false; blur.layers.set(NOINK); w.add(blur);
+  return w;
 };
 const tube = (b: Batch, m: THREE.Material, a: V3, c: V3, r: number) => {
   const A = V(...a), B = V(...c), L = A.distanceTo(B), geo = new THREE.CylinderGeometry(r, r, L, 10);
@@ -144,7 +139,7 @@ export function buildBike(_o: { seed: number }): THREE.Group {
   g.name = "bike";
   const seat: V3 = [-0.17, 0.74, 0], head: V3 = [0.4, 0.82, 0], headL: V3 = [0.43, 0.66, 0], [cx, cy] = BIKE.crank;
   tube(b, frame, seat, head, 0.022); tube(b, frame, headL, [cx, cy, 0], 0.025); tube(b, frame, [cx, cy, 0], seat, 0.022); tube(b, frame, head, headL, 0.028);
-  for (const z of [-0.05, 0.05]) { tube(b, frame, [cx, cy, z * 0.6], [BIKE.rear[0], BIKE.rear[1], z], 0.012); tube(b, frame, seat, [BIKE.rear[0], BIKE.rear[1], z], 0.011); tube(b, chrome, headL, [BIKE.front[0], BIKE.front[1], z], 0.014); }
+  for (const z of [-0.05, 0.05]) { tube(b, frame, [cx, cy, z * 0.6], [BIKE.rear[0], BIKE.rear[1], z], 0.012); tube(b, frame, seat, [BIKE.rear[0], BIKE.rear[1], z], 0.011); tube(b, frame, headL, [BIKE.front[0], BIKE.front[1], z], 0.014); }
   // the saddle and its post, the stem and the bars with grips and brake levers
   tube(b, chrome, seat, [BIKE.saddle[0], BIKE.saddle[1] - 0.03, 0], 0.013);
   b.add(roundBox(0.24, 0.06, 0.15, 0.03, 4).translate(BIKE.saddle[0], BIKE.saddle[1], 0), blk);
@@ -155,28 +150,37 @@ export function buildBike(_o: { seed: number }): THREE.Group {
   for (const s of [-1, 1]) { tube(b, chrome, [cx, cy, s * 0.06], [cx + s * 0.06, cy - s * 0.15, s * 0.08], 0.01); b.add(box(V(-0.05, -0.012, -0.04), V(0.05, 0.012, 0.04)).translate(cx + s * 0.06, cy - s * 0.15, s * 0.12), blk); }
   tube(b, mat("chain", () => ({ color: "#5a5e66" })), [cx, cy + 0.09, 0.05], [BIKE.rear[0], BIKE.rear[1] + 0.04, 0.05], 0.005); tube(b, mat("chain", () => ({ color: "#5a5e66" })), [cx, cy - 0.09, 0.05], [BIKE.rear[0], BIKE.rear[1] - 0.04, 0.05], 0.005);
   // mudguards
-  for (const [ax, a0] of [[BIKE.front[0], 0.3], [BIKE.rear[0], 1.6]] as const) b.add(new THREE.TorusGeometry(WHEEL_R + 0.02, 0.025, 4, 20, 1.6).rotateZ(a0).scale(1, 1, 1.6).translate(ax, WHEEL_R, 0), mat("guard", () => ({ color: "#f4f0e6" })));
+  for (const [ax, a0] of [[BIKE.front[0], 0.3], [BIKE.rear[0], 1.6]] as const) b.add(new THREE.TorusGeometry(WHEEL_R + 0.02, 0.025, 4, 20, 1.6).rotateZ(a0).scale(1, 1, 1.6).translate(ax, WHEEL_R, 0), mat("guardDark", () => ({ color: "#3a3d44" })));
   b.build(g); g.traverse((m) => ((m as THREE.Mesh).castShadow = true));
   // the rim brakes: a side-pull calliper over each wheel, its arms down either side of the rim to the black pads, the
   // front one's cable up to its lever (the front one named: the brakes that heat up)
-  const arm = mat("caliper", () => ({ color: "#c9ced6" })), pad = mat("pad", () => ({ color: "#2b2a30" }));
+  const arm = mat("caliperDark", () => ({ color: "#4a4e56" })), pad = mat("padRed", () => ({ color: "#5a2a26" }));
   for (const [nm, ax, back] of [["caliperF", BIKE.front[0], -1], ["caliperR", BIKE.rear[0], 1]] as const) {
     const cb = new Batch(), cg = new THREE.Group(); cg.name = nm;
     const a = Math.PI / 2 - back * 0.18, rr = WHEEL_R - 0.058, px = ax + rr * Math.cos(a), py = BIKE.front[1] + rr * Math.sin(a), top: V3 = [px + back * 0.01, 2 * WHEEL_R + 0.09, 0];
-    for (const z of [-1, 1]) { tube(cb, arm, [top[0], top[1], z * 0.05], [px, py + 0.02, z * 0.045], 0.008); cb.add(roundBox(0.055, 0.02, 0.016, 0.006, 2).translate(px, py, z * 0.034), pad); }
+    for (const z of [-1, 1]) { tube(cb, arm, [top[0], top[1], z * 0.05], [px, py + 0.02, z * 0.045], 0.011); cb.add(roundBox(0.07, 0.026, 0.02, 0.007, 2).translate(px, py, z * 0.036), pad); }
     tube(cb, arm, [top[0], top[1], -0.05], [top[0], top[1] + 0.03, 0], 0.008); tube(cb, arm, [top[0], top[1] + 0.03, 0], [top[0], top[1], 0.05], 0.008);
     cb.add(new THREE.CylinderGeometry(0.012, 0.012, 0.03, 8).rotateX(Math.PI / 2).translate(top[0], top[1] + 0.01, 0), mat("bolt", () => ({ color: "#5a5e66" })));
-    if (nm === "caliperF") { const cable = new THREE.CatmullRomCurve3([V(top[0], top[1] + 0.03, 0.03), V(top[0] - 0.02, top[1] + 0.16, 0.12), V(0.34, 0.99, 0.24)]); cb.add(new THREE.TubeGeometry(cable, 16, 0.004, 5), mat("cable", () => ({ color: "#2b2a30" }))); }
+    if (nm === "caliperF") { const cable = new THREE.CatmullRomCurve3([V(top[0], top[1] + 0.03, 0.03), V(top[0] - 0.02, top[1] + 0.16, 0.12), V(0.34, 0.99, 0.24)]); cb.add(new THREE.TubeGeometry(cable, 16, 0.004, 5), mat("bikeCable", () => ({ color: "#2b2a30" })));
+      // the rim under the pads, glowing as the brake heats (setBikeHeat: per bike, set per draw)
+      const glow = new THREE.Mesh(new THREE.TorusGeometry(WHEEL_R - 0.058, 0.014, 6, 16, 0.9).rotateZ(a - 0.45).translate(ax, BIKE.front[1], 0), rimGlowMat());
+      glow.name = "rimGlow"; glow.onBeforeRender = () => { const k = (g.userData.heat as number) ?? 0; rimGlowMat().emissiveIntensity = 2.2 * Math.max(0, (k - 0.2) / 0.8); }; glow.onAfterRender = () => { rimGlowMat().emissiveIntensity = 0; };
+      cg.add(glow); }
     cb.build(cg); g.add(cg);
   }
   const wf = wheel("wheelF"), wr = wheel("wheelR");
   wf.position.set(...BIKE.front); wr.position.set(...BIKE.rear); g.add(wf, wr);
   return g;
 }
-/** pose the bike: at p (the road), heading dir (unit x-z), pitched down the road's fall, its wheels turned by spin */
-export function poseBike(bike: THREE.Object3D, p: V3, dir: [number, number], pitch: number, spin: number) {
+/** the rim's heat glow (a page-wide material: its intensity is only ever set inside a bike's own draw) */
+const rimGlowMat = () => mat("rimGlow", () => ({ color: "#8a4a30", emissive: new THREE.Color(1.8, 0.55, 0.12), emissiveIntensity: 0 }));
+/** how hot this bike's front brake is (0..1): its rim glows by it, per draw */
+export const setBikeHeat = (bike: THREE.Object3D, k: number) => { bike.userData.heat = k; };
+/** pose the bike: at p (the road), heading dir (unit x-z), pitched down the road's fall, its wheels turned by spin and,
+ *  rolling, their spokes blurred */
+export function poseBike(bike: THREE.Object3D, p: V3, dir: [number, number], pitch: number, spin: number, rolling = false) {
   bike.position.set(...p);
   bike.rotation.set(0, Math.atan2(-dir[1], dir[0]), 0, "YXZ");
   bike.rotateZ(pitch);
-  for (const n of ["wheelF", "wheelR"]) bike.getObjectByName(n)!.rotation.z = -spin;
+  for (const n of ["wheelF", "wheelR"]) { const w = bike.getObjectByName(n)!; w.rotation.z = -spin; w.getObjectByName("blur")!.visible = rolling; }
 }

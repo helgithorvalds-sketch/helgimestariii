@@ -71,16 +71,24 @@ export const labelTex = () => ctex(K("label"), 256, 128, (g) => {
   g.fillStyle = "#2f6fb5"; g.fillRect(0, 18, 256, 22); g.fillRect(0, 88, 256, 22);
   g.fillStyle = "#d9453c"; g.beginPath(); g.arc(128, 64, 16, 0, 7); g.fill();
 });
-/** the door frame's pencil marks (128 x 1024 over the casing's 0.09 x 2.05 m face): a ruled line and a year at each
- *  height, in pencil grey (marks: [height m, year]) */
-export const marksTex = (marks: readonly { h: number; year: number }[]) => ctex(K("marks"), 128, 1024, (g) => {
-  g.clearRect(0, 0, 128, 1024);
-  for (const m of marks) {
-    const y = 1024 * (1 - m.h / 2.05);
-    g.strokeStyle = "rgba(60,58,70,0.85)"; g.lineWidth = 4; g.beginPath(); g.moveTo(6, y); g.lineTo(78, y + 1); g.stroke();
-    g.fillStyle = "rgba(60,58,70,0.9)"; g.font = "bold 22px sans-serif"; g.fillText(String(m.year), 30, y - 6);
-  }
-});
+/** the door frame's pencil marks (128 x 1024 over the casing's 0.09 x 2.05 m face): a ruled line and its label at each
+ *  height, each person's in their own pencil (Kári grey, Sóley red, anyone else blue) and on their own side of the
+ *  jamb; the texture is keyed by the list, so every chapter's marks are their own (its name is the key's hash) */
+export const marksTex = (marks: readonly { h: number; label: string; who?: string }[]) => {
+  const data = JSON.stringify(marks.map((m) => [m.h, m.label, m.who ?? ""]));
+  let hsh = 0; for (let i = 0; i < data.length; i++) hsh = (hsh * 31 + data.charCodeAt(i)) | 0;
+  const id = (hsh >>> 0).toString(36), t = ctex(K("marks" + id), 128, 1024, (g) => {
+    g.clearRect(0, 0, 128, 1024);
+    for (const m of marks) {
+      const y = 1024 * (1 - m.h / 2.05), who = m.who ?? "kari", soley = who === "soley", col = who === "kari" ? "60,58,70" : soley ? "168,40,60" : "40,70,140";
+      const x0 = soley ? 50 : 6, x1 = soley ? 122 : 78;
+      g.strokeStyle = `rgba(${col},0.85)`; g.lineWidth = 4; g.beginPath(); g.moveTo(x0, y); g.lineTo(x1, y + 1); g.stroke();
+      g.fillStyle = `rgba(${col},0.9)`; g.font = `bold ${m.label.length > 4 ? 18 : 22}px sans-serif`; g.fillText(m.label, soley ? 58 : 30 - (m.label.length > 4 ? 14 : 0), y - 6);
+    }
+  });
+  t.name = id;
+  return t;
+};
 /** the view through the window (1024 x 768): the town's roofs falling to Eyjafjörður, the mountains across it, a sky;
  *  "vetur" snowy roofs and white mountains under a pale winter blue, "sumar" green slopes and a deep summer blue */
 export const viewTex = (season: "vetur" | "sumar") => ctex(K("view" + season), 1024, 768, (g, r) => {

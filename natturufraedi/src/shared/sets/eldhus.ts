@@ -14,8 +14,11 @@ import { paintTex, floorTex, tileTex, doorTex, fridgeTex, clockTex, labelTex, ma
 export type V3 = [number, number, number];
 export type EldhusOpts = {
   seed?: number;
-  /** the door frame's pencil marks and years */
-  marks: boolean;
+  /** the door frame's pencil marks: false, true (Kári's, DEFAULT_MARKS) or any list (Kafli 9: Sóley's beside his, a
+   *  top mark for pabbi) */
+  marks: boolean | readonly Mark[];
+  /** chairs at the table: 2 (default) or 4 (Kafli 8 and 9 seat the family) */
+  chairs?: 2 | 4;
   /** a cooker with its hood against the right wall */
   stove: boolean;
   /** what is on the table */
@@ -50,6 +53,20 @@ export const MARKS: readonly { h: number; year: number }[] = [
   { h: 0.96, year: 2018 }, { h: 1.04, year: 2019 }, { h: 1.11, year: 2020 }, { h: 1.18, year: 2021 }, { h: 1.25, year: 2022 },
   { h: 1.31, year: 2023 }, { h: 1.38, year: 2024 }, { h: 1.44, year: 2025 },
 ];
+/** a pencil mark on the door frame: its height (m), its label (a year, a name) and whose it is (each in its own pencil) */
+export type Mark = { h: number; label: string; who?: string };
+/** Kári's marks, year by year (what `marks: true` draws) */
+export const DEFAULT_MARKS: readonly Mark[] = MARKS.map((m) => ({ h: m.h, label: String(m.year), who: "kari" }));
+/** the jamb's face the marks are drawn on: its x (the face), foot y and middle z (a chapter lays a live line on it) */
+export const MARKS_AT: V3 = [ROOM.x0 + 0.026, 0, DOOR.z1 + 0.045];
+/** the chairs at the table, in order (2 or 4 of them): each one's middle, its turn about y (its back away from the
+ *  table: the sitter faces the table) and its paint */
+const CHAIRS: { x: number; z: number; yaw: number; col: string }[] = [
+  { x: TABLE.x0 + 0.48, z: TABLE.z1 + 0.3, yaw: Math.PI, col: "#d9453c" }, { x: TABLE.x1 + 0.28, z: (TABLE.z0 + TABLE.z1) / 2, yaw: -Math.PI / 2, col: "#e9b949" },
+  { x: TABLE.x0 - 0.28, z: (TABLE.z0 + TABLE.z1) / 2, yaw: Math.PI / 2, col: "#3f78b8" }, { x: TABLE.x0 + 0.48, z: TABLE.z0 - 0.3, yaw: 0, col: "#3f8a4f" },
+];
+/** a seat per chair (n = 2 or 4): its middle, on the seat, and the chair's turn */
+export const seats = (n: 2 | 4) => CHAIRS.slice(0, n).map((c) => ({ at: [c.x, 0.48, c.z] as V3, yaw: c.yaw }));
 /** where people stand (card feet): at the sink, beside it, at the cooker, by the table, in the door */
 export const SPOTS: Record<"sink" | "sinkLeft" | "sinkRight" | "stove" | "table" | "door", V3> = {
   sink: [0.05, 0, -0.62], sinkLeft: [-0.62, 0, -0.6], sinkRight: [0.72, 0, -0.6], stove: [1.0, 0, -0.55], table: [0.75, 0, 1.6], door: [-1.45, 0, 0.98],
@@ -148,14 +165,15 @@ export function buildEldhus(o: EldhusOpts): THREE.Group {
   const T = TABLE, table = new THREE.Group(), tbb = new Batch(); table.name = "table";
   tbb.add(box(V(T.x0, T.top - 0.04, T.z0), V(T.x1, T.top, T.z1)), oak);
   for (const [x, z] of [[T.x0 + 0.05, T.z0 + 0.05], [T.x1 - 0.05, T.z0 + 0.05], [T.x0 + 0.05, T.z1 - 0.05], [T.x1 - 0.05, T.z1 - 0.05]]) tbb.add(box(V(x - 0.025, 0, z - 0.025), V(x + 0.025, T.top - 0.04, z + 0.025)), oakD);
-  const chair = (cx: number, cz: number, yaw: number, col: string) => {
-    const m = new THREE.Matrix4().makeTranslation(cx, 0, cz).multiply(new THREE.Matrix4().makeRotationY(yaw)), cm = M("chair" + col, () => ({ color: col }));
-    tbb.add(box(V(-0.2, 0.44, -0.2), V(0.2, 0.48, 0.2)).applyMatrix4(m), cm);
-    tbb.add(box(V(-0.2, 0.48, -0.22), V(0.2, 0.92, -0.18)).applyMatrix4(m), cm);
-    for (const [x, z] of [[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]]) tbb.add(box(V(x - 0.018, 0, z - 0.018), V(x + 0.018, 0.44, z + 0.018)).applyMatrix4(m), oakD);
+  const chair = (cb: Batch, c: (typeof CHAIRS)[number]) => { // turned by yaw: its back away from the table
+    const m = new THREE.Matrix4().makeTranslation(c.x, 0, c.z).multiply(new THREE.Matrix4().makeRotationY(c.yaw)), cm = M("chair" + c.col, () => ({ color: c.col }));
+    cb.add(box(V(-0.2, 0.44, -0.2), V(0.2, 0.48, 0.2)).applyMatrix4(m), cm);
+    cb.add(box(V(-0.2, 0.48, -0.22), V(0.2, 0.92, -0.18)).applyMatrix4(m), cm);
+    for (const [x, z] of [[-0.17, -0.17], [0.17, -0.17], [-0.17, 0.17], [0.17, 0.17]]) cb.add(box(V(x - 0.018, 0, z - 0.018), V(x + 0.018, 0.44, z + 0.018)).applyMatrix4(m), oakD);
   };
-  chair(T.x0 + 0.48, T.z1 + 0.3, Math.PI, "#d9453c"); chair(T.x1 + 0.28, (T.z0 + T.z1) / 2, -Math.PI / 2, "#e9b949");
+  chair(tbb, CHAIRS[0]); chair(tbb, CHAIRS[1]);
   tbb.build(table); g.add(table);
+  if (o.chairs === 4) { const more = new THREE.Group(), mb = new Batch(); more.name = "moreChairs"; chair(mb, CHAIRS[2]); chair(mb, CHAIRS[3]); mb.build(more); g.add(more); }
   if (o.table !== "tomt") {
     const items = new THREE.Group(); items.name = "tableItems";
     const at = (dx: number, dz: number) => [T.x0 + dx, T.top, T.z0 + dz] as const;
@@ -186,7 +204,8 @@ export function buildEldhus(o: EldhusOpts): THREE.Group {
   for (const [za, zb, ya, yb] of [[D.z0 - 0.09, D.z0, 0, D.h + 0.09], [D.z1, D.z1 + 0.09, 0, D.h + 0.09], [D.z0 - 0.09, D.z1 + 0.09, D.h, D.h + 0.09]] as const) drb.add(box(V(x0, ya, za), V(x0 + 0.025, yb, zb)), white);
   drb.build(door); g.add(door);
   if (o.marks) {
-    const marks = new THREE.Mesh(new THREE.PlaneGeometry(0.09, D.h).rotateY(Math.PI / 2).translate(x0 + 0.026, D.h / 2, D.z1 + 0.045), M("marks", () => ({ map: marksTex(MARKS), transparent: true, depthWrite: false })));
+    const list = o.marks === true ? DEFAULT_MARKS : o.marks, tex = marksTex(list);
+    const marks = new THREE.Mesh(new THREE.PlaneGeometry(0.09, D.h).rotateY(Math.PI / 2).translate(MARKS_AT[0], D.h / 2, MARKS_AT[2]), M("marks" + tex.name, () => ({ map: tex, transparent: true, depthWrite: false })));
     marks.name = "marks"; g.add(marks);
   }
   // ---- the cooker against the right wall, its hood over it ----

@@ -8,7 +8,7 @@ import { Batch, box, roundBox, V, rp, C } from "../../shared/kit/batch";
 import { barujarnshus } from "../../shared/kit/houses";
 import { withMacro, DAYLIGHT_FADE } from "../../shared/look/macro";
 import { hh, sm, vnoise } from "../../shared/math";
-import { LAUGAR, POOL, streamAt, TRENCH, TUBS, laugarH, LAUGAR_HALF as HALF } from "./geo";
+import { LAUGAR, POOL, streamAt, TRENCH, TUBS, laugarH, streamWaterY, POOL_WATER_Y, LAUGAR_HALF as HALF } from "./geo";
 import { meadowMacro, grassNearTex } from "./paint";
 import { mat } from "./reykjavik";
 
@@ -32,15 +32,19 @@ export function buildLaugar(o: { seed: number }): THREE.Group {
   if (!gm.userData.macro) { gm.userData.macro = true; withMacro(gm, rp(meadowMacro()), "k04laugarMeadow", 300, 83, { fade: DAYLIGHT_FADE }); }
   const ground = new THREE.Mesh(geo, gm); ground.name = "ground"; ground.receiveShadow = true; g.add(ground);
   // the hot water: the pool (pale steaming blue-green) and the stream, a ribbon in its channel
-  const water = mat("hotWater", () => ({ color: "#7fc4c4", polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-  b.add(new THREE.CircleGeometry(POOL.r - 0.1, 40).rotateX(-Math.PI / 2).translate(0, laugarH(0, 0) + 0.35, 0), water);
-  const sp: number[] = [], si: number[] = [];
+  // (a light turquoise that survives the sepia, paler at its rims where it meets the bank)
+  const water = mat("hotWater2", () => ({ color: "#ffffff", vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  const HOT = C("#5cc0dc"), RIM = C("#e6f6f8");
+  const pool = new THREE.CircleGeometry(POOL.r - 0.05, 40).rotateX(-Math.PI / 2).translate(0, POOL_WATER_Y, 0), pc: number[] = [], pp = pool.attributes.position as THREE.BufferAttribute;
+  for (let i = 0; i < pp.count; i++) { const k = sm(POOL.r * 0.6, POOL.r, Math.hypot(pp.getX(i), pp.getZ(i))), cc = HOT.clone().lerp(RIM, k); pc.push(cc.r, cc.g, cc.b); }
+  pool.setAttribute("color", new THREE.Float32BufferAttribute(pc, 3)); b.add(pool, water);
+  const sp: number[] = [], sc: number[] = [], si: number[] = [];
   for (let k = 0; k <= 100; k++) {
-    const t = k / 100, [x, z] = streamAt(t), [x2, z2] = streamAt(Math.min(1, t + 0.01)), dx = x2 - x, dz = z2 - z, l = Math.hypot(dx, dz) || 1, w = 0.85 + 0.3 * t;
-    for (const s of [-1, 1]) { const px = x - (dz / l) * s * w, pz = z + (dx / l) * s * w; sp.push(px, laugarH(x, z) + 0.32, pz); }
-    if (k) { const a = (k - 1) * 2; si.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+    const t = k / 100, [x, z] = streamAt(t), [x1, z1] = streamAt(Math.max(0, t - 0.01)), [x2, z2] = streamAt(Math.min(1, t + 0.01)), dx = x2 - x1, dz = z2 - z1, l = Math.hypot(dx, dz) || 1, w = 0.95 + 0.3 * t;
+    for (const s of [-1, -0.6, 0.6, 1]) { const px = x - (dz / l) * s * w, pz = z + (dx / l) * s * w, cc = Math.abs(s) > 0.9 ? RIM : HOT; sp.push(px, streamWaterY(t), pz); sc.push(cc.r, cc.g, cc.b); }
+    if (k) { const a = (k - 1) * 4; for (let e = 0; e < 3; e++) si.push(a + e, a + e + 1, a + 4 + e, a + e + 1, a + 5 + e, a + 4 + e); } // (wound to face up)
   }
-  const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(sp, 3)); sg.setIndex(si); sg.computeVertexNormals();
+  const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(sp, 3)); sg.setAttribute("color", new THREE.Float32BufferAttribute(sc, 3)); sg.setIndex(si); sg.computeVertexNormals();
   const stream = new THREE.Mesh(sg, water); stream.name = "stream"; stream.receiveShadow = true; g.add(stream);
   // the ring of stones round the pool
   const stone = mat("stone", () => ({ color: "#8a8680" }));
@@ -72,7 +76,7 @@ export function buildLaugar(o: { seed: number }): THREE.Group {
   b.addGroup(house, new THREE.Matrix4().makeRotationY(-0.4).setPosition(-15, laugarH(-15, -4) - 0.2, -4), (m) => m.name !== "ash");
   // the trench's work: conduit sections along it, a wheelbarrow, shovels in the spoil
   const [ax, az] = TRENCH.a, [bx, bz] = TRENCH.b, L = Math.hypot(bx - ax, bz - az), ux = (bx - ax) / L, uz = (bz - az) / L, yaw = Math.atan2(-uz, ux);
-  const conc = mat("conduit", () => ({ color: "#bdb8ae" })), dark = mat("conduitIn", () => ({ color: "#3a3440" }));
+  const conc = mat("conduitWarm", () => ({ color: "#a8a398" })), dark = mat("conduitIn", () => ({ color: "#3a3440" }));
   for (let s = 4; s < 46; s += 2.6) {
     const inTrench = s < 22, off = inTrench ? 0 : -1.9, x = ax + ux * s - uz * off, z = az + uz * s + ux * off, y = laugarH(x, z) + (inTrench ? -0.15 : 0.02);
     const m = new THREE.Matrix4().makeTranslation(x, y, z).multiply(new THREE.Matrix4().makeRotationY(yaw + (inTrench ? 0 : 0.08 * Math.sin(s))));

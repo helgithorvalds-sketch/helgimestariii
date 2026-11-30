@@ -9,17 +9,17 @@
 // effect cards (cast.ts). The outdoor sets are in the daylight pack: their fog is the sky's horizon, full only there.
 import * as THREE from "three";
 import { V } from "../../shared/kit/batch";
-import { LIGHTS, LOOK } from "../../shared/look/lights";
+import { LIGHTS, LOOK, type LightPreset, type WorldLook } from "../../shared/look/lights";
 import { applyLook, skyDome, cloudCard, shotSun, lightRig, aimSun, placeClouds, type CloudSpot } from "../../shared/look/rig";
 import { NOINK } from "../../shared/look/ink";
 import { Cards, CamInfo } from "../../shared/cast/cards";
 import { buildEldhus, setEldhus } from "../../shared/sets/eldhus";
-import { SHOTS, ShotDef, camAt, stateAt, SEED, keyOf, BAD_AT, ELDHUS_AT, SKOLI_AT, BREKKA_AT, LON_AT, SNEID_AT, SALUR_AT, PIPE_1930, PIPE_1943, bikeAt, ROAD } from "./story";
+import { SHOTS, ShotDef, camAt, stateAt, SEED, keyOf, BAD_AT, ELDHUS_AT, SKOLI_AT, BREKKA_AT, LON_AT, SNEID_AT, SALUR_AT, PIPE_1930, PIPE_1943, bikeAt, ROAD, STREET } from "./story";
 import { buildBad, setBad } from "./bad";
 import { buildSkoli } from "./skoli";
-import { buildLand, buildTown, buildPipe, setPipe, mat } from "./reykjavik";
+import { buildLand, buildTown, buildPipe, setPipe, setTown } from "./reykjavik";
 import { buildLaugar } from "./laugar";
-import { buildBrekka, buildBike, poseBike } from "./brekka";
+import { buildBrekka, buildBike, poseBike, setBikeHeat } from "./brekka";
 import { buildLon, buildSneid, buildSalur, setChurches } from "./virkjun";
 import { stage } from "./cast";
 
@@ -33,7 +33,7 @@ export const WEATHER: readonly Where[] = [], INDOOR: readonly Where[] = ["bad", 
 /** fog distances (m) per set: outdoors the sky's horizon colour, full only at the horizon (or the set's far clip) */
 export const FOG: Record<Where, [number, number]> = {
   bad: [30, 200], eldhus: [30, 200], skoli: [40, 300], salur: [120, 600],
-  laugar: [500, 26000], kort: [3000, 42000], loft: [2000, 42000], gata: [400, 26000], brekka: [800, 12000], lon: [2500, 30000], sneid: [2500, 26000],
+  laugar: [500, 26000], kort: [3000, 42000], loft: [2000, 42000], gata: [400, 26000], brekka: [800, 12000], lon: [6000, 30000], sneid: [2500, 26000],
 };
 /** the lens's near / far planes per set */
 export const CLIP: Record<Where, [number, number]> = {
@@ -43,13 +43,28 @@ export const CLIP: Record<Where, [number, number]> = {
 /** the clouds in frame: bearings from the shot's heading (degrees), distances (m), heights above the horizon (degrees) */
 const CLOUDS: CloudSpot[] = [[-13, 2300, 12], [-4, 3000, 16], [7, 1900, 10], [15, 2700, 14]];
 /** contact blob colour (linear multiply) per light */
-const CONTACT: Record<string, [number, number, number]> = { day: [0.55, 0.5, 0.52], fortid: [0.42, 0.38, 0.4], clearday: [0.36, 0.36, 0.44], evening: [0.3, 0.28, 0.4] };
+const CONTACT: Record<string, [number, number, number]> = { day: [0.55, 0.5, 0.52], fortid: [0.42, 0.38, 0.4], clearday: [0.36, 0.36, 0.42], salur: [0.36, 0.33, 0.32] };
 /** the far ink per set (the daylight pack's per-frame ink frame): the aerials keep lines on the town and the hills */
-const FAR_INK: Partial<Record<Where, { fadeNear: number; fadeFar: number }>> = { kort: { fadeNear: 4000, fadeFar: 16000 }, loft: { fadeNear: 3000, fadeFar: 9000 }, lon: { fadeNear: 3000, fadeFar: 12000 }, sneid: { fadeNear: 2000, fadeFar: 8000 }, brekka: { fadeNear: 300, fadeFar: 3000 } };
+// (the 1930 town keeps no ink beyond ~1.5 km: there its houses are a few pixels, which ink only blots; on the meadow at
+// Þvottalaugar the ink stays on the near things, not the soft folds of the land)
+const FAR_INK: Partial<Record<Where, { fadeNear: number; fadeFar: number }>> = { kort: { fadeNear: 800, fadeFar: 1600 }, loft: { fadeNear: 900, fadeFar: 1700 }, lon: { fadeNear: 3000, fadeFar: 12000 }, sneid: { fadeNear: 2000, fadeFar: 8000 }, brekka: { fadeNear: 300, fadeFar: 3000 }, laugar: { fadeNear: 6, fadeFar: 30 } };
 /** what each set shows: its groups by name */
 const GROUPS: Record<Where, string[]> = {
   bad: ["bad"], eldhus: ["eldhus"], skoli: ["skoli"], salur: ["salur"],
-  laugar: ["land", "laugar"], kort: ["land", "town"], loft: ["land", "town"], gata: ["land", "town"], brekka: ["brekka", "bike"], lon: ["lon"], sneid: ["sneid"],
+  laugar: ["land", "laugar"], kort: ["land", "town"], loft: ["land", "town"], gata: ["land", "townStreet"], brekka: ["brekka", "bike"], lon: ["lon"], sneid: ["sneid"],
+};
+
+/** the coal smoke's day (row 8): the light and the world look with the sky's stops, the fog and the clouds taken toward
+ *  a brown-grey by the smoke k (0..1; quantised to quarters, so the clouds' painted palettes stay few); none at 0 */
+const SMOG = new THREE.Color("#5a5048");
+export const smokeLook = (L: LightPreset, K: WorldLook, k: number): { L: LightPreset; K: WorldLook } => {
+  const q = Math.round(Math.max(0, Math.min(1, k)) * 4) / 4;
+  if (q === 0) return { L, K };
+  const to = (hex: string, t: number) => "#" + new THREE.Color(hex).lerp(SMOG, t).getHexString();
+  return {
+    L: { ...L, fog: to(L.fog, 0.7 * q) },
+    K: { ...K, sky: { c: K.sky.c.map((h, i) => to(h, q * (0.75 - 0.08 * i))), e: K.sky.e }, cloud: { lit: to(K.cloud.lit, 0.6 * q), mid: to(K.cloud.mid, 0.6 * q), shade: to(K.cloud.shade, 0.6 * q) } },
+  };
 };
 
 export class World {
@@ -83,8 +98,9 @@ export class World {
       case "eldhus": g = at(buildEldhus({ seed: SEED, marks: false, stove: false, table: "tomt", view: "vetur" }), ELDHUS_AT); break;
       case "skoli": g = at(buildSkoli({ seed: SEED }), SKOLI_AT); break;
       case "land": g = buildLand({ seed: SEED }); break;
+      case "townStreet": g = buildTown({ seed: SEED, lod: { near: [STREET.x0 + 90, STREET.z], r: 420 } }); break;
       case "town": {
-        g = buildTown({ seed: SEED });
+        g = buildTown({ seed: SEED, lod: true });
         for (const [k, P, w, lift] of [["1930", PIPE_1930, 26, 4], ["1943", PIPE_1943, 130, 14]] as const) { const m = buildPipe(P, w, lift, "pipe" + k); m.layers.set(0); g.add(m); this.pipes[k] = m; }
         break;
       }
@@ -126,13 +142,13 @@ export class World {
     if (w === "bad") setBad(this.sets.get("bad")!, { lamp: 1, mist: Math.min(0.92, Math.max(0, (st.steam - 0.45) * 1.8)) });
     if (w === "eldhus") setEldhus(this.sets.get("eldhus")!, { lamp: 1 });
     for (const [k, m] of Object.entries(this.pipes)) { m.visible = w === "kort" && s.pipe === k; if (m.visible) setPipe(m, st.pipe); }
-    const warm = (mat("warmGlass", () => ({})) as THREE.MeshLambertMaterial);
-    warm.emissiveIntensity = s.row === 7 ? 2.6 : 1.2;
+    for (const t of ["town", "townStreet"]) { const g = this.sets.get(t); if (g) setTown(g, { warm: s.row === 7 ? 2.6 : 1.2 }); }
     let bike: THREE.Object3D | undefined;
     if (w === "brekka") {
       bike = this.sets.get("bike")!;
       const b = bikeAt(st.ride, f / 30), a0 = b.at, a1 = bikeAt(Math.min(1, st.ride + 0.01), 0).at, pitch = Math.atan2(a1[1] - a0[1], 0.01 * ROAD.length);
-      poseBike(bike, [BREKKA_AT[0] + a0[0], BREKKA_AT[1] + a0[1], BREKKA_AT[2] + a0[2]], b.dir, st.ride >= 1 ? 0 : pitch, b.spin + (st.ride < 1 ? (f / 30) * 18 : 0));
+      poseBike(bike, [BREKKA_AT[0] + a0[0], BREKKA_AT[1] + a0[1], BREKKA_AT[2] + a0[2]], b.dir, st.ride >= 1 ? 0 : pitch, b.spin + (st.ride < 1 ? (f / 30) * 18 : 0), st.ride < 1);
+      setBikeHeat(bike, st.heat);
     }
     if (w === "sneid") setChurches(this.sets.get("sneid")!, st.churches);
     if (w === "salur") this.sets.get("salur")!.getObjectByName("wheel")!.rotation.y = (f / 30) * 1.6;
@@ -141,13 +157,14 @@ export class World {
     lightRig(L, this.hemi, this.sun);
     const Rr = inside ? (w === "salur" ? 40 : 5) : w === "kort" ? 3000 : w === "loft" ? 1400 : w === "lon" ? 1500 : w === "sneid" ? 700 : THREE.MathUtils.clamp(dist * 1.2 + 6, 4, 60);
     aimSun(this.sun, L, focus, sunDir, Rr);
-    const fog = FOG[w], dim = st.sun, lit = dim < 1 ? { ...L, lit: L.lit.map((v) => v * dim) as [number, number, number] } : L;
-    applyLook(lit, K, { sky: this.skyMat, fog: this.fog, fogRange: fog, scene, ...(FAR_INK[w] ? { ink: FAR_INK[w] } : {}) });
+    const fog = FOG[w], dim = st.sun, lit = dim < 1 ? { ...L, lit: L.lit.map((v) => v * dim) as [number, number, number] } : L, sm = smokeLook(lit, K, st.smoke);
+    applyLook(sm.L, sm.K, { sky: this.skyMat, fog: this.fog, fogRange: fog, scene, ...(FAR_INK[w] ? { ink: FAR_INK[w] } : {}) });
     this.sky.position.copy(cam.position); this.sky.visible = !inside;
     scene.fog = this.fog; scene.background = null;
     // clouds in frame along the heading (the aerials see them further off and lower)
     const aerial = w === "kort" || w === "loft" || w === "lon" || w === "sneid";
-    if (!inside) placeClouds(this.clouds, CLOUDS, cam.position, this.heading(id, s), K.cloud, aerial ? { dist: 3.2, elev: 0.5 } : { dist: 1, elev: 1 });
+    // (under the coal smoke's pall no cream clouds show)
+    if (!inside && st.smoke < 0.5) placeClouds(this.clouds, CLOUDS, cam.position, this.heading(id, s), sm.K.cloud, aerial ? { dist: 3.2, elev: 0.5 } : { dist: 1, elev: 1 });
     else this.clouds.forEach((m) => (m.visible = false));
     // ---- cast + effects ----
     const right = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 0), up = V(0, 0, 0).setFromMatrixColumn(cam.matrixWorld, 1);

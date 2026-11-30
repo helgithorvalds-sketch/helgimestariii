@@ -10,6 +10,7 @@ import { HouseCache, chimneyAt, glassMat } from "../../shared/kit/houses";
 import { withMacro, DAYLIGHT_FADE } from "../../shared/look/macro";
 import { ctex } from "../../shared/look/paint";
 import { sm, vnoise } from "../../shared/math";
+import { gradedPolarGround } from "../../shared/kit/terrain";
 import { landH, seaK, townPlan, townCore, streetZ, SCHOOL, type House, type Path, pathAt, pathLength, type V3 } from "./geo";
 import { meadowMacro, grassNearTex, gravelTex } from "./paint";
 
@@ -18,7 +19,8 @@ export const mat = (name: string, make: () => THREE.MeshLambertMaterialParameter
 const MID: [number, number] = [600, -300];
 export const LAND_R = 42000;
 
-const GRASS = C("#8fa278"), GRASS2 = C("#738a62"), MUD = C("#968e7c"), SHORE = C("#5e5c60"), ROCK = C("#7a7670"), SNOW = C("#eef1f4"), FARC = C("#7d8a78");
+const GRASS = C("#82a482"), GRASS2 = C("#6c8c72"), MUD = C("#928e82"), // (a cool green: the sepia warms it to a meadow, not mud)
+  SHORE = C("#5e5c60"), ROCK = C("#7a7670"), SNOW = C("#eef1f4"), FARC = C("#7d8a78");
 /** the land's tint: meadows and gardens in broad greens, muddier in the town, a dark stony shore, Esja's slopes greener
  *  low and rocky high with snow on its ridge; thresholds on vnoise (no lattice) */
 export const landCol = (x: number, z: number, y: number, slope: number, seed: number, c: THREE.Color) => {
@@ -30,25 +32,11 @@ export const landCol = (x: number, z: number, y: number, slope: number, seed: nu
   return c;
 };
 
-/** the land and the sea: one polar grid out to LAND_R (rings 15 m apart near the middle, ~3 % of r further out) */
+/** the land and the sea: one graded polar grid out to LAND_R (rings 15 m apart near the middle, ~3 % of r further
+ *  out; shared/kit/terrain.ts) */
 export function buildLand(o: { seed: number }): THREE.Group {
-  const g = new THREE.Group(), NA = 420, rings = [0];
-  while (rings[rings.length - 1] < LAND_R) { const r = rings[rings.length - 1]; rings.push(r + Math.max(15, 0.03 * r)); }
-  const nv = 1 + (rings.length - 1) * NA, pos = new Float32Array(nv * 3), col = new Float32Array(nv * 3), uv = new Float32Array(nv * 2);
-  const P = (x: number, z: number) => [x, landH(x, z), z];
-  pos.set(P(MID[0], MID[1]));
-  for (let i = 1; i < rings.length; i++) for (let j = 0; j < NA; j++) {
-    const a = (j / NA) * Math.PI * 2, x = MID[0] + Math.cos(a) * rings[i], z = MID[1] + Math.sin(a) * rings[i], k = 1 + (i - 1) * NA + j;
-    pos.set(P(x, z), k * 3); uv.set([x / 4, z / 4], k * 2);
-  }
-  const idx: number[] = [];
-  for (let j = 0; j < NA; j++) idx.push(0, 1 + ((j + 1) % NA), 1 + j);
-  for (let i = 1; i < rings.length - 1; i++) for (let j = 0; j < NA; j++) { const a = 1 + (i - 1) * NA + j, b = 1 + (i - 1) * NA + ((j + 1) % NA); idx.push(a, b, a + NA, b, b + NA, a + NA); }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("uv", new THREE.BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
-  const nrm = geo.attributes.normal as THREE.BufferAttribute, c = new THREE.Color();
-  for (let k = 0; k < nv; k++) { landCol(pos[k * 3], pos[k * 3 + 2], pos[k * 3 + 1], 1 - nrm.getY(k), o.seed, c); col.set([c.r, c.g, c.b], k * 3); }
-  geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  const g = new THREE.Group();
+  const geo = gradedPolarGround({ centre: MID, rMax: LAND_R, step: [15, 0.03], na: 420, uvScale: 4, height: landH, colour: (x, z, y, sl, c) => landCol(x, z, y, sl, o.seed, c) });
   const m = mat("land", () => ({ vertexColors: true, map: rp(grassNearTex()) }));
   if (!m.userData.macro) { m.userData.macro = true; withMacro(m, rp(meadowMacro()), "k04meadow", 300, 83, { fade: DAYLIGHT_FADE }); }
   const land = new THREE.Mesh(geo, m); land.name = "land"; land.receiveShadow = true; land.matrixAutoUpdate = false; g.add(land);
@@ -77,13 +65,20 @@ const buildSchool = (b: Batch) => {
   b.add(new THREE.ConeGeometry(1, 1, 4, 1).rotateY(Math.PI / 4).scale(6, 4, 6).translate(sx, y + 35, sz - 8), roof);
 };
 
-/** the town: every house of townPlan (cold ones with dark windows, the warm ones' windows aglow: their own material, so
- *  a world can make them brighter), its gravel streets and the school (Groups "cold", "warm", "streets") */
-export function buildTown(_o: { seed: number }): THREE.Group {
-  const g = new THREE.Group(), cold = new Batch(), warm = new Batch(), streets = new Batch(), dark = glassMat();
-  const warmGlass = mat("warmGlass", () => ({ color: "#ffe7a0", emissive: new THREE.Color(1.6, 0.95, 0.4), emissiveIntensity: 1 }));
+/** the warm seventy's windows (built only here: a page-wide material, its glow set per draw by its town) */
+const warmGlassMat = () => mat("warmGlass", () => ({ color: "#ffe7a0", emissive: new THREE.Color(1.6, 0.95, 0.4), emissiveIntensity: 1 }));
+/** the town: every house of townPlan (cold ones with dark windows, the warm ones' windows aglow), its gravel streets and
+ *  the school (Groups "cold", "warm" with its "warmWindows", "streets"). lod: every house drawn for distance (true: the
+ *  maps and aerials), none (false), or all but those within r of a point (the street) */
+export function buildTown(o: { seed: number; lod?: boolean | { near: [number, number]; r: number } }): THREE.Group {
+  const g = new THREE.Group(), cold = new Batch(), warm = new Batch(), streets = new Batch(), dark = glassMat(), warmGlass = warmGlassMat(), lod = o.lod ?? false;
+  g.userData.warm = 1;
   const cache = new HouseCache();
-  for (const h of townPlan()) cache.add(h.warm ? warm : cold, h, new THREE.Matrix4().makeRotationY(h.yaw).setPosition(h.x, landH(h.x, h.z) - 0.3, h.z), h.warm ? warmGlass : dark);
+  for (const h of townPlan()) {
+    const far = lod === true || (typeof lod === "object" && Math.hypot(h.x - lod.near[0], h.z - lod.near[1]) > lod.r);
+    const m = new THREE.Matrix4().makeRotationY(h.yaw).setPosition(h.x, landH(h.x, h.z) - 0.3, h.z);
+    if (far) cache.addLod(h.warm ? warm : cold, h, m, h.warm ? warmGlass : undefined); else cache.add(h.warm ? warm : cold, h, m, h.warm ? warmGlass : dark);
+  }
   buildSchool(warm);
   // the streets: gravel ribbons along the town's bending east-west lines and its north-south cross streets, on the land
   const gravel = mat("street", () => ({ map: rp(gravelTex()), color: "#d6ccb8", polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
@@ -112,10 +107,20 @@ export function buildTown(_o: { seed: number }): THREE.Group {
   }
   const cg = new THREE.Group(); cg.name = "cold"; cold.build(cg); g.add(cg);
   const wg = new THREE.Group(); wg.name = "warm"; warm.build(wg); g.add(wg);
+  // the warm windows glow by this town's own value, set per draw (a crossfade's two Worlds share the material)
+  for (const c of wg.children) {
+    const mesh = c as THREE.Mesh;
+    if (mesh.material !== warmGlass) continue;
+    mesh.name = "warmWindows";
+    mesh.onBeforeRender = () => { warmGlass.emissiveIntensity = (g.userData.warm as number) ?? 1; };
+    mesh.onAfterRender = () => { warmGlass.emissiveIntensity = 1; };
+  }
   const sg = new THREE.Group(); sg.name = "streets"; streets.build(sg, false, true); g.add(sg);
   return g;
 }
 
+/** how strongly this town's warm windows glow (1 = their own; the world raises it for row 7) */
+export const setTown = (town: THREE.Object3D, s: { warm: number }) => { town.userData.warm = s.warm; };
 /** a house's chimney top in the world (where its smoke rises) */
 export const chimneyTop = (h: House): V3 => {
   const [cx, cy, cz] = chimneyAt({ w: h.w, d: h.d, h: h.h, wall: h.wall, roof: h.roof, seed: h.seed }), c = Math.cos(h.yaw), s = Math.sin(h.yaw);

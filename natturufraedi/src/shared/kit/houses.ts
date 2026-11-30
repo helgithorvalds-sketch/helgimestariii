@@ -5,6 +5,7 @@
 // Ash: each roof also gets an "ash" mesh (hidden by default) that a chapter can collect and switch on after an eruption.
 import * as THREE from "three";
 import { ctex } from "../look/paint";
+import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js";
 import { Batch, kmat, box, slab, quad, tri, V } from "./batch";
 
 export type HouseOpts = { w: number; d: number; h: number; wall: string; roof: string; trim?: string; seed: number };
@@ -191,4 +192,23 @@ export class HouseCache {
       b.add(mesh.geometry, mat, new THREE.Matrix4().multiplyMatrices(m, mesh.matrixWorld));
     }
   }
+  private lods = new Map<string, THREE.BufferGeometry[]>();
+  /** the same house drawn for distance (a map or an aerial): walls, a roof prism, a chimney and a band of windows on
+   *  its long sides, about 100 vertices (walls and roof in their colours, plain; windows in `glass`, else dark) */
+  addLod(b: Batch, o: HouseOpts, m: THREE.Matrix4, glass?: THREE.Material) {
+    const k = `${o.w}|${o.d}|${o.h}|${o.seed}`;
+    let gs = this.lods.get(k);
+    if (!gs) {
+      const { w, d, h } = o, hw = w / 2, hd = d / 2, rh = hd * (0.5 + 0.12 * rnd(o.seed, 1)), [chx, top, chz] = chimneyAt(o);
+      const walls = mergeAll([box(V(-hw, 0, -hd), V(hw, h, hd)), tri(V(-hw, h, -hd), V(-hw, h, hd), V(-hw, h + rh, 0)), tri(V(hw, h, hd), V(hw, h, -hd), V(hw, h + rh, 0))]);
+      const roof = mergeAll([quad(V(-hw - 0.3, h - 0.2, hd + 0.4), V(hw + 0.3, h - 0.2, hd + 0.4), V(hw + 0.3, h + rh, 0), V(-hw - 0.3, h + rh, 0)),
+        quad(V(hw + 0.3, h - 0.2, -hd - 0.4), V(-hw - 0.3, h - 0.2, -hd - 0.4), V(-hw - 0.3, h + rh, 0), V(hw + 0.3, h + rh, 0)), box(V(chx - 0.35, h, chz - 0.35), V(chx + 0.35, top, chz + 0.35))]);
+      const win = mergeAll([quad(V(-hw + 0.8, 1.4, hd + 0.03), V(hw - 0.8, 1.4, hd + 0.03), V(hw - 0.8, 2.3, hd + 0.03), V(-hw + 0.8, 2.3, hd + 0.03)),
+        quad(V(hw - 0.8, 1.4, -hd - 0.03), V(-hw + 0.8, 1.4, -hd - 0.03), V(-hw + 0.8, 2.3, -hd - 0.03), V(hw - 0.8, 2.3, -hd - 0.03))]);
+      this.lods.set(k, (gs = [walls, roof, win]));
+    }
+    b.add(gs[0], kmat("kit:lodWall" + o.wall, () => ({ color: o.wall })), m); b.add(gs[1], kmat("kit:lodRoof" + o.roof, () => ({ color: o.roof })), m);
+    b.add(gs[2], glass ?? kmat("kit:lodGlass", () => ({ color: "#4a5070" })), m);
+  }
 }
+const mergeAll = (gs: THREE.BufferGeometry[]) => mergeGeometries(gs.map((g) => (g.index ? g.toNonIndexed() : g)), false);

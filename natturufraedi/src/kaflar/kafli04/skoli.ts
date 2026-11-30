@@ -71,9 +71,11 @@ export function buildSkoli(o: { seed: number }): THREE.Group {
     v.name = "view"; v.position.set(x0 - 2.2, (W.y0 + W.y1) / 2 + 0.3, wz); wins.add(v);
   }
   wb.build(wins); g.add(wins);
-  const iron = M("iron", () => ({ color: "#d8d2c4" })), ironD = M("ironD", () => ({ color: "#8f8a80" }));
+  // cast iron: the cold ones pale grey; the hot one a warm mid-dark bronze-grey with heat glowing in the metal
+  const ironCold = M("iron", () => ({ color: "#d8d2c4" })), ironD = M("ironD", () => ({ color: "#8f8a80" }));
+  const ironHot = M("ironHot", () => ({ color: "#9a8678", emissive: new THREE.Color(0.62, 0.2, 0.05), emissiveIntensity: 0.55 }));
   const radiator = (wz: number, name: string, fx: number) => { // cast-iron columns on two feet, a valve and its pipe
-    const grp = new THREE.Group(), rb = new Batch(), R = { ...RADIATOR, x: fx }, len = R.z1 - R.z0; grp.name = name;
+    const grp = new THREE.Group(), rb = new Batch(), R = { ...RADIATOR, x: fx }, len = R.z1 - R.z0, iron = name === "radiator" ? ironHot : ironCold; grp.name = name;
     for (let z = -len / 2; z < len / 2 - 0.02; z += 0.062) rb.add(roundBox(0.16, R.top - R.y0, 0.05, 0.022, 3).translate(R.x - 0.08, (R.top + R.y0) / 2, wz + z + 0.03), iron);
     rb.add(box(V(R.x - 0.15, R.y0 + 0.04, wz - len / 2), V(R.x - 0.01, R.y0 + 0.09, wz + len / 2)), ironD);
     rb.add(box(V(R.x - 0.15, R.top - 0.1, wz - len / 2), V(R.x - 0.01, R.top - 0.05, wz + len / 2)), ironD);

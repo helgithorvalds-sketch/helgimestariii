@@ -150,6 +150,12 @@ export const onCard = (cam: CamInfo, at: P3, sc: number, P: P3): [number, number
   const yaw = Math.atan2(cam.pos.x - at[0], cam.pos.z - at[2]), rx = Math.cos(yaw), rz = -Math.sin(yaw);
   return [300 + ((P[0] - at[0]) * rx + (P[2] - at[2]) * rz) / (SU * sc), 975 - (P[1] - at[1]) / (SU * sc)];
 };
+/** the inverse of onCard: a point of a card's drawing (design units) in the world, `out` m in front of the card (the
+ *  card stands at `at`, scale sc, turned to the lens about y) */
+export const fromCard = (cam: CamInfo, at: P3, sc: number, d: readonly [number, number], out = 0.05): [number, number, number] => {
+  const yaw = Math.atan2(cam.pos.x - at[0], cam.pos.z - at[2]), rx = Math.cos(yaw), rz = -Math.sin(yaw), x = (d[0] - 300) * SU * sc, y = (975 - d[1]) * SU * sc;
+  return [at[0] + rx * x + Math.sin(yaw) * out, at[1] + y, at[2] + rz * x + Math.cos(yaw) * out];
+};
 /** a hand on P: the side of the card it is on, and its point */
 export const handOn = (cam: CamInfo, at: P3, sc: number, P: P3) => { const to = onCard(cam, at, sc, P); return { side: (to[0] >= 300 ? 1 : -1) as -1 | 1, to: [q(to[0], 1), q(to[1], 1)] as [number, number] }; };
 /** which way a card on the ground looks: toward a point, as the lens sees it (-1 left, 1 right) */

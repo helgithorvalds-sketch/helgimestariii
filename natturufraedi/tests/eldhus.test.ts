@@ -78,3 +78,32 @@ describe("eldhus layout", () => {
     }
   });
 });
+
+describe("eldhus round 1: the marks are data, the seats", () => {
+  it("marks: any list of marks (who, height, label); the default list is Kári's; the data changes only the marks' texture", () => {
+    const { DEFAULT_MARKS } = E;
+    expect(DEFAULT_MARKS.every((m) => m.who === "kari")).toBe(true);
+    const k = E.buildEldhus({ ...base, marks: true }), d = E.buildEldhus({ ...base, marks: DEFAULT_MARKS });
+    const tex = (g: THREE.Object3D) => ((g.getObjectByName("marks") as THREE.Mesh).material as THREE.MeshLambertMaterial).map;
+    expect(tex(d)).toBe(tex(k)); // marks: true is the default list
+    const ch9 = [...DEFAULT_MARKS, { who: "soley" as const, h: 1.5, label: "2025" }, { who: "pabbi" as const, h: 1.98, label: "PABBI" }];
+    const n = E.buildEldhus({ ...base, marks: ch9 });
+    expect(tex(n)).not.toBe(tex(k));
+    expect(strip(n, "marks")).toEqual(strip(k, "marks"));
+  });
+  it("the jamb's frame for a live line (MARKS_AT: its face's x, its middle z, its foot y)", () => {
+    expect(E.MARKS_AT[0]).toBeCloseTo(E.ROOM.x0 + 0.026, 6);
+    expect(E.MARKS_AT[2]).toBeGreaterThan(E.DOOR.z1);
+  });
+  it("chairs: 2 by default; 4 adds two (its own part); a seat per chair, on the chairs at the table", () => {
+    expect(names(E.buildEldhus(base)).has("moreChairs")).toBe(false);
+    const four = E.buildEldhus({ ...base, chairs: 4 });
+    expect(names(four).has("moreChairs")).toBe(true);
+    expect(strip(four, "moreChairs")).toEqual(digest(E.buildEldhus(base)));
+    expect(E.seats(2).length).toBe(2); expect(E.seats(4).length).toBe(4);
+    for (const s of E.seats(4)) {
+      expect(s.at[1]).toBeGreaterThan(0.4); expect(s.at[1]).toBeLessThan(0.55);
+      expect(Math.hypot(s.at[0] - (E.TABLE.x0 + E.TABLE.x1) / 2, s.at[2] - (E.TABLE.z0 + E.TABLE.z1) / 2)).toBeLessThan(1.0);
+    }
+  });
+});
