@@ -82,16 +82,17 @@ const kitchen = (c: Ctx, s: ShotDef) => {
   for (const pp of people) {
     const seed = pp.who === "kari" ? SEEDS.kari : SEEDS.soley, tap = W(TAP_MOUTH), fac = twin ? facingTo(c.cam, pp.at, pp.who === "kari" ? people[1].at : people[0].at) : facingTo(c.cam, pp.at, tap);
     const P = facePts(seed, fac), lid = lidAt(c.f, pp.who === "kari" ? 34 : 21);
-    let reach: FrontOpts["reach"] = [], lookY = 0, tilt = 0, headTilt = -3;
-    if (pp.who === "kari" && fc.sniff) { tilt = -fac * 9; headTilt = -fac * 12; lookY = 0.9; }
+    // each kid keeps their own head tilt (recurring.ts) unless the pose sets one: Kári sniffing cocks his to the stream
+    let reach: FrontOpts["reach"] = [], lookY = 0, tilt = 0, head: { headTilt?: number } = {};
+    if (pp.who === "kari" && fc.sniff) { tilt = -fac * 9; head = { headTilt: -fac * 12 }; lookY = 0.9; }
     // the magician: one hand still on the tap's lever (off), the other raised beside his face, two fingertips up at his
     // mouth, the breath going over them
     const lever = pp.who === "kari" && fc.blow ? handOn(c.cam, pp.at, KID_SCALE, W(TAP_LEVER)) : null;
     if (lever) reach = [lever, { side: (-lever.side) as -1 | 1, to: [P.mouth[0] - lever.side * 24 * P.u, P.mouth[1] - 2 * P.u] }];
     if (pp.who === "soley" && fc.hand === "tap") { reach = [handOn(c.cam, pp.at, KID_SCALE, W(TAP_LEVER))]; lookY = 0.5; }
     const draw = pp.who === "kari" ? drawKari : drawSoley;
-    c.out.places.push(card(c.cam, pp.who, { e: pp.e, l: lid, r: reach, fac, tilt, lookY, headTilt }, (pen, light) => {
-      draw(pen, pp.e, { facing: fac, look: fac, lookY, blink: lid, tilt, headTilt, reach, light });
+    c.out.places.push(card(c.cam, pp.who, { e: pp.e, l: lid, r: reach, fac, tilt, lookY, ...head }, (pen, light) => {
+      draw(pen, pp.e, { facing: fac, look: fac, lookY, blink: lid, tilt, ...head, reach, light });
       if (lever) { const r = reach![1], u = P.u; handOver(pen, KARI.jacket, seed, fac, r.side, r.to); for (const dx of [-3, 4]) { pen.stroke([[r.to[0] + dx * u, r.to[1] - 2 * u], [r.to[0] + dx * u * 1.3, r.to[1] - 17 * u]], 7.5 * u, "#241726"); pen.stroke([[r.to[0] + dx * u, r.to[1] - 2 * u], [r.to[0] + dx * u * 1.3, r.to[1] - 17 * u]], 4.2 * u, "#f5c9a0"); } }
     }, pp.at[0], pp.at[1], pp.at[2], KID_SCALE));
     blob(c.out, pp.at[0], pp.at[1], pp.at[2], c.contact, KID_SCALE);
