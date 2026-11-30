@@ -1,19 +1,29 @@
 // Shared set `stofa`: Amma's living room on Heimaey today (moved from Kafli 1's build.ts on its first reuse, Kafli 7).
-// Built from an option object, never edited for a later chapter. Every room has its wallpaper and wainscot, the plank
+// Built from an option object, never edited for a later chapter: the painted view through its window (the pilot's
+// summer day, or the town at night with its street and harbour lights) and the opt-in cardboard box in a calm, dark
+// spot by the left wall (Kafli 7). Every room has its wallpaper and wainscot, the plank
 // floor and the rug, the mustard sofa, the coffee table, Amma's teal wool armchair front and centre, the floor lamp,
 // the bookshelf, the red pendant lamp, the family photos and the painted Heimaey through its window. In metres in the
 // set's own frame: the floor at y = 0, the back wall (and its window) at z = STOFA_ROOM.z0, the open side toward +z;
 // a chapter places the group (Kafli 1 far off the island, at its STOFA).
 // Materials and textures keep the pilot's own cache keys ("k1:..."), so its textures (a canvas texture is seeded by its
-// key) and so its pixels stay byte-identical.
+// key) and so its pixels stay byte-identical; the opt-in parts use "set:stofa:..." (and the kit's box, "kit:kassi...").
 import * as THREE from "three";
 import { Batch, kmat, box, quad, V, rp } from "../kit/batch";
 import { ctex } from "../look/paint";
 import { Pen } from "../look/toon";
-import { fxWindowView } from "./stofa-paint";
-import { STOFA_ROOM } from "./stofa-geo";
+import { fxWindowView, fxWindowViewNott } from "./stofa-paint";
+import { pappakassi } from "../kit/kassi";
+import { STOFA_ROOM, STOFA_SPOTS } from "./stofa-geo";
 
-export type StofaOpts = Record<string, never>;
+export type StofaOpts = {
+  /** the painted view through the window: the pilot's summer day ("dag", the default), or Heimaey at night ("nott",
+   *  Kafli 7): the dark harbour and Heimaklettur under the moon, the town's windows, street lamps and quay lights */
+  view?: "dag" | "nott";
+  /** opt-in (Kafli 7): a closed cardboard box with small air holes on the floor by the left wall, in a calm, dark spot
+   *  away from the lamps and the window (STOFA_SPOTS.box); group "box" */
+  box?: boolean;
+};
 export { STOFA_ROOM, STOFA_WINDOW, STOFA_SPOTS, type V3 } from "./stofa-geo";
 
 // ---------------- painted textures (the pilot's keys) ----------------
@@ -51,8 +61,9 @@ const woolTex = (base: string) => ctex("k1:wool" + base, 128, 128, (g, r) => {
   for (let k = 0; k < 260; k++) { g.fillStyle = r() < 0.5 ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.12)"; g.fillRect(r() * 126, r() * 126, 2, 2); }
 });
 
-/** the room as a Group at the set's origin (named part: "view", the painted Heimaey through the window) */
-export const buildStofa = (_opts: StofaOpts = {}) => {
+/** the room as a Group at the set's origin (named parts: "view", the painted Heimaey through the window; "box" when
+ *  asked for) */
+export const buildStofa = (opts: StofaOpts = {}) => {
   const g = new THREE.Group(), b = new Batch();
   const wall = kmat("k1:wallpaper", () => ({ map: rp(wallpaperTex()) })), wood = kmat("k1:wainscot", () => ({ color: "#a8703f" }));
   const floor = kmat("k1:planks", () => ({ map: rp(plankTex()) })), white = kmat("k1:sill", () => ({ color: "#f4f0e6" }));
@@ -110,9 +121,16 @@ export const buildStofa = (_opts: StofaOpts = {}) => {
   });
   b.build(g);
   // Heimaey through the window (painted, unlit, far enough behind for a little parallax)
-  const view = new THREE.Mesh(new THREE.PlaneGeometry(6, 4.5), new THREE.MeshBasicMaterial({ map: ctex("k1:view", 1024, 768, (g2) => fxWindowView(new Pen(g2))), fog: false }));
+  const viewTex = opts.view === "nott" ? ctex("set:stofa:viewNott", 1024, 768, (g2) => fxWindowViewNott(new Pen(g2))) : ctex("k1:view", 1024, 768, (g2) => fxWindowView(new Pen(g2)));
+  const view = new THREE.Mesh(new THREE.PlaneGeometry(6, 4.5), new THREE.MeshBasicMaterial({ map: viewTex, fog: false }));
   view.position.set(1.7, 1.75, Z0 - 2.2);
   view.name = "view";
   g.add(view);
+  // ---- opt-in parts (Kafli 7) ----
+  if (opts.box) {
+    const k = pappakassi({ open: false, holes: true });
+    k.position.set(...STOFA_SPOTS.box); k.rotation.y = 0.35; k.name = "box";
+    g.add(k);
+  }
   return g;
 };

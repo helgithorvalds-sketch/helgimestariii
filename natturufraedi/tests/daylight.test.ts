@@ -122,8 +122,8 @@ const luma = (hex: string) => { const c = new THREE.Color(hex).convertLinearToSR
 const satv = (hex: string) => { const c = new THREE.Color(hex).convertLinearToSRGB(); const mx = Math.max(c.r, c.g, c.b), mn = Math.min(c.r, c.g, c.b); return mx > 0 ? (mx - mn) / mx : 0; };
 
 describe("the daylight presets (lights.ts DAYLIGHT, grade.ts)", () => {
-  it("are new: a clear day, a warm (August) day, a mist and 1930 (Kafli 4's sepia day); the finished films' four stay out of it", () => {
-    expect([...DAYLIGHT].sort()).toEqual(["clearday", "fortid", "mist", "warmday"]);
+  it("are new: a clear day, a warm (August) day, a mist, 1930 (Kafli 4's sepia day) and dusk (Kafli 7's rokkur); the finished films' four stay out of it", () => {
+    expect([...DAYLIGHT].sort()).toEqual(["clearday", "fortid", "mist", "rokkur", "warmday"]);
     for (const l of ["day", "golden", "night", "eruption"] as Light[]) { expect(DAYLIGHT).not.toContain(l); expect(LIGHTS[l].inkFog, l).toBeUndefined(); }
   });
   it("haze rule: the fog is the sky's horizon stop, a mid-saturated colour, never white", () => {

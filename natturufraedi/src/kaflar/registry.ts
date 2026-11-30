@@ -7,6 +7,7 @@ import * as K03 from "./kafli03/story";
 import * as K04 from "./kafli04/story";
 import * as K05 from "./kafli05/story";
 import * as K06 from "./kafli06/story";
+import * as K07 from "./kafli07/story";
 
 /** a shot as shots.json lists it */
 export type RegistryShot = {
@@ -32,4 +33,6 @@ export const REGISTRY: Record<string, ChapterTimeline> = {
   Kafli05: { SHOTS: K05.SHOTS, TOTAL: K05.TOTAL, XFADE: K05.XFADE, FLASHES: K05.FLASHES, FPS: K05.FPS, CUES: [] },
   // the world sampler (Task 6.1) until Task 6.2's timeline and cues.ts
   Kafli06: { SHOTS: K06.SHOTS, TOTAL: K06.TOTAL, XFADE: K06.XFADE, FLASHES: K06.FLASHES, FPS: K06.FPS, CUES: [] },
+  // the world sampler (Task 7.1) until Task 7.2's timeline and cues.ts
+  Kafli07: { SHOTS: K07.SHOTS, TOTAL: K07.TOTAL, XFADE: K07.XFADE, FLASHES: K07.FLASHES, FPS: K07.FPS, CUES: [] },
 };

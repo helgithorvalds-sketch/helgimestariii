@@ -111,4 +111,48 @@ describe("light presets", () => {
     expect(DAYLIGHT).not.toContain("salur");
     expect((GRADES as Record<string, unknown>).salur).toBeDefined();
   });
+  it("Kafli 7's street-lamp night (gotuljos): the pilot's night sky and fog with a warm lamp key; navy shade (green never under red: no violet); no magenta; not a daylight preset", () => {
+    const G = (LIGHTS as Record<string, typeof LIGHTS.day>).gotuljos, K = (LOOK as Record<string, typeof LOOK.day>).gotuljos, N = LIGHTS.night;
+    expect(G, "gotuljos preset").toBeDefined(); expect(K, "gotuljos look").toBeDefined();
+    expect(DAYLIGHT).not.toContain("gotuljos");
+    expect(G.lit[0]).toBeGreaterThan(G.lit[2] * 1.6);                   // sodium-warm lamps
+    expect(G.shade[1]).toBeGreaterThanOrEqual(G.shade[0]); expect(G.shade[2]).toBeGreaterThan(G.shade[0] * 1.6); // navy, not violet
+    expect(Math.max(...G.shade)).toBeLessThan(0.3);
+    expect(G.fog).toBe(N.fog); expect(K.sky.c).toEqual(LOOK.night.sky.c); // the pilot's night
+    const mag = (hex: string) => { const c = new THREE.Color(hex); return c.r > c.g + 0.02 && c.b > c.g + 0.02 && c.r > 0.15; };
+    for (const h of [G.top, G.hor, G.fog, G.sky, G.ground, ...K.sky.c, K.cloud.mid]) expect(mag(h), h).toBe(false);
+    const Gr = (GRADES as Record<string, typeof GRADES.day>).gotuljos;
+    expect(Gr).toBeDefined(); expect(GRADE_STRENGTH.gotuljos).toBeGreaterThan(0);
+    expect(Gr.tintS[1]).toBeLessThanOrEqual(0); expect(Gr.tintM[1]).toBeLessThanOrEqual(0.004);
+    expect(G.charGain!).toBeLessThan(1);
+  });
+  it("Kafli 7's dusk (rokkur): a daylight-pack preset (the puffin slope and the aerial at dusk): a peach horizon to a deep blue top, dimmer than the clear day, the warmth in the grade", () => {
+    const R = (LIGHTS as Record<string, typeof LIGHTS.day>).rokkur, K = (LOOK as Record<string, typeof LOOK.day>).rokkur;
+    expect(R, "rokkur preset").toBeDefined(); expect(K, "rokkur look").toBeDefined();
+    expect(DAYLIGHT).toContain("rokkur");
+    expect(R.lit[0] + R.lit[1] + R.lit[2]).toBeLessThan(LIGHTS.clearday.lit[0] + LIGHTS.clearday.lit[1] + LIGHTS.clearday.lit[2]);
+    const c0 = new THREE.Color(K.sky.c[0]), c4 = new THREE.Color(K.sky.c[4]);
+    expect(c0.r).toBeGreaterThan(c0.b);                                     // a warm horizon
+    expect(c4.b).toBeGreaterThan(c4.r * 1.5);                                // a deep blue top
+    const v = tintRGB(...GRADES.rokkur.tintH); expect(v.x - v.z, "warm highlights").toBeGreaterThan(0.02);
+  });
+  it("Kafli 7's underwater: a blue-green key from the surface above, deep blue shade and fog (the water), caustics; no magenta; not a daylight preset", () => {
+    const U = (LIGHTS as Record<string, typeof LIGHTS.day>).underwater, K = (LOOK as Record<string, typeof LOOK.day>).underwater;
+    expect(U, "underwater preset").toBeDefined(); expect(K, "underwater look").toBeDefined();
+    expect(DAYLIGHT).not.toContain("underwater");
+    expect(U.el).toBeGreaterThanOrEqual(55);                                 // from above, through the surface
+    expect(U.lit[2]).toBeGreaterThan(U.lit[0] * 1.4); expect(U.lit[1]).toBeGreaterThan(U.lit[0] * 1.3); // red is the first colour the water takes
+    expect(U.shade[2]).toBeGreaterThan(U.shade[0] * 2);
+    expect(U.caustics, "caustics").toBeDefined();
+    expect(U.caustics!.strength).toBeGreaterThan(0); expect(U.caustics!.scale).toBeGreaterThan(0);
+    expect(U.fog).toBe(K.sky.c[0]);                                          // the water's own colour, level with the lens
+    const lum = (hex: string) => { const c = new THREE.Color(hex).convertLinearToSRGB(); return 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; };
+    K.sky.c.slice(1).forEach((h, i) => expect(lum(h), h).toBeGreaterThan(lum(K.sky.c[i])));  // brighter toward the surface overhead
+    const mag = (hex: string) => { const c = new THREE.Color(hex); return c.r > c.g + 0.02 && c.b > c.g + 0.02; };
+    for (const h of [U.top, U.hor, U.fog, U.sky, U.ground, U.sunCol, ...K.sky.c]) expect(mag(h), h).toBe(false);
+    const G = (GRADES as Record<string, typeof GRADES.day>).underwater;
+    expect(G).toBeDefined(); expect(G.tintS[1]).toBeLessThanOrEqual(0); expect(G.tintM[1]).toBeLessThanOrEqual(0);
+    for (const l of ["day", "golden", "night", "eruption", "evening", "clearday", "warmday", "mist", "fortid", "salur", "aurora", "overcast", "cabin"] as Light[]) expect(LIGHTS[l].caustics, l).toBeUndefined();
+  });
 });
+

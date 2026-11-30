@@ -254,13 +254,38 @@ export const GRADE_AURORA: GradeParams = {
   tintS: [0.03, -0.016], tintM: [-0.006, -0.012], tintH: [-0.01, -0.006],
   vig: [0.26, 0.4],
 };
+// Kafli 7 (2026-11-30): Heimaey's street at night under its lamps: the night's curve and its cool, never-magenta
+// shadows, warm highlights from the lamps (the eruption's idea, softer), a heavy vignette that pools the eye on the lit.
+export const GRADE_GOTULJOS: GradeParams = {
+  ky: [0.015, 0.11, 0.27, 0.56, 0.815, 0.935, 1],
+  sat: [1.0, 1.08, 1.1],
+  tintS: [0.03, -0.014], tintM: [0.004, -0.004], tintH: [-0.016, 0.01],
+  vig: [0.28, 0.38],
+};
+// Dusk (the daylight pack's rokkur): a darker curve (the light is going), the warmth of the afterglow in the highlights,
+// cool blue shadows, a heavy vignette.
+export const GRADE_ROKKUR: GradeParams = {
+  ky: [0.01, 0.09, 0.245, 0.53, 0.79, 0.925, 1],
+  sat: [1.0, 1.06, 1.06],
+  tintS: [0.026, -0.008], tintM: [-0.004, 0.002], tintH: [-0.022, 0.014],
+  vig: [0.28, 0.38],
+};
+// Underwater: a gentle S, a little more colour in the mids, shadows and mids pulled blue-cyan (Cr negative: never
+// magenta), a heavy vignette that darkens the deep at the frame's edges.
+export const GRADE_UNDERWATER: GradeParams = {
+  ky: [0.02, 0.11, 0.27, 0.57, 0.82, 0.935, 1],
+  sat: [1.0, 1.08, 1.05],
+  tintS: [0.03, -0.02], tintM: [0.008, -0.012], tintH: [-0.006, -0.004],
+  vig: [0.3, 0.38],
+};
 export const GRADES: Record<Light, GradeParams> = { day: GRADE_DAY2, golden: GRADE_GOLDEN2, night: GRADE_NIGHT, eruption: GRADE_ERUPTION, overcast: GRADE_OVERCAST, cabin: GRADE_CABIN,
-  evening: GRADE_EVENING, clearday: GRADE_CLEARDAY, warmday: GRADE_WARMDAY, mist: GRADE_MIST, fortid: GRADE_FORTID, salur: GRADE_SALUR, aurora: GRADE_AURORA };
+  evening: GRADE_EVENING, clearday: GRADE_CLEARDAY, warmday: GRADE_WARMDAY, mist: GRADE_MIST, fortid: GRADE_FORTID, salur: GRADE_SALUR, aurora: GRADE_AURORA,
+  gotuljos: GRADE_GOTULJOS, rokkur: GRADE_ROKKUR, underwater: GRADE_UNDERWATER };
 /** One strength (0..1, the effect's `amount`) per preset, set against the NEW world (bridge_world, 2026-10-31): full-strength
  *  presets overshot (day median Y' .59-.67 vs target .571, golden .58 vs .52); day 0.65 / golden 0.45 land at
  *  .54-.62 / ~.52. Re-fit the presets (grade.md 5.C) after the merge and raise these again. */
 export const GRADE_STRENGTH: Record<Light, number> = { day: 1, golden: 1, night: 1, eruption: 1, overcast: 1, cabin: 1, evening: 1,
-  clearday: 1, warmday: 1, mist: 1, fortid: 1, salur: 1, aurora: 1 };
+  clearday: 1, warmday: 1, mist: 1, fortid: 1, salur: 1, aurora: 1, gotuljos: 1, rokkur: 1, underwater: 1 };
 /** Apply the preset of a light to the effect (only touches uniforms when the light changes). */
 export function gradeFor(fx: GradeEffect, light: Light) {
   const tag = fx as unknown as { _light?: string };

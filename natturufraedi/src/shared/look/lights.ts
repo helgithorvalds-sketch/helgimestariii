@@ -7,8 +7,11 @@ type C3 = [number, number, number];
  *  overcast winter day and the daylight inside a car; Kafli 3 adds the evening in Sóley's room; the daylight pack
  *  (Task 0.3) adds the clear day, the warm day (Kafli 3's August on Ok) and the mist: DAYLIGHT; Kafli 4 adds 1930,
  *  "fortid": a daylight preset whose grade is a warm sepia, for Reykjavík in 1930, and "salur", the machine hall under
- *  its lamps deep in the rock; Kafli 5 adds "aurora", the night under the northern lights: spec 7.5's aurora green) */
-export type Light = "day" | "golden" | "night" | "eruption" | "overcast" | "cabin" | "evening" | "clearday" | "warmday" | "mist" | "fortid" | "salur" | "aurora";
+ *  its lamps deep in the rock; Kafli 5 adds "aurora", the night under the northern lights: spec 7.5's aurora green;
+ *  Kafli 7 adds "gotuljos", Heimaey's night street under its lamps, "rokkur", the dusk on the puffin slope (a daylight
+ *  preset), and "underwater", the sea off the islands, with its caustics) */
+export type Light = "day" | "golden" | "night" | "eruption" | "overcast" | "cabin" | "evening" | "clearday" | "warmday" | "mist" | "fortid" | "salur" | "aurora"
+  | "gotuljos" | "rokkur" | "underwater";
 /** the daylight pack's presets (Task 0.3, the plan's Daylight look rules), for every daylight world to opt into:
  *  - a near-neutral key (|r - b| <= 0.08: the warmth goes in the grade's highlights, never in the albedo multiply);
  *  - the shade lifted to >= [0.40, 0.40, 0.48], so a shadow on warm ground reads as shadow, not navy paint;
@@ -17,7 +20,7 @@ export type Light = "day" | "golden" | "night" | "eruption" | "overcast" | "cabi
  *  - albedo saturation ~1 (no boost that turns warm grey to brown).
  *  A world gives them a fog far at its horizon (full fog only there), depth of field on every outdoor shot (rig.ts
  *  daylightDof) and a low key (el 14-18) on aerials over flat land. Kafli 1 and Geysir never use them. */
-export const DAYLIGHT: readonly Light[] = ["clearday", "warmday", "mist", "fortid"];
+export const DAYLIGHT: readonly Light[] = ["clearday", "warmday", "mist", "fortid", "rokkur"];
 export type LightPreset = {
   az: number; el: number;
   lit: C3; shade: C3; lift: C3; lambert: number; sideK: number; term: number;      // world two-tone (shade.ts)
@@ -31,6 +34,9 @@ export type LightPreset = {
   /** the daylight pack: how far fully fogged ink turns to the fog colour (ink.ts InkFrame.fog; unset = the pilot's
    *  0.3). applyLook hands it to the ink through scene.userData.ink when a world passes its scene */
   inkFog?: number;
+  /** opt-in (Kafli 7, underwater): the dancing net of light the surface throws on what lies under it (look/caustics.ts
+   *  withCaustics): its cell size in metres, its strength (added light, x the albedo) and its drift speed */
+  caustics?: { scale: number; strength: number; speed: number };
 };
 export const LIGHTS: Record<Light, LightPreset> = {
   day: {
@@ -165,6 +171,44 @@ export const LIGHTS: Record<Light, LightPreset> = {
     sunCol: "#9fffd0", sunI: 1.0, sky: "#1f4a5a", ground: "#101a2a", hemiI: 0.3,
     bias: -0.0004, normalBias: 0.02, charGain: 0.86,
   },
+  // Heimaey's street at night (Kafli 7: the puffling rescue): the pilot's night sky and fog, the key a dim warm street
+  // lamp from above and beside the lens (sodium-warm, as the eruption's fire key is orange), the shade the night's navy;
+  // the lamps' own pools and glow carry the light, the cards' tint keeps faces and reflective vests warm and readable;
+  // the cast throw lamp shadows on the wet street
+  gotuljos: {
+    az: 115, el: 48,
+    lit: [1.02, 0.76, 0.46], shade: [0.11, 0.12, 0.25], lift: [0.02, 0.03, 0.08], lambert: 0.38, sideK: 0.84, term: 0.16,
+    charTint: [1.0, 0.86, 0.7], charShade: 0.82, charGrad: 0.1, bodyGrad: 0.25, sideTint: [0.72, 0.78, 1.0],
+    blob: [0.5, 0.5, 0.64], actorShadow: true,
+    top: "#0d1b3d", hor: "#2a3f73", skyCurve: [0.0, 0.5, 0.6], fog: "#1d2c58", fogNear: 60, fogFar: 900, sunDisc: "#000000",
+    sunCol: "#ffc47a", sunI: 2.4, sky: "#2a3f73", ground: "#1a1626", hemiI: 0.3,
+    bias: -0.0004, normalBias: 0.02, charGain: 0.9,
+  },
+  // dusk on Heimaklettur's puffin slope, and over the harbour as the lights come on (Kafli 7): a daylight-pack preset (a
+  // near-neutral, dimmer key; the shade lifted near-neutral; the fog the horizon's peach), so the slope keeps its forms
+  // while the sky, the grade's warm highlights and cool shadows and a heavy vignette make it dusk
+  rokkur: {
+    az: 115, el: 22,
+    lit: [1.02, 0.97, 0.96], shade: [0.44, 0.44, 0.48], lift: [0.04, 0.04, 0.06], lambert: 0.38, sideK: 0.86, term: 0.2,
+    charTint: [1.0, 0.92, 0.86], charShade: 0.86, charGrad: 0.09, bodyGrad: 0.24, sideTint: [0.86, 0.88, 1.0],
+    blob: [0.56, 0.56, 0.66], actorShadow: false,
+    top: "#2b4178", hor: "#dba27c", skyCurve: [0.0, 0.5, 0.6], fog: "#dba27c", fogNear: 600, fogFar: 9000, sunDisc: "#000000",
+    sunCol: "#ffd8b0", sunI: 1.8, sky: "#8a9cc4", ground: "#5c5a50", hemiI: 0.45,
+    bias: -0.0004, normalBias: 0.02, charGain: 0.92, inkFog: 0.85,
+  },
+  // under the sea off the islands (Kafli 7: the food chain): the light comes from the surface above (high), blue-green
+  // (the water takes the red first), the shade a deep blue, the fog the water itself (everything far sinks into it);
+  // the surface throws caustics on the sand and the things on it (look/caustics.ts). Simplified by depth and colour:
+  // a deep blue gradient, the light on the subjects
+  underwater: {
+    az: 130, el: 66,
+    lit: [0.62, 1.04, 1.12], shade: [0.07, 0.17, 0.3], lift: [0.02, 0.05, 0.09], lambert: 0.4, sideK: 0.86, term: 0.22,
+    charTint: [0.8, 0.96, 1.0], charShade: 0.84, charGrad: 0.08, bodyGrad: 0.22, sideTint: [0.62, 0.86, 1.0],
+    blob: [0.45, 0.6, 0.72], actorShadow: false,
+    top: "#8fe0ee", hor: "#0f4878", skyCurve: [0.0, 0.5, 0.6], fog: "#0f4878", fogNear: 3, fogFar: 46, sunDisc: "#000000",
+    sunCol: "#bff4ff", sunI: 2.0, sky: "#6fc6dc", ground: "#0a2440", hemiI: 0.5,
+    bias: -0.0004, normalBias: 0.02, charGain: 0.92, caustics: { scale: 2.4, strength: 0.75, speed: 0.35 },
+  },
   // 1930 (Kafli 4: Reykjavík, Þvottalaugar, Austurbæjarskóli on 9 November 1930): a daylight preset by the pack's rules
   // (a near-neutral key, the shade lifted, the fog the horizon's haze blue); the past's warm sepia is its grade's
   fortid: {
@@ -286,6 +330,31 @@ export const LOOK: Record<Light, WorldLook> = {
     water: { near: "#0f2238", mid: "#0c1c32", far: "#14304a", crest: "#4fb89a", trough: "#071226", glint: "#a8ffd8", shade: [0.36, 0.5, 0.6] },
     cloud: { lit: "#3f7a78", mid: "#24485e", shade: "#14263e" },
     bounce: [0, 0.02, 0.02],
+    sat: 1.0,
+  },
+  gotuljos: {
+    // the pilot's night sky, water and clouds; a warm bounce off the lamp-lit street on shaded faces turned to the lens
+    sky: { c: ["#2a3f73", "#23376a", "#1b2d5a", "#132349", "#0d1b3d"], e: [0, 4, 10, 22, 45] },
+    water: { near: "#1a3060", mid: "#152852", far: "#22386a", crest: "#5d78b8", trough: "#0b1736", glint: "#ffd890", shade: [0.4, 0.46, 0.7] },
+    cloud: { lit: "#566ea6", mid: "#3a4e84", shade: "#22305e" },
+    bounce: [0.08, 0.05, 0.02],
+    sat: 1.05,
+  },
+  rokkur: {
+    // dusk: a peach horizon (= the fog) through a warm grey and a slate blue to the night's deep blue overhead
+    sky: { c: ["#dba27c", "#b9a493", "#7f94b4", "#4c68a2", "#2b4178"], e: [0, 3, 9, 20, 45] },
+    water: { near: "#2c4a6e", mid: "#263f62", far: "#c99a80", crest: "#e8c2a4", trough: "#16294a", glint: "#ffe0c0", shade: [0.44, 0.48, 0.66] },
+    cloud: { lit: "#ffd6b4", mid: "#c8a2a0", shade: "#6c7aa0" },
+    bounce: [0.03, 0.02, 0.01],
+    sat: 0.9,
+  },
+  underwater: {
+    // the water: level with the lens and well above it the deep blue (= the fog, so a fogged-out surface or sand meets
+    // it without a seam), brightening only high up toward the sunlit surface overhead
+    sky: { c: ["#0f4878", "#114c7c", "#1a6a96", "#3a9cbe", "#7fd2e6"], e: [0, 20, 45, 65, 85] },
+    water: { near: "#0f4878", mid: "#0c3c66", far: "#0a3058", crest: "#bff4ff", trough: "#062440", glint: "#e8ffff", shade: [0.3, 0.5, 0.7] },
+    cloud: { lit: "#8fe0ee", mid: "#4cb4cc", shade: "#16608e" },
+    bounce: [0, 0.02, 0.03],
     sat: 1.0,
   },
   salur: {

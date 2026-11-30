@@ -110,12 +110,13 @@ export const fxWhitecap = (p: Pen, seed: number) => {
 };
 
 /** light on rippled water (moved from Kafli 1's cast.ts, where it laid the fire's light on the harbour): flat additive
- *  glint cards from (x, z) toward the lens at `cam`, `len` m long, `w` wide, into `out` */
-export const seaPath = (out: Stage, cam: { pos: THREE.Vector3 }, x: number, z: number, len: number, w: number, tint: [number, number, number], seed: number, opacity = 0.9) => {
+ *  glint cards from (x, z) toward the lens at `cam`, `len` m long, `w` wide, into `out`; at the sea's height, or at `y`
+ *  (opt-in, Kafli 7: a lamp's sheen on a wet street) */
+export const seaPath = (out: Stage, cam: { pos: THREE.Vector3 }, x: number, z: number, len: number, w: number, tint: [number, number, number], seed: number, opacity = 0.9, y = 0.06) => {
   const dx = cam.pos.x - x, dz = cam.pos.z - z, l = Math.hypot(dx, dz) || 1, ux = dx / l, uz = dz / l, n = Math.max(2, Math.round(len / 9));
   for (let k = 0; k < n; k++) {
     const s0 = (len * (k + 0.5)) / n;
-    out.fx.push({ key: `glints${(seed + k) % 3}`, cw: 128, ch: 256, draw: (p) => fxGlints(p, (seed + k) % 3), x: x + ux * s0, y: 0.06, z: z + uz * s0,
+    out.fx.push({ key: `glints${(seed + k) % 3}`, cw: 128, ch: 256, draw: (p) => fxGlints(p, (seed + k) % 3), x: x + ux * s0, y, z: z + uz * s0,
       w: w * (1 - 0.35 * (k / n)), h: len / n + 1, flat: true, rot: Math.atan2(-ux, -uz), mode: "add", tint, opacity: opacity * (1 - 0.5 * (k / n)) });
   }
 };
