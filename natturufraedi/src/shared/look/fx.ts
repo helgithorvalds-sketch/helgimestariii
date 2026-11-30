@@ -165,3 +165,10 @@ export const fxMoon = (p: Pen) => {
   p.ell(64, 64, 54, 54, "#f3f1e4", 0);
   p.ell(48, 52, 14, 11, "#dcdcd0", 0); p.ell(78, 74, 10, 8, "#dcdcd0", 0); p.ell(70, 40, 7, 6, "#e2e2d6", 0);
 };
+
+/** a magician's sparkle (128 x 128): a four-pointed star, yellow-white (moved from Kafli 4's fx.ts on its first reuse,
+ *  Kafli 6: the glint off the pump's crystal crust) */
+export const fxSparkle = (p: Pen) => {
+  p.poly([[64, 4], [76, 52], [124, 64], [76, 76], [64, 124], [52, 76], [4, 64], [52, 52]], "#fff3a0", 5);
+  p.poly([[64, 30], [70, 58], [98, 64], [70, 70], [64, 98], [58, 70], [30, 64], [58, 58]], "#ffffff", 0);
+};

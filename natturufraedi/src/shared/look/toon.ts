@@ -40,6 +40,9 @@ export type Outfit = {
    *  which land on the hair, are soft dark-hair strokes with the inner ends raised, so the face never reads cross,
    *  but for a frown (`stern`: fringeBrow) */
   fringe?: boolean;
+  /** opt-in (Kafli 6, work clothes on a drill site): a high-visibility vest over the jacket, [vest, reflective bands];
+   *  with hat "hardhat" (a hard hat in `cap`) */
+  vest?: [string, string];
 };
 type P2 = [number, number];
 
@@ -492,6 +495,13 @@ const hatOn = (p: Pen, o: Outfit, hp: P2[], H: Blob, cx: number, hc: number, lig
     for (const k of [-1, 0, 1]) p.poly(R(ellPts(cx + k * 0.2 * W, yb - (0.22 - 0.05 * Math.abs(k)) * HH, 0.05 * W, 0.09 * HH)), "#3a3440", 0);
     p.poly(dome, null, ow);
     p.poly(R([...ellPts(cx, yb, 0.5 * W, 0.07 * HH, 180, 360), ...ellPts(cx, yb + 0.02 * HH, 0.44 * W, 0.04 * HH, 0, 180)]), "#3a3440", ow * 0.7);
+  } else if (o.hat === "hardhat") {
+    // opt-in (Kafli 6): a hard hat in `cap`: a high shell over the crown with a raised ridge, a brim all round
+    const yb = crown + 0.27 * HH, col = o.cap ?? "#f2f2ee", dome = R(ellPts(cx, yb, 0.5 * W, 0.5 * HH, 180, 360));
+    p.shadedFill(dome, col, mul(col, SH_FELT), light, 0.5 * W, 0.35);
+    p.clip(dome, () => p.band(R([[cx, yb - 0.52 * HH], [cx, yb]]), col, 0.13 * W, 0.9 * u));
+    p.poly(dome, null, ow);
+    p.poly(R([...ellPts(cx, yb, 0.62 * W, 0.075 * HH, 180, 360), ...ellPts(cx, yb + 0.01 * HH, 0.6 * W, 0.06 * HH, 0, 180)]), col, ow * 0.8);
   } else if (o.hat === "tophat") {
     const yb = crown + 0.22 * HH, ht = 0.8 * HH, wb = 0.31 * W, wt = 0.33 * W, col = "#2e2a36";
     const body = R([...sag(yb, wb).reverse(), [cx - wt, yb - ht], [cx + wt, yb - ht]]);
@@ -795,6 +805,13 @@ export const bodyFront = (p: Pen, o: Outfit, opts: FrontOpts) => {
         p.band([[tcx - 1.5 * T.a, y1], [tcx + 1.5 * T.a, y1]], shade(o.yoke, 0.75), 2.2 * u, 0);
       }
       if (o.lopi) lopiYoke(p, o, tcx, chin, torsoBot, T.a, HH, u);
+      if (o.vest) { // opt-in (Kafli 6): the vest over the jacket (its V-neck shows the jacket), braces and two bands
+        const [vc, bc] = o.vest, y0 = chin - 0.3 * HH, mid = tcx + 2 * u * facing;
+        p.poly([[tcx - 1.6 * T.a, y0], [mid - 0.3 * T.a, y0], [mid, chin + 0.3 * HH], [mid + 0.3 * T.a, y0], [tcx + 1.6 * T.a, y0], [tcx + 1.6 * T.a, torsoBot + 0.1 * HH], [tcx - 1.6 * T.a, torsoBot + 0.1 * HH]], vc, 0);
+        p.stroke([[mid, chin + 0.3 * HH], [mid, torsoBot]], 1.4 * u, mul(vc, [0.6, 0.6, 0.6]));
+        for (const s2 of [-1, 1]) p.band([[mid + s2 * 0.5 * T.a, y0], [mid + s2 * 0.42 * T.a, torsoBot - 0.36 * HH]], bc, 0.055 * HH, 0.5 * u);
+        for (const y of [torsoBot - 0.36 * HH, torsoBot - 0.17 * HH]) p.band([[tcx - 1.6 * T.a, y], [tcx + 1.6 * T.a, y]], bc, 0.07 * HH, 0.5 * u);
+      }
       if (o.anorak) {
         const top = torsoBot - 0.46 * HH, pk = rrect(tcx - 0.62 * T.a, top, tcx + 0.62 * T.a, torsoBot - 0.14 * HH, 7 * u);
         p.poly(pk, shade(o.jacket, 0.9), ow * 0.45);

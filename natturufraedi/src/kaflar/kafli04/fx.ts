@@ -46,11 +46,8 @@ export const fxThermo = (p: Pen, k: number) => {
   for (let i = 0; i < 6; i++) p.stroke([[84, top + i * 62], [104, top + i * 62]], 5, INK);
   p.ell(54, 440, 10, 12, "#ff9a8a", 0);
 };
-/** a magician's sparkle (128 x 128): a four-pointed star, yellow-white */
-export const fxSparkle = (p: Pen) => {
-  p.poly([[64, 4], [76, 52], [124, 64], [76, 76], [64, 124], [52, 76], [4, 64], [52, 52]], "#fff3a0", 5);
-  p.poly([[64, 30], [70, 58], [98, 64], [70, 70], [64, 98], [58, 70], [30, 64], [58, 58]], "#ffffff", 0);
-};
+// (fxSparkle, the magician's sparkle, moved to shared/look/fx.ts on its first reuse, Kafli 6: re-exported here)
+export { fxSparkle } from "../../shared/look/fx";
 /** a little puff of breath (128 x 96): three soft white lobes with a thin ink line */
 export const fxBreath = (p: Pen) => {
   for (const [x, y, r] of [[40, 52, 22], [66, 40, 26], [92, 54, 20]] as const) p.ell(x, y, r, r * 0.85, "#f6f8fb", 4);
