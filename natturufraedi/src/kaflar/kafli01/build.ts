@@ -8,7 +8,7 @@ import { Batch, kmat, box, quad, V, rp, C, mixC } from "../../shared/kit/batch";
 import { barujarnshus, WALLS, ROOFS, concreteMat } from "../../shared/kit/houses";
 import { ctex, rng } from "../../shared/look/paint";
 import { noise, heightfield, polarHill } from "../../shared/kit/terrain";
-import { LAND_Y, QUAY, ELDFELL, ELDFELL_R, ELDFELL_H, FISSURE, HELGAFELL, HEIMAKLETTUR, lavaLobe, lavaHeight, lobeEdge, MOLE_W, MOLE_E } from "./geo";
+import { LAND_Y, QUAY, ELDFELL, ELDFELL_R, ELDFELL_H, FISSURE, HELGAFELL, HEIMAKLETTUR, lavaLobe, lavaHeight, lobeEdge, MOLE_W, MOLE_E, STREETS_Z, STREETS_X } from "./geo";
 export { MOLE_W, MOLE_E, MOLE_CREST, QUAY_Z, onMole } from "./geo";
 
 const blotch = (g: CanvasRenderingContext2D, x: number, y: number, r: number, col: string, a: number) => {
@@ -208,7 +208,8 @@ const groundY = (x: number, z: number, d: number) => {
 };
 /** ground height at (x, z) (characters stand on it) */
 export const groundAt = (x: number, z: number) => groundY(x, z, coastDist(x, z));
-export const STREETS_Z = [0, 50, 100, 150], STREETS_X = [-160, -80, 0, 80, 160];
+// (the streets' lines moved to geo.ts with the rest of the geography, Kafli 7; re-exported here)
+export { STREETS_Z, STREETS_X } from "./geo";
 export const buildIsland = (root: THREE.Object3D) => {
   const b = new Batch(), A = asphaltMat(), K = concreteMat();
   const top = (x0: number, x1: number, z0: number, z1: number, y: number, mat: THREE.Material, tile = 8) =>

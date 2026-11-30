@@ -12,9 +12,9 @@ import { buildSea, buildIsland, buildTown, buildHarbour, buildMountains, buildEl
 // ---- the geography (metres; x east, z south, y up; sea level y = 0) ----
 export {
   LAND_Y, QUAY, HARBOUR_MOUTH, ELDFELL, ELDFELL_R, ELDFELL_H, HELGAFELL, HEIMAKLETTUR, MOLE_W, MOLE_E, MOLE_CREST, onMole,
-  LAVA_STOP, lavaLobe, boatsAt, N_BOATS, type BoatPose, type V3,
+  LAVA_STOP, lavaLobe, boatsAt, N_BOATS, STREETS_X, STREETS_Z, type BoatPose, type V3,
 } from "./geo";
-export { COAST, coastDist, groundAt, STREETS_X, STREETS_Z, townPlan, lavaTopAt } from "./build";
+export { COAST, coastDist, groundAt, townPlan, lavaTopAt } from "./build";
 // ---- the builders (each adds its meshes to the root it is given) ----
 export { buildSea, buildIsland, buildTown, buildHarbour, buildMountains, buildEldfellToday, LavaLobe, lavaTodayMat } from "./build";
 export { boatMatrix } from "./deck";

@@ -19,6 +19,8 @@ export const LAND_Y = 2.5;
 export const HARBOUR_MOUTH: V3 = [315, 0, -168];
 /** the quay line along the harbour's south shore (z), from x0 to x1 */
 export const QUAY = { z: -40, x0: -330, x1: 250 };
+/** the town's streets: the east-west ones (z) and the north-south ones (x) (moved here from build.ts, Kafli 7) */
+export const STREETS_Z = [0, 50, 100, 150], STREETS_X = [-160, -80, 0, 80, 160];
 /** Eldfell's vent (the 1973 cone grows here) and the north-south fissure through it, east of the town */
 export const ELDFELL: V3 = [520, LAND_Y, 60];
 /** Eldfell's base radius and height (the full 1973 cone, and today) */
