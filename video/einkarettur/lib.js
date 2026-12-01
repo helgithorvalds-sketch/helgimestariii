@@ -675,21 +675,40 @@ export function house(color = '#ffc3d3', roof = '#7b4cf6') {
   return g;
 }
 
-/** Printer with a sheet that can slide out (userData.sheet). */
+/** SVIF logo decal (violet badge with white letters). */
+let logoTexCache = null;
+export function svifLogoTex() {
+  if (logoTexCache) return logoTexCache;
+  logoTexCache = canvasTex(512, 192, (c, W2, H2) => {
+    const gr = c.createLinearGradient(0, 0, W2, H2); gr.addColorStop(0, '#7b4cf6'); gr.addColorStop(1, '#5a2fe0');
+    c.fillStyle = gr; roundRect(c, 0, 0, W2, H2, 44); c.fill();
+    c.fillStyle = '#ffc3d3'; c.beginPath(); c.arc(70, 70, 22, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ffe7a1'; c.beginPath(); c.arc(112, 78, 16, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#c2ecd6'; c.beginPath(); c.arc(146, 66, 12, 0, Math.PI * 2); c.fill();
+    c.fillStyle = '#ffffff'; c.font = '800 118px PJS'; c.textBaseline = 'middle'; c.fillText('SVIF', 186, 104);
+  });
+  return logoTexCache;
+}
+const decal = (w, h, pos, rotY = 0) => mesh(new THREE.PlaneGeometry(w, h), mat('#ffffff', 'soft', { map: svifLogoTex(), transparent: true }), pos, [0, rotY, 0]);
+
+/** Printer with a sheet that can slide out (userData.sheet). Carries the SVIF logo. */
 export function printer() {
   const g = new THREE.Group();
+  g.add(decal(0.4, 0.15, [0, 0.29, 0.332]));
   g.add(mesh(rbox(0.95, 0.42, 0.66, 0.1), mat('#ffffff', 'gloss'), [0, 0.21, 0]));
   g.add(mesh(rbox(0.7, 0.05, 0.12, 0.02), mat('#3d3358', 'gloss'), [0, 0.4, 0.15]));
   g.add(mesh(sph(0.035, 10, 8), mat('#20bf85', 'gloss'), [0.36, 0.43, 0.2]));
   g.add(mesh(rbox(0.6, 0.03, 0.3, 0.01), mat('#e3dcf2', 'soft'), [0, 0.12, 0.42]));
   const sheet = mesh(rbox(0.5, 0.012, 0.55, 0.004), mat('#ffffff', 'soft'), [0, 0.16, 0.2]); g.add(sheet);
+  sheet.add(mesh(new THREE.PlaneGeometry(0.38, 0.52), mat('#ffffff', 'soft', { map: coverTex() }), [0, 0.007, 0], [-Math.PI / 2, 0, 0]));
   g.add(blob(1.4, 1.1, 0.3)); g.userData.sheet = sheet;
   return g;
 }
 
-/** Delivery van. */
+/** Delivery van with the SVIF logo on both sides. */
 export function van(color = '#6b3df5') {
   const g = new THREE.Group();
+  g.add(decal(0.7, 0.26, [-0.14, 0.55, 0.302]), decal(0.7, 0.26, [-0.14, 0.55, -0.302], Math.PI));
   g.add(mesh(rbox(1.05, 0.58, 0.6, 0.1), mat('#ffffff', 'gloss'), [-0.12, 0.42, 0]));
   g.add(mesh(rbox(0.42, 0.42, 0.58, 0.1), mat(color, 'gloss'), [0.55, 0.34, 0]));
   g.add(mesh(rbox(0.04, 0.2, 0.46, 0.03), mat('#bfe3ff', 'gloss'), [0.76, 0.42, 0]));

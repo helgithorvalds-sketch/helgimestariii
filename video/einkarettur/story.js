@@ -7,12 +7,14 @@ import {
   el, text, pin, chapter, bgKeys,
 } from './lib.js';
 import { buildIntro, INTRO_BARS } from './intro.js';
+import { adPageTexture } from './adpage.js';
 
-// Bar map (110 BPM): intro 0–7 · Kafli 1 7 · who 9 · Kafli 2 15 · page 17 · categories 20 · question 24 · exclusivity 26 ·
-// Kafli 3 29 · benefit 31 · Kafli 4 37 · rule 39 · outcomes 42 · example 45 · Kafli 5 55 · process 57 · outro 64
-export const END_BAR = 68;
+// Bar map (110 BPM): intro 0–7 · Kafli 1 7 · who 9 · all in one place 11 · design/print/deliver 15 · every parent 19 ·
+// first they see 22 · Kafli 2 26 · page 28 · categories 31 · question 35 · exclusivity 37 · Kafli 3 40 · benefit 42 ·
+// Kafli 4 48 · rule 50 · outcomes 53 · example 56 · outro 66
+export const END_BAR = 70;
 /** Music arrangement hints for audio.py (bars). */
-export const MUSIC = { drumsFrom: 3, cards: [7, 15, 24, 29, 37, 55], brk: [55, 56], light: [57, 64], outro: 64 };
+export const MUSIC = { drumsFrom: 3, cards: [7, 26, 35, 40, 48], brk: [], light: [15, 22], outro: 66 };
 
 const LAV = ['#f6f2fd', '#dcd1f1'], CREAM = ['#fffaf0', '#f3e2bd'], SKY = ['#f1f6ff', '#d3e1f8'];
 const X = 150; // left text column
@@ -77,8 +79,8 @@ export function build({ scene, camera }) {
 
   // ---------- backgrounds ----------
   bgKeys([
-    [0, ...LAV], [B(25, 3), ...LAV], [B(26, 1), ...CREAM, 'inOutSine'], [B(37), ...CREAM], [B(37, 2), ...LAV],
-    [B(57), ...LAV], [B(57, 0.1), ...SKY], [B(63, 3), ...SKY], [B(64, 2), ...LAV, 'inOutSine'], [B(END_BAR), ...LAV],
+    [0, ...LAV], [B(15), ...LAV], [B(15, 0.1), ...SKY], [B(26, 1), ...SKY], [B(26, 1.1), ...LAV],
+    [B(36, 3), ...LAV], [B(37, 1), ...CREAM, 'inOutSine'], [B(48), ...CREAM], [B(48, 2), ...LAV], [B(END_BAR), ...LAV],
   ]);
 
   // =====================================================================
@@ -110,7 +112,7 @@ export function build({ scene, camera }) {
   }
   {
     const b = at0(9);
-    const g = stage(b(2, 3), B(15, 2));
+    const g = stage(b(2, 3), B(15));
     const bk = book(); g.add(bk); bk.rotation.y = AZ;
     life(bk, b(3, 0), null, { inDur: 0.6, ease: 'outBackSoft', pitch: 0.8 });
     keys([[b(3, 1), 0], [b(3, 3.5), 1, 'inOutCubic']], (v) => bk.userData.setOpen(v));
@@ -150,13 +152,146 @@ export function build({ scene, camera }) {
   }
 
   // =====================================================================
-  // KAFLI 2: Hvernig virkar SVIF? [15,17) + page [17,20) + categories [20,24) + question [24,26) + exclusivity [26,29)
+  // WHAT WE DO: design, print and deliver (SVIF everywhere) [15,19) → to every expecting parent [19,22) →
+  // your company is the first they see [22,26)
   // =====================================================================
-  chapter({ t0: B(15), t1: B(17), num: '2', eyebrow: 'Kafli 2', title: 'Hvernig virkar<br>SVIF?', bg: '#ff5f9e', fg: '#ffffff' });
-  chapter({ t0: B(24), t1: B(26), num: '?', eyebrow: 'Spurning', title: 'En vill fyrirtækið<br>þitt vera eitt í<br>sínum flokki?', bg: 'linear-gradient(135deg,#ffd45c,#ffb21f)', fg: '#1c1035' });
   {
-    const b = at0(17);
-    const g = stage(B(16), B(29, 2));
+    const b = at0(15);
+    const g = stage(B(15), B(19));
+    // design: a tablet where an SVIF page draws itself
+    const cv = document.createElement('canvas'); cv.width = 560; cv.height = 760; const dc = cv.getContext('2d');
+    const dtex = new THREE.CanvasTexture(cv); dtex.colorSpace = THREE.SRGBColorSpace; dtex.anisotropy = 4;
+    const rr = (x, y, w, h, r) => { dc.beginPath(); dc.roundRect(x, y, w, h, r); };
+    const pop = (k, cx, cy, fn) => { if (k <= 0) return; const s2 = Math.min(1, ease.outBack(clamp(k))); dc.save(); dc.translate(cx, cy); dc.scale(s2, s2); dc.translate(-cx, -cy); fn(); dc.restore(); };
+    let lastK = -1;
+    const drawDesign = (k) => {
+      const kk = Math.round(k * 120) / 120; if (kk === lastK) return; lastK = kk;
+      dc.fillStyle = '#fffdf8'; dc.fillRect(0, 0, 560, 760);
+      // SVIF logo writes itself in
+      const kl = clamp(kk / 0.28);
+      if (kl > 0) {
+        dc.save(); dc.beginPath(); dc.rect(0, 0, 40 + 480 * kl, 150); dc.clip();
+        const gr = dc.createLinearGradient(40, 40, 520, 130); gr.addColorStop(0, '#7b4cf6'); gr.addColorStop(1, '#5a2fe0');
+        dc.fillStyle = gr; rr(40, 40, 480, 100, 26); dc.fill();
+        dc.fillStyle = '#ffffff'; dc.font = '800 64px PJS'; dc.textBaseline = 'middle'; dc.fillText('SVIF', 160, 93);
+        [['#ffc3d3', 78, 80, 13], ['#ffe7a1', 104, 86, 10], ['#c2ecd6', 124, 76, 8]].forEach(([c2, x, y, r2]) => { dc.fillStyle = c2; dc.beginPath(); dc.arc(x, y, r2, 0, Math.PI * 2); dc.fill(); });
+        dc.restore();
+      }
+      pop((kk - 0.3) / 0.1, 280, 300, () => { const hg = dc.createLinearGradient(40, 180, 520, 420); hg.addColorStop(0, '#cddfff'); hg.addColorStop(1, '#eadfff'); dc.fillStyle = hg; rr(40, 180, 480, 240, 28); dc.fill(); dc.fillStyle = '#ffffff'; dc.beginPath(); dc.arc(180, 300, 80, 0, Math.PI * 2); dc.fill(); dc.fillStyle = '#ff8fb1'; dc.beginPath(); dc.arc(180, 300, 44, 0, Math.PI * 2); dc.fill(); });
+      pop((kk - 0.45) / 0.1, 420, 250, () => { dc.fillStyle = '#ff3f7f'; dc.beginPath(); dc.arc(420, 250, 62, 0, Math.PI * 2); dc.fill(); dc.fillStyle = '#ffffff'; dc.font = '800 40px PJS'; dc.textAlign = 'center'; dc.textBaseline = 'middle'; dc.fillText('−20%', 420, 252); dc.textAlign = 'left'; });
+      pop((kk - 0.58) / 0.1, 200, 490, () => { dc.fillStyle = '#6b3df5'; dc.font = '800 72px PJS'; dc.textBaseline = 'alphabetic'; dc.fillText('20% afsl.', 40, 520); });
+      pop((kk - 0.7) / 0.1, 200, 560, () => { dc.fillStyle = '#d9d2ea'; rr(40, 548, 360, 20, 10); dc.fill(); rr(40, 582, 280, 20, 10); dc.fill(); });
+      pop((kk - 0.82) / 0.1, 280, 670, () => { dc.fillStyle = '#ffffff'; dc.strokeStyle = '#cdbdf0'; dc.lineWidth = 4; dc.setLineDash([12, 10]); rr(40, 630, 480, 86, 20); dc.fill(); dc.stroke(); dc.setLineDash([]); dc.fillStyle = '#6b3df5'; dc.font = '800 40px PJS'; dc.fillText('SVIF20', 70, 686); });
+      dtex.needsUpdate = true;
+    };
+    drawDesign(0);
+    const tab = new THREE.Group();
+    const board = group(mesh(rbox(0.86, 1.14, 0.06, 0.06), mat('#2b2140', 'gloss'), [0, 0, 0]), mesh(new THREE.PlaneGeometry(0.76, 1.03), mat('#ffffff', 'soft', { map: dtex }), [0, 0, 0.032]));
+    board.position.set(0, 0.7, 0); board.rotation.x = -0.32; tab.add(board);
+    tab.add(mesh(rbox(0.08, 0.7, 0.06, 0.03), mat('#3d3358', 'gloss'), [0, 0.35, -0.22], [0.35, 0, 0]));
+    tab.add(mesh(rbox(0.6, 0.04, 0.4, 0.02), mat('#3d3358', 'gloss'), [0, 0.02, -0.1]));
+    tab.add(blob(1.2, 0.9, 0.3));
+    place(tab, g, -1.75, 0, 0.1, 1.0); tab.rotation.y = 0.2;
+    life(tab, b(0, 0.25), b(3, 2), { inDur: 0.6, ease: 'outBackSoft' });
+    const D0 = b(0, 2), D1 = b(1, 3);
+    at((t) => drawDesign(prog(t, D0, D1 - D0)));
+    const pc = pencil(); const pen = pc.userData.pen; pc.remove(pen); board.add(pen); pen.scale.setScalar(0.75);
+    at((t) => { const k = prog(t, D0, D1 - D0); const ph = k * 22; pen.visible = t > D0 - 0.2 && t < D1 + 0.4; pen.position.set(-0.05 + Math.sin(ph) * 0.18, 0.25 - k * 0.65 + Math.abs(Math.sin(ph * 2)) * 0.03, 0.22); pen.rotation.set(0.9, 0, -0.5); });
+    sfx('swipe', D0, { pitch: 1.3, gain: 0.4 }); sfx('swipe', D0 + 0.6, { pitch: 1.5, gain: 0.3 }); sfx('ding', D1, { pitch: 1.3, gain: 0.6 });
+    // print: printer with the SVIF logo, finished books stack up
+    const pr = place(printer(), g, -0.4, 0, 0, 1.0); life(pr, b(0, 3), b(3, 2), { inDur: 0.6, pitch: 0.9 });
+    const sheet = pr.userData.sheet;
+    at((t) => { const k = ((t - b(1, 1)) / (BEAT * 1.5)) % 1; sheet.visible = t > b(1, 1) && t < b(3, 0); sheet.position.z = 0.2 + ease.outCubic(clamp(k * 1.3)) * 0.5; sheet.position.y = 0.16 + Math.max(0, k - 0.6) * -0.1; });
+    const stack = [];
+    for (let i = 0; i < 4; i++) {
+      const mb = miniBook(); mb.scale.setScalar(0.24); mb.userData.baseScale = mb.scale.clone(); g.add(mb); stack.push(mb);
+      const t0 = b(1, 2) + i * BEAT * 1.5; const sp = [0.36, 0.085 * i, 0.35];
+      life(mb, t0, null, { inDur: 0.35, sfx: 'paper', pitch: 1 + i * 0.1, gain: 0.5 });
+      mb.position.set(...sp); mb.rotation.y = 0.15 * (i % 2 ? 1 : -1);
+    }
+    // deliver: van with the SVIF logo; the books jump in and it drives off
+    const vn = place(van(), g, 1.35, 0, 0.05, 0.9); vn.rotation.y = -0.15; life(vn, b(1, 2), null, { inDur: 0.6, pitch: 0.8 });
+    posKeys(vn, [[b(3, 0), [1.35, 0, 0.05]], [b(3, 3.5), [8.0, 0, -0.9], 'inCubic']]); sfx('whoosh', b(3, 0), { pitch: 1.2, gain: 0.5 });
+    at((t) => { vn.visible = vn.visible && t < b(3, 3.5); });
+    stack.forEach((mb, i) => {
+      const t0 = b(2, 2) + (3 - i) * 0.12, from = [0.36, 0.085 * i, 0.35], to = [1.0, 0.45, 0.1];
+      at((t) => { if (t < t0) return; const k = ease.inOutCubic(prog(t, t0, 0.45)); mb.position.set(lerp(from[0], to[0], k), lerp(from[1], to[1], k) + Math.sin(Math.PI * k) * 0.6, lerp(from[2], to[2], k)); const s2 = 0.24 * (1 - ease.inCubic(k) * 0.999); mb.scale.setScalar(s2); mb.visible = k < 0.999; });
+    });
+    sfx('pop', b(2, 2.5), { pitch: 1.4, gain: 0.5 });
+    label(tab, 'Hönnun', b(0, 2), b(3, 2), [0, 0, 0.62], true, 'cat sm');
+    label(pr, 'Prentun', b(1, 0), b(3, 2), [0, 0, 0.75], true, 'cat sm');
+    label(vn, 'Dreifing', b(1, 3), b(3, 0), [0, 0, 0.7], true, 'cat sm');
+    text({ t0: b(0, 0.5), t1: b(3, 3), x: X, y: 270, cls: 'eyebrow', html: 'Það sem við gerum' });
+    text({ t0: b(0, 1), t1: b(3, 3), x: X, y: 315, w: 640, cls: 'h2', html: 'Við <em>hönnum</em>, <em>prentum</em> og <em>dreifum</em> bæklingnum…' });
+    text({ t0: b(1, 2), t1: b(3, 3), x: X, y: 560, w: 560, cls: 'sub', html: '…fyrir <b>öll fyrirtækin</b> sem eru með okkur.' });
+    cut(B(15), orbit([-0.1, 0.5, 0.1], 10.8, 0.26, 0.36), [-0.1, 0.5, 0.1], 25, 420);
+    cam(b(3, 3), orbit([-0.1, 0.5, 0.1], 10.3, 0.22, 0.37), [-0.1, 0.5, 0.1], 25, 420, 'inOutSine');
+  }
+  {
+    // …to every expecting parent, before they start looking
+    const b = at0(19);
+    const g = stage(B(19), B(22));
+    const bk = book(); g.add(bk); bk.rotation.y = AZ; life(bk, b(0, 0.2), b(2, 2.6), { inDur: 0.6, ease: 'outBackSoft' }); bk.updateMatrixWorld(true);
+    const r = rng(31); const from = bk.localToWorld(new THREE.Vector3(0.7, 0.45, 0));
+    const hc = [C.pink, C.butter, C.mint, C.sky, C.peach, C.lilac], rc = ['#7b4cf6', '#ff6fa3', '#3d9cff', '#20bf85', '#ff8752'];
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2 + 0.2, rad = 3.4 + (i % 3) * 0.7;
+      const hx = Math.cos(a) * rad + 0.6, hz = Math.sin(a) * rad * 0.75 - 0.2;
+      const hs = house(hc[i % 6], rc[i % 5]); place(hs, g, hx, 0, hz, 0.85); hs.rotation.y = r() * 0.6 - 0.3;
+      const t0 = b(0, 0.75) + i * 0.07; life(hs, t0, b(2, 2.4) + i * 0.03, { drop: 0.9, sfx: i % 3 === 0 ? 'pop' : false, gain: 0.5 });
+      const mb = miniBook(); mb.scale.setScalar(0.16); mb.userData.baseScale = mb.scale.clone(); g.add(mb);
+      const tf = b(1, 0) + i * 0.07, to = [hx, 0.25, hz + 0.45];
+      life(mb, tf, b(2, 2.4) + i * 0.03, { inDur: 0.25, sfx: false });
+      at((t) => { if (t < tf) return; const k = ease.inOutCubic(prog(t, tf, 0.6)); mb.position.set(lerp(from.x, to[0], k), lerp(from.y, to[1], k) + Math.sin(Math.PI * k) * 1.6, lerp(from.z, to[2], k)); mb.rotation.set(0, AZ + k * 6.28, 0); });
+    }
+    sfx('whoosh', b(1, 0), { pitch: 1.3, gain: 0.4 });
+    scrim(b(0, 0.5), b(2, 3));
+    text({ t0: b(0, 0.5), t1: b(2, 3), x: X, y: 330, w: 680, cls: 'h2', html: 'Bæklingurinn fer <em>heim til allra</em> verðandi foreldra…' });
+    text({ t0: b(1, 2), t1: b(2, 3), x: X, y: 560, w: 600, cls: 'sub', html: '…<b>áður en þau byrja að leita.</b>' });
+    cut(B(19), orbit([0.5, 0.2, -0.1], 15.6, AZ, 0.75), [0.5, 0.2, -0.1], 27, 330);
+    cam(b(2, 3), orbit([0.5, 0.2, -0.1], 14.6, AZ, 0.75), [0.5, 0.2, -0.1], 27, 330, 'inOutSine');
+  }
+  {
+    // your company is the first one they see
+    const b = at0(22);
+    const g = stage(B(22), B(26, 0.5));
+    const ad = adPageTexture(); ad.draw(1);
+    const bk = book({ inside: ad.tex }); place(bk, g, 0.55, 0, 0.55, 0.8); bk.updateMatrixWorld(true); life(bk, b(0, 0.5), null, { inDur: 0.6, ease: 'outBackSoft', pitch: 0.8 });
+    keys([[b(0, 3), 0], [b(1, 1.5), 1, 'inOutCubic']], (v) => bk.userData.setOpen(v));
+    sfx('whoosh', b(0, 3), { pitch: 1.1, gain: 0.45 });
+    const mom = person('#ff8fb1', { hair: '#3b2a4f', belly: true }), dad = person('#7ab8ff', { hair: '#3b2a4f' });
+    place(mom, g, -0.15, 0, -0.75, 0.85); mom.rotation.y = 0.35; place(dad, g, -0.7, 0, -0.95, 0.88); dad.rotation.y = 0.5;
+    life(mom, b(0, 0), null, { drop: 0.9, pitch: 1.0 }); life(dad, b(0, 0.4), null, { drop: 0.9, pitch: 1.12 });
+    g.updateMatrixWorld(true); const page = bk.localToWorld(new THREE.Vector3(0.7, 0.3, 0)).toArray();
+    const heads = [[-0.15, 0.88, -0.75], [-0.7, 0.92, -0.95]];
+    const arcs = heads.map((hd, i) => { const a = arcTube(hd, page, { h: 0.35 + i * 0.12, r: 0.028, color: C.gold }); g.add(a); keys([[b(1, 2) + i * 0.15, 0], [b(1, 2) + i * 0.15 + 0.6, 1, 'outCubic']], (v) => a.userData.setDraw(v)); return a; });
+    sfx('swipe', b(1, 2), { pitch: 1.2 });
+    const you = shop(shopCols.A, 'clothes'); place(you, g, 2.4, 0, 0.1, 0.85); buildShop(you, b(1, 3)); goldShop(you, b(2, 1));
+    const ar = arcTube(page, [2.4, 1.05, 0.1], { h: 0.4, r: 0.03, color: C.gold }); g.add(ar); keys([[b(2, 0), 0], [b(2, 0) + 0.5, 1, 'outCubic']], (v) => ar.userData.setDraw(v));
+    pin({ obj: you, offset: [0, 1.55, 0], t0: b(2, 1), html: '<div class="rank">1</div>', sfx: 'win' });
+    label(you, 'Fyrirtækið þitt', b(2, 1.5), null, [0, 0, 0.6]);
+    nudge(you, b(2, 1), 0.15);
+    // competitors they don't know about: far back, faded, with question marks
+    [[2.95, -2.05, shopCols.B], [3.6, -1.4, shopCols.C]].forEach(([x, z, c], i) => {
+      const sh = shop(c, 'clothes'); place(sh, g, x, 0, z, 0.6); buildShop(sh, b(2, 2.5) + i * 0.2, null, { pitch: 1.2 + i * 0.1 });
+      at((t) => sh.userData.setHollow(0.7 * ease.inOutCubic(prog(t, b(3, 0) + i * 0.15, 0.6))));
+      pin({ obj: sh, offset: [0, 1.35, 0], t0: b(3, 0) + i * 0.15, html: '<div class="chip gray">?</div>', sfx: 'pop' });
+    });
+    text({ t0: b(0, 1), t1: b(3, 3), x: X, y: 280, cls: 'eyebrow', html: 'Þess vegna' });
+    text({ t0: b(0, 1.5), t1: b(3, 3), x: X, y: 325, w: 640, cls: 'h2', html: 'Fyrirtækið þitt er <em class="gold">það fyrsta sem þau sjá.</em>' });
+    text({ t0: b(2, 2), t1: b(3, 3), x: X, y: 570, w: 600, cls: 'sub', html: '…og því <b>líklegra til að verða fyrir valinu</b> en keppinautar sem þau þekkja ekki.' });
+    cut(B(22), orbit([1.3, 0.4, -0.45], 11.6, 0.16, 0.52), [1.3, 0.4, -0.45], 25, 290);
+    cam(b(3, 3), orbit([1.3, 0.4, -0.45], 10.9, 0.12, 0.53), [1.3, 0.4, -0.45], 25, 290, 'inOutSine');
+  }
+
+  // =====================================================================
+  // KAFLI 2: Hvernig virkar SVIF? [26,28) + page [28,31) + categories [31,35) + question [35,37) + exclusivity [37,40)
+  // =====================================================================
+  chapter({ t0: B(26), t1: B(28), num: '2', eyebrow: 'Kafli 2', title: 'Hvernig virkar<br>SVIF?', bg: '#ff5f9e', fg: '#ffffff' });
+  chapter({ t0: B(35), t1: B(37), num: '?', eyebrow: 'Spurning', title: 'En vill fyrirtækið<br>þitt vera eitt í<br>sínum flokki?', bg: 'linear-gradient(135deg,#ffd45c,#ffb21f)', fg: '#1c1035' });
+  {
+    const b = at0(28);
+    const g = stage(B(27), B(40, 2));
     const tl = tile(C.sky, 2.5, 0.16, 2.1); g.add(tl);
     const on = place(onesie(), g, -0.6, TOP, -0.55, 0.8); on.rotation.y = 0.35;
     const on2 = place(onesie('#ff8fb1'), g, -0.05, TOP, -0.7, 0.65); on2.rotation.y = -0.2;
@@ -164,10 +299,9 @@ export function build({ scene, camera }) {
     const card = place(pageCard(C.violet, 'Barnaföt', ''), g, 0.8, TOP, 0.2, 1.0); card.rotation.y = -0.35;
     life(card, b(1, 0), b(2, 3), { drop: -0.6, inDur: 0.7, ease: 'outBackSoft', sfx: 'swipe' });
     text({ t0: b(0, 0.5), t1: b(2, 3), x: X, y: 300, cls: 'eyebrow', html: 'Dæmi · Barnaföt' });
-    text({ t0: b(0, 1), t1: b(2, 3), x: X, y: 345, cls: 'h1', html: 'Fyrirtækið þitt<br>fær heila síðu' });
-    price(b(1, 0), b(2, 3), 555);
-    text({ t0: b(1, 2), t1: b(2, 3), x: X, y: 725, w: 640, cls: 'sub', html: 'á mánuði, án vsk. <b>Þú ræður hvað fer á síðuna.</b>' });
-    cut(B(16), orbit([0.15, 0.7, 0.05], 8.3, 0.61, 0.53), [0.15, 0.7, 0.05], 25, 420);
+    text({ t0: b(0, 1), t1: b(2, 3), x: X, y: 345, cls: 'h1', html: 'Fyrirtækið þitt<br>fær <em>heila síðu.</em>' });
+    text({ t0: b(1, 1), t1: b(2, 3), x: X, y: 580, w: 600, cls: 'sub', html: '<b>Þú ræður</b> hvað fer á síðuna.' });
+    cut(B(27), orbit([0.15, 0.7, 0.05], 8.3, 0.61, 0.53), [0.15, 0.7, 0.05], 25, 420);
     cam(b(2, 3), orbit([0.15, 0.7, 0.05], 7.6, 0.61, 0.53), [0.15, 0.7, 0.05], 25, 420, 'inOutSine');
 
     // ---- several categories, each with up to three companies ----
@@ -209,17 +343,17 @@ export function build({ scene, camera }) {
     goldRing(g, 2.75, 2.35, b(9, 0));
     text({ t0: b(8, 0.5), t1: b(11, 3), x: X, y: 300, cls: 'h1', html: 'Við bjóðum<br><em class="gold">einkarétt.</em>' });
     text({ t0: b(9, 2), t1: b(11, 3), x: X, y: 520, w: 640, cls: 'sub', html: '<b>Enginn annar</b> getur auglýst sömu þjónustu í bæklingnum.' });
-    cut(B(25), orbit([0.1, 0.65, 0.1], 8.3, 0.61, 0.52), [0.1, 0.65, 0.1], 25, 420);
+    cut(B(36), orbit([0.1, 0.65, 0.1], 8.3, 0.61, 0.52), [0.1, 0.65, 0.1], 25, 420);
     cam(b(11, 3), orbit([0.1, 0.65, 0.1], 7.6, 0.58, 0.53), [0.1, 0.65, 0.1], 25, 420, 'inOutSine');
   }
 
   // =====================================================================
-  // KAFLI 3: Af hverju einkaréttur? [29,31) + three competitors vs. exclusivity [31,37)
+  // KAFLI 3: Af hverju einkaréttur? [40,42) + three competitors vs. exclusivity [42,48)
   // =====================================================================
-  chapter({ t0: B(29), t1: B(31), num: '3', eyebrow: 'Kafli 3', title: 'Af hverju<br>einkaréttur?', bg: '#2d1a66', fg: '#ffffff' });
+  chapter({ t0: B(40), t1: B(42), num: '3', eyebrow: 'Kafli 3', title: 'Af hverju<br>einkaréttur?', bg: '#2d1a66', fg: '#ffffff' });
   {
-    const b = at0(31);
-    const g = stage(B(30), B(37, 2));
+    const b = at0(42);
+    const g = stage(B(41), B(48, 2));
     const T0 = [1.0, 0, -0.25];
     const tl = place(tile(C.sky, 4.1, 0.16, 1.7), g, ...T0); life(tl, b(0, 0), null, { drop: 0.8, inDur: 0.6 });
     catTitle(tl, 'Barnaföt', b(0, 0.5), b(5, 3), [0, 1.3, -0.7]);
@@ -263,17 +397,17 @@ export function build({ scene, camera }) {
     text({ t0: b(3, 1), t1: b(5, 3), x: X, y: 270, cls: 'eyebrow', html: 'Með einkarétti' });
     text({ t0: b(3, 1.5), t1: b(5, 3), x: X, y: 315, w: 660, cls: 'h2', html: 'Líkurnar á að þitt fyrirtæki verði valið <em class="gold">aukast til muna.</em>' });
     text({ t0: b(4, 1), t1: b(5, 3), x: X, y: 560, w: 600, cls: 'sub', html: '…því <b>enginn annar</b> auglýsir sömu þjónustu.' });
-    cut(B(30), orbit([0.45, 0.6, 0.25], 11.0, 0.14, 0.42), [0.45, 0.6, 0.25], 25, 360);
+    cut(B(41), orbit([0.45, 0.6, 0.25], 11.0, 0.14, 0.42), [0.45, 0.6, 0.25], 25, 360);
     cam(b(5, 3), orbit([0.45, 0.6, 0.25], 10.4, 0.1, 0.43), [0.45, 0.6, 0.25], 25, 360, 'inOutSine');
   }
 
   // =====================================================================
-  // KAFLI 4: Hvernig virkar einkarétturinn? [37,39) + rule [39,42) + outcomes [42,45) + two companies [45,55)
+  // KAFLI 4: Hvernig virkar einkarétturinn? [48,50) + rule [50,53) + outcomes [53,56) + two companies [56,66)
   // =====================================================================
-  chapter({ t0: B(37), t1: B(39), num: '4', eyebrow: 'Kafli 4', title: 'Hvernig virkar<br>einkarétturinn?', bg: '#1fae6e', fg: '#ffffff' });
+  chapter({ t0: B(48), t1: B(50), num: '4', eyebrow: 'Kafli 4', title: 'Hvernig virkar<br>einkarétturinn?', bg: '#1fae6e', fg: '#ffffff' });
   {
-    const b = at0(39);
-    const g = stage(B(38), b(3, 0.5));
+    const b = at0(50);
+    const g = stage(B(49), b(3, 0.5));
     const hg = place(hourglass(), g, -0.2, 0, -0.2, 1.1);
     life(hg, b(0, 0.5), b(2, 3), { inDur: 0.8, ease: 'outBackSoft' });
     rotKeys(hg, [[b(0, 0.5), [0, 0, Math.PI]], [b(1, 0), [0, 0, 0], 'outBack']]);
@@ -287,17 +421,15 @@ export function build({ scene, camera }) {
       return e;
     });
     chip(envs[1], 'Hæsta boð', b(2, 1), b(2, 3), [0, 0.6, 0.2], 'gold'); sfx('win', b(2, 1), { gain: 0.6 });
-    cut(B(38), orbit([0.4, 0.6, 0.1], 8.6, 0.45, 0.42), [0.4, 0.6, 0.1], 25, 420);
+    cut(B(49), orbit([0.4, 0.6, 0.1], 8.6, 0.45, 0.42), [0.4, 0.6, 0.1], 25, 420);
     cam(b(2, 3), orbit([0.4, 0.6, 0.1], 8.0, 0.42, 0.43), [0.4, 0.6, 0.1], 25, 420, 'inOutSine');
     text({ t0: b(0, 0.5), t1: b(2, 3), x: X, y: 250, cls: 'eyebrow', html: 'Einkaréttur' });
     text({ t0: b(0, 1), t1: b(2, 3), x: X, y: 295, cls: 'h1', html: 'Hæsta boð<br><em>vinnur.</em>' });
     text({ t0: b(1, 0), t1: b(2, 3), x: X, y: 515, w: 620, cls: 'sub', html: 'Fyrirtækin bjóða í einkarétt <b>fyrir ákveðinn frest.</b>' });
-    text({ t0: b(1, 3), t1: b(2, 3), x: X, y: 640, w: 620, cls: 'sub', html: 'Einkaréttur byrjar í <b>40.000 kr.</b> ofan á síðuna.' });
-    sfx('coin', b(1, 3), { gain: 0.6 });
   }
   {
     // when the deadline passes: either the category is shared, or one company gets it alone
-    const b = at0(42);
+    const b = at0(53);
     const g = stage(b(-0.5), b(3, 0.5));
     const xs = [-2.15, 2.15];
     const tL = place(tile(C.mint, 2.4, 0.16, 1.8), g, xs[0], 0, 0); life(tL, b(0, 1.5), b(2, 3), { drop: 0.8, inDur: 0.6 });
@@ -307,15 +439,15 @@ export function build({ scene, camera }) {
     goldShop(s2, b(1, 2.5)); crownOn(s2, b(1, 2.5), b(2, 3), 0.7);
     const mid = new THREE.Group(); mid.position.set(0, 0.5, 0); g.add(mid);
     pin({ obj: mid, offset: [0, 0, 0], t0: b(1, 0.5), t1: b(2, 3), html: '<div class="ora">eða</div>', sfx: 'pop' });
-    const caps = [['Enginn býður í einkarétt', 'Allt að þrjú deila flokknum.<br>Hvert borgar 40.000 kr.'], ['Eitt boð í einkarétt', 'Það fyrirtæki fær<br>flokkinn eitt.']];
+    const caps = [['Enginn býður í einkarétt', 'Allt að þrjú fyrirtæki<br>deila flokknum.'], ['Eitt boð í einkarétt', 'Það fyrirtæki fær<br>flokkinn eitt.']];
     [tL, tR].forEach((tl, i) => pin({ obj: tl, offset: [0, 0, 1.0], t0: [b(0, 2.5), b(1, 2)][i], t1: b(2, 3), below: true, html: `<div class="cap"><div class="cap-t">${caps[i][0]}</div><div class="cap-s">${caps[i][1]}</div></div>` }));
     text({ t0: b(0, 0.5), t1: b(2, 3), x: 960, y: 110, cls: 'h2', html: 'Þegar fresturinn rennur út', align: 'center' });
     cut(b(0), [0, 4.9, 8.6], [0, 1.15, 0.5], 30, 0);
     cam(b(3), [0.25, 4.7, 8.2], [0, 1.15, 0.5], 30, 0, 'inOutSine');
   }
   {
-    const b = at0(45);
-    const g = stage(b(-0.25), B(55, 2));
+    const b = at0(56);
+    const g = stage(b(-0.25), B(66));
     const tl = place(tile(C.sky, 1.9, 0.16, 1.7), g, 0, 0, 0); life(tl, b(0, 0), null, { drop: 0.8, inDur: 0.7 });
     const on = place(onesie(), g, -0.35, TOP, -0.4, 0.75); on.rotation.y = 0.3; life(on, b(0, 0.5), null, { pitch: 0.9 });
     label(tl, 'Barnaföt', b(0, 1), b(7, 3), [0, 0, 0.9], true, 'cat sm');
@@ -384,67 +516,31 @@ export function build({ scene, camera }) {
     price(b(3, 2), b(5, 2), 525, '50.000 kr.');
     text({ t0: b(4, 2), t1: b(5, 2), x: X, y: 700, w: 640, cls: 'sub', html: 'Hvort má senda <b>eitt lokaboð.</b>' });
     text({ t0: b(6, 0), t1: b(7, 3), x: X, y: 290, cls: 'h2', w: 720, html: 'Hæsta boð vinnur. Fyrirtæki A fær Barnaföt <em class="gold">eitt í 3 mánuði.</em>' });
-    text({ t0: b(6, 2), t1: b(7, 3), x: X, y: 600, w: 660, cls: 'sub', html: 'Einkaréttur: <b>55.000 kr.</b> á mánuði, ofan á síðuna.' });
     scrim(b(8, 1), b(9, 3));
     text({ t0: b(8, 2), t1: b(9, 3), x: X, y: 330, cls: 'h2', w: 640, html: 'Fyrirtæki B velur <em>annan flokk.</em>' });
     text({ t0: b(9, 0), t1: b(9, 3), x: X, y: 520, w: 600, cls: 'sub', html: '…eða bíður og <b>býður aftur eftir 3 mánuði.</b>' });
   }
 
   // =====================================================================
-  // KAFLI 5: Spurningar [55,57) + process [57,64) + OUTRO [64,68)
+  // OUTRO [66,70): dip to light, the book, SVIF
   // =====================================================================
-  chapter({ t0: B(55), t1: B(57), num: '5', eyebrow: 'Kafli 5', title: 'Spurningar', bg: '#1c1035', fg: '#ffffff' });
   {
-    const b = at0(57);
-    const g = stage(B(56), B(END_BAR));
-    // design → print → distribute
-    const pe = place(pencil(), g, -2.0, 0, 0.1, 1.05); life(pe, b(0, 1), b(3, 2), { inDur: 0.6 });
-    const pen = pe.userData.pen; const p0 = pen.position.clone();
-    at((t) => { const k = t - b(0, 1); pen.position.set(p0.x + Math.sin(k * 5) * 0.1, p0.y + Math.abs(Math.sin(k * 10)) * 0.03, p0.z + Math.cos(k * 4) * 0.08); });
-    const pr = place(printer(), g, -0.3, 0, 0, 0.95); life(pr, b(0, 3), b(3, 2), { inDur: 0.6, pitch: 0.9 });
-    const sheet = pr.userData.sheet;
-    at((t) => { const k = ((t - b(1, 0)) / (BEAT * 2)) % 1; sheet.visible = t > b(1, 0); sheet.position.z = 0.2 + ease.outCubic(clamp(k * 1.3)) * 0.5; sheet.position.y = 0.16 + Math.max(0, k - 0.6) * -0.1; });
-    const vn = place(van(), g, 1.45, 0, 0.05, 0.85); vn.rotation.y = -0.15; life(vn, b(1, 1), null, { inDur: 0.6, pitch: 0.8 });
-    posKeys(vn, [[b(3, 0), [1.45, 0, 0.05]], [b(3, 3.5), [7.0, 0, -0.8], 'inCubic']]); sfx('whoosh', b(3, 0), { pitch: 1.2, gain: 0.5 });
-    at((t) => { vn.visible = vn.visible && t < b(3, 3.5); });
-    label(pe, 'Hönnun', b(0, 2), b(3, 2), [0, 0, 0.75], true, 'cat sm');
-    label(pr, 'Prentun', b(1, 0), b(3, 2), [0, 0, 0.75], true, 'cat sm');
-    label(vn, 'Dreifing', b(1, 2), b(3, 0), [0, 0, 0.7], true, 'cat sm');
-    text({ t0: b(0, 0.5), t1: b(3, 2), x: X, y: 230, cls: 'pill gold', html: 'Spurning 1', anim: 'pop' });
-    text({ t0: b(0, 1), t1: b(3, 2), x: X, y: 310, cls: 'h2', html: 'Hvernig fer<br><em>ferlið fram?</em>' });
-    text({ t0: b(1, 2), t1: b(3, 2), x: X, y: 490, w: 620, cls: 'sub', html: 'Við sjáum um <b>hönnunina</b> fyrir fyrirtækið þitt, <b>prentunina</b> og <b>dreifinguna.</b>' });
-    // …and the book goes home to every expecting parent
-    const bk = book(); g.add(bk); bk.rotation.y = AZ; life(bk, b(3, 2.2), null, { inDur: 0.7, ease: 'outBackSoft' }); bk.updateMatrixWorld(true);
-    const r = rng(31); const from = bk.localToWorld(new THREE.Vector3(0.7, 0.45, 0));
-    const hc = [C.pink, C.butter, C.mint, C.sky, C.peach, C.lilac], rc = ['#7b4cf6', '#ff6fa3', '#3d9cff', '#20bf85', '#ff8752'];
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2 + 0.2, rad = 3.4 + (i % 3) * 0.7;
-      const hx = Math.cos(a) * rad + 0.6, hz = Math.sin(a) * rad * 0.75 - 0.2;
-      const hs = house(hc[i % 6], rc[i % 5]); place(hs, g, hx, 0, hz, 0.85); hs.rotation.y = r() * 0.6 - 0.3;
-      const t0 = b(3, 3) + i * 0.09; life(hs, t0, b(6, 3) + i * 0.03, { drop: 0.9, sfx: i % 3 === 0 ? 'pop' : false, gain: 0.5 });
-      const mb = miniBook(); mb.scale.setScalar(0.16); mb.userData.baseScale = mb.scale.clone(); g.add(mb);
-      const tf = b(4, 1) + i * 0.08, to = [hx, 0.25, hz + 0.45];
-      life(mb, tf, b(6, 3) + i * 0.03, { inDur: 0.25, sfx: false });
-      at((t) => { if (t < tf) return; const k = ease.inOutCubic(prog(t, tf, 0.65)); mb.position.set(lerp(from.x, to[0], k), lerp(from.y, to[1], k) + Math.sin(Math.PI * k) * 1.6, lerp(from.z, to[2], k)); mb.rotation.set(0, AZ + k * 6.28, 0); });
-    }
-    sfx('whoosh', b(4, 1), { pitch: 1.3, gain: 0.4 });
-    scrim(b(3, 3), b(6, 3));
-    text({ t0: b(3, 3), t1: b(6, 3), x: X, y: 330, w: 680, cls: 'h2', html: 'Bæklingurinn fer <em>heim til allra</em> verðandi foreldra.' });
-    text({ t0: b(5, 0), t1: b(6, 3), x: X, y: 560, w: 600, cls: 'sub', html: 'Prentaður og sendur <b>frítt heim.</b>' });
-    cut(B(56), orbit([0.25, 0.55, 0.1], 11.6, 0.3, 0.42), [0.25, 0.55, 0.1], 25, 380);
-    cam(b(3, 2), orbit([0.25, 0.55, 0.1], 11.0, 0.26, 0.43), [0.25, 0.55, 0.1], 25, 380, 'inOutSine');
-    cam(b(4, 1), orbit([0.5, 0.2, -0.1], 15, AZ, 0.75), [0.5, 0.2, -0.1], 27, 330, 'inOutCubic');
-    cam(b(6, 3), orbit([0.5, 0.2, -0.1], 14.4, AZ, 0.75), [0.5, 0.2, -0.1], 27, 330, 'inOutSine');
-    // ---- outro: the book stays, SVIF ----
+    const b = at0(66);
+    const g = stage(B(65, 3.6), B(END_BAR));
+    const dip = el('', 'fade'); at((t) => { dip.style.opacity = t < b(0) ? ease.inOutCubic(prog(t, b(-0.25) - 0.15, 0.4)) : 1 - ease.inOutCubic(prog(t, b(0) + 0.05, 0.45)); });
+    sfx('whoosh', b(-0.25) - 0.1, { pitch: 0.9, gain: 0.5 });
+    const bk = book(); g.add(bk); bk.rotation.y = AZ; bk.updateMatrixWorld(true);
+    life(bk, b(0, 0.25), null, { inDur: 0.7, ease: 'outBackSoft', pitch: 0.8 });
     const cb = bk.localToWorld(new THREE.Vector3(0.7, 0.2, 0)).toArray(), ot = [cb[0], -0.35, cb[2] + 0.4];
-    cam(b(7, 3), orbit(ot, 6.6, AZ, 0.95), ot, 27, 0, 'inOutCubic');
+    cut(b(0), orbit(ot, 6.9, AZ, 0.95), ot, 27, 0);
     cam(B(END_BAR), orbit(ot, 6.2, AZ, 0.95), ot, 27, 0, 'inOutSine');
-    text({ t0: b(7, 2), t1: b(10, 0), x: 960, y: 760, cls: 'h1', html: 'SVIF', align: 'center', rate: 0.08 });
-    text({ t0: b(8, 1), t1: b(10, 0), x: 960, y: 880, cls: 'sub', html: 'Á réttum stað, á réttum tíma.', align: 'center' });
-    text({ t0: b(8, 3), t1: b(10, 0), x: 960, y: 955, cls: 'eyebrow', html: 'svif.is', align: 'center' });
-    const fd = el('', 'fade'); at((t) => { fd.style.opacity = ease.inOutCubic(prog(t, b(10, 0), B(1) * 0.9)); });
-    sfx('hit', b(7, 2), { gain: 0.7 });
+    text({ t0: b(0, 2), t1: b(3, 0), x: 960, y: 760, cls: 'h1', html: 'SVIF', align: 'center', rate: 0.08 });
+    text({ t0: b(1, 1), t1: b(3, 0), x: 960, y: 880, cls: 'sub', html: 'Á réttum stað, á réttum tíma.', align: 'center' });
+    text({ t0: b(1, 3), t1: b(3, 0), x: 960, y: 955, cls: 'eyebrow', html: 'svif.is', align: 'center' });
+    const fd = el('', 'fade'); at((t) => { fd.style.opacity = ease.inOutCubic(prog(t, b(3, 0), B(1) * 0.9)); });
+    sfx('hit', b(0, 2), { gain: 0.7 });
   }
+
   // ---------- camera ----------
   camK.sort((a, b) => a[0] - b[0]);
   keys(camK, (v, t) => {
