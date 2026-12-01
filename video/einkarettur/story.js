@@ -7,14 +7,12 @@ import {
   el, text, pin, chapter, bgKeys,
 } from './lib.js';
 import { buildIntro, INTRO_BARS } from './intro.js';
-import { adPageTexture } from './adpage.js';
 
 // Bar map (110 BPM): intro 0–7 · Kafli 1 7 · who 9 · Kafli 2 15 · page 17 · categories 20 · question 24 · exclusivity 26 ·
-// Kafli 3 29 · benefit 31 · Kafli 4 37 · rule 39 · outcomes 42 · example 45 · Kafli 5 55 · process 57 · 3 months 64 ·
-// ending 69 · outro 77
-export const END_BAR = 81;
+// Kafli 3 29 · benefit 31 · Kafli 4 37 · rule 39 · outcomes 42 · example 45 · Kafli 5 55 · process 57 · outro 64
+export const END_BAR = 68;
 /** Music arrangement hints for audio.py (bars). */
-export const MUSIC = { drumsFrom: 3, cards: [7, 15, 24, 29, 37, 55], brk: [55, 56], light: [57, 69], outro: 77 };
+export const MUSIC = { drumsFrom: 3, cards: [7, 15, 24, 29, 37, 55], brk: [55, 56], light: [57, 64], outro: 64 };
 
 const LAV = ['#f6f2fd', '#dcd1f1'], CREAM = ['#fffaf0', '#f3e2bd'], SKY = ['#f1f6ff', '#d3e1f8'];
 const X = 150; // left text column
@@ -80,7 +78,7 @@ export function build({ scene, camera }) {
   // ---------- backgrounds ----------
   bgKeys([
     [0, ...LAV], [B(25, 3), ...LAV], [B(26, 1), ...CREAM, 'inOutSine'], [B(37), ...CREAM], [B(37, 2), ...LAV],
-    [B(57), ...LAV], [B(57, 0.1), ...SKY], [B(69), ...SKY], [B(69, 0.1), ...LAV], [B(END_BAR), ...LAV],
+    [B(57), ...LAV], [B(57, 0.1), ...SKY], [B(63, 3), ...SKY], [B(64, 2), ...LAV, 'inOutSine'], [B(END_BAR), ...LAV],
   ]);
 
   // =====================================================================
@@ -393,12 +391,12 @@ export function build({ scene, camera }) {
   }
 
   // =====================================================================
-  // KAFLI 5: Spurningar [55,57) + process [57,64) + after 3 months [64,69)
+  // KAFLI 5: Spurningar [55,57) + process [57,64) + OUTRO [64,68)
   // =====================================================================
   chapter({ t0: B(55), t1: B(57), num: '5', eyebrow: 'Kafli 5', title: 'Spurningar', bg: '#1c1035', fg: '#ffffff' });
   {
     const b = at0(57);
-    const g = stage(B(56), B(64, 2));
+    const g = stage(B(56), B(END_BAR));
     // design → print → distribute
     const pe = place(pencil(), g, -2.0, 0, 0.1, 1.05); life(pe, b(0, 1), b(3, 2), { inDur: 0.6 });
     const pen = pe.userData.pen; const p0 = pen.position.clone();
@@ -416,7 +414,7 @@ export function build({ scene, camera }) {
     text({ t0: b(0, 1), t1: b(3, 2), x: X, y: 310, cls: 'h2', html: 'Hvernig fer<br><em>ferlið fram?</em>' });
     text({ t0: b(1, 2), t1: b(3, 2), x: X, y: 490, w: 620, cls: 'sub', html: 'Við sjáum um <b>hönnunina</b> fyrir fyrirtækið þitt, <b>prentunina</b> og <b>dreifinguna.</b>' });
     // …and the book goes home to every expecting parent
-    const bk = book(); g.add(bk); bk.rotation.y = AZ; life(bk, b(3, 2.2), b(6, 3), { inDur: 0.7, ease: 'outBackSoft' }); bk.updateMatrixWorld(true);
+    const bk = book(); g.add(bk); bk.rotation.y = AZ; life(bk, b(3, 2.2), null, { inDur: 0.7, ease: 'outBackSoft' }); bk.updateMatrixWorld(true);
     const r = rng(31); const from = bk.localToWorld(new THREE.Vector3(0.7, 0.45, 0));
     const hc = [C.pink, C.butter, C.mint, C.sky, C.peach, C.lilac], rc = ['#7b4cf6', '#ff6fa3', '#3d9cff', '#20bf85', '#ff8752'];
     for (let i = 0; i < 12; i++) {
@@ -437,87 +435,16 @@ export function build({ scene, camera }) {
     cam(b(3, 2), orbit([0.25, 0.55, 0.1], 11.0, 0.26, 0.43), [0.25, 0.55, 0.1], 25, 380, 'inOutSine');
     cam(b(4, 1), orbit([0.5, 0.2, -0.1], 15, AZ, 0.75), [0.5, 0.2, -0.1], 27, 330, 'inOutCubic');
     cam(b(6, 3), orbit([0.5, 0.2, -0.1], 14.4, AZ, 0.75), [0.5, 0.2, -0.1], 27, 330, 'inOutSine');
+    // ---- outro: the book stays, SVIF ----
+    const cb = bk.localToWorld(new THREE.Vector3(0.7, 0.2, 0)).toArray(), ot = [cb[0], -0.35, cb[2] + 0.4];
+    cam(b(7, 3), orbit(ot, 6.6, AZ, 0.95), ot, 27, 0, 'inOutCubic');
+    cam(B(END_BAR), orbit(ot, 6.2, AZ, 0.95), ot, 27, 0, 'inOutSine');
+    text({ t0: b(7, 2), t1: b(10, 0), x: 960, y: 760, cls: 'h1', html: 'SVIF', align: 'center', rate: 0.08 });
+    text({ t0: b(8, 1), t1: b(10, 0), x: 960, y: 880, cls: 'sub', html: 'Á réttum stað, á réttum tíma.', align: 'center' });
+    text({ t0: b(8, 3), t1: b(10, 0), x: 960, y: 955, cls: 'eyebrow', html: 'svif.is', align: 'center' });
+    const fd = el('', 'fade'); at((t) => { fd.style.opacity = ease.inOutCubic(prog(t, b(10, 0), B(1) * 0.9)); });
+    sfx('hit', b(7, 2), { gain: 0.7 });
   }
-  {
-    const b = at0(64);
-    const g = stage(B(63, 2), B(69, 2));
-    const tl = place(tile(C.sky, 1.9, 0.16, 1.7), g, -0.8, 0, 0); life(tl, b(0, 1), null, { drop: 0.8 });
-    const on = place(onesie(), g, -1.45, TOP, -0.55, 0.62); on.rotation.y = 0.3; life(on, b(0, 1.5), null, { pitch: 0.9 });
-    catTitle(tl, 'Barnaföt', b(0, 1.5), b(4, 3), [-0.2, 1.25, -0.5]);
-    const sA = shop(shopCols.A, 'clothes'); place(sA, g, -0.4, TOP, 0.35, 0.75); buildShop(sA, b(0, 2), b(4, 3));
-    goldShop(sA, 0, b(2, 2), 0.6);
-    crownOn(sA, b(0, 2.5), b(2, 2), 0.5);
-    const rg = goldRing(g, 2.15, 1.95, b(0, 2.5), -0.8, 0);
-    at((t) => { const k = prog(t, b(2, 2), 0.45); rg.scale.setScalar(1 + k * 0.5); rg.children[0].material.opacity = 1 - k; rg.visible = t >= b(0, 2.5) && k < 1; });
-    sfx('unlock', b(2, 2));
-    const qB = shop(shopCols.B, 'clothes'), qD = shop(shopCols.D, 'clothes'); place(qB, g, 1.05, 0, -0.35, 0.72); place(qD, g, 1.75, 0, -0.95, 0.72);
-    buildShop(qB, b(0, 3), b(4, 3), { pitch: 1.15 }); buildShop(qD, b(1, 0), b(4, 3), { pitch: 1.25 });
-    [[sA, shopCols.A], [qB, shopCols.B], [qD, shopCols.D]].forEach(([p, c], i) => {
-      const e = envelope('#ffffff', c); e.scale.setScalar(0.5); e.userData.baseScale = e.scale.clone(); e.position.set(0, i === 0 ? 1.85 : 1.45, 0.2); p.add(e);
-      life(e, b(3, 2) + i * BEAT * 0.5, b(4, 3), { sfx: 'paper' }); idle(e, { amp: 0.04, rot: 0.15, speed: 1.5, phase: i });
-    });
-    cut(B(63, 2) + 0.4, [4.45, 5.08, 7.36], [0.25, 0.65, 0.0], 25, 360);
-    cam(b(4, 3), [4.2, 4.85, 6.95], [0.25, 0.65, 0.0], 25, 360, 'inOutSine');
-    text({ t0: b(0, 0.5), t1: b(4, 3), x: X, y: 220, cls: 'pill gold', html: 'Spurning 2', anim: 'pop' });
-    text({ t0: b(0, 1), t1: b(4, 3), x: X, y: 300, cls: 'h2', html: 'Hvað gerist<br><em>eftir 3 mánuði?</em>' });
-    const mt = el('<div class="mline"><i></i></div>' + [1, 2, 3].map((n) => `<div class="month"><div class="md"></div>Mánuður ${n}</div>`).join(''), 'months', { left: '80px', top: '480px', display: 'none' });
-    const ml = mt.querySelector('.mline i'), ms = [...mt.querySelectorAll('.month')];
-    at((t) => {
-      const on2 = t >= b(0, 3) && t < b(4, 3) + 0.4; mt.style.display = on2 ? 'flex' : 'none'; if (!on2) return;
-      mt.style.opacity = Math.min(ease.outCubic(prog(t, b(0, 3), 0.4)), 1 - prog(t, b(4, 3), 0.35));
-      const k = prog(t, b(1, 0), b(2, 2) - b(1, 0)); ml.style.width = k * 100 + '%';
-      ms.forEach((m, i) => m.classList.toggle('on', k >= i / 2 - 0.001 && t >= b(1, 0)));
-    });
-    [0, 1, 2].forEach((i) => sfx('tick', b(1, 0) + i * (b(2, 2) - b(1, 0)) / 2, { pitch: 1.2 + i * 0.1, gain: 1.6 }));
-    text({ t0: b(2, 2), t1: b(4, 3), x: X, y: 640, w: 680, cls: 'sub', html: 'Flokkurinn <b>opnast aftur</b> og ný boð berast.' });
-    text({ t0: b(3, 2), t1: b(4, 3), x: X, y: 785, w: 680, cls: 'sub', html: 'Allir geta boðið, <b>líka sá sem átti einkaréttinn.</b>' });
-  }
-
-  // =====================================================================
-  // ENDING: what we believe — your company goes into the page [69,77) + OUTRO [77,81)
-  // =====================================================================
-  {
-    const b = at0(69);
-    const g = stage(B(68, 2), B(END_BAR));
-    const ad = adPageTexture();
-    const bk = book({ inside: ad.tex }); g.add(bk); bk.rotation.y = AZ; bk.updateMatrixWorld(true);
-    life(bk, b(0, 0), null, { inDur: 0.8, ease: 'outBackSoft', pitch: 0.8 });
-    keys([[b(0, 0), 1], [b(6, 2), 1], [b(7, 1), 0, 'inOutCubic']], (v) => bk.userData.setOpen(v));
-    sfx('whoosh', b(6, 2), { pitch: 0.9, gain: 0.5 }); sfx('hit', b(7, 1), { gain: 0.5 });
-    const sp = bk.localToWorld(new THREE.Vector3(1.9, 0, 0.95));
-    const sA = shop(shopCols.A, 'clothes'); place(sA, g, sp.x, 0, sp.z, 0.82); sA.rotation.y = AZ - 0.2;
-    buildShop(sA, b(0, 1)); goldShop(sA, 0, null, 0.01); crownOn(sA, b(0, 2), null, 0.7);
-    label(sA, 'Fyrirtækið þitt', b(0, 2), b(2, 0), [0, 0, 0.55]);
-    const pc = bk.localToWorld(new THREE.Vector3(0.69, bk.userData.H + 0.05, 0));
-    const base = sA.scale.clone();
-    at((t) => {
-      const t0 = b(2, 0), t1 = b(2, 3); if (t < t0) return;
-      const k = ease.inOutCubic(prog(t, t0, t1 - t0));
-      sA.position.set(lerp(sp.x, pc.x, k), lerp(0, pc.y, k) + Math.sin(Math.PI * k) * 1.2, lerp(sp.z, pc.z, k));
-      sA.scale.copy(base).multiplyScalar(Math.max(0.0001, 1 - ease.inCubic(k))); sA.visible = k < 0.999;
-    });
-    sfx('whoosh', b(2, 0), { pitch: 1.4, gain: 0.4 }); sfx('shine', b(2, 3));
-    at((t) => ad.draw(ease.inOutSine(prog(t, b(2, 3), B(1, 1)))));
-    const cbk = bk.localToWorld(new THREE.Vector3(0.7, 0.2, 0)).toArray();
-    const pageT = [pc.x, 0.15, pc.z];
-    cut(B(68, 2) + 0.3, orbit([0.85, 0.2, 0.3], 9.8, AZ, 0.8), [0.85, 0.2, 0.3], 27, 470);
-    cam(b(2, 0), orbit([0.85, 0.2, 0.3], 9.3, AZ, 0.82), [0.85, 0.2, 0.3], 27, 470, 'inOutSine');
-    cam(b(3, 2), orbit(pageT, 5.4, AZ, 1.02), pageT, 27, 520, 'inOutCubic');
-    cam(b(6, 1), orbit(pageT, 5.1, AZ, 1.02), pageT, 27, 520, 'inOutSine');
-    cam(b(8, 2), orbit([cbk[0], -0.35, cbk[2] + 0.4], 6.6, AZ, 0.95), [cbk[0], -0.35, cbk[2] + 0.4], 27, 0, 'inOutCubic');
-    cam(B(END_BAR), orbit([cbk[0], -0.35, cbk[2] + 0.4], 6.2, AZ, 0.95), [cbk[0], -0.35, cbk[2] + 0.4], 27, 0, 'inOutSine');
-    text({ t0: b(0, 0.5), t1: b(2, 3), x: X, y: 300, cls: 'eyebrow', html: 'Það sem við trúum' });
-    text({ t0: b(0, 1), t1: b(2, 3), x: X, y: 345, w: 700, cls: 'h2', html: 'Markmið okkar er að ná til <em>allra verðandi foreldra.</em>' });
-    scrim(b(3, 0), b(6, 1), 'strong');
-    text({ t0: b(3, 1), t1: b(6, 1), x: X, y: 300, w: 640, cls: 'h2', html: 'Með einkarétti er fyrirtækið þitt <em class="gold">það fyrsta sem þau sjá.</em>' });
-    text({ t0: b(4, 2), t1: b(6, 1), x: X, y: 560, w: 600, cls: 'sub', html: 'Og með góðu tilboði eru <b>miklar líkur á að þau velji þig</b> fram yfir samkeppnina.' });
-    text({ t0: b(8, 2), t1: b(11, 0), x: 960, y: 760, cls: 'h1', html: 'SVIF', align: 'center', rate: 0.08 });
-    text({ t0: b(9, 1), t1: b(11, 0), x: 960, y: 880, cls: 'sub', html: 'Á réttum stað, á réttum tíma.', align: 'center' });
-    text({ t0: b(9, 3), t1: b(11, 0), x: 960, y: 955, cls: 'eyebrow', html: 'svif.is', align: 'center' });
-    const fd = el('', 'fade'); at((t) => { fd.style.opacity = ease.inOutCubic(prog(t, b(11, 0), B(1) * 0.9)); });
-    sfx('hit', b(8, 2), { gain: 0.7 });
-  }
-
   // ---------- camera ----------
   camK.sort((a, b) => a[0] - b[0]);
   keys(camK, (v, t) => {
