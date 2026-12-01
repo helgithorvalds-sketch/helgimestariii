@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-demo
+.env
+.env.*
+!.env.example
+src/demo-data.json
+*.local
+seed.sql
+hlekkir.csv
