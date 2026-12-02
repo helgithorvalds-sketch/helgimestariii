@@ -10,7 +10,7 @@ No email addresses live in this repo. `herferd.py listi` writes the list to `out
 
 | | When | Who | How |
 |---|---|---|---|
-| Póstur 1 | day 0 | everyone on the list | new thread, subject `{nafn}: pláss í afsláttarbók fyrir verðandi foreldra` |
+| Póstur 1 | day 0 | everyone on the list | new thread, subject `Nýtt markaðskerfi fyrir {nafn í þolfalli} til að ná til verðandi foreldra` |
 | Póstur 2 | the next working day | no reply yet | reply in the same thread |
 | Póstur 3 | 3 working days after póstur 2 | still no reply | reply in the same thread, the last one |
 
@@ -38,7 +38,7 @@ most tied to having a baby (`tenging: Sterk`) go first.
 
 Nothing is sent until Helgi has said go for that day's batch.
 
-1. **Replies first.** Search Gmail for `subject:"pláss í afsláttarbók fyrir verðandi foreldra" -from:me`
+1. **Replies first.** Search Gmail for `subject:"Nýtt markaðskerfi fyrir" subject:"verðandi foreldra" -from:me`
    and for bounces (`from:mailer-daemon`), newer than the last run. Read each thread in full
    (`get_thread`) and take addresses from there, never from search previews. Sort each into:
    `já` (interested or wants a call), `spurning`, `nei`, `sjálfvirkt svar` (out of office: not a

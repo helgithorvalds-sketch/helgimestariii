@@ -35,7 +35,36 @@ MYNDBAND = "https://svif.is/foreldrar/myndband"
 # Textarnir
 # ---------------------------------------------------------------------------------------------
 
-EFNI_1 = "{nafn}: pláss í afsláttarbók fyrir verðandi foreldra"
+EFNI_1 = "Nýtt markaðskerfi fyrir {nafn} til að ná til verðandi foreldra"
+
+# Nafnið stendur í þolfalli í efnislínunni („fyrir Lyfju“). Hér eru þau nöfn sem beygjast; önnur standa óbreytt.
+THOLFALL = {
+    "9 mánuðir": "9 mánuði", "Apótekarinn": "Apótekarann", "Arion banki": "Arion banka",
+    "Barnabílstólar": "Barnabílstóla", "Barnaloppan": "Barnaloppuna", "Björkin": "Björkina",
+    "BR Tannlæknar": "BR Tannlækna", "Brosið tannlæknastofa": "Brosið tannlæknastofu",
+    "Bráðaskólinn": "Bráðaskólann", "Bókabeitan": "Bókabeituna", "Clinica tannlæknastofa": "Clinica tannlæknastofu",
+    "Dharma Heilsa": "Dharma Heilsu", "Dótabúðin": "Dótabúðina", "Efling sjúkraþjálfun": "Eflingu sjúkraþjálfun",
+    "Faðmur": "Faðm", "Fífa": "Fífu", "Gáski sjúkraþjálfun": "Gáska sjúkraþjálfun", "Hans og Gréta": "Hans og Grétu",
+    "Harpa Hrund Ljósmyndari": "Hörpu Hrund Ljósmyndara", "Heilsuklasinn": "Heilsuklasann",
+    "Helga Dögg Ljósmyndir": "Helgu Dögg Ljósmyndir", "Hlýja Tannlæknastofa": "Hlýju Tannlæknastofu",
+    "Hraundís": "Hraundísi", "Jurtadís": "Jurtadísi", "Krumma": "Krummu", "Krónan": "Krónuna", "Krýna": "Krýnu",
+    "Kírópraktorstöðin": "Kírópraktorstöðina", "Landsbankinn": "Landsbankann", "Lyfja": "Lyfju",
+    "Lífsbrunnur": "Lífsbrunn", "Lífstykkjabúðin": "Lífstykkjabúðina", "METIS Sálfræðistofa": "METIS Sálfræðistofu",
+    "Mía": "Míu", "Mín líðan": "Mína líðan", "Nanna": "Nönnu", "Nestlé Barnamatur": "Nestlé Barnamat",
+    "Regnboginn verslun": "Regnbogann verslun", "Rutenberg ljósmyndastofa": "Rutenberg ljósmyndastofu",
+    "Rósin barnavöruverslun": "Rósina barnavöruverslun", "Salka": "Sölku", "Salma": "Sölmu",
+    "Samskiptastöðin": "Samskiptastöðina", "Stígandi sjúkraþjálfun": "Stíganda sjúkraþjálfun",
+    "Sundskóli Hörpu": "Sundskóla Hörpu", "Sundskóli Sóleyjar": "Sundskóla Sóleyjar",
+    "Superstudio ljósmyndastofa": "Superstudio ljósmyndastofu", "Sálfræðingarnir": "Sálfræðingana",
+    "Sálfræðistofan": "Sálfræðistofuna", "Sálstofan": "Sálstofuna", "Tannir tannlæknastofa": "Tannir tannlæknastofu",
+    "Tannklínikin": "Tannklínikina", "Tannlæknastofan Turninn": "Tannlæknastofuna Turninn", "Textíll": "Textíl",
+    "Trappa": "Tröppu", "Ugla útgáfa": "Uglu útgáfu", "Urtasmiðjan": "Urtasmiðjuna",
+    "Vörður tryggingar": "Vörð tryggingar", "Yrja": "Yrju",
+}
+
+
+def efni(v: dict) -> str:
+    return EFNI_1.format(nafn=THOLFALL.get(v["nafn"], v["nafn"]))
 
 # Það eina sem breytist eftir því hvort fyrirtækið selur vörur, þjónustu eða hvort tveggja.
 AFBRIGDI = {
@@ -152,8 +181,10 @@ BJODA_NAFN = {
     "Minimo": "barnavörur og vörur fyrir barnaherbergið", "DIMM": "vörur fyrir heimilið og barnaherbergið",
     "Fæðingarheimilið": "þjónustu fyrir meðgöngu og fæðingu", "9 mánuðir": "þjónustu fyrir meðgöngu og fæðingu",
     "Aha": "netverslun og heimsendingu", "Coolshop Ísland": "barnavörur og heimilistæki",
-    "Arion banki": "fjármála- og tryggingaþjónustu", "Landsbankinn": "fjármála- og tryggingaþjónustu",
-    "Sjóvá": "tryggingar", "TM": "tryggingar", "Vörður tryggingar": "tryggingar",
+    "Arion banki": "barnasparnað og tryggingar fyrir fjölskyldur",
+    "Landsbankinn": "barnasparnað og tryggingar fyrir fjölskyldur",
+    "Sjóvá": "barna- og fjölskyldutryggingar", "TM": "barna- og fjölskyldutryggingar",
+    "Vörður tryggingar": "barna- og fjölskyldutryggingar",
     "Krónan": "matvöru og barnavörur", "Costco Iceland": "matvöru og heimilisvörur", "Krambúðin": "matvöru",
     "Nettó": "matvöru", "Fjarðarkaup": "matvöru", "Kjörbúðin": "matvöru",
     "Tvö Líf": "meðgöngu- og brjóstagjafafatnað", "Curvy & Stout": "meðgöngufatnað",
@@ -171,7 +202,8 @@ BJODA_NAFN = {
     "Bráðaskólinn": "skyndihjálparnámskeið", "Forlagið": "barnabækur", "Föndra": "föndur- og handavinnuvörur",
     "Hönd í hönd doula": "doula-þjónustu og fæðingarfræðslu", "Jógasetrið": "meðgöngujóga og mömmujóga",
     "Yogaljós": "meðgöngujóga og mömmujóga", "Faðmur": "meðgöngujóga og ungbarnajóga",
-    "Krumma": "leikföng og leiktæki", "Penninn Eymundsson": "bækur og gjafavörur", "World Class": "líkamsrækt",
+    "Krumma": "leikföng og leiktæki", "Penninn Eymundsson": "bækur og gjafavörur", "World Class": "mömmutíma og líkamsrækt", "Samskiptastöðin": "uppeldisráðgjöf og foreldranámskeið",
+    "Polarn O. Pyret": "barnaföt", "Rósin barnavöruverslun": "barnavörur",
     "CrossFit Reykjavík": "líkamsrækt", "Hress heilsurækt": "líkamsrækt með barnagæslu",
     "Sporthúsið": "líkamsrækt með barnagæslu", "Ævintýraland Kringlunnar": "barnagæslu og leiksvæði",
     "Síminn": "fjarskiptaþjónustu", "AURUM": "skartgripi", "Skartgripaverslunin Jens": "skartgripi",
@@ -355,13 +387,16 @@ NAFN = {
     "Sjóvá-Almennar tryggingar hf.": "Sjóvá",
     "Abaco Heilsulind / Derma Klíník": "Abaco Heilsulind",
     "Bíumbíum": "Bíum Bíum",
+    "Von brjósti": "Von í brjósti",
     "aha.is": "Aha",
     "Aha.is": "Aha",
 }
 
 # Netföng sem eru ekki pósthólf fyrirtækisins: sýnidæmi úr vefsniðmátum, „nospam“ og atvikaskráning
 SLEPPA_NETFANG = re.compile(
-    r"@(mysite|yourstore|company|example|domain|email|yourdomain|sentry|wixpress)\.|^(nospam|noreply|no-reply|atvik)@", re.I
+    r"@(mysite|yourstore|company|example|domain|email|yourdomain|sentry|wixpress)\.|^(nospam|noreply|no-reply|atvik|bokhald)@"
+    # ekki pósthólf fyrirtækisins sjálfs: verslunarmiðstöð, bókunarkerfi, vefsmiður og útibú úti á landi
+    r"|^(smaralind@smaralind\.is|hello@noona\.app|skapari@skapari\.is|akranes@sjova\.is)$", re.I
 )
 
 # Fyrirtæki sem eru þegar í húseigendabæklingnum (Nýi kaflinn). Þau eru ekki skráð með léni í gagnagrunninum.
@@ -428,6 +463,7 @@ ALMENN = {
         ["Skopp", "Ballettskóli Eddu Scheving", "Danskompaní", "STEPS Dancecenter", "Kubbabúðin", "Spilavinir",
          "CrossFit Reykjavík"],
     "leikskóli og sparisjóður án sérstaks tilboðs til verðandi foreldra": ["Barnaheimilið Ós", "Smári Sparisjóður"],
+    "almennar bóka- og gjafavöruverslanir": ["Penninn Eymundsson", "Dúka"],
 }
 ALMENN_NOFN = {nafn for hopur in ALMENN.values() for nafn in hopur}
 
@@ -592,7 +628,8 @@ def byggja_lista(
         if nafn in nofn_notud:
             sleppt["sama fyrirtæki og annað á listanum"] += 1
             continue
-        netfang = f["netfong"].most_common(1)[0][0]
+        nothaef = [n for n, _ in f["netfong"].most_common() if not SLEPPA_NETFANG.search(n)]
+        netfang = nothaef[0] if nothaef else f["netfong"].most_common(1)[0][0]
         if ({len_ur(f["vefur"]), netfang.split("@")[1]} - ALMENN_LEN) & svif_len or einfalda(nafn) in svif_nofn:
             sleppt["þegar í SVIF-bæklingi eða í viðræðum um pláss"] += 1
             continue
@@ -650,7 +687,7 @@ def skipun_listi(args):
     ut = Path(args.out)
     ut.mkdir(parents=True, exist_ok=True)
     for v in listi:
-        v["efni"] = EFNI_1.format(nafn=v["nafn"])
+        v["efni"] = efni(v)
     (ut / "sendingalisti.json").write_text(json.dumps(listi, ensure_ascii=False, indent=1))
     with open(ut / "sendingalisti.csv", "w", newline="", encoding="utf-8-sig") as fh:
         w = csv.writer(fh)
@@ -670,7 +707,7 @@ def skipun_syna(args):
     if not v:
         sys.exit(f"Fann ekki „{args.nafn}“ á sendingalistanum")
     for n in (1, 2, 3):
-        efni = EFNI_1.format(nafn=v["nafn"])
+        efni = efni(v)
         print(f"\n===== Póstur {n} · til {v['netfang']} · {'' if n == 1 else 'Re: '}{efni} =====\n")
         blokkir = POSTAR[n](v)
         print(sem_html(blokkir) if args.html else sem_texti(blokkir))
