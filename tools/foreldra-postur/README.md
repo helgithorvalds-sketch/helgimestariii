@@ -65,6 +65,10 @@ Nothing is sent until Helgi has said go for that day's batch.
 3. **Follow-ups.** Póstur 2 to companies whose póstur 1 is at least one working day old, and póstur 3
    to those whose póstur 2 is at least three working days old, in both cases only with no inbound
    row and no bounce. Send as a reply to the previous message so it lands in the same thread.
+   The list comes from what is logged: `python3 tools/foreldra-postur/herferd.py eftirfylgni --postur 2`
+   (or `3`) writes `out/postur-N.json` with the address, the thread and message to reply to, and the
+   body for each company. Log the sends afterwards with `skra.py --postur N --sending out/postur-N.json`,
+   and replies with `svor.py`.
 4. **New first emails**, from the top of the list, to companies with no `foreldrar:1:` row yet.
 5. **Log every send**: a `communications` row (`channel "email"`, `direction "outbound"`, subject,
    `body "Póstur N í foreldraherferð"`, `source_ref "foreldrar:N:<gmail thread id>:<gmail message id>"`),

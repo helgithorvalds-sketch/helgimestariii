@@ -726,6 +726,70 @@ def skipun_syna(args):
         print(sem_html(blokkir) if args.html else sem_texti(blokkir))
 
 
+def skipun_eftirfylgni(args):
+    """Póstur 2 eða 3: þau sem fengu fyrri póst, hafa ekki svarað, og pósturinn skilaði sér."""
+    n = args.postur
+    env = {}
+    for linu in (ROOT / ".env").read_text().splitlines():
+        if "=" in linu:
+            k, v = linu.split("=", 1)
+            env[k.strip()] = v.strip().strip('"')
+    url, lykill = env["VITE_SUPABASE_URL"], env["VITE_SUPABASE_PUBLISHABLE_KEY"]
+
+    def saekja(slod: str) -> list[dict]:
+        ut, byrjun = [], 0
+        while True:
+            req = urllib.request.Request(
+                f"{url}/rest/v1/{slod}&limit=1000&offset={byrjun}",
+                headers={"apikey": lykill, "Authorization": f"Bearer {lykill}"},
+            )
+            with urllib.request.urlopen(req, timeout=60) as r:
+                hluti = json.load(r)
+            ut += hluti
+            if len(hluti) < 1000:
+                return ut
+            byrjun += 1000
+
+    radir = saekja_radir()
+    listi, _ = byggja_lista(radir, tengt=True)
+    af_id = {i: v for v in listi for i in v["company_ids"]}
+    lykill_af_id = {r["id"]: (pitch_linur(r["pitch"]).get("Lykill") or "n:" + r["name"]) for r in radir}
+    rod_af_id = {r["id"]: r for r in radir}
+    stada: dict[str, dict] = {}
+    for c in saekja("communications?select=company_id,subject,body,occurred_at,source_ref&source_ref=like.foreldrar:*&order=occurred_at.asc"):
+        k = lykill_af_id.get(c["company_id"])
+        if not k:
+            continue
+        f = stada.setdefault(k, {"id": c["company_id"], "sent": {}, "svar": False, "skil": False})
+        hlutar = c["source_ref"].split(":")
+        if hlutar[1] in ("1", "2", "3"):
+            m = re.search(r"sendur (?:aftur )?á (\S+@\S+)", c["body"] or "")
+            f["sent"][int(hlutar[1])] = {"thread": hlutar[2], "msg": hlutar[3], "efni": c["subject"], "at": c["occurred_at"],
+                                         "to": m.group(1).rstrip(".,)") if m else None}
+        elif hlutar[1] == "svar":
+            f["svar"] = True
+        elif hlutar[1] == "skil":
+            f["skil"] = True
+    ut = []
+    for k, f in stada.items():
+        r = rod_af_id[f["id"]]
+        fyrri = f["sent"].get(n - 1)
+        # Björkin og önnur sem fengu póstinn aftur á nýtt netfang: seinni sendingin skilaði sér þótt sú fyrri hafi ekki gert það
+        if not fyrri or n in f["sent"] or f["svar"] or r["rejected"] or r["last_call_outcome"] in ("interested", "call_again", "rejected"):
+            continue
+        fyrsti = f["sent"][1]
+        if f["skil"] and fyrsti["to"] and (r["email"] or "").lower() == fyrsti["to"].lower():
+            continue
+        v = af_id.get(f["id"]) or {"nafn": hreinsa_nafn(r["name"]), "afbrigdi": "blandad", "bjoda": "", "company_ids": [f["id"]]}
+        ut.append({"i": len(ut) + 1, "to": fyrsti["to"] or r["email"], "efni": "Re: " + fyrsti["efni"], "thread": fyrsti["thread"],
+                   "msg": (f["sent"].get(n - 1) or fyrsti)["msg"], "nafn": v["nafn"], "ids": v["company_ids"],
+                   "html": sem_html(POSTAR[n](v))})
+    mappa = Path(args.out)
+    mappa.mkdir(parents=True, exist_ok=True)
+    (mappa / f"postur-{n}.json").write_text(json.dumps(ut, ensure_ascii=False, indent=1))
+    print(f"Póstur {n}: {len(ut)} viðtakendur → {mappa}/postur-{n}.json ({len(stada)} fyrirtæki hafa fengið póst 1)")
+
+
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="skipun", required=True)
@@ -737,5 +801,9 @@ if __name__ == "__main__":
     b.add_argument("nafn")
     b.add_argument("--html", action="store_true")
     b.set_defaults(f=skipun_syna)
+    c = sub.add_parser("eftirfylgni", help="búa til lista fyrir póst 2 eða 3 úr því sem er skráð í gagnagrunninum")
+    c.add_argument("--postur", type=int, choices=(2, 3), required=True)
+    c.add_argument("--out", default=str(HERE / "out"))
+    c.set_defaults(f=skipun_eftirfylgni)
     args = p.parse_args()
     args.f(args)
