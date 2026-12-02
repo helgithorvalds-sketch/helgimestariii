@@ -35,75 +35,207 @@ MYNDBAND = "https://svif.is/foreldrar/myndband"
 # Textarnir
 # ---------------------------------------------------------------------------------------------
 
-EFNI_1 = "{nafn}: pláss í bæklingi fyrir verðandi foreldra"
+EFNI_1 = "{nafn}: pláss í afsláttarbók fyrir verðandi foreldra"
 
-# Það eina sem breytist eftir því hvað fyrirtækið selur: vörur, þjónustu eða hvort tveggja.
+# Það eina sem breytist eftir því hvort fyrirtækið selur vörur, þjónustu eða hvort tveggja.
 AFBRIGDI = {
-    "vorur": {
-        "vita_ekki": "hvar bestu vörurnar fást eða hvar bestu verðin og afslættirnir eru",
-        "keppinautar": "keppinauta sem selja svipaðar vörur",
-        "thorf": "Þegar kemur að því að kaupa",
-    },
-    "thjonusta": {
-        "vita_ekki": "hvaða þjónusta er í boði eða hvar bestu kjörin bjóðast",
-        "keppinautar": "keppinauta sem bjóða svipaða þjónustu",
-        "thorf": "Þegar þau þurfa svo á þjónustunni að halda",
-    },
-    "blandad": {
-        "vita_ekki": "hvar bestu vörurnar og besta þjónustan fást eða hvar bestu kjörin bjóðast",
-        "keppinautar": "keppinauta á sama markaði",
-        "thorf": "Þegar þörfin vaknar",
-    },
+    "vorur": "þau þurfa á vörunum ykkar að halda",
+    "thjonusta": "þau þurfa á þjónustunni ykkar að halda",
+    "blandad": "þau þurfa á ykkur að halda",
 }
 
 UNDIRSKRIFT = ["Bestu kveðjur,", "Helgi Már Þorvaldsson", "SVIF", "853 5147", "helgithorvalds@gmail.com"]
 
-INNIFALID = [
-    "Hönnun á síðunni ykkar í bæklingnum, án aukakostnaðar",
-    "Prentun og dreifing",
-    "Aðgangur að kerfinu okkar, þar sem þið fylgist með dreifingunni",
-    "Mánaðarlegur fundur þar sem við förum yfir hvað gengur vel og hverju má breyta",
+# Það sem fyrirtækið býður, í þolfalli: „Það eru auðvitað mörg fyrirtæki sem bjóða upp á …“.
+# Lykillinn er flokkanúmerið. Fyrirtæki í einum eða tveimur flokkum fær setningu flokksins,
+# fyrirtæki í fleiri flokkum fær setningu úr BJODA_NAFN, BJODA_REGLUR eða BJODA_GEIRI (sjá bjoda()).
+BJODA_FLOKKUR = {
+    "G1-01": "meðgöngufatnað", "G1-02": "meðgöngupúða og stuðningsvörur", "G1-03": "meðgöngunudd",
+    "G1-04": "meðgöngujóga og meðgönguleikfimi", "G1-08": "sónarskoðanir",
+    "G2-01": "brjóstagjafaráðgjöf", "G2-06": "ungbarnablöndur og þurrmjólk", "G2-12": "matarstóla og barnastóla",
+    "G2-14": "snarl og millimál fyrir smábörn", "G2-16": "vítamín og bætiefni fyrir börn",
+    "G3-08": "uppsetningu og leigu á bílstólum", "G3-10": "göngubakpoka og hjólakerrur fyrir börn",
+    "G3-11": "þríhjól, jafnvægishjól og hjálma", "G3-12": "notaðar barnavörur", "G3-14": "barnavörur",
+    "G4-01": "svefnráðgjöf fyrir ungbörn", "G4-03": "barnadýnur, sængur og rúmföt", "G4-04": "svefnpoka og reifar",
+    "G4-06": "myrkvunargardínur og rúllugardínur", "G4-08": "veggskraut og skreytingar í barnaherbergi",
+    "G4-10": "gólfefni, teppi og gólfmottur", "G4-11": "rúm og dýnur",
+    "G5-03": "umhverfisvæn barnaföt", "G5-04": "barnaföt", "G5-05": "útifatnað fyrir börn",
+    "G5-09": "brjóstagjafafatnað", "G5-11": "nafnmiða og merkingar á föt", "G5-13": "íslenska barnahönnun",
+    "G5-14": "garn og prjónavörur",
+    "G6-01": "bleyjur", "G6-05": "húðvörur fyrir börn", "G6-06": "náttúrulegar húðvörur fyrir börn",
+    "G6-08": "mild þvottaefni og hreinlætisvörur",
+    "G7-02": "læknisþjónustu á kvöldin og um helgar", "G7-03": "fjarlækningar", "G7-04": "heilsugæsluþjónustu",
+    "G7-05": "lyf og apóteksvörur", "G7-09": "tannlækningar fyrir börn", "G7-10": "sjónmælingar og augnskoðun",
+    "G7-11": "heyrnarmælingar og heyrnarþjónustu", "G7-13": "iðjuþjálfun og sjúkraþjálfun fyrir börn",
+    "G7-14": "sálfræðiþjónustu fyrir börn", "G7-15": "meðferð hjá kírópraktor eða osteópata",
+    "G8-01": "grindarbotnsþjálfun og endurhæfingu eftir fæðingu", "G8-02": "þjónustu kvensjúkdómalækna",
+    "G8-04": "líkamsrækt með barnagæslu", "G8-05": "jóga og slökun", "G8-06": "sálfræðiþjónustu",
+    "G8-08": "uppeldisráðgjöf og foreldranámskeið", "G8-09": "sjúkraþjálfun og meðferð við bak- og axlarverkjum",
+    "G8-10": "nudd og dekur", "G8-11": "hársnyrtingu", "G8-12": "snyrtimeðferðir og húðvörur",
+    "G8-13": "vítamín og bætiefni", "G8-14": "næringarráðgjöf",
+    "G9-01": "barnahlið, læsingar og hornavarnir", "G9-02": "barnapíutæki og myndavélar",
+    "G9-03": "reykskynjara og slökkvitæki", "G9-04": "öryggiskerfi og eftirlitsmyndavélar",
+    "G9-05": "mygluskoðun og rakamælingar", "G9-06": "hitastýrð blöndunartæki", "G9-07": "endurskinsvörur",
+    "G10-01": "þvottavélar og þurrkara", "G10-02": "rakatæki og lofthreinsitæki", "G10-03": "ryksugur",
+    "G10-04": "snjalltæki fyrir heimilið", "G10-05": "heimilisþrif", "G10-06": "efnalaug og þvottaþjónustu",
+    "G10-07": "heimilishjálp", "G10-08": "garðleikföng og trampólín", "G10-09": "vörur og þjónustu fyrir gæludýr",
+    "G11-04": "barnareikninga og barnasparnað", "G11-05": "sjóði og fjárfestingar",
+    "G11-06": "lífeyris- og fjármálaráðgjöf", "G11-07": "aðstoð við heimilisbókhald og fjármál",
+    "G11-08": "aðstoð við skattframtal", "G11-09": "raðgreiðslur og greiðsludreifingu",
+    "G11-10": "fríðindi og afsláttarkjör",
+    "G12-02": "lögfræðiþjónustu fyrir fjölskyldur", "G12-04": "sáttamiðlun",
+    "G12-05": "ráðgjöf um fæðingarorlof og réttindi", "G12-06": "íslenskunám, túlkun og þýðingar",
+    "G13-01": "fasteignasölu", "G13-02": "húsnæðislán", "G13-03": "leiguíbúðir", "G13-04": "flutningaþjónustu",
+    "G13-05": "geymsluhúsnæði", "G13-06": "málningarvinnu og iðnaðarþjónustu", "G13-07": "sérsmíði og innréttingar",
+    "G14-01": "dagvistun", "G14-02": "leikskólapláss fyrir yngstu börnin", "G14-03": "leikskólapláss",
+    "G14-04": "barnapössun", "G14-05": "au pair-þjónustu og barnfóstrur", "G14-06": "barnagæslu",
+    "G15-01": "ungbarnasund", "G15-02": "ungbarnanudd og ungbarnajóga", "G15-03": "tónlistarnámskeið fyrir ungbörn",
+    "G15-04": "krílaleikfimi og hreyfinámskeið", "G15-08": "leikföng", "G15-09": "leikföng", "G15-10": "barnabækur",
+    "G15-12": "innileiksvæði fyrir börn", "G15-13": "veitingar í barnvænu umhverfi",
+    "G15-14": "afþreyingu fyrir fjölskyldur", "G15-N2": "barnasýningar",
+    "G16-01": "fjölskyldubíla", "G16-02": "notaða bíla", "G16-03": "bílaleigu og bílafjármögnun",
+    "G16-04": "rafbíla og hleðslustöðvar", "G16-05": "bílaþrif", "G16-06": "fjölskylduferðir", "G16-07": "flugferðir",
+    "G16-08": "ferðatryggingar", "G16-09": "gistingu fyrir fjölskyldur", "G16-10": "passamyndir",
+    "G16-N1": "dekk og dekkjaþjónustu",
+    "G17-01": "nýburamyndatökur", "G17-04": "myndabækur og ljósmyndaprentun", "G17-05": "veggmyndir og strigaprentun",
+    "G17-06": "handaför, fótspor og minjagripi", "G17-07": "skartgripi", "G17-09": "minningabækur",
+    "G17-10": "fæðingarkort og tilkynningar", "G17-11": "gjafakörfur og gjafir fyrir nýbura",
+    "G17-12": "gjafabréf og upplifanir", "G17-13": "blóm og blómaskreytingar",
+    "G18-01": "skírnarkjóla og hátíðarföt", "G18-02": "skírnargjafir", "G18-03": "nafngjafar- og skírnarathafnir",
+    "G18-04": "veisluþjónustu og veitingar", "G18-05": "kökur og bakkelsi", "G18-06": "veislusali",
+    "G18-07": "leigu á veisluvörum og borðbúnaði", "G18-08": "blöðrur, partývörur og skreytingar",
+    "G18-09": "skemmtun og leiktæki fyrir barnaafmæli",
+    "G19-01": "matarkassa", "G19-02": "heimsendingu á matvöru", "G19-03": "heimsendingu á veitingum",
+    "G19-04": "tilbúna rétti", "G19-05": "matvöru", "G19-06": "heilsuvörur og lífrænar vörur",
+    "G19-07": "kaffi og veitingar", "G19-08": "mjólkurvörur", "G19-N1": "fisk og kjöt",
+    "G20-01": "internet og ljósleiðara", "G20-03": "rafmagn",
+}
+BJODA_GEIRI = {
+    "G1": "vörur og þjónustu fyrir meðgönguna", "G2": "vörur fyrir brjóstagjöf og matartíma barna",
+    "G3": "barnavagna, bílstóla og annan barnabúnað", "G4": "vörur fyrir svefn og barnaherbergi",
+    "G5": "barnaföt", "G6": "bleyjur og húðvörur fyrir börn", "G7": "heilbrigðisþjónustu fyrir börn",
+    "G8": "heilsu- og vellíðunarþjónustu fyrir foreldra", "G9": "öryggisvörur fyrir heimilið",
+    "G10": "heimilistæki og vörur fyrir heimilið", "G11": "fjármála- og tryggingaþjónustu",
+    "G12": "lögfræðiþjónustu", "G13": "þjónustu tengda húsnæði og flutningum", "G14": "barnagæslu og dagvistun",
+    "G15": "leikföng og afþreyingu fyrir börn", "G16": "bíla og ferðaþjónustu",
+    "G17": "myndatökur, minjagripi og gjafir", "G18": "vörur og þjónustu fyrir skírn og veislur",
+    "G19": "mat og matvöru", "G20": "fjarskiptaþjónustu", "G21": "þjónustu fyrir foreldra",
+}
+
+
+# Fyrirtæki í mörgum flokkum sama geira: fyrsta reglan þar sem flokkurinn er meðal flokka fyrirtækisins gildir.
+BJODA_REGLUR = [
+    ("G17-01", "nýbura- og fjölskyldumyndatökur"), ("G17-04", "ljósmyndaprentun og myndabækur"),
+    ("G17-07", "skartgripi"), ("G12-02", "lögfræðiþjónustu fyrir fjölskyldur"), ("G14-03", "leikskólapláss"),
+    ("G8-01", "sjúkraþjálfun og grindarbotnsþjálfun"), ("G8-06", "sálfræðiþjónustu og ráðgjöf"),
+    ("G8-10", "nudd og dekur"), ("G8-04", "líkamsrækt með barnagæslu"), ("G9-04", "öryggiskerfi og brunavarnir"),
+    ("G10-05", "heimilisþrif"), ("G10-01", "heimilistæki"), ("G10-03", "heimilistæki"),
+    ("G13-01", "fasteignasölu"), ("G16-01", "fjölskyldubíla"), ("G16-06", "fjölskylduferðir og gistingu"),
+    ("G18-05", "kökur og bakkelsi"), ("G18-07", "leigu á veislubúnaði og leiktækjum"),
+    ("G18-08", "partývörur og skreytingar"), ("G18-04", "veisluþjónustu"),
+    ("G19-N1", "ferskan fisk og tilbúna rétti"), ("G19-02", "matarkassa og heimsendingu á mat"),
+    ("G19-06", "lífræna matvöru"), ("G20-01", "internet og farsímaþjónustu"),
 ]
-
-
-def flokkasetning(flokkar: list[str]) -> str:
-    """„Brjóstagjafaráðgjöf“ → í flokkinn …; tveir → í flokkana … og …; fleiri en tveir → engin nöfn"""
-    if not flokkar:
-        return "í bæklinginn, í fleiri en einn flokk"
-    if len(flokkar) == 1:
-        return f"í flokkinn „{flokkar[0]}“"
-    return f"í flokkana „{flokkar[0]}“ og „{flokkar[1]}“"
+# Fyrirtæki sem ná yfir marga geira, eða sem reglurnar lýsa ekki rétt: skrifað í höndunum.
+BJODA_NAFN = {
+    "Móðurást": "vörur fyrir brjóstagjöf og ungbörn", "Bíum Bíum": "barnaföt og barnavörur",
+    "Petit": "barnaföt og barnavörur", "Lyfja": "lyf og apóteksvörur", "Apótekarinn": "lyf og apóteksvörur",
+    "Lyfjaval": "lyf og apóteksvörur", "Lyfjaver": "lyf og apóteksvörur", "Akureyrarapótek": "lyf og apóteksvörur",
+    "Garðs Apótek": "lyf og apóteksvörur", "Reykjavíkur Apótek": "lyf og apóteksvörur",
+    "Barnið okkar": "barnavagna, bílstóla og aðrar barnavörur", "Fífa": "barnavagna, bílstóla og aðrar barnavörur",
+    "Nine Kids": "barnavagna, bílstóla og aðrar barnavörur", "Hagkaup": "barnaföt, leikföng og matvöru",
+    "Dótabúðin": "leikföng og barnavörur", "Mini Play": "leikföng og barnavörur",
+    "Regnboginn verslun": "leikföng og barnavörur", "Epal": "húsgögn og hönnunarvörur",
+    "Húsgagnaheimilið": "barnahúsgögn og barnavörur", "IKEA Ísland": "húsgögn og vörur fyrir barnaherbergið",
+    "ILVA": "húsgögn og vörur fyrir barnaherbergið", "JYSK": "húsgögn, dýnur og rúmföt", "Mía": "barnavörur",
+    "I Am Happy": "barnavörur", "Bebis": "barnavörur", "Kara Kids": "barnavörur", "Lindsay": "barnavörur",
+    "Minimo": "barnavörur og vörur fyrir barnaherbergið", "DIMM": "vörur fyrir heimilið og barnaherbergið",
+    "Fæðingarheimilið": "þjónustu fyrir meðgöngu og fæðingu", "9 mánuðir": "þjónustu fyrir meðgöngu og fæðingu",
+    "Aha": "netverslun og heimsendingu", "Coolshop Ísland": "barnavörur og heimilistæki",
+    "Arion banki": "fjármála- og tryggingaþjónustu", "Landsbankinn": "fjármála- og tryggingaþjónustu",
+    "Sjóvá": "tryggingar", "TM": "tryggingar", "Vörður tryggingar": "tryggingar",
+    "Krónan": "matvöru og barnavörur", "Costco Iceland": "matvöru og heimilisvörur", "Krambúðin": "matvöru",
+    "Nettó": "matvöru", "Fjarðarkaup": "matvöru", "Kjörbúðin": "matvöru",
+    "Tvö Líf": "meðgöngu- og brjóstagjafafatnað", "Curvy & Stout": "meðgöngufatnað",
+    "Undrabörn": "brjóstagjafafatnað og fatnað fyrir mömmur", "Taubleyjur.is": "taubleyjur",
+    "Mamma veit best": "heilsuvörur og bætiefni", "Systrasamlagið": "heilsuvörur og lífrænar vörur",
+    "Heilsuval": "heilsuvörur", "Vistvæna Búðin": "umhverfisvænar vörur", "Villimey": "náttúrulegar húðvörur",
+    "Urtasmiðjan": "náttúrulegar húðvörur", "BYKO": "byggingavörur og vörur fyrir heimilið",
+    "Heimilistæki": "heimilistæki", "H&M Ísland": "barnaföt", "66°Norður": "útifatnað fyrir börn",
+    "Útilíf": "útifatnað fyrir börn", "Cintamani": "útifatnað", "Icewear": "útifatnað",
+    "Varma": "ullarföt fyrir börn", "Handprjónasamband Íslands": "prjónavörur og ullarföt",
+    "Lín Design": "rúmföt og barnaföt", "Superstudio ljósmyndastofa": "myndatökur",
+    "Barna & fjölskylduljósmyndir": "myndatökur", "Litmynd Ljósmyndastofa": "myndatökur",
+    "Örninn": "reiðhjól og hjólabúnað fyrir börn", "Hjólasprettur": "reiðhjól og hjólabúnað",
+    "Markið": "hjól og hjólakerrur fyrir börn", "Barnaheimilið Ós": "leikskólapláss",
+    "Bráðaskólinn": "skyndihjálparnámskeið", "Forlagið": "barnabækur", "Föndra": "föndur- og handavinnuvörur",
+    "Hönd í hönd doula": "doula-þjónustu og fæðingarfræðslu", "Jógasetrið": "meðgöngujóga og mömmujóga",
+    "Yogaljós": "meðgöngujóga og mömmujóga", "Faðmur": "meðgöngujóga og ungbarnajóga",
+    "Krumma": "leikföng og leiktæki", "Penninn Eymundsson": "bækur og gjafavörur", "World Class": "líkamsrækt",
+    "CrossFit Reykjavík": "líkamsrækt", "Hress heilsurækt": "líkamsrækt með barnagæslu",
+    "Sporthúsið": "líkamsrækt með barnagæslu", "Ævintýraland Kringlunnar": "barnagæslu og leiksvæði",
+    "Síminn": "fjarskiptaþjónustu", "AURUM": "skartgripi", "Skartgripaverslunin Jens": "skartgripi",
+    "Barnaloppan": "notaðar barnavörur", "Flügger Ísland": "málningu", "Málning": "málningu", "Hekla": "bíla",
+    "Almenni lífeyrissjóðurinn": "lífeyrissparnað og húsnæðislán",
+    "Frjálsi lífeyrissjóðurinn": "lífeyrissparnað og húsnæðislán",
+    "Lífeyrissjóður verzlunarmanna": "lífeyrissparnað og húsnæðislán",
+    "Stapi lífeyrissjóður": "lífeyrissparnað og húsnæðislán", "Birta lífeyrissjóður": "lífeyrissparnað og húsnæðislán",
+    "Festa lífeyrissjóður": "lífeyrissparnað og húsnæðislán", "Gildi lífeyrissjóður": "lífeyrissparnað og húsnæðislán",
+    "Lífeyrissjóður starfsmanna ríkisins": "lífeyrissparnað og húsnæðislán",
+    "Brú lífeyrissjóður starfsmanna sveitarfélaga": "lífeyrissparnað", "Aurbjörg": "fjármálaþjónustu",
+    "Leikhópurinn Lotta": "barnasýningar", "Smárabíó": "afþreyingu fyrir fjölskyldur",
+    "Daladýrð": "afþreyingu fyrir fjölskyldur", "Skemmtigarðurinn Gufunesi": "afþreyingu og barnaafmæli",
+    "Brauð & Co": "brauð og bakkelsi", "Sandholt": "kökur og bakkelsi", "Kjötkompaní": "kjöt og veisluþjónustu",
+    "Múlakaffi veisluþjónusta": "veisluþjónustu", "Veislulist": "veisluþjónustu",
+    "Arna ís- og kaffibar": "kaffi og veitingar", "Kaffi Dalur": "kaffi og veitingar",
+    "Bautinn": "veitingar og veislur", "Greifinn": "veitingar og veislur", "Harpa": "viðburði og veislusali",
+    "Hof": "viðburði og veislusali", "Félagsstofnun stúdenta": "húsnæði og leikskólapláss",
+    "Kara Connect": "fjarheilbrigðisþjónustu", "Lífland": "vörur fyrir heimilið og gæludýrin",
+    "Mín líðan": "sálfræðiþjónustu", "Sálfræðingarnir": "sálfræðiþjónustu", "Svefnráðgjöf.is": "svefnráðgjöf",
+    "Partyland": "partývörur og skreytingar", "Polka": "gjafir og hátíðarföt fyrir börn",
+    "Stoð": "stuðningsvörur og hjálpartæki", "Forest Lagoon": "slökun og upplifanir",
+    "Hvammsvík Hot Springs": "slökun og upplifanir", "Garðheimar": "blóm og gjafavörur",
+    "Efnalaugin Björg": "efnalaug og þvottaþjónustu", "Orka náttúrunnar": "rafmagn og hleðslulausnir",
+    "Orkusalan": "rafmagn og hleðslulausnir", "Icepharma": "barnamat", "Innnes": "barnamat",
+    "Yrja": "pela, snuð og matarbúnað fyrir börn", "Barnabílstólar": "barnabílstóla",
+    "DAO Nuddstofa": "nudd og slökun", "Fyrsta árið": "minningabækur og minjagripi", "Wolt": "heimsendingu á mat",
+    "Montessori.is": "leikföng og spil", "Spilavinir": "leikföng og spil",
+}
+# Ef ekkert af ofangreindu á við: almenn setning eftir því hvað fyrirtækið selur.
+BJODA_ALMENNT = {
+    "vorur": "vörur fyrir börn og verðandi foreldra",
+    "thjonusta": "þjónustu fyrir verðandi foreldra",
+    "blandad": "vörur og þjónustu fyrir verðandi foreldra",
+}
 
 
 def postur_1(v: dict) -> list:
-    """Fyrsti pósturinn. Skilar lista af efnisgreinum; ("ul", [...]) er listi og ("hnappur", texti, slóð) hnappur."""
-    a = AFBRIGDI[v["afbrigdi"]]
+    """Fyrsti pósturinn. Skilar lista af efnisgreinum; ("hnappur", texti, slóð) er hnappur."""
     return [
         "Hæhæ,",
-        f"Helgi Már heiti ég og stend á bak við SVIF. Við erum að gefa út prentaðan bækling sem fer heim til "
-        f"verðandi foreldra um allt land, og {v['nafn']} er eitt þeirra fyrirtækja sem við teljum að eigi heima í honum.",
-        "SVIF gefur út bæklinga sem tengja fyrirtæki við fólk á stórum tímamótum í lífinu. Bæklingurinn okkar til "
-        "nýrra húseigenda er þegar í dreifingu og hefur gefist mjög vel, bæklingur til nýstofnaðra fyrirtækja er á "
-        "leið í dreifingu og við vinnum nú þegar með fjölda íslenskra fyrirtækja. Bæklingurinn fyrir verðandi "
-        "foreldra er þriðja verkefnið okkar. Fyrirmyndin er sótt til Danmerkur, þar sem þessi leið hefur skilað "
-        "mjög góðum árangri.",
-        f"Hugmyndin er einföld. Verðandi foreldrar þurfa að finna og velja ótal hluti á stuttum tíma, og fæstir vita "
-        f"{a['vita_ekki']}. Þess vegna söfnum við öllu sem þau þurfa á einn stað, í prentaðan bækling með traustum "
-        "fyrirtækjum og afsláttum sem ná yfir allt tímabilið, frá meðgöngu að eins árs afmæli barnsins. Vinir og "
-        "fjölskylda gefa verðandi foreldrum bæklinginn og hann er sendur heim til þeirra. Markmiðið er að ná til "
-        "allra verðandi foreldra á landinu.",
-        f"Við höfum kynnt okkur fyrirtækið ykkar og teljum að það passi mjög vel {flokkasetning(v['flokkar'])}. "
-        f"Þið eigið auðvitað {a['keppinautar']}, en með bæklingnum komist þið að hjá foreldrunum löngu á undan "
-        f"keppinautunum, áður en þau byrja yfirhöfuð að leita. {a['thorf']} þekkja þau ykkur nú þegar og eru með "
-        "afsláttinn frá ykkur við höndina, og þá eru mun meiri líkur á að þið verðið fyrir valinu. Mest þrjú "
-        "fyrirtæki komast að í hverjum flokki.",
-        "Við sjáum um allt saman. Innifalið er:",
-        ("ul", INNIFALID),
-        "Greitt er mánaðarlega og samningurinn er til þriggja mánaða.",
+        f"Helgi Már heiti ég og stend á bak við SVIF. Við erum að kynna nýtt markaðskerfi sem hefur notið mikilla "
+        f"vinsælda víða í Evrópu en hefur ekki verið í boði á Íslandi fyrr en nú, og við teljum að {v['nafn']} "
+        "myndi passa mjög vel inn í það.",
+        "Hugmyndin er einföld: bein markaðssetning til verðandi foreldra. Þau þurfa að finna ótal vörur og "
+        "þjónustu á stuttum tíma, allt frá barnavagni og bílstól til trygginga og ungbarnasunds, og fæstir vita "
+        "hvar bestu kjörin bjóðast. Þess vegna höfum við hannað prentaða afsláttarbók sem inniheldur allar þær "
+        "vörur og þjónustu sem verðandi foreldrar þurfa að huga að, allt frá sex mánuðum fyrir fæðingu að eins "
+        "árs afmæli barnsins. Við höfum lagt mikla vinnu í að rannsaka þarfir verðandi foreldra og viljum að "
+        "bókin sýni þeim öll skrefin og alla þá þjónustu sem þau geta þurft á að halda, svo ferlið verði sem "
+        "einfaldast. Markmið okkar er að ná til allra verðandi foreldra á landinu.",
+        f"Ávinningurinn fyrir ykkur er augljós. Það eru auðvitað mörg fyrirtæki sem bjóða upp á {v['bjoda']} og "
+        "keppa um sömu foreldrana. Með kerfinu okkar fá verðandi foreldrar afsláttarbókina í hendurnar eins "
+        "snemma og hægt er, og þannig sjáum við til þess að fyrirtækið ykkar sé það fyrsta sem þeim dettur í hug "
+        f"þegar {AFBRIGDI[v['afbrigdi']]}.",
+        "Við sjáum um allt: hönnun, prentun og dreifingu, án aukakostnaðar. Þið fáið líka aðgang að kerfinu okkar "
+        "og mánaðarlegan fund þar sem við förum yfir hvað gengur vel og hverju má breyta. Greitt er mánaðarlega "
+        "og samningurinn er til þriggja mánaða.",
+        "Við höfum þegar sent sambærilega bók til nýrra húseigenda með mjög lofandi árangri og teljum þetta "
+        "rökrétt næsta skref.",
         "Myndbandið útskýrir þetta allt á tveimur og hálfri mínútu:",
         ("hnappur", "Horfa á kynningarmyndbandið", MYNDBAND),
         ("hlekkur", "Nánar á vefnum: ", "svif.is/foreldrar", VEFUR),
-        "Mig langaði því að athuga hvort pláss í prentaða bæklingnum sé eitthvað sem þið hefðuð áhuga á að skoða "
+        "Mig langaði því að athuga hvort pláss í afsláttarbókinni sé eitthvað sem þið hefðuð áhuga á að skoða "
         "nánar. Það væri frábært að fá stutt svar, hvort sem það er já eða nei.",
         ("undirskrift", UNDIRSKRIFT),
     ]
@@ -113,10 +245,10 @@ def postur_2(v: dict) -> list:
     """Eftirfylgni daginn eftir, send sem svar í sama þræði til þeirra sem hafa ekki svarað."""
     return [
         "Hæhæ aftur,",
-        "Mig langaði bara að fylgja eftir póstinum sem ég sendi í gær um prentaða bæklinginn fyrir verðandi "
+        "Mig langaði bara að fylgja eftir póstinum sem ég sendi í gær um prentuðu afsláttarbókina fyrir verðandi "
         "foreldra, ef hann skyldi hafa farið fram hjá ykkur.",
-        f"Í stuttu máli: bæklingurinn fer heim til verðandi foreldra um allt land, með afsláttum fyrir meðgönguna "
-        f"og fyrsta árið. Við teljum að {v['nafn']} eigi heima í honum, mest þrjú fyrirtæki komast að í hverjum "
+        f"Í stuttu máli: afsláttarbókin fer heim til verðandi foreldra um allt land, með afsláttum fyrir meðgönguna "
+        f"og fyrsta árið. Við teljum að {v['nafn']} eigi heima í henni, mest þrjú fyrirtæki komast að í hverjum "
         "flokki og við sjáum um hönnun, prentun og dreifingu.",
         ("hlekkur", "Myndbandið útskýrir þetta á tveimur og hálfri mínútu: ", "svif.is/foreldrar/myndband", MYNDBAND),
         "Er þetta eitthvað sem þið hefðuð áhuga á að heyra meira um? Stutt já eða nei dugar alveg.",
@@ -128,7 +260,7 @@ def postur_3(v: dict) -> list:
     """Síðasti pósturinn, sendur sem svar í sama þræði ef enn hefur ekkert svar borist."""
     return [
         "Hæhæ,",
-        "Þetta er síðasti pósturinn frá mér um bæklinginn fyrir verðandi foreldra.",
+        "Þetta er síðasti pósturinn frá mér um afsláttarbókina fyrir verðandi foreldra.",
         f"Við erum að raða fyrirtækjum í flokkana þessa dagana og mig langaði að heyra í ykkur áður en plássin "
         f"fyllast, því mest þrjú fyrirtæki komast að í hverjum flokki og við teljum að {v['nafn']} eigi heima þar.",
         "Ef þið viljið heyra meira get ég farið yfir þetta með ykkur í stuttu símtali, þegar ykkur hentar. Ef þetta "
@@ -226,19 +358,6 @@ NAFN = {
     "Bíumbíum": "Bíum Bíum",
     "aha.is": "Aha",
     "Aha.is": "Aha",
-}
-
-# Flokkaheiti sem lesast illa í setningu („passi mjög vel í flokkinn …“)
-FLOKKUR = {
-    "Barnafatnaður — tískuverslanir og keðjur": "Barnafatnaður",
-    "Sónar og fósturgreining á einkastofum": "Sónar og fósturgreining",
-    "Kaffi og kaffihús fyrir þreytta foreldra": "Kaffihús",
-    "Hársnyrtistofur og hárlos eftir fæðingu": "Hársnyrtistofur",
-    "Gæludýr og nýtt barn": "Gæludýravörur",
-    "Flug með ungbarn": "Flug og ferðalög",
-    "Bak-, háls- og axlarvandi foreldra": "Sjúkraþjálfun og meðferð fyrir foreldra",
-    "Brjóstapumpur til sölu": "Brjóstapumpur",
-    "Einkareknar ljósmæður og heimafæðingar": "Ljósmæður og heimafæðingar",
 }
 
 # Netföng sem eru ekki pósthólf fyrirtækisins: sýnidæmi úr vefsniðmátum, „nospam“ og atvikaskráning
@@ -341,6 +460,25 @@ def pitch_linur(pitch: str | None) -> dict:
     return d
 
 
+def bjoda(nafn: str, numer: list[str], afbrigdi: str) -> str:
+    """„tannlækningar fyrir börn“: það sem kemur á eftir „sem bjóða upp á“ í pósti 1, í þolfalli.
+
+    Röðin: handskrifað fyrir fyrirtækið → flokkurinn ef hann er einn → regla eða geiri ef allir flokkarnir
+    eru í sama geira → almenn setning. Röng lýsing er verri en almenn, svo ekkert er giskað á milli geira.
+    """
+    if nafn in BJODA_NAFN:
+        return BJODA_NAFN[nafn]
+    if len(numer) == 1 and numer[0] in BJODA_FLOKKUR:
+        return BJODA_FLOKKUR[numer[0]]
+    geirar = {n.split("-")[0] for n in numer}
+    if len(geirar) == 1:
+        for flokkur, texti in BJODA_REGLUR:
+            if flokkur in numer:
+                return texti
+        return BJODA_GEIRI.get(geirar.pop(), BJODA_ALMENNT[afbrigdi])
+    return BJODA_ALMENNT[afbrigdi]
+
+
 def byggja_lista(radir: list[dict], svif: tuple[set[str], set[str]] = (set(), set())) -> tuple[list[dict], dict]:
     svif_len, svif_nofn = svif
     flokkar = {
@@ -409,10 +547,8 @@ def byggja_lista(radir: list[dict], svif: tuple[set[str], set[str]] = (set(), se
                 "netfang": netfang,
                 "afbrigdi": afbrigdi,
                 "tegund": tegund,
-                # fyrirtæki í mörgum flokkum fær engin flokkaheiti í póstinn: röng ágiskun er verri en engin
-                "flokkar": [
-                    FLOKKUR.get(h, h) for h in (k.split(" · ", 1)[1] if " · " in k else k for k in radad[:2])
-                ] if len(einstakir) <= 2 else [],
+                # það sem fyrirtækið býður, í þolfalli: flokkurinn ef þeir eru einn eða tveir, annars geirinn
+                "bjoda": bjoda(nafn, [k.split(" · ")[0] for k in einstakir], afbrigdi),
                 "fjoldi_flokka": len(einstakir),
                 "tenging": min((rod(k)[0] for k in einstakir), default=3),
                 "vefur": f["vefur"],
@@ -435,9 +571,9 @@ def skipun_listi(args):
     (ut / "sendingalisti.json").write_text(json.dumps(listi, ensure_ascii=False, indent=1))
     with open(ut / "sendingalisti.csv", "w", newline="", encoding="utf-8-sig") as fh:
         w = csv.writer(fh)
-        w.writerow(["Nafn í pósti", "Netfang", "Afbrigði", "Tegund", "Flokkar í pósti", "Fjöldi flokka", "Tenging", "Efnislína", "Vefur"])
+        w.writerow(["Nafn í pósti", "Netfang", "Afbrigði", "Tegund", "„…sem bjóða upp á“", "Fjöldi flokka", "Tenging", "Efnislína", "Vefur"])
         for v in listi:
-            w.writerow([v["nafn"], v["netfang"], v["afbrigdi"], v["tegund"], " | ".join(v["flokkar"]), v["fjoldi_flokka"],
+            w.writerow([v["nafn"], v["netfang"], v["afbrigdi"], v["tegund"], v["bjoda"], v["fjoldi_flokka"],
                         ["Sterk", "Miðlungs", "Veik", "?"][v["tenging"]], v["efni"], v["vefur"] or ""])
     print(f"{len(radir)} raðir, {len(listi)} fyrirtæki á sendingalista → {ut}/sendingalisti.json og .csv")
     print("Afbrigði:", dict(Counter(v["afbrigdi"] for v in listi)))

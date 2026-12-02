@@ -10,12 +10,14 @@ No email addresses live in this repo. `herferd.py listi` writes the list to `out
 
 | | When | Who | How |
 |---|---|---|---|
-| Póstur 1 | day 0 | everyone on the list | new thread, subject `{nafn}: pláss í bæklingi fyrir verðandi foreldra` |
+| Póstur 1 | day 0 | everyone on the list | new thread, subject `{nafn}: pláss í afsláttarbók fyrir verðandi foreldra` |
 | Póstur 2 | the next working day | no reply yet | reply in the same thread |
 | Póstur 3 | 3 working days after póstur 2 | still no reply | reply in the same thread, the last one |
 
-Texts: `postur_1/2/3` in `herferd.py`. Póstur 1 has three variants of the two sentences that depend
-on what the company sells (`vorur`, `thjonusta`, `blandad`); the list says which one each company gets.
+Texts: `postur_1/2/3` in `herferd.py`. Two things in póstur 1 follow the company: what it offers
+("mörg fyrirtæki sem bjóða upp á …", from its category, or from its sector when it is in more than
+two categories; `BJODA_FLOKKUR` and `BJODA_GEIRI`) and the closing words of that paragraph
+(`vorur`, `thjonusta`, `blandad`). The emails call the booklet "afsláttarbók", not "bæklingur".
 Preview any company: `python3 tools/foreldra-postur/herferd.py syna "Brosið tannlæknastofa"` (`--html` for the HTML body).
 
 What the emails may and may not say is set by the Svif site (svif.is/foreldrar): the booklet is a
@@ -36,7 +38,7 @@ most tied to having a baby (`tenging: Sterk`) go first.
 
 Nothing is sent until Helgi has said go for that day's batch.
 
-1. **Replies first.** Search Gmail for `subject:"pláss í bæklingi fyrir verðandi foreldra" -from:me`
+1. **Replies first.** Search Gmail for `subject:"pláss í afsláttarbók fyrir verðandi foreldra" -from:me`
    and for bounces (`from:mailer-daemon`), newer than the last run. Read each thread in full
    (`get_thread`) and take addresses from there, never from search previews. Sort each into:
    `já` (interested or wants a call), `spurning`, `nei`, `sjálfvirkt svar` (out of office: not a
