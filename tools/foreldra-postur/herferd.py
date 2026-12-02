@@ -175,7 +175,7 @@ BJODA_NAFN = {
     "CrossFit Reykjavík": "líkamsrækt", "Hress heilsurækt": "líkamsrækt með barnagæslu",
     "Sporthúsið": "líkamsrækt með barnagæslu", "Ævintýraland Kringlunnar": "barnagæslu og leiksvæði",
     "Síminn": "fjarskiptaþjónustu", "AURUM": "skartgripi", "Skartgripaverslunin Jens": "skartgripi",
-    "Barnaloppan": "notaðar barnavörur", "Flügger Ísland": "málningu", "Málning": "málningu", "Hekla": "bíla",
+    "Barnaloppan": "notaðar barnavörur", "Lindex Ísland": "barnaföt", "Flügger Ísland": "málningu", "Málning": "málningu", "Hekla": "bíla",
     "Almenni lífeyrissjóðurinn": "lífeyrissparnað og húsnæðislán",
     "Frjálsi lífeyrissjóðurinn": "lífeyrissparnað og húsnæðislán",
     "Lífeyrissjóður verzlunarmanna": "lífeyrissparnað og húsnæðislán",
@@ -371,6 +371,66 @@ I_HUSEIGENDABAEKLINGI = {
 }
 ALMENN_LEN = {"gmail.com", "simnet.is", "internet.is", "hotmail.com", "outlook.com", "yahoo.com", "icloud.com", "live.com"}
 
+# ---------------------------------------------------------------------------------------------
+# Hverjir fá póstinn: aðeins fyrirtæki sem eru beint fyrir verðandi foreldra og ungbörn.
+#
+# KJARNI: flokkar þar sem varan eða þjónustan er til vegna meðgöngu, fæðingar eða barns á fyrsta ári.
+# Fyrirtæki fær póstinn ef það er í að minnsta kosti einum kjarnaflokki, og rökin fyrir plássinu eru
+# þeir flokkar (dálkurinn „Rök“ í listanum).
+# TENGT: almenn fyrirtæki með raunverulega þörf á fyrsta árinu (t.d. skírnartertur, þrif, myndaprentun).
+# Þau eru ekki á listanum nema beðið sé um það með --tengt.
+# Allt annað (veitingastaðir, afþreying, lögmenn, bílar, fasteignir, fjarskipti …) fær ekki póst.
+# ---------------------------------------------------------------------------------------------
+def _f(geiri: str, *nr: str) -> set[str]:
+    return {f"{geiri}-{n}" for n in nr}
+
+
+KJARNI = (
+    _f("G1", "01", "02", "03", "04", "05", "06", "07", "08", "09", "N1")
+    | _f("G2", *[f"{i:02d}" for i in range(1, 17)])
+    | _f("G3", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "12", "13", "14")
+    | _f("G4", "01", "02", "03", "04", "05", "07", "08", "N1")
+    | _f("G5", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10", "12", "13")
+    | _f("G6", "01", "02", "03", "04", "05", "06", "07", "09")
+    | _f("G7", "01", "05", "06", "07", "09", "12", "13", "14", "15", "16", "17")
+    | _f("G8", "01", "03", "08", "14", "15")
+    | _f("G9", "01", "02")
+    | _f("G10", "07")
+    | _f("G11", "01", "02", "04", "N1")
+    | _f("G14", "01", "04", "05")
+    | _f("G15", "01", "02", "03", "04", "05", "06", "07", "08", "09", "10")
+    | _f("G17", "01", "02", "06", "09", "10", "11")
+    | _f("G18", "01", "02")
+)
+TENGT = (
+    _f("G3", "11") | _f("G4", "06") | _f("G5", "11", "14") | _f("G6", "08") | _f("G7", "10", "11")
+    | _f("G8", "02", "05", "06", "07", "10") | _f("G10", "01", "05") | _f("G11", "03", "05", "07")
+    | _f("G14", "02", "03", "06") | _f("G15", "11", "12") | _f("G17", "03", "04", "07", "12")
+    | _f("G18", "04", "05", "08") | _f("G19", "02", "05", "08")
+)
+
+# Fyrirtæki sem eru í kjarnaflokki en eru almenn fyrirtæki, ekki sérstaklega fyrir verðandi foreldra
+# eða ungbörn. Þau fá ekki póstinn nema Helgi biðji um það. Ástæðan stendur við hvern hóp.
+ALMENN = {
+    "byggingavörur, bílar, málning og heimilistæki: barnavaran er aukaatriði":
+        ["BYKO", "Hekla", "Flügger Ísland", "Heimilistæki", "Coolshop Ísland"],
+    "almennar húsgagna- og hönnunarverslanir": ["JYSK", "ILVA", "DIMM", "Epal", "Hrím Hönnunarhús", "Líf & List"],
+    "almennar matvöruverslanir og markaðstorg án sérstakrar barnadeildar":
+        ["Costco Iceland", "Fjarðarkaup", "Kjörbúðin", "Krambúðin", "Aha", "Bland.is", "Visteyri", "RV"],
+    "nytjamarkaðir, ekki barnavöruverslanir": ["Góði hirðirinn", "Hertex", "Fjarðabásar"],
+    "almennar prentsmiðjur": ["Garðbúinn", "Litlaprent", "Pedromyndir", "Pixel prentþjónusta", "Stafræna Prentsmiðjan",
+                              "Svansprent", "Pixlar Ljósmynda og Prentþjónusta"],
+    "almennar skartgripaverslanir": ["AURUM", "Skartgripaverslunin Jens", "GÞ Skartgripir og úr", "Meba"],
+    "almennar útivistar-, hjóla- og handavinnuverslanir":
+        ["Cintamani", "Útilíf", "Hjólasprettur", "Markið", "Örninn", "Everest", "Handprjónasamband Íslands", "Föndra"],
+    "almennar heilsuvöruverslanir og stoðtæki": ["Stoð", "Heilsuval", "Systrasamlagið", "Heilsubankinn"],
+    "afþreying fyrir eldri börn, ekki ungbörn":
+        ["Skopp", "Ballettskóli Eddu Scheving", "Danskompaní", "STEPS Dancecenter", "Kubbabúðin", "Spilavinir",
+         "CrossFit Reykjavík"],
+    "leikskóli og sparisjóður án sérstaks tilboðs til verðandi foreldra": ["Barnaheimilið Ós", "Smári Sparisjóður"],
+}
+ALMENN_NOFN = {nafn for hopur in ALMENN.values() for nafn in hopur}
+
 TENGING = {"Sterk": 0, "Miðlungs": 1, "Veik": 2}
 EFTIRSPURN = {"Allir": 0, "Margir": 1, "Sumir": 2}
 
@@ -478,7 +538,9 @@ def bjoda(nafn: str, numer: list[str], afbrigdi: str) -> str:
     return BJODA_ALMENNT[afbrigdi]
 
 
-def byggja_lista(radir: list[dict], svif: tuple[set[str], set[str]] = (set(), set())) -> tuple[list[dict], dict]:
+def byggja_lista(
+    radir: list[dict], svif: tuple[set[str], set[str]] = (set(), set()), tengt: bool = False
+) -> tuple[list[dict], dict]:
     svif_len, svif_nofn = svif
     flokkar = {
         c["id"]: c
@@ -505,6 +567,7 @@ def byggja_lista(radir: list[dict], svif: tuple[set[str], set[str]] = (set(), se
 
     listi, sleppt = [], Counter()
     netfong_notud: dict[str, str] = {}
+    nofn_notud: set[str] = set()
     for f in fyrirtaeki.values():
         tegund = f["tegundir"].most_common(1)[0][0]
         nafn = hreinsa_nafn(f["nofn"].most_common(1)[0][0])
@@ -517,6 +580,18 @@ def byggja_lista(radir: list[dict], svif: tuple[set[str], set[str]] = (set(), se
         if f["hafnad"]:
             sleppt["hefur hafnað"] += 1
             continue
+        allir = list(OrderedDict.fromkeys(k for k in f["flokkar"] if k))
+        i_kjarna = [k for k in allir if k.split(" · ")[0] in KJARNI]
+        i_tengdu = [k for k in allir if k.split(" · ")[0] in TENGT]
+        if not i_kjarna and not (tengt and i_tengdu):
+            sleppt["tengt en ekki beint fyrir verðandi foreldra" if i_tengdu else "passar ekki nógu vel í bókina"] += 1
+            continue
+        if nafn in ALMENN_NOFN:
+            sleppt["almennt fyrirtæki, ekki sérstaklega fyrir verðandi foreldra"] += 1
+            continue
+        if nafn in nofn_notud:
+            sleppt["sama fyrirtæki og annað á listanum"] += 1
+            continue
         netfang = f["netfong"].most_common(1)[0][0]
         if ({len_ur(f["vefur"]), netfang.split("@")[1]} - ALMENN_LEN) & svif_len or einfalda(nafn) in svif_nofn:
             sleppt["þegar í SVIF-bæklingi eða í viðræðum um pláss"] += 1
@@ -528,13 +603,15 @@ def byggja_lista(radir: list[dict], svif: tuple[set[str], set[str]] = (set(), se
             sleppt["sama netfang og annað fyrirtæki á listanum"] += 1
             continue
         netfong_notud[netfang] = nafn
+        nofn_notud.add(nafn)
 
         # tveir bestu flokkarnir: sterkasta tengingin við barneignir fyrst, svo mesta eftirspurnin
         def rod(kat: str):
             c = flokkar.get(kat.split(" · ")[0], {})
             return (TENGING.get(c.get("tenging"), 3), EFTIRSPURN.get(c.get("eftirspurn"), 3))
 
-        einstakir = list(OrderedDict.fromkeys(k for k in f["flokkar"] if k))
+        # lýsingin í póstinum og rökin byggja aðeins á þeim flokkum sem réttlæta plássið
+        einstakir = i_kjarna or i_tengdu
         radad = sorted(einstakir, key=rod)
         afbrigdi = KEDJUR.get(nafn) or TEGUND.get(tegund, "blandad")
         if len({TEGUND.get(t) for t in f["tegundir"] if t in TEGUND}) > 1 and nafn not in KEDJUR:
@@ -549,6 +626,13 @@ def byggja_lista(radir: list[dict], svif: tuple[set[str], set[str]] = (set(), se
                 # það sem fyrirtækið býður, í þolfalli: flokkurinn ef þeir eru einn eða tveir, annars geirinn
                 "bjoda": bjoda(nafn, [k.split(" · ")[0] for k in einstakir], afbrigdi),
                 "fjoldi_flokka": len(einstakir),
+                "hopur": "kjarni" if i_kjarna else "tengt",
+                # rökin fyrir plássinu: flokkarnir sem fyrirtækið á heima í, og vandi foreldranna sem þeir leysa
+                "rok": "; ".join(
+                    f"{k.split(' · ', 1)[1]}"
+                    + (f" ({flokkar[k.split(' · ')[0]]['eftirspurn'].lower()} foreldrar)" if k.split(" · ")[0] in flokkar else "")
+                    for k in radad[:4]
+                ) + (f" og {len(radad) - 4} flokkar í viðbót" if len(radad) > 4 else ""),
                 "tenging": min((rod(k)[0] for k in einstakir), default=3),
                 "vefur": f["vefur"],
                 "company_ids": f["ids"],
@@ -562,7 +646,7 @@ def byggja_lista(radir: list[dict], svif: tuple[set[str], set[str]] = (set(), se
 
 def skipun_listi(args):
     radir = saekja_radir()
-    listi, sleppt = byggja_lista(radir, saekja_svif_fyrirtaeki())
+    listi, sleppt = byggja_lista(radir, saekja_svif_fyrirtaeki(), tengt=args.tengt)
     ut = Path(args.out)
     ut.mkdir(parents=True, exist_ok=True)
     for v in listi:
@@ -570,10 +654,10 @@ def skipun_listi(args):
     (ut / "sendingalisti.json").write_text(json.dumps(listi, ensure_ascii=False, indent=1))
     with open(ut / "sendingalisti.csv", "w", newline="", encoding="utf-8-sig") as fh:
         w = csv.writer(fh)
-        w.writerow(["Nafn í pósti", "Netfang", "Afbrigði", "Tegund", "„…sem bjóða upp á“", "Fjöldi flokka", "Tenging", "Efnislína", "Vefur"])
+        w.writerow(["Nafn í pósti", "Netfang", "Rök: flokkar sem fyrirtækið á heima í", "„…sem bjóða upp á“", "Afbrigði", "Tegund", "Hópur", "Efnislína", "Vefur"])
         for v in listi:
-            w.writerow([v["nafn"], v["netfang"], v["afbrigdi"], v["tegund"], v["bjoda"], v["fjoldi_flokka"],
-                        ["Sterk", "Miðlungs", "Veik", "?"][v["tenging"]], v["efni"], v["vefur"] or ""])
+            w.writerow([v["nafn"], v["netfang"], v["rok"], v["bjoda"], v["afbrigdi"], v["tegund"], v["hopur"],
+                        v["efni"], v["vefur"] or ""])
     print(f"{len(radir)} raðir, {len(listi)} fyrirtæki á sendingalista → {ut}/sendingalisti.json og .csv")
     print("Afbrigði:", dict(Counter(v["afbrigdi"] for v in listi)))
     print("Tenging:", dict(Counter(["Sterk", "Miðlungs", "Veik", "?"][v["tenging"]] for v in listi)))
@@ -581,7 +665,7 @@ def skipun_listi(args):
 
 
 def skipun_syna(args):
-    listi, _ = byggja_lista(saekja_radir(), saekja_svif_fyrirtaeki())
+    listi, _ = byggja_lista(saekja_radir(), saekja_svif_fyrirtaeki(), tengt=True)
     v = next((x for x in listi if x["nafn"].lower() == args.nafn.lower()), None)
     if not v:
         sys.exit(f"Fann ekki „{args.nafn}“ á sendingalistanum")
@@ -597,6 +681,7 @@ if __name__ == "__main__":
     sub = p.add_subparsers(dest="skipun", required=True)
     a = sub.add_parser("listi", help="búa til sendingalistann")
     a.add_argument("--out", default=str(HERE / "out"))
+    a.add_argument("--tengt", action="store_true", help="taka líka með almenn fyrirtæki í tengdum flokkum (TENGT)")
     a.set_defaults(f=skipun_listi)
     b = sub.add_parser("syna", help="sýna póstana fyrir eitt fyrirtæki")
     b.add_argument("nafn")
