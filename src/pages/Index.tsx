@@ -14,6 +14,7 @@ import { CompanyModal } from "@/components/CompanyModal";
 import { Button } from "@/components/ui/button";
 import { Plus, GripVertical, TrendingUp, ChevronDown, ChevronUp, Globe, AlertTriangle, ExternalLink, Phone, Pencil, Mail, Search, X, ClipboardList, PhoneCall, Plane, BookOpen, Building2, MapPin, Baby } from "lucide-react";
 import { AIAssistant } from "@/components/AIAssistant";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import logo from "@/assets/logo.png";
@@ -482,7 +483,18 @@ export default function Index() {
             <img src={logo} alt="Logo" className="w-14 h-14 rounded-xl shadow-sm" />
             <div>
               <h1 className="text-3xl font-extrabold text-foreground tracking-tight">Verkefnastjórnun</h1>
-              <p className="text-sm text-muted-foreground mt-0.5">{companies.filter(c => c.stage !== "lead" && c.stage !== "svif" && c.stage !== "svif_fyrirtæki").length} fyrirtæki samtals</p>
+              <p className="text-sm text-muted-foreground mt-0.5">
+                {companies.filter(c => c.stage !== "lead" && c.stage !== "svif" && c.stage !== "svif_fyrirtæki").length} fyrirtæki samtals
+                <span aria-hidden="true"> · </span>
+                {/* "local" signs out this browser only, not the owner's other devices. */}
+                <button
+                  type="button"
+                  onClick={() => supabase.auth.signOut({ scope: "local" })}
+                  className="underline-offset-2 hover:text-foreground hover:underline"
+                >
+                  Skrá út
+                </button>
+              </p>
             </div>
           </div>
           <div className="flex items-center gap-3">

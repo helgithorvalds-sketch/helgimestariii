@@ -5,8 +5,35 @@ const corsHeaders = {
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
+// Each call spends AI credits, so only the signed-in owner may make one. The database
+// does the checking: PostgREST verifies the caller's token and is_app_owner() looks the
+// account up in the owner allow-list. The publishable key alone is refused there.
+async function callerIsOwner(req: Request): Promise<boolean> {
+  const authorization = req.headers.get("Authorization");
+  const apikey = Deno.env.get("SUPABASE_ANON_KEY") ?? req.headers.get("apikey");
+  if (!authorization || !apikey) return false;
+
+  const res = await fetch(`${Deno.env.get("SUPABASE_URL")}/rest/v1/rpc/is_app_owner`, {
+    method: "POST",
+    headers: { apikey, Authorization: authorization, "Content-Type": "application/json" },
+    body: "{}",
+  });
+  if (!res.ok) {
+    await res.body?.cancel();
+    return false;
+  }
+  return (await res.json()) === true;
+}
+
 serve(async (req) => {
   if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+
+  if (!(await callerIsOwner(req))) {
+    return new Response(JSON.stringify({ error: "Innskráning vantar." }), {
+      status: 401,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
+    });
+  }
 
   try {
     const { text } = await req.json();

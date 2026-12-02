@@ -14,6 +14,7 @@ import SvifAkureyri from "./pages/SvifAkureyri";
 import Fyrirtaekjabok from "./pages/Fyrirtaekjabok";
 import SvifForeldrar from "./pages/SvifForeldrar";
 import NotFound from "./pages/NotFound";
+import { AuthGate } from "./components/AuthGate";
 
 const queryClient = new QueryClient();
 
@@ -23,24 +24,27 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/finances" element={<FinancesWrapper />} />
-          <Route path="/tasks" element={<Tasks />} />
-          <Route path="/leads" element={<Leads />} />
-          <Route path="/svif" element={<Svif />} />
-          <Route path="/svif-fyrirtæki" element={<SvifFyrirtæki />} />
-          <Route path="/svif-listi" element={<SvifListi />} />
-          <Route path="/svif-akureyri" element={<SvifAkureyri />} />
-          <Route path="/fyrirtaekjabok" element={<Fyrirtaekjabok />} />
-          <Route path="/svif-foreldrar" element={<SvifForeldrar />} />
+      {/* Every route sits behind the sign-in screen; nothing below renders without a session. */}
+      <AuthGate>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/finances" element={<FinancesWrapper />} />
+            <Route path="/tasks" element={<Tasks />} />
+            <Route path="/leads" element={<Leads />} />
+            <Route path="/svif" element={<Svif />} />
+            <Route path="/svif-fyrirtæki" element={<SvifFyrirtæki />} />
+            <Route path="/svif-listi" element={<SvifListi />} />
+            <Route path="/svif-akureyri" element={<SvifAkureyri />} />
+            <Route path="/fyrirtaekjabok" element={<Fyrirtaekjabok />} />
+            <Route path="/svif-foreldrar" element={<SvifForeldrar />} />
 
 
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthGate>
     </TooltipProvider>
   </QueryClientProvider>
 );

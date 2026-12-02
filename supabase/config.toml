@@ -1,7 +1,16 @@
 project_id = "qkgwyewjpwsehuwnpcje"
 
-[functions.summarize-call]
+# The gateway's JWT check stays off for every function: it would let the publishable
+# key through, which anyone can read. Each function instead refuses any caller who is
+# not the signed-in owner (see callerIsOwner in its index.ts).
+[functions.ai-assistant]
 verify_jwt = false
 
 [functions.parse-company]
+verify_jwt = false
+
+[functions.summarize-call]
+verify_jwt = false
+
+[functions.translate-notes]
 verify_jwt = false
