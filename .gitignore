@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Póstherferðir: sendingalistar með netföngum eru aldrei geymdir í repo
+tools/foreldra-postur/out
