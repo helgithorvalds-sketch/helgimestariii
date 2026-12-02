@@ -43,11 +43,24 @@ Nothing is sent until Helgi has said go for that day's batch.
    (`get_thread`) and take addresses from there, never from search previews. Sort each into:
    `já` (interested or wants a call), `spurning`, `nei`, `sjálfvirkt svar` (out of office: not a
    reply, the sequence continues) or `skilaði sér ekki` (bounce: stop, note the address is dead).
-2. **Log replies in the CRM**, on every row of that company (`company_ids` in the list):
-   - `communications`: `channel "email"`, `direction "inbound"`, the subject, a short excerpt as
-     `body`, `occurred_at`, `source_ref "foreldrar:svar:<gmail message id>"`.
-   - `companies.last_call_outcome`: `interested` for já and spurning, `rejected` for nei. The
-     "Svif foreldrar" page shows these as Áhugi / Ekki áhugi.
+2. **Log replies in the CRM**, so the "Póstherferð" section on the Svif foreldrar page shows the same
+   things the Svif fyrirtæki page shows for a reply. For each real reply:
+   - `communications` (one row, on the company's first row): `channel "email"`, `direction "inbound"`,
+     the subject, `occurred_at`, `source_ref "foreldrar:svar:<gmail message id>"`, and as `body` what
+     they said: their own words, without the quoted original, the signature block or disclaimers.
+     A later reply in the same thread is a new row.
+   - On every row of that company (`company_ids` in the list):
+     - `owner`: the person who replied, with their title if the signature gives one
+       ("Arnar Þorsteinsson, forstjóri"). Do not overwrite an owner that is already there; add the
+       person to `contacts` instead.
+     - `contacts` (json list of `{id, name, phone, email}`): the person who replied and everyone
+       they cc'd or named as the right contact, each with the phone number and address from the
+       thread. Take addresses from the thread itself, never from search previews.
+     - `phone`: only if the company has none; a direct line goes on the contact.
+     - `last_call_outcome`: `interested` for já (wants to hear more, proposes a call or a time),
+       `call_again` for spyr (asks about price, numbers, how it works), `rejected` for nei.
+       These are the Já / Spyr / Nei pills on the page; Helgi can change them there.
+   - A bounce is a row with `source_ref "foreldrar:skil:<gmail message id>"` and nothing else.
    A company that has answered anything real, or been called, gets no further automatic email.
 3. **Follow-ups.** Póstur 2 to companies whose póstur 1 is at least one working day old, and póstur 3
    to those whose póstur 2 is at least three working days old, in both cases only with no inbound

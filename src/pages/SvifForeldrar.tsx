@@ -7,10 +7,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   ArrowLeft, Search, Phone, ChevronDown, ChevronRight, StickyNote, Baby, Check, ExternalLink, User, MapPin, Gift, BadgeCheck, CircleDashed, Info,
+  Mail, MessageSquareQuote, Send, Reply,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 import type { ForeldrarFlokkur } from "@/data/svifForeldrarFlokkar";
+import type { ContactPerson } from "@/types";
 
 /**
  * Svif foreldrar: fyrirtæki sem gætu keypt pláss í bæklingi fyrir nýbakaða foreldra.
@@ -20,6 +22,11 @@ import type { ForeldrarFlokkur } from "@/data/svifForeldrarFlokkar";
  * pitch = lýsing (lína 1) og svo línur eins og „Afsláttur: …“, „Athugasemd: …“, „Tegund: …“, „Staðfest: já“,
  * „Sími 2: …“, „Sími frá: …“, „Um númer: …“, „Eigandi frá: …“ og „Lykill: …“ (lykill fyrirtækisins, eins í öllum flokkum þess).
  * Upplýsingar um hvern flokk (vandamál foreldra, stig, markaðsyfirlit) eru í src/data/svifForeldrarFlokkar.ts.
+ *
+ * Póstherferðin (tools/foreldra-postur) skráir hvern sendan póst og hvert svar í `communications` með
+ * source_ref „foreldrar:1|2|3:…“ (sendur póstur), „foreldrar:svar:…“ (svar) eða „foreldrar:skil:…“ (skilaði sér ekki).
+ * Sá sem svaraði fer í owner og contacts, og svarstaðan í last_call_outcome eins og á „Svif fyrirtæki“:
+ * já = interested, spyr = call_again, nei = rejected. Kaflinn „Póstherferð“ efst á síðunni les þetta.
  */
 const LEAD_SOURCE = "foreldrabok";
 
@@ -37,7 +44,69 @@ interface Row {
   notes: string;
   svif_valid: boolean;
   last_call_outcome: string | null;
+  email: string | null;
+  contacts: ContactPerson[] | null;
 }
+
+/** Ein færsla póstherferðarinnar í `communications`. */
+interface Comm {
+  id: string;
+  company_id: string;
+  subject: string | null;
+  body: string;
+  occurred_at: string;
+  source_ref: string | null;
+}
+
+/** Staða eins fyrirtækis í póstherferðinni. */
+interface Herferd {
+  key: string;
+  row: Row;
+  /** Flokkar fyrirtækisins, án númers. */
+  flokkar: string[];
+  /** Hvenær póstur 1, 2 og 3 fóru út. */
+  sent: Partial<Record<1 | 2 | 3, string>>;
+  /** Svörin, elsta fyrst. */
+  svor: Comm[];
+  /** Pósturinn skilaði sér ekki. */
+  skil: Comm | null;
+}
+
+type HerferdStada = "ja" | "spyr" | "nei" | "oflokkad" | "bidur" | "skil";
+type HerferdSia = "svor" | "ja" | "spyr" | "nei" | "bidur" | "skil";
+
+const STADA_PILL: Record<HerferdStada, { label: string; cls: string }> = {
+  ja: { label: "Já", cls: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300" },
+  spyr: { label: "Spyr", cls: "bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300" },
+  nei: { label: "Nei", cls: "bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300" },
+  oflokkad: { label: "Svar, óflokkað", cls: "bg-indigo-100 text-indigo-800 dark:bg-indigo-950/50 dark:text-indigo-300" },
+  bidur: { label: "Bíður svars", cls: "bg-muted text-muted-foreground" },
+  skil: { label: "Skilaði sér ekki", cls: "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300" },
+};
+
+/** Svarstaðan er geymd í símtalaútkomunni, eins og á „Svif fyrirtæki“. */
+const SVAR_UTKOMUR: { value: string; label: string; cls: string }[] = [
+  { value: "interested", label: "Já", cls: "border-emerald-400 text-emerald-700 dark:text-emerald-300" },
+  { value: "call_again", label: "Spyr", cls: "border-amber-400 text-amber-700 dark:text-amber-300" },
+  { value: "rejected", label: "Nei", cls: "border-red-400 text-red-700 dark:text-red-300" },
+];
+
+function herferdStada(h: Herferd): HerferdStada {
+  const o = h.row.last_call_outcome;
+  if (o === "rejected") return "nei";
+  if (o === "interested") return "ja";
+  if (o === "call_again") return "spyr";
+  if (h.svor.length) return "oflokkad";
+  if (h.skil) return "skil";
+  return "bidur";
+}
+
+/** „3.12.“: skrifað í höndunum því ekki allir vafrar kunna íslenskt dagsetningarsnið. */
+const dagur = (iso: string) => {
+  const d = new Date(iso);
+  return `${d.getDate()}.${d.getMonth() + 1}.`;
+};
+const STADA_ROD: HerferdStada[] = ["ja", "spyr", "oflokkad", "nei", "bidur", "skil"];
 
 interface Info {
   desc: string;
@@ -115,6 +184,9 @@ export default function SvifForeldrar() {
   const [openCats, setOpenCats] = useState<Set<string>>(new Set());
   const [closedSectors, setClosedSectors] = useState<Set<string>>(new Set());
   const [openNotes, setOpenNotes] = useState<Set<string>>(new Set());
+  const [comms, setComms] = useState<Comm[]>([]);
+  const [showHerferd, setShowHerferd] = useState(true);
+  const [herferdSia, setHerferdSia] = useState<HerferdSia>("svor");
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
   const load = async () => {
@@ -122,7 +194,7 @@ export default function SvifForeldrar() {
     for (let from = 0; ; from += 1000) {
       const { data, error } = await supabase
         .from("companies")
-        .select("id,name,owner,phone,website_url,ja_url,industry,category,address,pitch,notes,svif_valid,last_call_outcome")
+        .select("id,name,owner,phone,website_url,ja_url,industry,category,address,pitch,notes,svif_valid,last_call_outcome,email,contacts")
         .eq("lead_source", LEAD_SOURCE)
         .order("category", { ascending: true })
         .order("name", { ascending: true })
@@ -137,6 +209,24 @@ export default function SvifForeldrar() {
     }
     setRows(all);
     setLoading(false);
+
+    // Póstherferðin: sendir póstar, svör og póstar sem skiluðu sér ekki.
+    const sent: Comm[] = [];
+    for (let from = 0; ; from += 1000) {
+      const { data, error } = await supabase
+        .from("communications")
+        .select("id,company_id,subject,body,occurred_at,source_ref")
+        .like("source_ref", "foreldrar:%")
+        .order("occurred_at", { ascending: true })
+        .range(from, from + 999);
+      if (error) {
+        console.error(error);
+        break;
+      }
+      sent.push(...((data || []) as Comm[]));
+      if (!data || data.length < 1000) break;
+    }
+    setComms(sent);
   };
   useEffect(() => { load(); }, []);
 
@@ -228,6 +318,67 @@ export default function SvifForeldrar() {
     [rows, infoById]
   );
 
+  /** Póstherferðin eftir fyrirtæki: hvað fór út, hvað kom til baka. */
+  const herferd = useMemo(() => {
+    const m = new Map<string, Herferd>();
+    for (const c of comms) {
+      const row = rowById.get(c.company_id);
+      const info = row && infoById.get(row.id);
+      if (!row || !info) continue;
+      let h = m.get(info.key);
+      if (!h) {
+        const ids = idsByKey.get(info.key) || [row.id];
+        // Röðin með nafni þess sem svaraði, ef svarið var bara skráð á eina röð fyrirtækisins.
+        const best = ids.map((id) => rowById.get(id)).find((r) => r && (r.contacts || []).length) || row;
+        const flokkar = [...new Set(ids.map((id) => splitLabel(rowById.get(id)?.category || null).title))];
+        h = { key: info.key, row: best as Row, flokkar, sent: {}, svor: [], skil: null };
+        m.set(info.key, h);
+      }
+      const kind = (c.source_ref || "").split(":")[1];
+      if (kind === "1" || kind === "2" || kind === "3") h.sent[Number(kind) as 1 | 2 | 3] = c.occurred_at;
+      else if (kind === "svar") h.svor.push(c);
+      else if (kind === "skil") h.skil = c;
+    }
+    // Staðan fylgir fyrirtækinu í öllum flokkum, líka þegar hún er sett annars staðar á síðunni.
+    return [...m.values()].sort((a, b) => a.row.name.localeCompare(b.row.name, "is"));
+  }, [comms, rowById, infoById, idsByKey]);
+
+  const herferdTolur = useMemo(() => {
+    const n = { p1: 0, p2: 0, p3: 0, svor: 0, ja: 0, spyr: 0, nei: 0, bidur: 0, skil: 0 };
+    for (const h of herferd) {
+      if (h.sent[1]) n.p1++;
+      if (h.sent[2]) n.p2++;
+      if (h.sent[3]) n.p3++;
+      const s = herferdStada(h);
+      if (h.svor.length) n.svor++;
+      if (s === "ja") n.ja++;
+      else if (s === "spyr") n.spyr++;
+      else if (s === "nei") n.nei++;
+      else if (s === "bidur") n.bidur++;
+      else if (s === "skil") n.skil++;
+    }
+    return n;
+  }, [herferd]);
+
+  const herferdListi = useMemo(
+    () =>
+      herferd
+        .filter((h) => {
+          const s = herferdStada(h);
+          if (herferdSia === "svor") return h.svor.length > 0 || s === "ja" || s === "spyr" || s === "nei";
+          return s === herferdSia;
+        })
+        // já efst, svo spurningar og óflokkuð svör, nei neðst; nýjasta svarið fyrst innan hvers hóps
+        .sort((a, b) => {
+          const rod = STADA_ROD.indexOf(herferdStada(a)) - STADA_ROD.indexOf(herferdStada(b));
+          if (rod) return rod;
+          const sa = a.svor[a.svor.length - 1]?.occurred_at || "";
+          const sb = b.svor[b.svor.length - 1]?.occurred_at || "";
+          return sb.localeCompare(sa) || a.row.name.localeCompare(b.row.name, "is");
+        }),
+    [herferd, herferdSia]
+  );
+
   const patchMany = (ids: string[], changes: Partial<Row>) => {
     const set = new Set(ids);
     setRows((prev) => prev.map((r) => (set.has(r.id) ? { ...r, ...changes } : r)));
@@ -265,6 +416,18 @@ export default function SvifForeldrar() {
     }
   };
 
+  /** Svarstaða úr póstherferðinni (já, spyr, nei) á öll flokkapláss fyrirtækisins. Ekkert símtal er skráð. */
+  const setSvarStada = async (r: Row, outcome: string) => {
+    const next = r.last_call_outcome === outcome ? null : outcome;
+    const ids = siblingIds(r);
+    patchMany(ids, { last_call_outcome: next });
+    const { error } = await supabase.from("companies").update({ last_call_outcome: next }).in("id", ids);
+    if (error) {
+      patchMany(ids, { last_call_outcome: r.last_call_outcome });
+      toast.error("Villa við vistun");
+    }
+  };
+
   const saveNotes = (r: Row, value: string) => {
     const key = infoOf(r).key;
     const ids = siblingIds(r);
@@ -292,6 +455,133 @@ export default function SvifForeldrar() {
     { label: "Með afslætti", value: onlyOffer, set: setOnlyOffer },
     { label: "Staðfest á vef", value: onlyVerified, set: setOnlyVerified },
     { label: "Valin", value: onlyChosen, set: setOnlyChosen },
+  ];
+
+  /** Svarkort: allt sem þarf til að fylgja svari eftir, eins og á „Svif fyrirtæki“. */
+  const renderHerferdKort = (h0: Herferd) => {
+    // rowById geymir nýjustu stöðu og glósu; h0.row er röðin eins og hún var þegar póstarnir voru lesnir
+    const r = rowById.get(h0.row.id) || h0.row;
+    const h = { ...h0, row: r };
+    const i = infoOf(r);
+    const stada = herferdStada(h);
+    const folk = (r.contacts || []).filter((p) => p.name || p.email || p.phone);
+    const svaraTil = folk.find((p) => p.email)?.email || r.email;
+    const notesOpen = openNotes.has("h:" + h.key);
+    const sent = ([1, 2, 3] as const).filter((n) => h.sent[n]);
+    return (
+      <div
+        key={h.key}
+        className={cn(
+          "rounded-xl border-2 bg-card shadow-sm p-3 space-y-2",
+          stada === "ja" ? "border-emerald-400 dark:border-emerald-700"
+            : stada === "nei" ? "border-red-200 opacity-70 dark:border-red-900"
+              : stada === "spyr" ? "border-amber-300 dark:border-amber-700"
+                : "border-indigo-200 dark:border-indigo-900"
+        )}
+      >
+        <div className="flex items-start justify-between gap-2">
+          <div className="min-w-0 space-y-0.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {r.website_url ? (
+                <a href={r.website_url} target="_blank" rel="noopener noreferrer" className="font-bold text-sm hover:underline inline-flex items-center gap-1">
+                  {r.name}
+                  <ExternalLink className="w-3 h-3 text-muted-foreground" />
+                </a>
+              ) : (
+                <h3 className="font-bold text-sm">{r.name}</h3>
+              )}
+              <span className={cn("text-[11px] font-bold px-2 py-0.5 rounded-full", STADA_PILL[stada].cls)}>{STADA_PILL[stada].label}</span>
+            </div>
+            {r.owner && (
+              <p className="text-xs font-medium text-primary inline-flex items-center gap-1"><User className="w-3 h-3" />{r.owner}</p>
+            )}
+            {i.desc && <p className="text-xs text-muted-foreground">{i.desc}</p>}
+          </div>
+          <Button variant="ghost" size="icon" className="h-7 w-7 shrink-0" onClick={() => toggleIn(openNotes, "h:" + h.key, setOpenNotes)} aria-label="Glósa">
+            <StickyNote className={cn("w-3.5 h-3.5", r.notes && "text-primary")} />
+          </Button>
+        </div>
+
+        <div className="flex flex-wrap gap-1 text-[11px]">
+          {h.flokkar.slice(0, 4).map((f) => (
+            <span key={f} className="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-semibold">{f}</span>
+          ))}
+          {h.flokkar.length > 4 && (
+            <span className="px-2 py-0.5 rounded-full bg-muted" title={h.flokkar.slice(4).join("\n")}>+{h.flokkar.length - 4} flokkar</span>
+          )}
+          {i.type && <span className="px-2 py-0.5 rounded-full bg-muted">{i.type}</span>}
+          {r.address && <span className="px-2 py-0.5 rounded-full bg-muted inline-flex items-center gap-1"><MapPin className="w-3 h-3" />{r.address}</span>}
+        </div>
+
+        {h.svor.map((s) => (
+          <div key={s.id} className="border-l-2 border-indigo-400 pl-2 text-sm">
+            <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300 flex items-center gap-1 mb-0.5">
+              <MessageSquareQuote className="w-3 h-3" />Svarið · {dagur(s.occurred_at)}
+            </span>
+            <p className="whitespace-pre-wrap">{s.body}</p>
+          </div>
+        ))}
+        {h.skil && <p className="text-xs text-muted-foreground">Pósturinn skilaði sér ekki ({dagur(h.skil.occurred_at)}). Netfangið er líklega rangt.</p>}
+
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+          {r.phone && <a href={telHref(r.phone)} className="inline-flex items-center gap-1 font-medium hover:underline"><Phone className="w-3 h-3 text-destructive" />{r.phone}</a>}
+          {i.phone2 && <a href={telHref(i.phone2)} className="inline-flex items-center gap-1 hover:underline"><Phone className="w-3 h-3 text-destructive" />{i.phone2}</a>}
+          {r.email && <a href={`mailto:${r.email}`} className="inline-flex items-center gap-1 font-medium hover:underline min-w-0 truncate"><Mail className="w-3 h-3 text-primary" />{r.email}</a>}
+        </div>
+        {folk.length > 0 && (
+          <ul className="text-xs space-y-0.5">
+            {folk.map((p) => (
+              <li key={p.id} className="flex flex-wrap items-center gap-x-2">
+                <span className="inline-flex items-center gap-1 font-semibold"><User className="w-3 h-3" />{p.name || "Tengiliður"}</span>
+                {p.phone && <a href={telHref(p.phone)} className="hover:underline">{p.phone}</a>}
+                {p.email && <a href={`mailto:${p.email}`} className="hover:underline text-primary">{p.email}</a>}
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {sent.length > 0 && (
+          <p className="text-[11px] text-muted-foreground inline-flex items-center gap-1">
+            <Send className="w-3 h-3" />
+            {sent.map((n) => `Póstur ${n}: ${dagur(h.sent[n] as string)}`).join(" · ")}
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center gap-1 pt-1">
+          {SVAR_UTKOMUR.map((o) => (
+            <button
+              key={o.value}
+              onClick={() => setSvarStada(r, o.value)}
+              className={cn("text-[11px] font-bold px-2 py-0.5 rounded-full border-2", o.cls, r.last_call_outcome === o.value ? "bg-muted" : "bg-transparent")}
+            >
+              {o.label}
+            </button>
+          ))}
+          {svaraTil && (
+            <a href={`mailto:${svaraTil}`} className="ml-auto text-[11px] font-bold px-2 py-0.5 rounded-full border-2 inline-flex items-center gap-1 hover:bg-muted">
+              <Reply className="w-3 h-3" />Svara
+            </a>
+          )}
+        </div>
+
+        {notesOpen ? (
+          <Textarea value={r.notes || ""} onChange={(e) => saveNotes(r, e.target.value)} rows={3} placeholder="Glósa…" className="text-sm" />
+        ) : (
+          r.notes && (
+            <div className="rounded-md bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs p-2 whitespace-pre-wrap">{r.notes}</div>
+          )
+        )}
+      </div>
+    );
+  };
+
+  const herferdSiur: { value: HerferdSia; label: string; n: number }[] = [
+    { value: "svor", label: "Svör", n: herferd.filter((h) => h.svor.length > 0 || ["ja", "spyr", "nei"].includes(herferdStada(h))).length },
+    { value: "ja", label: "Já", n: herferdTolur.ja },
+    { value: "spyr", label: "Spyr", n: herferdTolur.spyr },
+    { value: "nei", label: "Nei", n: herferdTolur.nei },
+    { value: "bidur", label: "Bíða svars", n: herferdTolur.bidur },
+    { value: "skil", label: "Skilaði sér ekki", n: herferdTolur.skil },
   ];
 
   return (
@@ -367,6 +657,66 @@ export default function SvifForeldrar() {
       </header>
 
       <main className="max-w-5xl mx-auto px-4 py-6 space-y-6">
+        {!loading && rows.length > 0 && (
+          <section className="rounded-2xl border-2 border-indigo-200 dark:border-indigo-900 bg-card shadow-sm overflow-hidden">
+            <button
+              onClick={() => setShowHerferd(!showHerferd)}
+              className="w-full flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 bg-indigo-50/60 dark:bg-indigo-950/20 text-left"
+            >
+              {showHerferd ? <ChevronDown className="w-5 h-5 shrink-0" /> : <ChevronRight className="w-5 h-5 shrink-0" />}
+              <h2 className="text-xl font-extrabold flex items-center gap-2 flex-1 min-w-0"><Mail className="w-5 h-5 text-indigo-600" />Póstherferð</h2>
+              <span className="text-sm text-muted-foreground">
+                {herferdTolur.p1 === 0
+                  ? "Enginn póstur sendur enn"
+                  : `Póstur 1: ${herferdTolur.p1} · Póstur 2: ${herferdTolur.p2} · Póstur 3: ${herferdTolur.p3} · ${herferdTolur.svor} svör`}
+              </span>
+            </button>
+            {showHerferd && (
+              <div className="p-4 space-y-3">
+                {herferd.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    Þegar fyrsti pósturinn fer út birtast fyrirtækin hér: hver svaraði, hvað var sagt, sími, netfang, tengiliðir og flokkar.
+                  </p>
+                ) : (
+                  <>
+                    <div className="flex flex-wrap gap-1.5">
+                      {herferdSiur.map((f) => (
+                        <button
+                          key={f.value}
+                          onClick={() => setHerferdSia(f.value)}
+                          className={cn(
+                            "text-xs font-bold px-3 py-1 rounded-full border-2 transition-colors",
+                            herferdSia === f.value ? "bg-primary text-primary-foreground border-primary" : "bg-transparent hover:bg-muted"
+                          )}
+                        >
+                          {f.label} {f.n}
+                        </button>
+                      ))}
+                    </div>
+                    {herferdListi.length === 0 ? (
+                      <p className="text-sm text-muted-foreground">{herferdSia === "svor" ? "Engin svör komin enn." : "Ekkert fyrirtæki í þessum hópi."}</p>
+                    ) : herferdSia === "bidur" || herferdSia === "skil" ? (
+                      <ul className="divide-y text-sm">
+                        {herferdListi.map((h) => (
+                          <li key={h.key} className="py-1.5 flex flex-wrap items-center gap-x-3 gap-y-0.5">
+                            <span className="font-semibold">{h.row.name}</span>
+                            {h.row.email && <a href={`mailto:${h.row.email}`} className="text-xs text-primary hover:underline">{h.row.email}</a>}
+                            {h.row.phone && <a href={telHref(h.row.phone)} className="text-xs hover:underline">{h.row.phone}</a>}
+                            <span className="text-xs text-muted-foreground ml-auto">
+                              {([1, 2, 3] as const).filter((n) => h.sent[n]).map((n) => `Póstur ${n}: ${dagur(h.sent[n] as string)}`).join(" · ")}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                    ) : (
+                      <div className="grid gap-3 md:grid-cols-2">{herferdListi.map(renderHerferdKort)}</div>
+                    )}
+                  </>
+                )}
+              </div>
+            )}
+          </section>
+        )}
         {loading ? (
           <p className="text-muted-foreground">Hleð…</p>
         ) : rows.length === 0 ? (
