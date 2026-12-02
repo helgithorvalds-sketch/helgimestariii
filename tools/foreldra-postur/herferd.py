@@ -60,6 +60,12 @@ THOLFALL = {
     "Tannklínikin": "Tannklínikina", "Tannlæknastofan Turninn": "Tannlæknastofuna Turninn", "Textíll": "Textíl",
     "Trappa": "Tröppu", "Ugla útgáfa": "Uglu útgáfu", "Urtasmiðjan": "Urtasmiðjuna",
     "Vörður tryggingar": "Vörð tryggingar", "Yrja": "Yrju",
+    "Listaakademían": "Listaakademíuna", "Pláneta": "Plánetu", "Ullarkistan": "Ullarkistuna",
+    "Rakel Ósk Sigurðardóttir ljósmyndari": "Rakel Ósk Sigurðardóttur ljósmyndara",
+    "Elín Björg ljósmyndari": "Elínu Björgu ljósmyndara", "Hulda Margrét ljósmyndari": "Huldu Margréti ljósmyndara",
+    "Unnur Anna ljósmyndari": "Unni Önnu ljósmyndara", "Ljósa": "Ljósu", "Lucina": "Lucinu",
+    "Kjólaleiga": "Kjólaleigu", "María Katrín ljósmyndastúdíó": "Maríu Katrínu ljósmyndastúdíó",
+    "Tannlæknastofan Valhöll": "Tannlæknastofuna Valhöll",
 }
 
 
@@ -232,6 +238,10 @@ BJODA_NAFN = {
     "Yrja": "pela, snuð og matarbúnað fyrir börn", "Barnabílstólar": "barnabílstóla",
     "DAO Nuddstofa": "nudd og slökun", "Fyrsta árið": "minningabækur og minjagripi", "Wolt": "heimsendingu á mat",
     "Montessori.is": "leikföng og spil", "Spilavinir": "leikföng og spil",
+    "Ljósa": "sónarskoðanir og fæðingarfræðslu", "Noah Nappies": "taubleyjur",
+    "Nálastungur & nudd": "ungbarnanudd", "Playroom": "leikföng og þroskaleikföng",
+    "María Katrín ljósmyndastúdíó": "nýbura- og meðgöngumyndatökur", "OJK-ÍSAM": "barnamat",
+    "Ofurkaup / barnasvefn.is": "svefnvörur fyrir ungbörn", "Kjólaleiga": "leigu á meðgöngukjólum",
 }
 # Ef ekkert af ofangreindu á við: almenn setning eftir því hvað fyrirtækið selur.
 BJODA_ALMENNT = {
@@ -463,6 +473,9 @@ ALMENN = {
          "CrossFit Reykjavík"],
     "leikskóli og sparisjóður án sérstaks tilboðs til verðandi foreldra": ["Barnaheimilið Ós", "Smári Sparisjóður"],
     "almennar bóka- og gjafavöruverslanir": ["Penninn Eymundsson", "Dúka"],
+    "úr seinni leit: bílavörur, útivist, lyfjafyrirtæki og almenn netverslun":
+        ["Bílasmiðurinn", "GG Sport", "TRI verslun", "Alvogen", "Heimkaup", "Takk Hreinlæti", "AB varahlutir",
+         "Bílanaust", "Kaupx"],
 }
 ALMENN_NOFN = {nafn for hopur in ALMENN.values() for nafn in hopur}
 
@@ -588,7 +601,7 @@ def byggja_lista(
         f = fyrirtaeki.setdefault(
             lykill,
             {"lykill": lykill, "nofn": Counter(), "netfong": Counter(), "tegundir": Counter(), "flokkar": [],
-             "ids": [], "vefur": r["website_url"], "hafnad": False, "sent": None, "utkoma": None},
+             "ids": [], "vefur": r["website_url"], "hafnad": False, "sent": None, "utkoma": None, "bydur": ""},
         )
         f["nofn"][r["name"]] += 1
         if (r["email"] or "").strip():
@@ -596,6 +609,7 @@ def byggja_lista(
         f["tegundir"][i.get("Tegund") or ""] += 1
         f["flokkar"].append(r["category"] or "")
         f["ids"].append(r["id"])
+        f["bydur"] = f["bydur"] or (i.get("Býður") or "").strip()
         f["hafnad"] = f["hafnad"] or bool(r["rejected"]) or r["last_call_outcome"] == "rejected"
         f["sent"] = f["sent"] or r["email_sent_at"]
         f["utkoma"] = f["utkoma"] or r["last_call_outcome"]
@@ -660,7 +674,8 @@ def byggja_lista(
                 "afbrigdi": afbrigdi,
                 "tegund": tegund,
                 # það sem fyrirtækið býður, í þolfalli: flokkurinn ef þeir eru einn eða tveir, annars geirinn
-                "bjoda": bjoda(nafn, [k.split(" · ")[0] for k in einstakir], afbrigdi),
+                # fyrirtæki úr seinni leit koma með sína eigin lýsingu (línan „Býður: …“ í pitch)
+                "bjoda": BJODA_NAFN.get(nafn) or f["bydur"] or bjoda(nafn, [k.split(" · ")[0] for k in einstakir], afbrigdi),
                 "fjoldi_flokka": len(einstakir),
                 "hopur": "kjarni" if i_kjarna else "tengt",
                 # rökin fyrir plássinu: flokkarnir sem fyrirtækið á heima í, og vandi foreldranna sem þeir leysa

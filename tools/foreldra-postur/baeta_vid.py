@@ -121,6 +121,7 @@ def main():
                 (f.get("lysing") or "").strip().replace("\n", " "),
                 f"Athugasemd: {(f.get('rok') or '').strip().replace(chr(10), ' ')} ({MERKI}; heimild: {f.get('heimild') or f['vefur']})",
                 f"Tegund: {tegund}",
+                *([f"Býður: {f['bjoda'].strip()}"] if (f.get("bjoda") or "").strip() else []),
                 f"Staðfest: {'já' if f.get('stadfest') else 'nei'}",
                 "Sími frá: vefur fyrirtækisins",
                 f"Lykill: h:{f['len']}",
