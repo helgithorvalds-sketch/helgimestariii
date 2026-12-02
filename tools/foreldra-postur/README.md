@@ -27,7 +27,9 @@ in a category; no prices; and no promise that companies see parents' addresses.
 `python3 tools/foreldra-postur/herferd.py listi` reads the CRM and writes `out/sendingalisti.json` and `.csv`.
 One row per company (the rows of one company share `Lykill:` in `pitch`). Left out: companies with no
 email, public bodies and associations (`Tegund: Samtök/opinbert`), placeholder addresses, a second
-company on an address already used, and anyone marked rejected. The list is ordered so the companies
+company on an address already used, anyone marked rejected, and companies that are already in a SVIF
+booklet or in talks about one (the "Svif fyrirtæki" list, rows marked registered in SVIF, and the
+homeowner booklet's companies in `I_HUSEIGENDABAEKLINGI`). The list is ordered so the companies
 most tied to having a baby (`tenging: Sterk`) go first.
 
 ## Running a day

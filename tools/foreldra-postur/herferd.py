@@ -246,6 +246,13 @@ SLEPPA_NETFANG = re.compile(
     r"@(mysite|yourstore|company|example|domain|email|yourdomain|sentry|wixpress)\.|^(nospam|noreply|no-reply|atvik)@", re.I
 )
 
+# Fyrirtæki sem eru þegar í húseigendabæklingnum (Nýi kaflinn). Þau eru ekki skráð með léni í gagnagrunninum.
+I_HUSEIGENDABAEKLINGI = {
+    "sticker.is", "straumlind.is", "parki.is", "vis.is", "webpro.is", "kora.is", "hklagnir.is", "hringidan.is",
+    "lasar.is", "litamalun.is", "gluggavinir.is", "isorka.is", "ormsson.is", "murbudin.is",
+}
+ALMENN_LEN = {"gmail.com", "simnet.is", "internet.is", "hotmail.com", "outlook.com", "yahoo.com", "icloud.com", "live.com"}
+
 TENGING = {"Sterk": 0, "Miðlungs": 1, "Veik": 2}
 EFTIRSPURN = {"Allir": 0, "Margir": 1, "Sumir": 2}
 
@@ -284,6 +291,47 @@ def saekja_radir() -> list[dict]:
         byrjun += 1000
 
 
+def len_ur(slod: str | None) -> str:
+    if not slod:
+        return ""
+    return urllib.parse.urlparse(slod if "//" in slod else "//" + slod).netloc.lower().removeprefix("www.")
+
+
+def einfalda(nafn: str) -> str:
+    n = re.sub(r"\(.*?\)|\b(ehf|hf|tryggingar)\b\.?", "", nafn.lower())
+    return re.sub(r"[^a-z0-9áðéíóúýþæö]", "", n)
+
+
+def saekja_svif_fyrirtaeki() -> tuple[set[str], set[str]]:
+    """Lén og nöfn fyrirtækja sem eru þegar í SVIF-bæklingi eða í viðræðum um pláss í einum þeirra.
+
+    Þau fá ekki þennan póst: Helgi er þegar í sambandi við þau. Þetta eru fyrirtækin á „Svif fyrirtæki“
+    (stage svif_fyrirtæki), þau sem eru merkt skráð í SVIF og húseigendabæklingurinn hér að ofan.
+    """
+    env = {}
+    for linu in (ROOT / ".env").read_text().splitlines():
+        if "=" in linu:
+            k, v = linu.split("=", 1)
+            env[k.strip()] = v.strip().strip('"')
+    url, lykill = env["VITE_SUPABASE_URL"], env["VITE_SUPABASE_PUBLISHABLE_KEY"]
+    q = urllib.parse.urlencode(
+        {"select": "name,email,website_url", "lead_source": "not.eq.foreldrabok", "limit": 2000,
+         "or": "(stage.in.(svif,svif_fyrirtæki),registered_in_svif.eq.true,svif_valid.eq.true,monthly_payment_active.eq.true)"}
+    )
+    req = urllib.request.Request(
+        f"{url}/rest/v1/companies?{q}", headers={"apikey": lykill, "Authorization": f"Bearer {lykill}"}
+    )
+    with urllib.request.urlopen(req, timeout=60) as r:
+        radir = json.load(r)
+    len_, nofn = set(I_HUSEIGENDABAEKLINGI), set()
+    for r in radir:
+        for d in (len_ur(r["website_url"]), (r["email"] or "@").split("@")[1].lower()):
+            if d and d not in ALMENN_LEN:
+                len_.add(d)
+        nofn.add(einfalda(r["name"]))
+    return len_, nofn
+
+
 def pitch_linur(pitch: str | None) -> dict:
     d = {}
     for linu in (pitch or "").split("\n")[1:]:
@@ -293,7 +341,8 @@ def pitch_linur(pitch: str | None) -> dict:
     return d
 
 
-def byggja_lista(radir: list[dict]) -> tuple[list[dict], dict]:
+def byggja_lista(radir: list[dict], svif: tuple[set[str], set[str]] = (set(), set())) -> tuple[list[dict], dict]:
+    svif_len, svif_nofn = svif
     flokkar = {
         c["id"]: c
         for c in json.loads((ROOT / "research/foreldrabaeklingur/foreldrabaeklingur-gogn.json").read_text())["categories"]
@@ -332,6 +381,9 @@ def byggja_lista(radir: list[dict]) -> tuple[list[dict], dict]:
             sleppt["hefur hafnað"] += 1
             continue
         netfang = f["netfong"].most_common(1)[0][0]
+        if ({len_ur(f["vefur"]), netfang.split("@")[1]} - ALMENN_LEN) & svif_len or einfalda(nafn) in svif_nofn:
+            sleppt["þegar í SVIF-bæklingi eða í viðræðum um pláss"] += 1
+            continue
         if SLEPPA_NETFANG.search(netfang):
             sleppt["netfangið er ekki pósthólf fyrirtækisins"] += 1
             continue
@@ -375,7 +427,7 @@ def byggja_lista(radir: list[dict]) -> tuple[list[dict], dict]:
 
 def skipun_listi(args):
     radir = saekja_radir()
-    listi, sleppt = byggja_lista(radir)
+    listi, sleppt = byggja_lista(radir, saekja_svif_fyrirtaeki())
     ut = Path(args.out)
     ut.mkdir(parents=True, exist_ok=True)
     for v in listi:
@@ -394,7 +446,7 @@ def skipun_listi(args):
 
 
 def skipun_syna(args):
-    listi, _ = byggja_lista(saekja_radir())
+    listi, _ = byggja_lista(saekja_radir(), saekja_svif_fyrirtaeki())
     v = next((x for x in listi if x["nafn"].lower() == args.nafn.lower()), None)
     if not v:
         sys.exit(f"Fann ekki „{args.nafn}“ á sendingalistanum")
