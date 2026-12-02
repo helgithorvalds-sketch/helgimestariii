@@ -249,8 +249,7 @@ def postur_1(v: dict) -> list:
         f"vinsælda víða í Evrópu en hefur ekki verið í boði á Íslandi fyrr en nú, og við teljum að {v['nafn']} "
         "myndi þar af leiðandi passa mjög vel inn í það.",
         "Hugmyndin er einföld. Bein markaðssetning til verðandi foreldra. Verðandi foreldrar þurfa á ótal vörum og "
-        "þjónustu að halda á stuttum tíma, allt frá barnavagni og bílstól til trygginga og ungbarnasunds, og "
-        "fæstir vita hvar bestu kjörin bjóðast. Þess vegna höfum við hannað prentaða afsláttarbók sem inniheldur allar þær "
+        "þjónustu að halda á stuttum tíma og fæstir af þessum foreldrum vita hvar bestu kjörin bjóðast. Þess vegna höfum við hannað prentaða afsláttarbók sem inniheldur allar þær "
         "vörur og þjónustu sem verðandi foreldrar þurfa að huga að, allt frá sex mánuðum fyrir fæðingu að eins "
         "árs afmæli barnsins. Við höfum lagt mikla vinnu í að rannsaka þarfir verðandi foreldra og viljum að "
         "bókin sýni þeim öll skrefin og alla þá þjónustu sem þau geta þurft á að halda, og hjálpi þeim að fá "
@@ -707,8 +706,7 @@ def skipun_syna(args):
     if not v:
         sys.exit(f"Fann ekki „{args.nafn}“ á sendingalistanum")
     for n in (1, 2, 3):
-        efni = efni(v)
-        print(f"\n===== Póstur {n} · til {v['netfang']} · {'' if n == 1 else 'Re: '}{efni} =====\n")
+        print(f"\n===== Póstur {n} · til {v['netfang']} · {'' if n == 1 else 'Re: '}{efni(v)} =====\n")
         blokkir = POSTAR[n](v)
         print(sem_html(blokkir) if args.html else sem_texti(blokkir))
 
