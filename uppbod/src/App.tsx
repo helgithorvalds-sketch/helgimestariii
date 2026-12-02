@@ -11,18 +11,8 @@ const DemoBar = import.meta.env.MODE === "demo" ? lazy(() => import("./component
 
 const LS = "svif.uppbod.lykill";
 
-/** Lykillinn kemur úr hlekknum (#k=…). Hann er geymdur í vafranum og tekinn úr slóðinni strax. */
+/** Lykillinn fæst í skiptum fyrir kóða fyrirtækisins og er geymdur í vafranum á milli heimsókna. */
 function lesaLykil(): string | null {
-  const m = /[#&]k=([A-Za-z0-9_-]{40,})/.exec(location.hash);
-  if (m) {
-    try {
-      localStorage.setItem(LS, m[1]);
-    } catch {
-      /* ekki hægt að geyma: lykillinn gildir þá bara þessa heimsókn */
-    }
-    history.replaceState(null, "", location.pathname + location.search);
-    return m[1];
-  }
   try {
     return localStorage.getItem(LS);
   } catch {
@@ -30,10 +20,29 @@ function lesaLykil(): string | null {
   }
 }
 
+/** Kóði í slóðinni (#kodi=XXXXXXXX) skráir beint inn. Hann er tekinn úr slóðinni strax. */
+function kodiUrSlod(): string | null {
+  const m = /[#&]kodi=([A-Za-z0-9-]{8,9})/.exec(location.hash);
+  if (!m) return null;
+  history.replaceState(null, "", location.pathname + location.search);
+  return m[1];
+}
+
 export default function App() {
   const [stjorn] = useState(() => !DEMO && location.hash.startsWith("#stjorn"));
   const [lykill, setLykill] = useState<string | null>(() => (DEMO || stjorn ? null : lesaLykil()));
   const [skilabod, setSkilabod] = useState<string | null>(null);
+
+  const inn = useCallback((l: string) => {
+    try {
+      localStorage.setItem(LS, l);
+    } catch {
+      /* ekki hægt að geyma: innskráningin gildir þá bara þessa heimsókn */
+    }
+    setSkilabod(null);
+    setLykill(l);
+    window.scrollTo(0, 0);
+  }, []);
 
   const ut = useCallback((bod?: string) => {
     try {
@@ -46,13 +55,24 @@ export default function App() {
     window.scrollTo(0, 0);
   }, []);
 
+  useEffect(() => {
+    if (stjorn) return;
+    const kodi = kodiUrSlod();
+    if (kodi) {
+      api
+        .innskra(kodi)
+        .then((r) => inn(r.lykill))
+        .catch((e: Error) => setSkilabod(e.message));
+    }
+  }, [stjorn, inn]);
+
   if (stjorn) return <Admin />;
   return (
     <>
-      {lykill ? <Seta lykill={lykill} onUt={ut} /> : <Gate skilabod={skilabod} />}
+      {lykill ? <Seta lykill={lykill} onUt={ut} /> : <Gate skilabod={skilabod} onInn={inn} />}
       {DemoBar && (
         <Suspense fallback={null}>
-          <DemoBar inni={!!lykill} setInni={(v) => (v ? setLykill("synishorn") : ut())} />
+          <DemoBar inni={!!lykill} setInni={(v) => (v ? inn("synishorn") : ut())} />
         </Suspense>
       )}
     </>
@@ -78,8 +98,22 @@ function Seta({ lykill, onUt }: { lykill: string; onUt: (bod?: string) => void }
       stillaKlukku(s.nu);
       const f = fyrri.current;
       if (f) {
-        const misst = s.flokkar.find((n) => n.stada === "undir" && f.flokkar.find((o) => o.id === n.id)?.stada === "leidir");
-        if (misst) setTilkynning(`Annað fyrirtæki bauð hærra í ${misst.nafn}`);
+        // Lætur vita um leið og staðan versnar: fyrst kaflinn, svo stakir flokkar.
+        const kafli = s.kaflar.find((n) => n.stada === "undir" && f.kaflar.find((o) => o.rod === n.rod)?.stada === "leidir");
+        const flokkur = s.flokkar.find((n) => n.stada === "undir" && f.flokkar.find((o) => o.id === n.id)?.stada === "leidir");
+        if (kafli) {
+          setTilkynning(
+            kafli.heldur
+              ? `Annað fyrirtæki bauð hærra í allan kaflann ${kafli.nafn}`
+              : `Flokkaboð fóru samanlagt yfir kaflaboðið ykkar í ${kafli.nafn}`,
+          );
+        } else if (flokkur) {
+          setTilkynning(
+            flokkur.astaeda === "kafli"
+              ? `Annað fyrirtæki bauð í allan kaflann ${flokkur.hluti}`
+              : `Annað fyrirtæki bauð hærra í ${flokkur.nafn}`,
+          );
+        }
       }
       fyrri.current = s;
       setStadaRaw(s);

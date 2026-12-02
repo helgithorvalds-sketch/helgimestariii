@@ -42,7 +42,15 @@ export default function DemoBar({ inni, setInni }: { inni: boolean; setInni: (v:
           endurhlada();
         }}
       >
-        Keppinautur býður
+        Keppinautur býður í flokk
+      </button>
+      <button
+        onClick={() => {
+          demo.keppinauturKafli();
+          endurhlada();
+        }}
+      >
+        Keppinautur tekur kafla
       </button>
     </div>
   );

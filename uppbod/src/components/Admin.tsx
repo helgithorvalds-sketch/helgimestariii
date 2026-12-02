@@ -4,7 +4,7 @@ import { FASAR, dagsetning, kr, timastimpill } from "../format";
 import { Wordmark } from "./bits";
 
 const SS = "svif.uppbod.stjorn";
-type Flipi = "flokkar" | "fyrirtaeki" | "umsoknir";
+type Flipi = "kaflar" | "flokkar" | "fyrirtaeki" | "umsoknir";
 
 /** Stjórnsíða SVIF: allt með nöfnum. Opnast á #stjorn með stjórnlyklinum. */
 export function Admin() {
@@ -18,7 +18,7 @@ export function Admin() {
   const [innslattur, setInnslattur] = useState("");
   const [d, setD] = useState<Stjorn | null>(null);
   const [villa, setVilla] = useState("");
-  const [flipi, setFlipi] = useState<Flipi>("flokkar");
+  const [flipi, setFlipi] = useState<Flipi>("kaflar");
   const [leit, setLeit] = useState("");
   const [afritad, setAfritad] = useState("");
 
@@ -93,7 +93,7 @@ export function Admin() {
       setAfritad(id);
       setTimeout(() => setAfritad(""), 1600);
     } catch {
-      window.prompt("Afritaðu hlekkinn:", hlekkur);
+      window.prompt("Afritaðu kóðann:", hlekkur);
     }
   }
 
@@ -115,15 +115,17 @@ export function Admin() {
             <Stat n={s.inni} t="hafa opnað hlekkinn" />
             <Stat n={s.med_ahuga} t="með áhuga" />
             <Stat n={s.bjodendur} t="hafa boðið" />
-            <Stat n={s.bod} t="boð alls" />
-            <Stat n={`${kr(s.einkarettur)} kr.`} t="einkaréttur, hæstu boð" />
-            <Stat n={`${kr(s.einkarettur + s.flokkar_med_bod * d.sidu_verd)} kr.`} t="með síðum" />
+            <Stat n={s.bod} t="flokkaboð" />
+            <Stat n={s.kaflabod} t="kaflaboð" />
+            <Stat n={`${kr(s.einkarettur)} kr.`} t="einkaréttur sem stendur" />
+            <Stat n={`${kr(s.einkarettur + s.sidur * d.sidu_verd)} kr.`} t={`með ${s.sidur} síðum`} />
             <Stat n={s.postur_bidur} t="póstar bíða sendingar" />
           </div>
 
           <div className="tabs" role="tablist">
             {(
               [
+                ["kaflar", "Kaflar"],
                 ["flokkar", "Flokkar"],
                 ["fyrirtaeki", "Fyrirtæki"],
                 ["umsoknir", `Umsóknir${oafgreiddar ? ` (${oafgreiddar})` : ""}`],
@@ -134,6 +136,55 @@ export function Admin() {
               </button>
             ))}
           </div>
+
+          {flipi === "kaflar" && (
+            <div className="sheet tscroll">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>Nr.</th>
+                    <th>Kafli</th>
+                    <th className="r">Álag</th>
+                    <th className="r">Byrjunarverð</th>
+                    <th className="r">Kostar núna</th>
+                    <th className="r">Flokkaboð samtals</th>
+                    <th>Kaflaboð, hæsta efst</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {d.kaflar.map((k) => (
+                    <tr key={k.rod}>
+                      <td className="num">{k.rod}</td>
+                      <td>
+                        <b>{k.nafn}</b>
+                        <div className="small muted">{k.fjoldi} flokkar</div>
+                      </td>
+                      <td className="r num">{Math.round(k.alag * 100)}%</td>
+                      <td className="r num">{kr(k.byrjunarverd)} kr.</td>
+                      <td className="r num">{kr(k.kaflaverd)} kr.</td>
+                      <td className="r num">{kr(k.flokkabod)} kr.</td>
+                      <td>
+                        {k.bod.length === 0 ? (
+                          <span className="muted">Ekkert kaflaboð</span>
+                        ) : (
+                          k.bod.slice(0, 6).map((b, i) => (
+                            <div key={i} style={{ fontWeight: i === 0 ? 700 : 400 }}>
+                              <span className="num">{kr(b.upphaed)} kr.</span> {b.nafn}
+                              <span className="small muted">
+                                {" "}
+                                {timastimpill(b.timi)}
+                                {i === 0 ? (k.heldur ? ", stendur" : ", fallið fyrir flokkaboðum") : ""}
+                              </span>
+                            </div>
+                          ))
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
 
           {flipi === "flokkar" && (
             <div className="sheet tscroll">
@@ -205,7 +256,7 @@ export function Admin() {
                       <th className="r">Passar</th>
                       <th className="r">Áhugi</th>
                       <th className="r">Boð</th>
-                      <th>Hlekkur</th>
+                      <th>Kóði</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -222,11 +273,11 @@ export function Admin() {
                         <td className="r num">{f.ahugi}</td>
                         <td className="r num">{f.bod}</td>
                         <td>
-                          <button
-                            className="linkbtn"
-                            onClick={() => afrita(f.id, `${location.origin}${location.pathname}#k=${f.lykill}`)}
-                          >
-                            {afritad === f.id ? "Afritað" : "Afrita hlekk"}
+                          <span className="num" style={{ userSelect: "all", fontWeight: 650 }}>
+                            {f.kodi.slice(0, 4)}-{f.kodi.slice(4)}
+                          </span>{" "}
+                          <button className="linkbtn small" onClick={() => afrita(f.id, `${f.kodi.slice(0, 4)}-${f.kodi.slice(4)}`)}>
+                            {afritad === f.id ? "Afritað" : "Afrita"}
                           </button>
                         </td>
                       </tr>

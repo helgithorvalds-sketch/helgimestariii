@@ -1,6 +1,6 @@
 # SVIF Foreldrabók: uppboð
 
-Vefur þar sem fyrirtæki bjóða í einkarétt á sínum flokki í bók SVIF fyrir nýbakaða foreldra.
+Vefur þar sem fyrirtæki bjóða í einkarétt í bók SVIF fyrir nýbakaða foreldra: í stakan flokk eða heilan kafla.
 Sjálfstætt verkefni í þessari möppu. Það deilir engu með CRM-appinu í rót repósins, hvorki kóða né gagnagrunni.
 
 **Staða: ekki komið í loftið.** Kóðinn og gagnagrunnsreglurnar eru tilbúin og prófuð á localhost.
@@ -8,7 +8,9 @@ Sjálfstætt verkefni í þessari möppu. Það deilir engu með CRM-appinu í r
 
 ## Hvernig uppboðið virkar
 
-- Síðan í bókinni kostar 48.000 kr. Boðið er í einkaréttinn ofan á það, frá byrjunarverði flokksins.
+Bókin er 78 flokkar í 16 köflum. Hver flokkur er ein síða og eitt fyrirtæki.
+
+- Síðan í bókinni kostar 48.000 kr. Boðið er í einkaréttinn ofan á það.
 - Hvert boð þarf að vera minnst 2.500 kr. hærra en það síðasta og í heilum 500 kr. Boð eru bindandi.
 - Fjórir fasar:
 
@@ -20,31 +22,56 @@ Sjálfstætt verkefni í þessari möppu. Það deilir engu með CRM-appinu í r
 | Lokasprettur | 16. des. til fös. 18. des. kl. 12:00 | Verð aftur sýnileg. Síðasta tækifæri. |
 
 - Jöfn boð úr lokaða fasanum: það fyrra vinnur.
-- Boð á síðustu 10 mínútunum lengir þann flokk um 10 mínútur.
+- Boð á síðustu 10 mínútunum lengir þann kafla um 10 mínútur.
 - Tímasetningar og upphæðir eru í töflunni `uppbod.stilling` og má breyta þar.
+
+### Tvenns konar boð
+
+**Flokkaboð** er boð í einn flokk. Byrjunarverð hvers flokks er 10.000 til 40.000 kr.
+
+**Kaflaboð** er boð í alla flokka kafla í einu. Sá sem á það fær síðu í hverjum flokki og er eina fyrirtækið í kaflanum.
+
+- Kaflinn kostar það sem flokkarnir í honum eru samanlagt metnir á (hæsta boð eða byrjunarverð hvers), að viðbættu álagi.
+  Hann hækkar því í hvert sinn sem boðið er í flokk í honum.
+- Álagið er 10%, 20% eða 30% eftir því hve mörg fyrirtæki ná yfir helming flokkanna og gætu viljað kaflann allan
+  (`uppbod.kafli.alag`, reiknað í `db/seed.py`).
+- Kaflaboð **stendur** á meðan það er jafnt eða hærra en samanlögð hæstu boð í flokka kaflans.
+  Á meðan það stendur gilda flokkaboðin ekki, en þau eru áfram leyfð og safnast upp á móti því.
+- Fari flokkaboðin samanlagt yfir kaflaboðið **fellur** það og flokkarnir fara aftur til þeirra sem leiða þá.
+
+Póstur fer í biðröð þegar staða einhvers versnar, alltaf með upphæðum:
+
+| Atvik | Hver fær póst | Tegund |
+|---|---|---|
+| Hærra boð í flokk | Sá sem leiddi flokkinn | `yfirbodid` |
+| Hærra boð í kafla | Sá sem átti kaflann | `yfirbodid` |
+| Kafli tekinn í heild | Allir sem leiddu flokk í honum | `kafli_tekinn` |
+| Flokkaboð fara yfir kaflaboð | Sá sem átti kaflann | `kafli_fallinn` |
 
 ## Hver sér hvað
 
-- Fyrirtæki kemst inn með persónulegum hlekk (`…/#k=<lykill>`) sem er sendur á netfangið sem er á skrá.
-  Það er ekkert nýskráningarform, svo enginn getur þóst vera annað fyrirtæki.
-- Lykillinn er tekinn úr slóðinni um leið og síðan opnast og geymdur í vafranum.
-- Fyrirtæki sér eigin boð, hæsta boð, fjölda áhugasamra og boðsögu þar sem aðrir eru „Bjóðandi 1, 2…“.
+- Fyrirtæki kemst inn með átta stafa kóða (t.d. `K7QF-2MXD`) sem það slær inn á forsíðunni.
+  Hlekkur með kóðanum (`…/#kodi=K7QF2MXD`) skráir beint inn. Það er ekkert nýskráningarform.
+- Kóðinn er skipt út fyrir langan lykil sem vafrinn geymir og sendir með hverju kalli.
+- Eftir innskráningu sér fyrirtækið alla bókina, kafla fyrir kafla, með eigin flokka merkta.
+- Það sér eigin boð, hæsta boð, fjölda áhugasamra og boðsögu þar sem aðrir eru „Bjóðandi 1, 2…“.
   Nöfn annarra fyrirtækja fara aldrei úr gagnagrunninum til fyrirtækja.
-- Stjórnsíðan (`/#stjorn`) sýnir allt með nöfnum og opnast með stjórnlyklinum úr `uppbod.stilling`.
+- Stjórnsíðan (`/#stjorn`) sýnir allt með nöfnum og kóðum og opnast með stjórnlyklinum úr `uppbod.stilling`.
 
 ## Öryggi í gagnagrunninum
 
 - Allar töflur eru í skemanu `uppbod`, sem er ekki opið í gegnum API-ið. Opinberi lykillinn kemst ekki í þær.
 - Vefurinn kallar bara á föllin `public.uppbod_*` í `db/02_functions.sql`. Hvert fall athugar lykil fyrirtækisins.
-- Allar reglur (lágmarksboð, fasar, framlenging) eru í gagnagrunninum, ekki í vafranum.
-- `db/test/test.sql` prófar reglurnar og réttindin: 95 atriði.
+- Allar reglur (lágmarksboð, fasar, kaflaboð, framlenging) eru í gagnagrunninum, ekki í vafranum.
+- Kóðarnir eru átta stafir úr 31 tákni (án 0, 1, I, L og O), svo ekki er raunhæft að giska á þá.
+- `db/test/` prófar reglurnar og réttindin: 166 atriði.
 
 ## Möppur
 
 ```
 db/01_schema.sql      töflur
 db/02_functions.sql   reglur og föll sem vefurinn kallar á
-db/seed.py            býr til SQL með flokkum, fyrirtækjum og lyklum (úttakið fer ALDREI í git)
+db/seed.py            býr til SQL með köflum, flokkum, fyrirtækjum og kóðum (úttakið fer ALDREI í git)
 db/test/              próf á reglunum
 dev/server.mjs        staðgengill fyrir Supabase á localhost
 src/                  vefurinn (React + TypeScript, engin UI-söfn)
@@ -66,7 +93,7 @@ PGHOST=127.0.0.1 PGUSER=dev PGPASSWORD=dev npm run test:db
 Fylla þróunargagnagrunn (data.json kemur úr „Foreldrabók, þrengd“):
 
 ```bash
-python3 db/seed.py data.json seed.sql hlekkir.csv http://localhost:5173
+python3 db/seed.py data.json seed.sql kodar.csv http://localhost:5173
 ```
 
 ```bash
@@ -81,7 +108,7 @@ npm run dev:db
 npm run dev
 ```
 
-Sýnishorn án gagnagrunns, allt í einni HTML-skrá í `dist-demo/`:
+Sýnishorn án gagnagrunns, allt í einni HTML-skrá í `dist-demo/`. Þar gildir hvaða kóði sem er:
 
 ```bash
 npm run build:demo
@@ -92,9 +119,10 @@ npm run build:demo
 1. Búa til nýtt Supabase-verkefni (eða Lovable Cloud gagnagrunn) sem er bara fyrir uppboðið.
    Ekki nota gagnagrunn CRM-appsins.
 2. Keyra `db/01_schema.sql` og `db/02_functions.sql` í SQL-ritlinum.
-3. Keyra `db/seed.py` með réttri vefslóð og hlaða `seed.sql` inn. `hlekkir.csv` er listinn yfir persónulega hlekki.
-4. Setja `VITE_SUPABASE_URL` og `VITE_SUPABASE_PUBLISHABLE_KEY` (sjá `.env.example`) og keyra `npm run build`.
+3. Keyra `db/seed.py` með réttri vefslóð og hlaða `seed.sql` inn. `kodar.csv` er listinn yfir kóða fyrirtækjanna.
+4. Setja `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY` og `VITE_SAMBAND` (sjá `.env.example`) og keyra `npm run build`.
 5. Hýsa `dist/` (Vercel, Lovable eða annað). Rótarmappa verkefnisins er `uppbod`.
+6. Tengja á vefinn frá svif.is með venjulegum hlekk. Forsíðan er með kóðareitinn.
 
 ## Póstvaktin
 
@@ -104,14 +132,16 @@ Vaktin notar þessi föll með stjórnlyklinum:
 
 | Fall | Til hvers |
 |---|---|
-| `uppbod_stjorn_ahugi(lykill, netfang, true)` | Fyrirtæki svaraði „já“: áhugi skráður í öllum flokkum sem það passar í. Skilar hlekknum þess. |
-| `uppbod_stjorn_postur(lykill)` | Póstur sem bíður: yfirboð, staðfesting á boði, týndur hlekkur, fasaskipti, umsóknir. |
+| `uppbod_stjorn_ahugi(lykill, netfang, true)` | Fyrirtæki svaraði „já“: áhugi skráður í öllum flokkum sem það passar í. Skilar kóðanum þess. |
+| `uppbod_stjorn_postur(lykill)` | Póstur sem bíður, með upphæðum: yfirboð, kafli tekinn, kafli fallinn, staðfesting á boði, týndur kóði, fasaskipti, umsóknir. |
 | `uppbod_stjorn_postur_sent(lykill, ids)` | Merkir póst sem sendan. |
-| `uppbod_stjorn_nytt_fyrirtaeki(...)` | Bætir við fyrirtæki sem sótti um aðgang og býr til hlekk. |
+| `uppbod_stjorn_nytt_fyrirtaeki(...)` | Bætir við fyrirtæki sem sótti um aðgang og býr til kóða. |
 
 ## Það sem vantar
 
 - Gagnagrunnur og hýsing fyrir raunútgáfuna (skrefin hér að ofan).
 - Póstvaktin er hönnuð en ekki sett upp. Texti póstanna er óskrifaður.
-- Skilmálar: hvaða tímabil 48.000 kr. og einkarétturinn ná yfir, vsk., og hvað gerist ef enginn býður í flokk.
+- Skilmálar: hvaða tímabil 48.000 kr. og einkarétturinn ná yfir, vsk., hvað gerist ef enginn býður í flokk,
+  og hvort sá sem tekur kafla greiðir síðu fyrir hvern flokk (þannig er það núna).
+- Þegar kaflaboð fellur fá flokkaleiðtogarnir ekki póst um að þeir leiði aftur. Þeir sjá það á vefnum.
 - Stjórnsíðan sýnir stöðuna en breytir engu nema að merkja umsóknir afgreiddar.

@@ -1,4 +1,4 @@
--- SVIF Foreldrabók: uppboð á einkarétti í flokki.
+-- SVIF Foreldrabók: uppboð á einkarétti í flokki eða heilum kafla.
 --
 -- Allar töflur eru í skemanu "uppbod". Það skema er ekki opið í gegnum API-ið,
 -- svo enginn kemst beint í töflurnar með opinbera lyklinum. Vefurinn talar bara
@@ -22,16 +22,25 @@ create table uppbod.stilling (
   check (sidu_verd > 0 and lagmarks_haekkun > 0 and lagmarks_haekkun % 500 = 0)
 );
 
-create table uppbod.flokkur (
-  id              smallint primary key,
-  hluti           text     not null,
-  hluti_rod       smallint not null,
-  rod             smallint not null,
-  nafn            text     not null,
-  lysing          text     not null,
-  byrjunarverd    integer  not null check (byrjunarverd > 0 and byrjunarverd % 500 = 0),
-  lokar_framlengt timestamptz            -- sett ef boð berst á síðustu mínútunum
+-- Kafli bókarinnar (aðalflokkur). Hægt er að bjóða í heilan kafla.
+-- "alag" er álagið ofan á samanlagt verð flokkanna: hærra þar sem fleiri fyrirtæki gætu tekið allan kaflann.
+create table uppbod.kafli (
+  rod             smallint primary key,
+  nafn            text not null,
+  alag            numeric(4,2) not null default 0.20 check (alag >= 0 and alag <= 2),
+  lokar_framlengt timestamptz            -- sett ef boð berst í kaflanum á síðustu mínútunum
 );
+
+-- Flokkur (undirflokkur): ein síða í bókinni.
+create table uppbod.flokkur (
+  id           smallint primary key,
+  kafli_rod    smallint not null references uppbod.kafli,
+  rod          smallint not null,
+  nafn         text     not null,
+  lysing       text     not null,
+  byrjunarverd integer  not null check (byrjunarverd > 0 and byrjunarverd % 500 = 0)
+);
+create index flokkur_kafli on uppbod.flokkur (kafli_rod, rod);
 
 create table uppbod.fyrirtaeki (
   id          uuid primary key default gen_random_uuid(),
@@ -40,7 +49,10 @@ create table uppbod.fyrirtaeki (
   simi        text,
   tengilidur  text,
   vefur       text,
-  lykill      text not null unique check (length(lykill) >= 40),  -- persónulegi hlekkurinn
+  -- Kóðinn sem fyrirtækið slær inn á forsíðunni. Átta stafir án 0, 1, I, L og O.
+  kodi        text not null unique check (kodi ~ '^[A-HJKMNP-Z2-9]{8}$'),
+  -- Langur lykill sem vafrinn fær í skiptum fyrir kóðann og sendir með hverju kalli.
+  lykill      text not null unique check (length(lykill) >= 40),
   stadfest_at timestamptz,   -- fyrirtækið hefur farið yfir flokkana sína
   sidast_inni timestamptz,
   virkt       boolean not null default true,
@@ -60,7 +72,7 @@ create table uppbod.ahugi (
 );
 create index ahugi_flokkur on uppbod.ahugi (flokkur_id) where ahugi;
 
--- Boð eru aldrei uppfærð eða eytt: taflan er jafnframt boðsagan.
+-- Boð í einn flokk. Boð eru aldrei uppfærð eða eytt: taflan er jafnframt boðsagan.
 create table uppbod.bod (
   id            bigint generated always as identity primary key,
   fyrirtaeki_id uuid     not null references uppbod.fyrirtaeki,
@@ -72,11 +84,24 @@ create table uppbod.bod (
 create index bod_flokkur on uppbod.bod (flokkur_id, upphaed desc, created_at, id);
 create index bod_fyrirtaeki on uppbod.bod (fyrirtaeki_id, flokkur_id);
 
+-- Boð í heilan kafla. Það stendur á meðan það er jafnt eða hærra en samanlögð hæstu boð í flokka kaflans.
+create table uppbod.kaflabod (
+  id            bigint generated always as identity primary key,
+  fyrirtaeki_id uuid     not null references uppbod.fyrirtaeki,
+  kafli_rod     smallint not null references uppbod.kafli,
+  upphaed       integer  not null check (upphaed > 0 and upphaed % 500 = 0),
+  fasi          text     not null check (fasi in ('opid', 'lokad', 'lokasprettur')),
+  created_at    timestamptz not null default clock_timestamp()
+);
+create index kaflabod_kafli on uppbod.kaflabod (kafli_rod, upphaed desc, created_at, id);
+create index kaflabod_fyrirtaeki on uppbod.kaflabod (fyrirtaeki_id, kafli_rod);
+
 -- Póstur sem bíður sendingar. Póstvaktin sækir hann, sendir og merkir sem sendan.
 create table uppbod.postur (
   id            bigint generated always as identity primary key,
   fyrirtaeki_id uuid references uppbod.fyrirtaeki on delete cascade,   -- null = til SVIF
-  tegund        text not null check (tegund in ('hlekkur', 'bod_mottekid', 'yfirbodid', 'fasi', 'umsokn')),
+  tegund        text not null check (tegund in
+                  ('hlekkur', 'bod_mottekid', 'yfirbodid', 'kafli_tekinn', 'kafli_fallinn', 'fasi', 'umsokn')),
   gogn          jsonb not null default '{}',
   created_at    timestamptz not null default now(),
   sent_at       timestamptz
@@ -101,10 +126,12 @@ create table uppbod.fasapostur (
 );
 
 alter table uppbod.stilling   enable row level security;
+alter table uppbod.kafli      enable row level security;
 alter table uppbod.flokkur    enable row level security;
 alter table uppbod.fyrirtaeki enable row level security;
 alter table uppbod.ahugi      enable row level security;
 alter table uppbod.bod        enable row level security;
+alter table uppbod.kaflabod   enable row level security;
 alter table uppbod.postur     enable row level security;
 alter table uppbod.umsokn     enable row level security;
 alter table uppbod.fasapostur enable row level security;

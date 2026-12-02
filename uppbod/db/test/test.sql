@@ -16,7 +16,7 @@ declare
   n timestamptz := clock_timestamp();
   d interval := interval '1 day';
 begin
-  update uppbod.flokkur set lokar_framlengt = null;
+  update uppbod.kafli set lokar_framlengt = null;
   if p = 'forskodun' then
     update uppbod.stilling set verd_birtast = n + d, verd_hverfa = n + 2*d, verd_aftur = n + 3*d, lokar = n + 4*d;
   elsif p = 'opid' then
@@ -49,15 +49,17 @@ set client_min_messages = notice;
 insert into uppbod.stilling (verd_birtast, verd_hverfa, verd_aftur, lokar, stjorn_lykill)
 values ('2026-12-07 09:00+00', '2026-12-14 09:00+00', '2026-12-16 09:00+00', '2026-12-18 12:00+00', repeat('s', 64));
 
-insert into uppbod.flokkur (id, hluti, hluti_rod, rod, nafn, lysing, byrjunarverd) values
-  (1, 'Vagnar', 1, 1, 'Barnavagnar og kerrur', 'Stærstu kaupin', 40000),
-  (2, 'Vagnar', 1, 2, 'Bílstólar', 'Skylda', 40000),
-  (3, 'Svefn', 2, 1, 'Svefnráðgjöf', 'Barnið sefur illa', 15000);
+insert into uppbod.kafli (rod, nafn, alag) values (1, 'Vagnar', 0.30), (2, 'Svefn', 0.10);
 
-insert into uppbod.fyrirtaeki (id, nafn, netfang, lykill) values
-  ('00000000-0000-0000-0000-00000000000a', 'Alfa ehf.', 'alfa@alfa.is', repeat('a', 64)),
-  ('00000000-0000-0000-0000-00000000000b', 'Beta ehf.', 'Beta@beta.is', repeat('b', 64)),
-  ('00000000-0000-0000-0000-00000000000c', 'Gamma ehf.', 'gamma@gamma.is', repeat('c', 64));
+insert into uppbod.flokkur (id, kafli_rod, rod, nafn, lysing, byrjunarverd) values
+  (1, 1, 1, 'Barnavagnar og kerrur', 'Stærstu kaupin', 40000),
+  (2, 1, 2, 'Bílstólar', 'Skylda', 40000),
+  (3, 2, 1, 'Svefnráðgjöf', 'Barnið sefur illa', 15000);
+
+insert into uppbod.fyrirtaeki (id, nafn, netfang, kodi, lykill) values
+  ('00000000-0000-0000-0000-00000000000a', 'Alfa ehf.', 'alfa@alfa.is', 'AAAAAAAA', repeat('a', 64)),
+  ('00000000-0000-0000-0000-00000000000b', 'Beta ehf.', 'Beta@beta.is', 'BBBBBBBB', repeat('b', 64)),
+  ('00000000-0000-0000-0000-00000000000c', 'Gamma ehf.', 'gamma@gamma.is', 'CCCCCCCC', repeat('c', 64));
 
 insert into uppbod.ahugi (fyrirtaeki_id, flokkur_id, passar) values
   ('00000000-0000-0000-0000-00000000000a', 1, true),
@@ -119,8 +121,9 @@ select public.uppbod_bjoda(:A, 1, 45000) \gset x_
 select public.uppbod_bjoda(:B, 1, 47500) \gset x_
 select t.ok((select count(*) from uppbod.postur p join uppbod.fyrirtaeki f on f.id = p.fyrirtaeki_id
              where p.tegund = 'yfirbodid' and f.nafn = 'Alfa ehf.' and p.sent_at is null) = 1, 'ósendur yfirboðspóstur er uppfærður, ekki tvöfaldaður');
-select t.ok((select (gogn->>'haesta')::int from uppbod.postur p join uppbod.fyrirtaeki f on f.id = p.fyrirtaeki_id
-             where p.tegund = 'yfirbodid' and f.nafn = 'Alfa ehf.' and p.sent_at is null) = 47500, 'yfirboðspóstur ber nýjasta verðið');
+select t.ok((select (gogn->>'haesta')::int = 47500 and (gogn->>'mitt')::int = 45000 and (gogn->>'munur')::int = 2500
+             from uppbod.postur p join uppbod.fyrirtaeki f on f.id = p.fyrirtaeki_id
+             where p.tegund = 'yfirbodid' and f.nafn = 'Alfa ehf.' and p.sent_at is null), 'yfirboðspóstur ber nýjasta verðið, eigið boð og muninn');
 select t.ok(t.villa(format('select public.uppbod_bjoda(%L, 1, 48000)', :B)) = 'UPPBOD:of_lagt', 'sá sem leiðir þarf líka að hækka um 2.500 kr.');
 select public.uppbod_bjoda(:B, 1, 50000) \gset x_
 select t.ok((t.fl(:B, 1)->>'mitt')::int = 50000, 'sá sem leiðir getur hækkað eigið boð');
@@ -171,10 +174,10 @@ select t.ok((t.fl(:B, 1)->>'fjoldi_boda')::int = 8, 'fjöldi boða sést aftur')
 update uppbod.stilling set lokar = clock_timestamp() + interval '5 minutes';
 select public.uppbod_bjoda(:B, 1, 62500) \gset x_
 select t.ok((select lokar_framlengt between clock_timestamp() + interval '9 minutes' and clock_timestamp() + interval '11 minutes'
-             from uppbod.flokkur where id = 1), 'boð á síðustu mínútunum framlengir flokkinn um 10 mínútur');
-select t.ok((select lokar_framlengt is null from uppbod.flokkur where id = 3), 'aðrir flokkar framlengjast ekki');
+             from uppbod.kafli where rod = 1), 'boð á síðustu mínútunum framlengir kaflann um 10 mínútur');
+select t.ok((select lokar_framlengt is null from uppbod.kafli where rod = 2), 'aðrir kaflar framlengjast ekki');
 update uppbod.stilling set lokar = clock_timestamp() - interval '1 second';
-select t.ok(t.fl(:A, 1)->>'fasi' = 'lokasprettur' and t.fl(:A, 3)->>'fasi' = 'buid', 'framlengdur flokkur er opinn, hinir lokaðir');
+select t.ok(t.fl(:A, 1)->>'fasi' = 'lokasprettur' and t.fl(:A, 2)->>'fasi' = 'lokasprettur' and t.fl(:A, 3)->>'fasi' = 'buid', 'framlengdur kafli er opinn, hinir lokaðir');
 select t.ok(t.villa(format('select public.uppbod_bjoda(%L, 3, 15000)', :C)) = 'UPPBOD:lokid', 'ekki hægt að bjóða í lokaðan flokk');
 select public.uppbod_bjoda(:A, 1, 65000) \gset x_
 select t.ok(t.fl(:A, 1)->>'stada' = 'leidir', 'hægt að bjóða í framlengdan flokk');

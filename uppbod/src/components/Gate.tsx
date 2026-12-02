@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { api, type Inngangur } from "../api";
+import { DEMO, api, type Inngangur } from "../api";
 import { FASAR, dagsetningLong, fasabil } from "../format";
 import { Countdown, Flatplan, Foot, Legend, Wordmark, stillaKlukku } from "./bits";
 
-/** Forsíðan fyrir þá sem eru ekki með hlekk: hvað þetta er, hvenær, og hvernig maður kemst inn. */
-export function Gate({ skilabod }: { skilabod?: string | null }) {
+/** Forsíðan: hvað þetta er, hvenær, og reitur fyrir kóða fyrirtækisins. */
+export function Gate({ skilabod, onInn }: { skilabod?: string | null; onInn: (lykill: string) => void }) {
   const [inn, setInn] = useState<Inngangur | null>(null);
 
   const saekja = useCallback(() => {
@@ -30,7 +30,7 @@ export function Gate({ skilabod }: { skilabod?: string | null }) {
           <Wordmark />
           <div className="mast-who">
             <a className="linkbtn" href="#inn">
-              Komast inn
+              Vantar kóðann?
             </a>
           </div>
         </div>
@@ -45,9 +45,7 @@ export function Gate({ skilabod }: { skilabod?: string | null }) {
               , frá barnavögnum til trygginga, og aðeins eitt fyrirtæki kemst að í hverjum. Einkarétturinn fer á uppboð.
             </p>
             {skilabod && <p className="notice err">{skilabod}</p>}
-            <a className="btn" href="#inn">
-              Komast inn
-            </a>
+            <Kodareitur onInn={onInn} />
           </div>
 
           <div className="sheet hero-book">
@@ -88,9 +86,9 @@ export function Gate({ skilabod }: { skilabod?: string | null }) {
         <section className="wrap section" id="inn">
           <div className="section-head">
             <div className="stack" style={{ gap: 8 }}>
-              <h2 className="title">Komast inn</h2>
+              <h2 className="title">Vantar kóðann?</h2>
               <p className="muted">
-                Hvert fyrirtæki er með sinn eigin hlekk. Enginn annar sér boðin ykkar og þið sjáið ekki hverjir hinir eru.
+                Hvert fyrirtæki er með sinn eigin kóða. Enginn annar sér boðin ykkar og þið sjáið ekki hverjir hinir eru.
               </p>
             </div>
           </div>
@@ -106,6 +104,10 @@ export function Gate({ skilabod }: { skilabod?: string | null }) {
           </div>
           <ul className="rules">
             <li>Síðan í bókinni kostar 48.000 kr. Boðið er í einkaréttinn ofan á það.</li>
+            <li>
+              Hægt er að bjóða í stakan flokk eða heilan kafla. Kaflaboð stendur á meðan það er hærra en samanlögð boð í
+              flokka kaflans.
+            </li>
             <li>Boð eru bindandi. Sá sem á hæsta boðið þegar flokknum lokar fær einkaréttinn.</li>
             <li>Hvert boð þarf að vera að minnsta kosti 2.500 kr. hærra en það síðasta.</li>
             <li>Berist boð á síðustu 10 mínútunum lengist flokkurinn um 10 mínútur.</li>
@@ -127,6 +129,61 @@ const SKYRING: Record<string, string> = {
   lokasprettur: "Verðin birtast aftur og þið sjáið hvort þið leiðið. Síðasta tækifæri til að hækka.",
 };
 
+/** Kóðareiturinn: átta stafir, sniðnir sem XXXX-XXXX á meðan slegið er inn. */
+function Kodareitur({ onInn }: { onInn: (lykill: string) => void }) {
+  const [kodi, setKodi] = useState(DEMO ? "DEMO-2026" : "");
+  const [sendi, setSendi] = useState(false);
+  const [villa, setVilla] = useState("");
+
+  const snida = (v: string) => {
+    const h = v.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 8);
+    return h.length > 4 ? `${h.slice(0, 4)}-${h.slice(4)}` : h;
+  };
+
+  async function senda(e: FormEvent) {
+    e.preventDefault();
+    setSendi(true);
+    setVilla("");
+    try {
+      onInn((await api.innskra(kodi)).lykill);
+    } catch (err) {
+      setVilla((err as Error).message);
+      setSendi(false);
+    }
+  }
+
+  return (
+    <form className="codeform" onSubmit={senda}>
+      <label htmlFor="kodi" className="label">
+        Kóði fyrirtækisins
+      </label>
+      <div className="coderow">
+        <input
+          id="kodi"
+          className="input code num"
+          placeholder="XXXX-XXXX"
+          autoCapitalize="characters"
+          autoCorrect="off"
+          autoComplete="off"
+          spellCheck={false}
+          value={kodi}
+          onChange={(e) => {
+            setKodi(snida(e.target.value));
+            setVilla("");
+          }}
+        />
+        <button className="btn" type="submit" disabled={sendi || kodi.replace("-", "").length !== 8}>
+          {sendi ? "Opna…" : "Opna uppboðið"}
+        </button>
+      </div>
+      {villa && <p className="notice err">{villa}</p>}
+      <p className="small muted">
+        {DEMO ? "Í sýnishorninu gildir hvaða átta stafa kóði sem er." : "Kóðinn er í póstinum frá SVIF."}
+      </p>
+    </form>
+  );
+}
+
 function TyndurHlekkur() {
   const [netfang, setNetfang] = useState("");
   const [stada, setStada] = useState<"" | "sendi" | "sent" | "villa">("");
@@ -146,11 +203,11 @@ function TyndurHlekkur() {
     <div className="sheet panel">
       <h3 className="subtitle">Við fengum póst frá SVIF</h3>
       <p className="muted">
-        Hlekkurinn í póstinum er aðgangurinn ykkar. Ef hann finnst ekki sendum við hann aftur á netfang fyrirtækisins.
+        Kóðinn er í póstinum frá okkur. Ef hann finnst ekki sendum við hann aftur á netfang fyrirtækisins.
       </p>
       {stada === "sent" ? (
         <p className="notice good">
-          Ef netfangið er á skrá hjá okkur er hlekkurinn á leiðinni. Það getur tekið allt að klukkustund.
+          Ef netfangið er á skrá hjá okkur er kóðinn á leiðinni. Það getur tekið allt að klukkustund.
         </p>
       ) : (
         <form className="form" onSubmit={senda}>
@@ -169,7 +226,7 @@ function TyndurHlekkur() {
           {stada === "villa" && <p className="notice err">Náði ekki sambandi. Reyndu aftur.</p>}
           <div>
             <button className="btn" type="submit" disabled={stada === "sendi"}>
-              {stada === "sendi" ? "Sendi…" : "Senda hlekkinn aftur"}
+              {stada === "sendi" ? "Sendi…" : "Senda kóðann aftur"}
             </button>
           </div>
         </form>
@@ -200,7 +257,7 @@ function Umsokn() {
   return (
     <div className="sheet panel">
       <h3 className="subtitle">Við fengum ekki póst</h3>
-      <p className="muted">Sæktu um aðgang. Við förum yfir umsóknina og sendum hlekk ef fyrirtækið á heima í bókinni.</p>
+      <p className="muted">Sækið um aðgang. Við förum yfir umsóknina og sendum kóða ef fyrirtækið á heima í bókinni.</p>
       {stada === "sent" ? (
         <p className="notice good">Umsóknin er komin. Við svörum innan sólarhrings.</p>
       ) : (

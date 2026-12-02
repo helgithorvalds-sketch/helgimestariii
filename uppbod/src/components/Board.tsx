@@ -1,9 +1,9 @@
 import { useMemo, useState } from "react";
 import { AnimatePresence } from "motion/react";
-import type { Flokkur, Stada } from "../api";
+import type { Flokkur, Kafli, Stada } from "../api";
 import { ahugatexti, dagsetningLong, kr } from "../format";
 import { Flatplan, Foot, Legend, PhaseBar, Price, Toast, Wordmark, cls, type Sida } from "./bits";
-import { Drawer } from "./Drawer";
+import { Drawer, type Opinn } from "./Drawer";
 
 interface Props {
   stada: Stada;
@@ -24,17 +24,17 @@ const einfalda = (s: string) =>
     .replace(/þ/g, "th")
     .replace(/æ/g, "ae");
 
-/** Uppboðið sjálft: flokkarnir þínir efst, svo öll bókin. */
+/** Uppboðið sjálft: öll bókin, kafla fyrir kafla, með flokkum fyrirtækisins merktum. */
 export function Board({ stada, lykill, onStada, onUt, onEndurhlada, tilkynning, setTilkynning }: Props) {
-  const [opinn, setOpinn] = useState<number | null>(null);
+  const [opinn, setOpinn] = useState<Opinn | null>(null);
+  const [syn, setSyn] = useState<"oll" | "okkar">("oll");
   const [leit, setLeit] = useState("");
 
-  const minir = stada.flokkar.filter((f) => f.ahugi);
-  const valinn = opinn === null ? null : (stada.flokkar.find((f) => f.id === opinn) ?? null);
+  const minirFjoldi = stada.flokkar.filter((f) => f.ahugi).length;
 
   const sidur: Sida[] = stada.flokkar.map((f) => ({
     id: f.id,
-    s: f.haesta !== null ? 2 : f.ahugasamir > 0 ? 1 : 0,
+    s: f.haesta !== null || f.kafli_heldur ? 2 : f.ahugasamir > 0 ? 1 : 0,
     titill: `${f.id}. ${f.nafn}`,
     mine: f.ahugi,
     out: f.stada === "undir",
@@ -42,15 +42,18 @@ export function Board({ stada, lykill, onStada, onUt, onEndurhlada, tilkynning, 
 
   const kaflar = useMemo(() => {
     const q = einfalda(leit.trim());
-    const ut: { hluti: string; flokkar: Flokkur[] }[] = [];
-    for (const f of stada.flokkar) {
-      if (q && !einfalda(`${f.nafn} ${f.lysing} ${f.hluti}`).includes(q)) continue;
-      const k = ut[ut.length - 1];
-      if (k && k.hluti === f.hluti) k.flokkar.push(f);
-      else ut.push({ hluti: f.hluti, flokkar: [f] });
-    }
-    return ut;
-  }, [stada.flokkar, leit]);
+    return stada.kaflar
+      .map((k) => ({
+        k,
+        flokkar: stada.flokkar.filter(
+          (f) =>
+            f.kafli === k.rod &&
+            (syn === "oll" || f.ahugi) &&
+            (!q || einfalda(`${f.nafn} ${f.lysing} ${f.hluti}`).includes(q)),
+        ),
+      }))
+      .filter((x) => x.flokkar.length > 0);
+  }, [stada, syn, leit]);
 
   let radnr = 0;
 
@@ -73,85 +76,77 @@ export function Board({ stada, lykill, onStada, onUt, onEndurhlada, tilkynning, 
         <section className="wrap section">
           <div className="section-head">
             <div className="stack" style={{ gap: 8 }}>
-              <h1 className="title">Flokkarnir ykkar</h1>
+              <h1 className="title">Öll bókin</h1>
               <p className="muted">{inngangstexti(stada)}</p>
             </div>
           </div>
 
-          {minir.length === 0 ? (
-            <div className="sheet panel">
-              <p>
-                Þið hafið ekki skráð áhuga á neinum flokki. Veljið flokk úr bókinni hér að neðan til að skrá áhuga eða
-                bjóða.
-              </p>
-            </div>
-          ) : (
-            <ul className="rows sheet">
-              {minir.map((f, i) => (
-                <li key={f.id}>
-                  <Row f={f} i={i} big onOpen={() => setOpinn(f.id)} />
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+          <div className="sheet panel" style={{ marginBottom: 28 }}>
+            <Flatplan sidur={sidur} onPick={(id) => setOpinn({ tegund: "flokkur", id })} />
+            <Legend medMinum />
+          </div>
 
-        <section className="wrap section">
-          <div className="section-head">
-            <div className="stack" style={{ gap: 8 }}>
-              <h2 className="title">Öll bókin</h2>
-              <p className="muted">
-                {stada.flokkar.length} flokkar, ein síða hver. Smellið á síðu eða línu til að skoða flokkinn.
-              </p>
+          <div className="toolbar">
+            <div className="tabs" role="tablist" aria-label="Hvaða flokkar sjást">
+              <button role="tab" aria-selected={syn === "oll"} onClick={() => setSyn("oll")}>
+                Allir flokkar ({stada.flokkar.length})
+              </button>
+              <button role="tab" aria-selected={syn === "okkar"} onClick={() => setSyn("okkar")}>
+                Okkar flokkar ({minirFjoldi})
+              </button>
             </div>
             <div className="field search">
-              <label htmlFor="leit">Leita að flokki</label>
+              <label htmlFor="leit" className="sr">
+                Leita að flokki
+              </label>
               <input
                 id="leit"
                 className="input"
                 type="search"
-                placeholder="t.d. bílstólar"
+                placeholder="Leita að flokki, t.d. bílstólar"
                 value={leit}
                 onChange={(e) => setLeit(e.target.value)}
               />
             </div>
           </div>
 
-          <div className="sheet panel" style={{ marginBottom: 28 }}>
-            <Flatplan sidur={sidur} onPick={setOpinn} />
-            <Legend medMinum />
-          </div>
-
           {kaflar.length === 0 ? (
-            <p className="muted">Enginn flokkur passar við „{leit}“.</p>
+            <div className="sheet panel">
+              <p>
+                {leit
+                  ? `Enginn flokkur passar við „${leit}“.`
+                  : "Þið hafið ekki skráð áhuga á neinum flokki. Veljið „Allir flokkar“ og smellið á flokk til að skrá áhuga eða bjóða."}
+              </p>
+            </div>
           ) : (
-            <ul className="rows sheet">
-              {kaflar.map((k) => (
-                <li key={k.hluti} style={{ listStyle: "none" }}>
-                  <div className="chapter">{k.hluti}</div>
+            <div className="chapters">
+              {kaflar.map(({ k, flokkar }) => (
+                <section key={k.rod} className="sheet chapterblock" aria-label={k.nafn}>
+                  <ChapterHead k={k} onOpen={() => setOpinn({ tegund: "kafli", rod: k.rod })} />
                   <ul className="rows">
-                    {k.flokkar.map((f) => (
+                    {flokkar.map((f) => (
                       <li key={f.id}>
-                        <Row f={f} i={Math.min(radnr++, 30)} onOpen={() => setOpinn(f.id)} />
+                        <Row f={f} i={Math.min(radnr++, 26)} big={f.ahugi} onOpen={() => setOpinn({ tegund: "flokkur", id: f.id })} />
                       </li>
                     ))}
                   </ul>
-                </li>
+                </section>
               ))}
-            </ul>
+            </div>
           )}
         </section>
       </main>
       <Foot />
 
       <AnimatePresence>
-        {valinn && (
+        {opinn && (
           <Drawer
             key="skuffa"
-            f={valinn}
+            opinn={opinn}
             stada={stada}
             lykill={lykill}
             onStada={onStada}
+            onOpna={setOpinn}
             onClose={() => setOpinn(null)}
             onBod={setTilkynning}
           />
@@ -163,33 +158,68 @@ export function Board({ stada, lykill, onStada, onUt, onEndurhlada, tilkynning, 
 }
 
 function inngangstexti(s: Stada): string {
+  const grunnur = `${s.flokkar.length} flokkar í ${s.kaflar.length} köflum. Hver flokkur er ein síða og eitt fyrirtæki. Hægt er að bjóða í stakan flokk eða allan kaflann.`;
   switch (s.fasi) {
     case "forskodun":
-      return `Verðin birtast ${dagsetningLong(s.timar.verd_birtast)}. Þangað til sjáið þið hve mörg fyrirtæki hafa áhuga á hverjum flokki.`;
+      return `${grunnur} Verðin birtast ${dagsetningLong(s.timar.verd_birtast)}.`;
     case "opid":
-      return `Síðan í bókinni kostar ${kr(s.sidu_verd)} kr. Einkarétturinn í flokknum fer til þess sem á hæsta boðið þegar uppboði lýkur.`;
+      return `${grunnur} Síðan kostar ${kr(s.sidu_verd)} kr. og einkarétturinn fer til þess sem á hæsta boðið.`;
     case "lokad":
       return `Verðin eru falin til ${dagsetningLong(s.timar.verd_aftur)}. Þið getið boðið eða hækkað, en enginn sér upphæðirnar fyrr en þá.`;
     case "lokasprettur":
       return `Verðin eru komin aftur. Uppboði lýkur ${dagsetningLong(s.timar.lokar)}.`;
     default:
-      return "Uppboði er lokið. Við höfum samband við þau fyrirtæki sem fengu flokk.";
+      return "Uppboði er lokið. Við höfum samband við þau fyrirtæki sem fengu flokk eða kafla.";
   }
+}
+
+/** Haus kaflans: nafn, hvað kostar að taka hann allan, og staða kaflaboða. */
+function ChapterHead({ k, onOpen }: { k: Kafli; onOpen: () => void }) {
+  const falid = k.fasi === "forskodun" || k.fasi === "lokad";
+  const verd = falid ? null : k.heldur ? k.haesta : k.kaflaverd;
+  const heiti = falid ? "Allur kaflinn, verð falið" : k.heldur ? (k.fasi === "buid" ? "Kaflinn fór í heild á" : "Boðið í allan kaflann") : "Allur kaflinn frá";
+
+  let hnappur = "Bjóða í kaflann";
+  if (k.fasi === "forskodun" || k.fasi === "buid" || k.stada === "leidir") hnappur = "Skoða kaflann";
+  else if (k.stada === "undir") hnappur = "Hækka kaflaboð";
+
+  return (
+    <header className="chapterhead">
+      <div className="chapterhead-name">
+        <h2 className="subtitle">{k.nafn}</h2>
+        <div className="row-meta" style={{ marginTop: 4 }}>
+          <span>{k.fjoldi} flokkar</span>
+          {k.stada === "leidir" && <span className="chip lead">{k.fasi === "buid" ? "Þið fenguð kaflann" : "Þið eigið kaflann"}</span>}
+          {k.stada === "undir" && (
+            <>
+              <span className="chip out">{k.heldur ? "Kaflaboð yfirboðið" : "Kaflaboð fallið"}</span>
+              <span className="struck num">{kr(k.mitt ?? 0)} kr.</span>
+            </>
+          )}
+          {k.heldur && k.stada === null && <span className="chip taken">Boðinn í heild</span>}
+          {k.fasi === "lokad" && k.mitt !== null && <span className="chip">Ykkar kaflaboð {kr(k.mitt)} kr.</span>}
+        </div>
+      </div>
+      <div className="chapterhead-offer">
+        <span className="small muted">{heiti}</span>
+        <Price value={verd} />
+      </div>
+      <button type="button" className={cls("btn sm", k.stada !== "undir" && "quiet")} onClick={onOpen}>
+        {hnappur}
+      </button>
+    </header>
+  );
 }
 
 function Row({ f, i, big, onOpen }: { f: Flokkur; i: number; big?: boolean; onOpen: () => void }) {
   const falid = f.fasi === "forskodun" || f.fasi === "lokad";
   const verd = falid ? null : (f.haesta ?? f.byrjunarverd);
-  const verdheiti = falid
-    ? "Verð falið"
-    : f.haesta !== null
-      ? f.fasi === "buid"
-        ? "Lokaverð"
-        : "Hæsta boð"
-      : "Byrjunarverð";
+  const verdheiti = falid ? "Verð falið" : f.haesta !== null ? (f.fasi === "buid" ? "Lokaverð" : "Hæsta boð") : "Byrjunarverð";
 
   let hnappur = "Skoða";
-  if (f.fasi === "opid" || f.fasi === "lokasprettur") hnappur = f.stada === "undir" ? "Hækka boð" : f.stada === "leidir" ? "Skoða" : "Bjóða";
+  if (f.fasi === "opid" || f.fasi === "lokasprettur") {
+    hnappur = f.stada === "leidir" ? "Skoða" : f.astaeda === "kafli" ? "Skoða" : f.stada === "undir" ? "Hækka boð" : "Bjóða";
+  }
   if (f.fasi === "lokad") hnappur = f.mitt !== null ? "Hækka boð" : "Bjóða blint";
 
   return (
@@ -205,15 +235,16 @@ function Row({ f, i, big, onOpen }: { f: Flokkur; i: number; big?: boolean; onOp
       <span className="row-meta">
         <span>{ahugatexti(f.ahugasamir, f.ahugi)}</span>
         {f.stada === "leidir" && <span className="chip lead">{f.fasi === "buid" ? "Þið fenguð flokkinn" : "Þið leiðið"}</span>}
-        {f.stada === "undir" && (
+        {f.stada === "undir" && f.astaeda === "kafli" && <span className="chip out">Kaflinn tekinn í heild</span>}
+        {f.stada === "undir" && f.astaeda === "bod" && (
           <>
             <span className="chip out">{f.fasi === "buid" ? "Annar fékk flokkinn" : "Yfirboðið"}</span>
             <span className="struck num">{kr(f.mitt ?? 0)} kr.</span>
           </>
         )}
         {f.fasi === "lokad" && f.mitt !== null && <span className="chip">Ykkar boð {kr(f.mitt)} kr.</span>}
-        {!big && f.passar && !f.ahugi && <span className="chip fit">Passar ykkur</span>}
-        {!big && f.ahugi && f.mitt === null && <span className="chip">Áhugi skráður</span>}
+        {f.passar && !f.ahugi && <span className="chip fit">Passar ykkur</span>}
+        {f.ahugi && f.stada === null && f.mitt === null && <span className="chip fit">Ykkar flokkur</span>}
       </span>
       <span className="row-pricelabel">{verdheiti}</span>
       {big && (

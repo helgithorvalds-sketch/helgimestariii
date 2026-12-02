@@ -16,6 +16,8 @@ export interface Bod {
 
 export interface Flokkur {
   id: number;
+  /** Númer kaflans sem flokkurinn er í. */
+  kafli: number;
   hluti: string;
   nafn: string;
   lysing: string;
@@ -27,6 +29,33 @@ export interface Flokkur {
   byrjunarverd: number | null;
   haesta: number | null;
   fjoldi_boda: number | null;
+  mitt: number | null;
+  /** Satt ef kaflaboð stendur yfir þessum flokki (falið í forskoðun og lokuðum fasa). */
+  kafli_heldur: boolean | null;
+  stada: "leidir" | "undir" | null;
+  /** Af hverju fyrirtækið er undir: annað fyrirtæki á allan kaflann, eða hærra boð í flokkinn. */
+  astaeda: "kafli" | "bod" | null;
+  lagmark: number | null;
+  saga: Bod[];
+}
+
+/** Kafli bókarinnar. Hægt er að bjóða í alla flokka hans í einu. */
+export interface Kafli {
+  rod: number;
+  nafn: string;
+  fjoldi: number;
+  fasi: Fasi;
+  lokar: string;
+  /** Lægsta kaflaboð áður en nokkuð er boðið. */
+  byrjunarverd: number | null;
+  /** Það sem kostar núna að taka kaflann: verðmæti flokkanna að viðbættu álagi. */
+  kaflaverd: number | null;
+  /** Hæsta kaflaboð. */
+  haesta: number | null;
+  /** Samanlögð hæstu boð í flokka kaflans. */
+  flokkabod: number | null;
+  /** Satt ef kaflaboðið stendur: jafnt eða hærra en flokkaboðin samanlagt. */
+  heldur: boolean | null;
   mitt: number | null;
   stada: "leidir" | "undir" | null;
   lagmark: number | null;
@@ -40,6 +69,7 @@ export interface Stada {
   timar: Timar;
   sidu_verd: number;
   lagmarks_haekkun: number;
+  kaflar: Kafli[];
   flokkar: Flokkur[];
 }
 
@@ -65,12 +95,25 @@ export interface Stjorn {
     med_ahuga: number;
     bjodendur: number;
     bod: number;
-    flokkar_med_bod: number;
+    kaflabod: number;
     einkarettur: number;
+    sidur: number;
     postur_bidur: number;
   };
+  kaflar: {
+    rod: number;
+    nafn: string;
+    alag: number;
+    fjoldi: number;
+    byrjunarverd: number;
+    kaflaverd: number;
+    flokkabod: number;
+    heldur: boolean;
+    bod: { nafn: string; upphaed: number; timi: string; fasi: Fasi }[];
+  }[];
   flokkar: {
     id: number;
+    kafli: number;
     hluti: string;
     nafn: string;
     byrjunarverd: number;
@@ -84,7 +127,7 @@ export interface Stjorn {
     netfang: string | null;
     simi: string | null;
     tengilidur: string | null;
-    lykill: string;
+    kodi: string;
     stadfest: string | null;
     sidast_inni: string | null;
     passar: number;
@@ -115,7 +158,11 @@ export class Villa extends Error {
 function villutexti(kodi: string, detail: string): string {
   switch (kodi) {
     case "olykill":
-      return "Hlekkurinn er ekki lengur gildur. Biddu um nýjan hér að neðan.";
+      return "Innskráningin er ekki lengur gild. Sláið kóðann inn aftur.";
+    case "okodi":
+      return "Þessi kóði finnst ekki. Athugið að hann er átta stafir, til dæmis K7QF-2MXD.";
+    case "kafli_ekki_til":
+      return "Þessi kafli finnst ekki.";
     case "ostadfest":
       return "Staðfestu flokkana þína áður en þú býður.";
     case "ekki_hafid":
@@ -131,7 +178,7 @@ function villutexti(kodi: string, detail: string): string {
         ? `Annað boð barst á undan. Lægsta mögulega boð er nú ${Number(detail).toLocaleString("de-DE")} kr.`
         : "Boðið er of lágt.";
     case "bod_til":
-      return "Ekki er hægt að afskrá áhuga á flokki sem þú hefur boðið í.";
+      return "Ekki er hægt að afskrá áhuga á flokki sem þið hafið boðið í, hvorki beint né með kaflaboði.";
     case "flokkur_ekki_til":
       return "Þessi flokkur finnst ekki.";
     case "ogilt":
@@ -183,6 +230,7 @@ async function rpc<T>(fn: string, args: Record<string, unknown> = {}): Promise<T
 
 export const api = {
   inngangur: () => rpc<Inngangur>("uppbod_inngangur"),
+  innskra: (kodi: string) => rpc<{ lykill: string; nafn: string }>("uppbod_innskra", { p_kodi: kodi }),
   stada: (lykill: string) => rpc<Stada>("uppbod_stada", { p_lykill: lykill }),
   stadfesta: (lykill: string, flokkar: number[]) =>
     rpc<Stada>("uppbod_stadfesta", { p_lykill: lykill, p_flokkar: flokkar }),
@@ -190,6 +238,8 @@ export const api = {
     rpc<Stada>("uppbod_ahugi", { p_lykill: lykill, p_flokkur: flokkur, p_ahugi: ahugi }),
   bjoda: (lykill: string, flokkur: number, upphaed: number) =>
     rpc<Stada>("uppbod_bjoda", { p_lykill: lykill, p_flokkur: flokkur, p_upphaed: upphaed }),
+  bjodaKafla: (lykill: string, kafli: number, upphaed: number) =>
+    rpc<Stada>("uppbod_bjoda_kafla", { p_lykill: lykill, p_kafli: kafli, p_upphaed: upphaed }),
   tyndurHlekkur: (netfang: string) => rpc<boolean>("uppbod_tyndur_hlekkur", { p_netfang: netfang }),
   umsokn: (nafn: string, netfang: string, simi: string, skilabod: string) =>
     rpc<boolean>("uppbod_umsokn", { p_nafn: nafn, p_netfang: netfang, p_simi: simi, p_skilabod: skilabod }),
