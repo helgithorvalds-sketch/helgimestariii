@@ -6,7 +6,7 @@ Inntakið er data.json úr „Foreldrabók, þrengd“ (flokkar, byrjunarverð o
 
     python3 seed.py data.json seed.sql kodar.csv https://uppbod.svif.is
 """
-import csv, json, math, re, secrets, sys
+import csv, json, re, secrets, sys
 
 data_path, sql_path, csv_path, base = sys.argv[1:5]
 d = json.load(open(data_path, encoding="utf-8"))
@@ -34,17 +34,12 @@ def med(c):
 
 companies, fid = {}, 0
 for hi, h in enumerate(d["hlutar"], 1):
-    # Álag kaflans: hærra þar sem fleiri fyrirtæki ná yfir að minnsta kosti helming flokkanna
-    # og gætu því viljað allan kaflann.
-    breidd = {}
-    for f in h["f"]:
-        for c in f["c"]:
-            if med(c):
-                breidd[key(c)] = breidd.get(key(c), 0) + 1
-    breid = sum(1 for n in breidd.values() if n >= max(2, math.ceil(len(h["f"]) / 2)))
-    alag = 0.10 if breid == 0 else 0.20 if breid <= 3 else 0.30
-    nafn = h["n"].replace(" (valkvætt)", "")
-    out.append(f"insert into uppbod.kafli (rod, nafn, alag) values ({hi}, {q(nafn)}, {alag:.2f});")
+    # Kaflaverðið ("kv") og hvort boðið er í kaflann í heild koma úr gögnunum.
+    heild = bool(h.get("heild", True))
+    out.append(
+        "insert into uppbod.kafli (rod, nafn, heild, byrjunarverd) values "
+        f"({hi}, {q(h['n'])}, {'true' if heild else 'false'}, {h['kv'] if heild else 'null'});"
+    )
 
     for ri, f in enumerate(h["f"], 1):
         fid += 1

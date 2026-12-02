@@ -158,7 +158,7 @@ export function Board({ stada, lykill, onStada, onUt, onEndurhlada, tilkynning, 
 }
 
 function inngangstexti(s: Stada): string {
-  const grunnur = `${s.flokkar.length} flokkar í ${s.kaflar.length} köflum. Hver flokkur er ein síða og eitt fyrirtæki. Hægt er að bjóða í stakan flokk eða allan kaflann.`;
+  const grunnur = `${s.flokkar.length} flokkar í ${s.kaflar.filter((k) => k.heild).length} köflum. Hver kafli er það sem ein tegund fyrirtækis selur. Hægt er að bjóða í allan kaflann eða stakan flokk.`;
   switch (s.fasi) {
     case "forskodun":
       return `${grunnur} Verðin birtast ${dagsetningLong(s.timar.verd_birtast)}.`;
@@ -175,6 +175,18 @@ function inngangstexti(s: Stada): string {
 
 /** Haus kaflans: nafn, hvað kostar að taka hann allan, og staða kaflaboða. */
 function ChapterHead({ k, onOpen }: { k: Kafli; onOpen: () => void }) {
+  if (!k.heild) {
+    return (
+      <header className="chapterhead">
+        <div className="chapterhead-name">
+          <h2 className="subtitle">{k.nafn}</h2>
+          <div className="row-meta" style={{ marginTop: 4 }}>
+            <span>{k.fjoldi} flokkar sem standa hver fyrir sig. Ekki er boðið í þá í heild.</span>
+          </div>
+        </div>
+      </header>
+    );
+  }
   const falid = k.fasi === "forskodun" || k.fasi === "lokad";
   const verd = falid ? null : k.heldur ? k.haesta : k.kaflaverd;
   const heiti = falid ? "Allur kaflinn, verð falið" : k.heldur ? (k.fasi === "buid" ? "Kaflinn fór í heild á" : "Boðið í allan kaflann") : "Allur kaflinn frá";

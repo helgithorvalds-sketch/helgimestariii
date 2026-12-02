@@ -5,7 +5,8 @@ import type { Bod, Fasi, Flokkur, Inngangur, Kafli, Stada, Timar } from "./api";
 interface GrunnKafli {
   rod: number;
   nafn: string;
-  alag: number;
+  heild: boolean;
+  byrjunarverd: number | null;
 }
 interface GrunnFlokkur {
   id: number;
@@ -23,9 +24,9 @@ interface Grunnur {
 const skrar = import.meta.glob<{ default: Grunnur }>("./demo-data.json", { eager: true });
 const DAEMI: Grunnur = {
   kaflar: [
-    { rod: 1, nafn: "Vagnar og bílstólar", alag: 0.3 },
-    { rod: 2, nafn: "Svefn", alag: 0.2 },
-    { rod: 3, nafn: "Föt", alag: 0.3 },
+    { rod: 1, nafn: "Barnavöruverslanir", heild: true, byrjunarverd: 50000 },
+    { rod: 2, nafn: "Svefn", heild: true, byrjunarverd: 35000 },
+    { rod: 3, nafn: "Stakir flokkar", heild: false, byrjunarverd: null },
   ],
   flokkar: [
     { id: 1, kafli: 1, nafn: "Barnavagnar og kerrur", lysing: "Stærstu kaupin fyrir fæðingu", byrjunarverd: 40000 },
@@ -42,7 +43,6 @@ const SKREF = 2500;
 const SIDA = 48000;
 const KLST = 3600_000;
 const DAGUR = 24 * KLST;
-const upp = (n: number) => Math.ceil(n / 2500) * 2500;
 
 interface DemoBod {
   hvad: number; // númer flokks eða kafla
@@ -79,7 +79,7 @@ function reiknaTima(f: Fasi): Timar {
 }
 
 function upphaf() {
-  const minnKafli = (G.kaflar.find((k) => /agnar/.test(k.nafn)) ?? G.kaflar[0]).rod;
+  const minnKafli = (G.kaflar.find((k) => /Barnavöruverslanir/.test(k.nafn)) ?? G.kaflar[0]).rod;
   const n = Date.now();
   for (const g of G.flokkar) {
     if (g.kafli === minnKafli || slembi(g.id + 3) > 0.93) passar.add(g.id);
@@ -108,17 +108,16 @@ const mittHaesta = (listi: DemoBod[], hvad: number) => {
 function kaflastada(rod: number) {
   const k = G.kaflar.find((x) => x.rod === rod)!;
   const fl = G.flokkar.filter((f) => f.kafli === rod);
-  const byrjun = fl.reduce((s, f) => s + f.byrjunarverd, 0);
-  const verdmaeti = fl.reduce((s, f) => s + Math.max(f.byrjunarverd, haest(boddin, f.id)?.upphaed ?? 0), 0);
+  const byrjunarverd = k.byrjunarverd ?? 0;
   const flokkabod = fl.reduce((s, f) => s + (haest(boddin, f.id)?.upphaed ?? 0), 0);
   const t = haest(kaflabod, rod);
   return {
-    byrjunarverd: upp(byrjun * (1 + k.alag)),
-    verdmaeti,
+    byrjunarverd,
     flokkabod,
     toppur: t?.upphaed ?? null,
     toppurHver: t?.hver ?? null,
-    kaflaverd: upp(verdmaeti * (1 + k.alag)),
+    // Kaflinn kostar byrjunarverðið, en aldrei minna en flokkaboðin samanlagt að viðbættri lágmarkshækkun.
+    kaflaverd: Math.max(byrjunarverd, flokkabod + SKREF),
     heldur: !!t && t.upphaed >= flokkabod,
   };
 }
@@ -141,16 +140,18 @@ function kafli(k: GrunnKafli): Kafli {
   const mitt = mittHaesta(kaflabod, k.rod);
   const egA = st.heldur && st.toppurHver === 0;
   let lagmark: number | null = null;
-  if (fasi === "lokad") lagmark = Math.max(st.byrjunarverd, mitt === null ? 0 : mitt + SKREF);
+  if (!k.heild) lagmark = null;
+  else if (fasi === "lokad") lagmark = Math.max(st.byrjunarverd, mitt === null ? 0 : mitt + SKREF);
   else if (fasi === "opid" || fasi === "lokasprettur") lagmark = egA ? st.toppur! + SKREF : Math.max(st.kaflaverd, st.toppur === null ? 0 : st.toppur + SKREF);
   return {
     rod: k.rod,
     nafn: k.nafn,
+    heild: k.heild,
     fjoldi: G.flokkar.filter((f) => f.kafli === k.rod).length,
     fasi,
     lokar: timar.lokar,
-    byrjunarverd: fasi === "forskodun" ? null : st.byrjunarverd,
-    kaflaverd: syn ? st.kaflaverd : null,
+    byrjunarverd: fasi === "forskodun" || !k.heild ? null : st.byrjunarverd,
+    kaflaverd: syn && k.heild ? st.kaflaverd : null,
     haesta: syn ? st.toppur : null,
     flokkabod: syn ? st.flokkabod : null,
     heldur: syn ? st.heldur : null,
@@ -290,6 +291,7 @@ export async function demoRpc(fn: string, a: Record<string, unknown>): Promise<u
     }
     case "uppbod_bjoda_kafla": {
       const k = G.kaflar.find((x) => x.rod === a.p_kafli) ?? villa("kafli_ekki_til");
+      if (!k.heild) villa("kafli_ekki_i_bodi");
       const upphaed = a.p_upphaed as number;
       athugaBod(upphaed, kafli(k).lagmark, 10_000_000);
       kaflabod.push({ hvad: k.rod, hver: 0, upphaed, timi: Date.now() });
@@ -326,8 +328,9 @@ export const demo = {
   /** Keppinautur býður í heilan kafla: þann sem þið eigið boð í, annars fyrsta kaflann ykkar. */
   keppinauturKafli() {
     if (fasi === "forskodun" || fasi === "buid") return;
-    const minn = G.flokkar.find((g) => minnAhugi.has(g.id))?.kafli ?? G.kaflar[0].rod;
-    const k = G.kaflar.find((x) => kaflabod.some((b) => b.hvad === x.rod && b.hver === 0)) ?? G.kaflar.find((x) => x.rod === minn)!;
+    const heilir = G.kaflar.filter((x) => x.heild);
+    const minn = G.flokkar.find((g) => minnAhugi.has(g.id) && heilir.some((x) => x.rod === g.kafli))?.kafli ?? heilir[0].rod;
+    const k = heilir.find((x) => kaflabod.some((b) => b.hvad === x.rod && b.hver === 0)) ?? heilir.find((x) => x.rod === minn)!;
     const st = kaflastada(k.rod);
     const upphaed = fasi === "lokad" ? st.byrjunarverd + SKREF * 2 : Math.max(st.kaflaverd, st.toppur === null ? 0 : st.toppur + SKREF);
     kaflabod.push({ hvad: k.rod, hver: 9, upphaed, timi: Date.now() });

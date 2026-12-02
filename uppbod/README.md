@@ -8,7 +8,8 @@ Sjálfstætt verkefni í þessari möppu. Það deilir engu með CRM-appinu í r
 
 ## Hvernig uppboðið virkar
 
-Bókin er 78 flokkar í 16 köflum. Hver flokkur er ein síða og eitt fyrirtæki.
+Bókin er 65 flokkar í 17 köflum, auk hóps stakra flokka. Hver kafli er það sem ein tegund fyrirtækis selur
+(t.d. „Ljósmyndun“ eða „Barnavöruverslanir“) og í honum eru tveir til fjórir flokkar.
 
 - Síðan í bókinni kostar 48.000 kr. Boðið er í einkaréttinn ofan á það.
 - Hvert boð þarf að vera minnst 2.500 kr. hærra en það síðasta og í heilum 500 kr. Boð eru bindandi.
@@ -29,15 +30,19 @@ Bókin er 78 flokkar í 16 köflum. Hver flokkur er ein síða og eitt fyrirtæk
 
 **Flokkaboð** er boð í einn flokk. Byrjunarverð hvers flokks er 10.000 til 40.000 kr.
 
-**Kaflaboð** er boð í alla flokka kafla í einu. Sá sem á það fær síðu í hverjum flokki og er eina fyrirtækið í kaflanum.
+**Kaflaboð** er boð í alla flokka kafla í einu. Sá sem á það fær eina síðu og er eina fyrirtækið í kaflanum.
+Þetta er það sem við viljum helst selja.
 
-- Kaflinn kostar það sem flokkarnir í honum eru samanlagt metnir á (hæsta boð eða byrjunarverð hvers), að viðbættu álagi.
-  Hann hækkar því í hvert sinn sem boðið er í flokk í honum.
-- Álagið er 10%, 20% eða 30% eftir því hve mörg fyrirtæki ná yfir helming flokkanna og gætu viljað kaflann allan
-  (`uppbod.kafli.alag`, reiknað í `db/seed.py`).
+- Byrjunarverð kaflans er dýrasti flokkurinn hans að fullu og fjórðungur af hinum: 25.000 til 65.000 kr.
+  (`uppbod.kafli.byrjunarverd`, reiknað í gögnunum sem `db/seed.py` les). Kaflinn er því alltaf dýrasti kosturinn
+  í sínum kafla, en miklu ódýrari en flokkarnir samanlagt.
+- Kaflinn kostar aldrei minna en samanlögð hæstu boð í flokkana hans að viðbættum 2.500 kr.
+  Hann hækkar því þegar flokkaboðin fara samanlagt yfir byrjunarverð hans.
 - Kaflaboð **stendur** á meðan það er jafnt eða hærra en samanlögð hæstu boð í flokka kaflans.
   Á meðan það stendur gilda flokkaboðin ekki, en þau eru áfram leyfð og safnast upp á móti því.
 - Fari flokkaboðin samanlagt yfir kaflaboðið **fellur** það og flokkarnir fara aftur til þeirra sem leiða þá.
+- Í hópnum „Stakir flokkar“ (`uppbod.kafli.heild = false`) er ekki boðið í heild: þar á hver flokkur við sína
+  tegund fyrirtækis.
 
 Póstur fer í biðröð þegar staða einhvers versnar, alltaf með upphæðum:
 
@@ -64,7 +69,7 @@ Póstur fer í biðröð þegar staða einhvers versnar, alltaf með upphæðum:
 - Vefurinn kallar bara á föllin `public.uppbod_*` í `db/02_functions.sql`. Hvert fall athugar lykil fyrirtækisins.
 - Allar reglur (lágmarksboð, fasar, kaflaboð, framlenging) eru í gagnagrunninum, ekki í vafranum.
 - Kóðarnir eru átta stafir úr 31 tákni (án 0, 1, I, L og O), svo ekki er raunhæft að giska á þá.
-- `db/test/` prófar reglurnar og réttindin: 166 atriði.
+- `db/test/` prófar reglurnar og réttindin: 171 atriði.
 
 ## Möppur
 
@@ -142,6 +147,8 @@ Vaktin notar þessi föll með stjórnlyklinum:
 - Gagnagrunnur og hýsing fyrir raunútgáfuna (skrefin hér að ofan).
 - Póstvaktin er hönnuð en ekki sett upp. Texti póstanna er óskrifaður.
 - Skilmálar: hvaða tímabil 48.000 kr. og einkarétturinn ná yfir, vsk., hvað gerist ef enginn býður í flokk,
-  og hvort sá sem tekur kafla greiðir síðu fyrir hvern flokk (þannig er það núna).
+  og hvort sá sem tekur kafla fær eina síðu (þannig er það núna) eða fleiri.
+- Kafli sem selst í heild gefur eina síðu. Seljist flokkarnir hans hver til síns fyrirtækis gefa þeir síðu hver,
+  svo kaflasala getur skilað minna en stakir flokkar. Reglan tekur ekki tillit til þess.
 - Þegar kaflaboð fellur fá flokkaleiðtogarnir ekki póst um að þeir leiði aftur. Þeir sjá það á vefnum.
 - Stjórnsíðan sýnir stöðuna en breytir engu nema að merkja umsóknir afgreiddar.

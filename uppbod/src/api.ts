@@ -39,16 +39,18 @@ export interface Flokkur {
   saga: Bod[];
 }
 
-/** Kafli bókarinnar. Hægt er að bjóða í alla flokka hans í einu. */
+/** Kafli bókarinnar: það sem ein tegund fyrirtækis selur. Hægt er að bjóða í alla flokka hans í einu. */
 export interface Kafli {
   rod: number;
   nafn: string;
+  /** Ósatt fyrir hóp stakra flokka sem eiga ekki saman: þar er ekki boðið í heild. */
+  heild: boolean;
   fjoldi: number;
   fasi: Fasi;
   lokar: string;
   /** Lægsta kaflaboð áður en nokkuð er boðið. */
   byrjunarverd: number | null;
-  /** Það sem kostar núna að taka kaflann: verðmæti flokkanna að viðbættu álagi. */
+  /** Það sem kostar núna að taka kaflann: byrjunarverðið, en aldrei minna en flokkaboðin samanlagt. */
   kaflaverd: number | null;
   /** Hæsta kaflaboð. */
   haesta: number | null;
@@ -103,7 +105,7 @@ export interface Stjorn {
   kaflar: {
     rod: number;
     nafn: string;
-    alag: number;
+    heild: boolean;
     fjoldi: number;
     byrjunarverd: number;
     kaflaverd: number;
@@ -163,6 +165,8 @@ function villutexti(kodi: string, detail: string): string {
       return "Þessi kóði finnst ekki. Athugið að hann er átta stafir, til dæmis K7QF-2MXD.";
     case "kafli_ekki_til":
       return "Þessi kafli finnst ekki.";
+    case "kafli_ekki_i_bodi":
+      return "Ekki er boðið í þennan hóp í heild. Bjóðið í staka flokka.";
     case "ostadfest":
       return "Staðfestu flokkana þína áður en þú býður.";
     case "ekki_hafid":

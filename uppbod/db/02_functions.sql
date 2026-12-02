@@ -4,8 +4,8 @@
 --
 -- Tvenns konar boð:
 --   * Flokkaboð: einkaréttur í einum flokki (einni síðu).
---   * Kaflaboð:  einkaréttur í öllum flokkum kafla. Það stendur á meðan það er jafnt eða hærra
---                en samanlögð hæstu boð í flokka kaflans. Á meðan það stendur gilda flokkaboðin ekki.
+--   * Kaflaboð:  ein síða og einkaréttur í öllum flokkum kafla. Það stendur á meðan það er jafnt
+--                eða hærra en samanlögð hæstu boð í flokka kaflans. Á meðan gilda flokkaboðin ekki.
 
 -- ───────────────────────── Innri hjálparföll ─────────────────────────
 
@@ -76,30 +76,27 @@ language sql immutable set search_path = '' as $$
 $$;
 
 -- Staða eins kafla:
---   byrjunarverd  lægsta kaflaboð áður en nokkuð er boðið (samanlagt byrjunarverð flokka + álag)
---   verdmaeti     samanlagt hæsta boð eða byrjunarverð hvers flokks
+--   byrjunarverd  lægsta kaflaboð áður en nokkuð er boðið (sett á hvern kafla)
 --   flokkabod     samanlögð hæstu boð í flokkana (0 þar sem ekkert boð er)
 --   toppur        hæsta kaflaboð og hver á það
---   kaflaverd     það sem kostar núna að taka kaflann: verðmæti flokkanna + álag
+--   kaflaverd     það sem kostar núna að taka kaflann: byrjunarverðið, en aldrei minna en
+--                 flokkaboðin samanlagt að viðbættri lágmarkshækkun
 --   heldur        satt ef kaflaboðið stendur (jafnt eða hærra en flokkaboðin samanlagt)
 create or replace function uppbod._kaflastada(
   p_kafli int,
-  out byrjunarverd int, out verdmaeti int, out flokkabod int,
+  out byrjunarverd int, out flokkabod int,
   out toppur int, out toppur_f uuid, out kaflaverd int, out heldur boolean)
 language plpgsql stable set search_path = '' as $$
-declare v_alag numeric; v_byrjun int;
+declare v_skref int;
 begin
-  select alag into v_alag from uppbod.kafli where rod = p_kafli;
-  select coalesce(sum(fl.byrjunarverd), 0),
-         coalesce(sum(greatest(fl.byrjunarverd, coalesce(t.upphaed, 0))), 0),
-         coalesce(sum(coalesce(t.upphaed, 0)), 0)
-    into v_byrjun, verdmaeti, flokkabod
+  select k.byrjunarverd into byrjunarverd from uppbod.kafli k where k.rod = p_kafli;
+  select lagmarks_haekkun into v_skref from uppbod.stilling;
+  select coalesce(sum(coalesce(t.upphaed, 0)), 0) into flokkabod
   from uppbod.flokkur fl
   left join lateral (select max(b.upphaed) as upphaed from uppbod.bod b where b.flokkur_id = fl.id) t on true
   where fl.kafli_rod = p_kafli;
 
-  byrjunarverd := uppbod._upp(v_byrjun * (1 + v_alag));
-  kaflaverd := uppbod._upp(verdmaeti * (1 + v_alag));
+  kaflaverd := greatest(byrjunarverd, flokkabod + v_skref);
   select kb.upphaed, kb.fyrirtaeki_id into toppur, toppur_f from uppbod.kaflabod kb
    where kb.kafli_rod = p_kafli order by kb.upphaed desc, kb.created_at, kb.id limit 1;
   heldur := toppur is not null and toppur >= flokkabod;
@@ -123,11 +120,12 @@ begin
       jsonb_build_object(
         'rod', k.rod,
         'nafn', k.nafn,
+        'heild', k.heild,
         'fjoldi', (select count(*) from uppbod.flokkur fl where fl.kafli_rod = k.rod),
         'fasi', c.fasi,
         'lokar', greatest(s.lokar, coalesce(k.lokar_framlengt, s.lokar)),
         'byrjunarverd', case when c.fasi <> 'forskodun' then st.byrjunarverd end,
-        'kaflaverd', case when c.synilegt then st.kaflaverd end,
+        'kaflaverd', case when c.synilegt and k.heild then st.kaflaverd end,
         'haesta', case when c.synilegt then st.toppur end,
         'flokkabod', case when c.synilegt then st.flokkabod end,
         'heldur', case when c.synilegt then st.heldur end,
@@ -137,7 +135,7 @@ begin
           when st.heldur and st.toppur_f = p_f.id then 'leidir'
           else 'undir' end,
         'lagmark', case
-          when c.fasi in ('forskodun', 'buid') then null
+          when not k.heild or c.fasi in ('forskodun', 'buid') then null
           when c.fasi = 'lokad' then greatest(st.byrjunarverd, coalesce(mk.mitt + s.lagmarks_haekkun, 0))
           when st.heldur and st.toppur_f = p_f.id then st.toppur + s.lagmarks_haekkun
           else greatest(st.kaflaverd, coalesce(st.toppur + s.lagmarks_haekkun, 0)) end,
@@ -456,9 +454,9 @@ begin
   return uppbod._stada(f);
 end $$;
 
--- Boð í heilan kafla: einkaréttur í öllum flokkum hans. Bindandi.
--- Lægsta kaflaboð er verðmæti flokkanna (hæsta boð eða byrjunarverð hvers) að viðbættu álagi kaflans,
--- svo kaflinn hækkar í verði í hvert sinn sem boðið er í flokk í honum.
+-- Boð í heilan kafla: ein síða og einkaréttur í öllum flokkum hans. Bindandi.
+-- Lægsta kaflaboð er byrjunarverð kaflans, en aldrei minna en samanlögð hæstu boð í flokkana að viðbættri
+-- lágmarkshækkun. Kaflinn hækkar því í verði þegar flokkaboðin fara samanlagt yfir byrjunarverð hans.
 create or replace function public.uppbod_bjoda_kafla(p_lykill text, p_kafli int, p_upphaed int) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
 declare
@@ -471,6 +469,7 @@ begin
   select * into strict s from uppbod.stilling;
   select * into k from uppbod.kafli where rod = p_kafli for update;
   if not found then perform uppbod._villa('kafli_ekki_til'); end if;
+  if not k.heild then perform uppbod._villa('kafli_ekki_i_bodi'); end if;
 
   v_nu := clock_timestamp();
   v_fasi := uppbod._fasi(v_nu, s, k.lokar_framlengt);
@@ -596,8 +595,9 @@ begin
       -- Það sem stendur núna: kaflaboðið þar sem það heldur, annars hæstu flokkaboðin.
       'einkarettur', (select coalesce(sum(case when st.heldur then st.toppur else st.flokkabod end), 0)
                       from uppbod.kafli k cross join lateral uppbod._kaflastada(k.rod) st),
+      -- Sá sem á kafla fær eina síðu; annars er ein síða á hvern flokk með boði.
       'sidur', (select coalesce(sum(case when st.heldur
-                         then (select count(*) from uppbod.flokkur fl where fl.kafli_rod = k.rod)
+                         then 1
                          else (select count(distinct b.flokkur_id) from uppbod.bod b
                                join uppbod.flokkur fl on fl.id = b.flokkur_id where fl.kafli_rod = k.rod) end), 0)
                 from uppbod.kafli k cross join lateral uppbod._kaflastada(k.rod) st),
@@ -605,7 +605,7 @@ begin
     ),
     'kaflar', (
       select coalesce(jsonb_agg(jsonb_build_object(
-        'rod', k.rod, 'nafn', k.nafn, 'alag', k.alag,
+        'rod', k.rod, 'nafn', k.nafn, 'heild', k.heild,
         'fjoldi', (select count(*) from uppbod.flokkur fl where fl.kafli_rod = k.rod),
         'byrjunarverd', st.byrjunarverd, 'kaflaverd', st.kaflaverd, 'flokkabod', st.flokkabod, 'heldur', st.heldur,
         'bod', (select coalesce(jsonb_agg(jsonb_build_object(

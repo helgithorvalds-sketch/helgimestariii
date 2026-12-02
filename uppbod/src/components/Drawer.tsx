@@ -65,7 +65,7 @@ export function Drawer({ opinn, stada, lykill, onStada, onOpna, onClose, onBod }
           <span>
             {flokkur
               ? `Flokkur ${flokkur.id} af ${stada.flokkar.length}, ${flokkur.hluti}`
-              : `Kafli ${kafli.rod} af ${stada.kaflar.length}, ${kafli.fjoldi} flokkar`}
+              : `Kafli ${kafli.rod} af ${stada.kaflar.filter((k) => k.heild).length}, ${kafli.fjoldi} flokkar`}
           </span>
           <button ref={loka} className="x" onClick={onClose} aria-label="Loka">
             ✕
@@ -211,9 +211,9 @@ function FlokkurBody({ f, k, stada, lykill, onStada, onOpna, onBod }: BodyProps 
 
       {f.fasi !== "buid" && f.mitt === null && k.mitt === null && <Ahugi f={f} lykill={lykill} onStada={onStada} />}
 
-      {ma_bjoda && !annarAKafla && k.stada !== "leidir" && k.lagmark !== null && (
+      {ma_bjoda && k.heild && !annarAKafla && k.stada !== "leidir" && k.lagmark !== null && (
         <p className="small muted">
-          Viljið þið alla {k.fjoldi} flokkana í kaflanum {k.nafn}?{" "}
+          Viljið þið vera eina fyrirtækið í öllum {k.fjoldi} flokkum kaflans {k.nafn}?{" "}
           <button className="linkbtn" onClick={() => onOpna({ tegund: "kafli", rod: k.rod })}>
             Skoða boð í allan kaflann
           </button>
@@ -252,7 +252,8 @@ function KafliBody({ k, stada, lykill, onStada, onOpna, onBod }: BodyProps & { k
           {k.nafn}
         </h2>
         <p className="muted">
-          Allur kaflinn: {k.fjoldi} flokkar og síða í hverjum. Með kaflaboði verðið þið eina fyrirtækið í þeim öllum.
+          Allur kaflinn: ein síða í bókinni og einkaréttur í öllum {k.fjoldi} flokkum hans. Ekkert annað fyrirtæki kemst
+          að í kaflanum.
         </p>
       </div>
 
@@ -311,7 +312,7 @@ function KafliBody({ k, stada, lykill, onStada, onOpna, onBod }: BodyProps & { k
           merki={k.mitt !== null ? "Hækka boðið í allan kaflann" : "Ykkar boð í allan kaflann"}
           lagmark={k.lagmark}
           blint={k.fasi === "lokad"}
-          sidur={k.fjoldi}
+          sidur={1}
           einka="Einkaréttur í öllum kaflanum"
           fa="kaflann"
           stada={stada}
@@ -324,9 +325,8 @@ function KafliBody({ k, stada, lykill, onStada, onOpna, onBod }: BodyProps & { k
 
       {k.fasi !== "forskodun" && k.fasi !== "buid" && (
         <p className="small muted">
-          Kaflinn kostar það sem flokkarnir í honum eru samanlagt metnir á, að viðbættu álagi. Þess vegna hækkar hann í
-          hvert sinn sem boðið er í flokk. Kaflaboð stendur á meðan það er jafnt eða hærra en samanlögð hæstu boð í
-          flokkana.
+          Kaflinn kostar aldrei minna en samanlögð hæstu boð í flokkana hans, svo hann hækkar þegar boðið er í þá.
+          Kaflaboð stendur á meðan það er jafnt eða hærra en flokkaboðin samanlagt.
         </p>
       )}
 

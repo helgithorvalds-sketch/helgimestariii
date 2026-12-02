@@ -49,7 +49,7 @@ set client_min_messages = notice;
 insert into uppbod.stilling (verd_birtast, verd_hverfa, verd_aftur, lokar, stjorn_lykill)
 values ('2026-12-07 09:00+00', '2026-12-14 09:00+00', '2026-12-16 09:00+00', '2026-12-18 12:00+00', repeat('s', 64));
 
-insert into uppbod.kafli (rod, nafn, alag) values (1, 'Vagnar', 0.30), (2, 'Svefn', 0.10);
+insert into uppbod.kafli (rod, nafn, byrjunarverd) values (1, 'Vagnar', 60000), (2, 'Svefn', 15000);
 
 insert into uppbod.flokkur (id, kafli_rod, rod, nafn, lysing, byrjunarverd) values
   (1, 1, 1, 'Barnavagnar og kerrur', 'Stærstu kaupin', 40000),

@@ -22,13 +22,15 @@ create table uppbod.stilling (
   check (sidu_verd > 0 and lagmarks_haekkun > 0 and lagmarks_haekkun % 500 = 0)
 );
 
--- Kafli bókarinnar (aðalflokkur). Hægt er að bjóða í heilan kafla.
--- "alag" er álagið ofan á samanlagt verð flokkanna: hærra þar sem fleiri fyrirtæki gætu tekið allan kaflann.
+-- Kafli bókarinnar (aðalflokkur): það sem ein tegund fyrirtækis selur, t.d. "Ljósmyndun".
+-- Hægt er að bjóða í heilan kafla, nema þar sem "heild" er ósatt (hópur stakra flokka sem eiga ekki saman).
 create table uppbod.kafli (
   rod             smallint primary key,
   nafn            text not null,
-  alag            numeric(4,2) not null default 0.20 check (alag >= 0 and alag <= 2),
-  lokar_framlengt timestamptz            -- sett ef boð berst í kaflanum á síðustu mínútunum
+  heild           boolean not null default true,
+  byrjunarverd    integer check (byrjunarverd > 0 and byrjunarverd % 500 = 0),   -- lægsta kaflaboð
+  lokar_framlengt timestamptz,           -- sett ef boð berst í kaflanum á síðustu mínútunum
+  check (not heild or byrjunarverd is not null)
 );
 
 -- Flokkur (undirflokkur): ein síða í bókinni.
@@ -84,7 +86,8 @@ create table uppbod.bod (
 create index bod_flokkur on uppbod.bod (flokkur_id, upphaed desc, created_at, id);
 create index bod_fyrirtaeki on uppbod.bod (fyrirtaeki_id, flokkur_id);
 
--- Boð í heilan kafla. Það stendur á meðan það er jafnt eða hærra en samanlögð hæstu boð í flokka kaflans.
+-- Boð í heilan kafla: ein síða og einkaréttur í öllum flokkum hans.
+-- Það stendur á meðan það er jafnt eða hærra en samanlögð hæstu boð í flokka kaflans.
 create table uppbod.kaflabod (
   id            bigint generated always as identity primary key,
   fyrirtaeki_id uuid     not null references uppbod.fyrirtaeki,

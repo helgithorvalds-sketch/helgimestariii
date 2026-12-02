@@ -144,7 +144,6 @@ export function Admin() {
                   <tr>
                     <th>Nr.</th>
                     <th>Kafli</th>
-                    <th className="r">Álag</th>
                     <th className="r">Byrjunarverð</th>
                     <th className="r">Kostar núna</th>
                     <th className="r">Flokkaboð samtals</th>
@@ -159,13 +158,12 @@ export function Admin() {
                         <b>{k.nafn}</b>
                         <div className="small muted">{k.fjoldi} flokkar</div>
                       </td>
-                      <td className="r num">{Math.round(k.alag * 100)}%</td>
-                      <td className="r num">{kr(k.byrjunarverd)} kr.</td>
-                      <td className="r num">{kr(k.kaflaverd)} kr.</td>
+                      <td className="r num">{k.heild ? `${kr(k.byrjunarverd)} kr.` : "Ekki í heild"}</td>
+                      <td className="r num">{k.heild ? `${kr(k.kaflaverd)} kr.` : ""}</td>
                       <td className="r num">{kr(k.flokkabod)} kr.</td>
                       <td>
                         {k.bod.length === 0 ? (
-                          <span className="muted">Ekkert kaflaboð</span>
+                          <span className="muted">{k.heild ? "Ekkert kaflaboð" : ""}</span>
                         ) : (
                           k.bod.slice(0, 6).map((b, i) => (
                             <div key={i} style={{ fontWeight: i === 0 ? 700 : 400 }}>
