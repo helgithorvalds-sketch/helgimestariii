@@ -33,9 +33,8 @@ Bókin er 65 flokkar í 17 köflum, auk hóps stakra flokka. Hver kafli er það
 **Kaflaboð** er boð í alla flokka kafla í einu. Sá sem á það fær eina síðu og er eina fyrirtækið í kaflanum.
 Þetta er það sem við viljum helst selja.
 
-- Byrjunarverð kaflans er dýrasti flokkurinn hans að fullu og fjórðungur af hinum: 25.000 til 65.000 kr.
-  (`uppbod.kafli.byrjunarverd`, reiknað í gögnunum sem `db/seed.py` les). Kaflinn er því alltaf dýrasti kosturinn
-  í sínum kafla, en miklu ódýrari en flokkarnir samanlagt.
+- Byrjunarverð kaflans er samtala byrjunarverða flokkanna hans með 20% afslætti: 37.500 til 110.000 kr.
+  (`uppbod.kafli.byrjunarverd`, reiknað í gögnunum sem `db/seed.py` les).
 - Kaflinn kostar aldrei minna en samanlögð hæstu boð í flokkana hans að viðbættum 2.500 kr.
   Hann hækkar því þegar flokkaboðin fara samanlagt yfir byrjunarverð hans.
 - Kaflaboð **stendur** á meðan það er jafnt eða hærra en samanlögð hæstu boð í flokka kaflans.
