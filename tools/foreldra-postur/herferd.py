@@ -39,9 +39,9 @@ EFNI_1 = "{nafn}: pláss í afsláttarbók fyrir verðandi foreldra"
 
 # Það eina sem breytist eftir því hvort fyrirtækið selur vörur, þjónustu eða hvort tveggja.
 AFBRIGDI = {
-    "vorur": "þau þurfa á vörunum ykkar að halda",
-    "thjonusta": "þau þurfa á þjónustunni ykkar að halda",
-    "blandad": "þau þurfa á ykkur að halda",
+    "vorur": {"thorf": "þau þurfa á vörunum ykkar að halda", "midla": "vörunum ykkar"},
+    "thjonusta": {"thorf": "þau þurfa á þjónustunni ykkar að halda", "midla": "þjónustunni ykkar"},
+    "blandad": {"thorf": "þau þurfa á ykkur að halda", "midla": "því sem þið bjóðið"},
 }
 
 UNDIRSKRIFT = ["Bestu kveðjur,", "Helgi Már Þorvaldsson", "SVIF", "853 5147", "helgithorvalds@gmail.com"]
@@ -215,28 +215,27 @@ def postur_1(v: dict) -> list:
         "Hæhæ,",
         f"Helgi Már heiti ég og stend á bak við SVIF. Við erum að kynna nýtt markaðskerfi sem hefur notið mikilla "
         f"vinsælda víða í Evrópu en hefur ekki verið í boði á Íslandi fyrr en nú, og við teljum að {v['nafn']} "
-        "myndi passa mjög vel inn í það.",
-        "Hugmyndin er einföld: bein markaðssetning til verðandi foreldra. Þau þurfa að finna ótal vörur og "
-        "þjónustu á stuttum tíma, allt frá barnavagni og bílstól til trygginga og ungbarnasunds, og fæstir vita "
-        "hvar bestu kjörin bjóðast. Þess vegna höfum við hannað prentaða afsláttarbók sem inniheldur allar þær "
+        "myndi þar af leiðandi passa mjög vel inn í það.",
+        "Hugmyndin er einföld. Bein markaðssetning til verðandi foreldra. Verðandi foreldrar þurfa á ótal vörum og "
+        "þjónustu að halda á stuttum tíma, allt frá barnavagni og bílstól til trygginga og ungbarnasunds, og "
+        "fæstir vita hvar bestu kjörin bjóðast. Þess vegna höfum við hannað prentaða afsláttarbók sem inniheldur allar þær "
         "vörur og þjónustu sem verðandi foreldrar þurfa að huga að, allt frá sex mánuðum fyrir fæðingu að eins "
         "árs afmæli barnsins. Við höfum lagt mikla vinnu í að rannsaka þarfir verðandi foreldra og viljum að "
-        "bókin sýni þeim öll skrefin og alla þá þjónustu sem þau geta þurft á að halda, svo ferlið verði sem "
-        "einfaldast. Markmið okkar er að ná til allra verðandi foreldra á landinu.",
+        "bókin sýni þeim öll skrefin og alla þá þjónustu sem þau geta þurft á að halda, og hjálpi þeim að fá "
+        "bestu mögulegu kjörin. Markmið okkar er að ná til allra verðandi foreldra á landinu.",
         f"Ávinningurinn fyrir ykkur er augljós. Það eru auðvitað mörg fyrirtæki sem bjóða upp á {v['bjoda']} og "
         "keppa um sömu foreldrana. Með kerfinu okkar fá verðandi foreldrar afsláttarbókina í hendurnar eins "
         "snemma og hægt er, og þannig sjáum við til þess að fyrirtækið ykkar sé það fyrsta sem þeim dettur í hug "
-        f"þegar {AFBRIGDI[v['afbrigdi']]}.",
+        f"þegar {AFBRIGDI[v['afbrigdi']]['thorf']}.",
         "Við sjáum um allt: hönnun, prentun og dreifingu, án aukakostnaðar. Þið fáið líka aðgang að kerfinu okkar "
-        "og mánaðarlegan fund þar sem við förum yfir hvað gengur vel og hverju má breyta. Greitt er mánaðarlega "
-        "og samningurinn er til þriggja mánaða.",
+        "og mánaðarlegan fund þar sem við förum yfir hvað gengur vel og hverju má breyta.",
         "Við höfum þegar sent sambærilega bók til nýrra húseigenda með mjög lofandi árangri og teljum þetta "
         "rökrétt næsta skref.",
-        "Myndbandið útskýrir þetta allt á tveimur og hálfri mínútu:",
+        "Kynningarmyndbandið okkar útskýrir einnig þetta allt:",
         ("hnappur", "Horfa á kynningarmyndbandið", MYNDBAND),
         ("hlekkur", "Nánar á vefnum: ", "svif.is/foreldrar", VEFUR),
-        "Mig langaði því að athuga hvort pláss í afsláttarbókinni sé eitthvað sem þið hefðuð áhuga á að skoða "
-        "nánar. Það væri frábært að fá stutt svar, hvort sem það er já eða nei.",
+        "Það væri frábært að fá stutt svar, hvort sem það er já eða nei. Ef þið hafið áhuga bókum við símtal og "
+        f"ræðum hvernig best væri að miðla {AFBRIGDI[v['afbrigdi']]['midla']} til verðandi foreldra.",
         ("undirskrift", UNDIRSKRIFT),
     ]
 
