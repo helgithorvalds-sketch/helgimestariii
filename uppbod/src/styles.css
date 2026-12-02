@@ -25,6 +25,11 @@
   --svif: #8ea0e8;
   --svif-pale: #dfe4fa;
   --blue: #3d55c9;
+  /* Bleikt á móti bláu: bókin er fyrir nýbakaða foreldra. */
+  --rose: #f2a5c0;
+  --rose-pale: #fdecf2;
+  --rose-deep: #c2457a;
+  --grid-rose: rgba(194, 69, 122, 0.055);
   --pen: #d5371f;
   --pen-pale: #fdeeea;
 
@@ -56,7 +61,7 @@ html {
 body {
   margin: 0;
   background-color: var(--paper);
-  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid-rose) 1px, transparent 1px);
   background-size: 24px 24px;
   color: var(--ink);
   font: 400 var(--step-0) / 1.5 var(--f);
@@ -252,7 +257,7 @@ button {
   line-height: 1;
   white-space: nowrap;
   text-decoration: none;
-  box-shadow: var(--off) var(--off) 0 var(--svif);
+  box-shadow: var(--off) var(--off) 0 var(--rose);
   transition:
     transform 0.14s var(--ease),
     box-shadow 0.14s var(--ease),
@@ -431,6 +436,7 @@ button {
 .sheet::after {
   right: -4px;
   bottom: -4px;
+  border-color: var(--rose);
 }
 
 .section {
@@ -681,8 +687,8 @@ button {
 }
 
 .chip.fit {
-  background: var(--svif-pale);
-  border-color: var(--svif-pale);
+  background: var(--rose-pale);
+  border-color: var(--rose);
   color: var(--ink);
 }
 
@@ -743,7 +749,7 @@ button.pg:hover {
 }
 
 .pg.mine {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--rose-deep);
   outline-offset: 2px;
 }
 
@@ -788,7 +794,7 @@ button.pg:hover {
 }
 
 .legend i.mine {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--rose-deep);
   outline-offset: 1px;
 }
 
@@ -977,8 +983,8 @@ dl {
 .page .coupon {
   margin-top: auto;
   padding: 5px;
-  border: 1px dashed var(--svif);
-  color: var(--blue);
+  border: 1px dashed var(--rose);
+  color: var(--rose-deep);
   font-weight: 600;
   text-align: center;
 }
@@ -1380,7 +1386,7 @@ dl {
   border-radius: 999px;
   font-weight: 600;
   font-size: 0.9375rem;
-  box-shadow: 3px 3px 0 var(--svif);
+  box-shadow: 3px 3px 0 var(--rose);
 }
 
 /* ───────── Stjórnsíða ───────── */
@@ -1671,7 +1677,7 @@ dl {
   align-items: center;
   gap: 8px 22px;
   padding: 16px 20px;
-  background: var(--wash);
+  background: linear-gradient(90deg, var(--wash), var(--rose-pale));
   border-bottom: 1px solid var(--rule);
 }
 
@@ -1726,4 +1732,19 @@ dl {
   .toolbar .search {
     max-width: none;
   }
+}
+
+.steplist li:nth-child(even)::before {
+  color: var(--rose);
+}
+
+.phases li.now {
+  border-image: linear-gradient(90deg, var(--blue), var(--rose-deep)) 1;
+}
+
+.display {
+  background: linear-gradient(100deg, var(--ink) 55%, var(--rose-deep));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
