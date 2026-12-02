@@ -312,7 +312,7 @@ POSTAR = {1: postur_1, 2: postur_2, 3: postur_3}
 P = 'style="margin:0 0 16px"'
 A = 'style="color:#1f55ff"'
 HNAPPUR = (
-    'style="display:inline-block;background:#1c2a70;color:#ffffff;font-weight:bold;'
+    'style="display:inline-block;background-color:#1c2a70;color:#ffffff;font-weight:bold;'
     'text-decoration:none;padding:12px 24px;border-radius:999px"'
 )
 
