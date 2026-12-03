@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import {
   ArrowLeft, Search, Phone, ChevronDown, ChevronRight, StickyNote, Baby, Check, ExternalLink, User, MapPin, Gift, BadgeCheck, CircleDashed, Info,
-  Mail, MessageSquareQuote, Send, Reply,
+  Mail, MessageSquareQuote, Send, Reply, BookOpen, X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
@@ -24,6 +24,7 @@ import type { ContactPerson } from "@/types";
  * Upplýsingar um hvern flokk (vandamál foreldra, stig, markaðsyfirlit) eru í src/data/svifForeldrarFlokkar.ts.
  *
  * Póstherferðin (tools/foreldra-postur) skráir hvern sendan póst og hvert svar í `communications` með
+ * „Bæklingurinn“ efst sýnir fyrirtækin sem eru hökuð í flokk (svif_valid), raðað eftir geira og flokki.
  * source_ref „foreldrar:1|2|3:…“ (sendur póstur), „foreldrar:svar:…“ (svar) eða „foreldrar:skil:…“ (skilaði sér ekki).
  * Sá sem svaraði fer í owner og contacts, og svarstaðan í last_call_outcome eins og á „Svif fyrirtæki“:
  * já = interested, spyr = call_again, nei = rejected. Kaflinn „Póstherferð“ efst á síðunni les þetta.
@@ -186,6 +187,7 @@ export default function SvifForeldrar() {
   const [openNotes, setOpenNotes] = useState<Set<string>>(new Set());
   const [comms, setComms] = useState<Comm[]>([]);
   const [showHerferd, setShowHerferd] = useState(true);
+  const [showBaeklingur, setShowBaeklingur] = useState(true);
   const [herferdSia, setHerferdSia] = useState<HerferdSia>("svor");
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
 
@@ -319,6 +321,36 @@ export default function SvifForeldrar() {
   );
 
   /** Póstherferðin eftir fyrirtæki: hvað fór út, hvað kom til baka. */
+  /** Bæklingurinn: hökuð fyrirtæki eftir geira og flokki. Mest þrjú fyrirtæki komast að í hverjum flokki. */
+  const baeklingur = useMemo(() => {
+    const geirar = new Map<string, Map<string, Row[]>>();
+    for (const r of rows) {
+      if (!r.svif_valid) continue;
+      const g = r.industry || "Annað";
+      const k = r.category || "Óflokkað";
+      if (!geirar.has(g)) geirar.set(g, new Map());
+      const m = geirar.get(g) as Map<string, Row[]>;
+      m.set(k, [...(m.get(k) || []), r]);
+    }
+    return [...geirar.entries()]
+      .sort((a, b) => natural(a[0], b[0]))
+      .map(([geiri, m]) => ({
+        geiri,
+        flokkar: [...m.entries()]
+          .sort((a, b) => natural(a[0], b[0]))
+          .map(([flokkur, radir]) => ({ flokkur, radir: radir.sort((a, b) => a.name.localeCompare(b.name, "is")) })),
+      }));
+  }, [rows]);
+  const baeklingurTolur = useMemo(() => {
+    const valin = rows.filter((r) => r.svif_valid);
+    return {
+      fyrirtaeki: new Set(valin.map((r) => (infoById.get(r.id) as Info).key)).size,
+      flokkar: new Set(valin.map((r) => r.category)).size,
+      ja: valin.filter((r) => r.last_call_outcome === "interested").length,
+      spyr: valin.filter((r) => r.last_call_outcome === "call_again").length,
+    };
+  }, [rows, infoById]);
+
   const herferd = useMemo(() => {
     const m = new Map<string, Herferd>();
     for (const c of comms) {
@@ -458,6 +490,59 @@ export default function SvifForeldrar() {
   ];
 
   /** Svarkort: allt sem þarf til að fylgja svari eftir, eins og á „Svif fyrirtæki“. */
+  const renderBaeklingsRod = (r: Row) => {
+    const i = infoOf(r);
+    const o = r.last_call_outcome;
+    const pill = o === "interested" ? STADA_PILL.ja : o === "call_again" ? STADA_PILL.spyr : o === "rejected" ? STADA_PILL.nei : null;
+    const folk = (r.contacts || []).filter((p) => p.name || p.email || p.phone);
+    const notesOpen = openNotes.has("b:" + r.id);
+    return (
+      <li key={r.id} className="px-3 py-2 space-y-1">
+        <div className="flex items-start gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-1 min-w-0 flex-1 pt-1">
+            {r.website_url ? (
+              <a href={r.website_url} target="_blank" rel="noopener noreferrer" className="font-bold text-sm hover:underline inline-flex items-center gap-1">
+                {r.name}
+                <ExternalLink className="w-3 h-3 text-muted-foreground" />
+              </a>
+            ) : (
+              <span className="font-bold text-sm">{r.name}</span>
+            )}
+            {pill && <span className={cn("text-[11px] font-bold px-2 py-0.5 rounded-full", pill.cls)}>{pill.label}</span>}
+            {r.owner && <span className="text-xs font-medium text-primary inline-flex items-center gap-1"><User className="w-3 h-3" />{r.owner}</span>}
+          </div>
+          <span className="inline-flex items-center shrink-0">
+            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => toggleIn(openNotes, "b:" + r.id, setOpenNotes)} aria-label="Glósa">
+              <StickyNote className={cn("w-3.5 h-3.5", r.notes && "text-primary")} />
+            </Button>
+            <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => toggleValid(r)} aria-label="Taka úr bæklingnum" title="Taka úr bæklingnum">
+              <X className="w-3.5 h-3.5" />
+            </Button>
+          </span>
+        </div>
+        <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+          {r.phone && <a href={telHref(r.phone)} className="inline-flex items-center gap-1 font-medium hover:underline"><Phone className="w-3 h-3 text-destructive" />{r.phone}</a>}
+          {r.email && <a href={`mailto:${r.email}`} className="inline-flex items-center gap-1 font-medium hover:underline min-w-0 truncate"><Mail className="w-3 h-3 text-primary" />{r.email}</a>}
+          {folk.filter((p) => p.email !== r.email || p.phone).slice(0, 3).map((p) => (
+            <span key={p.id} className="inline-flex items-center gap-1 text-muted-foreground">
+              <User className="w-3 h-3" />{p.name || "Tengiliður"}
+              {p.phone && <a href={telHref(p.phone)} className="hover:underline text-foreground">{p.phone}</a>}
+              {p.email && p.email !== r.email && <a href={`mailto:${p.email}`} className="hover:underline text-primary">{p.email}</a>}
+            </span>
+          ))}
+        </div>
+        {i.offer && <p className="text-xs text-muted-foreground inline-flex items-center gap-1"><Gift className="w-3 h-3" />{i.offer}</p>}
+        {notesOpen ? (
+          <Textarea value={r.notes || ""} onChange={(e) => saveNotes(r, e.target.value)} rows={3} placeholder="Glósa…" className="text-sm" />
+        ) : (
+          r.notes && (
+            <div className="rounded-md bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-xs p-2 whitespace-pre-wrap">{r.notes}</div>
+          )
+        )}
+      </li>
+    );
+  };
+
   const renderHerferdKort = (h0: Herferd) => {
     // rowById geymir nýjustu stöðu og glósu; h0.row er röðin eins og hún var þegar póstarnir voru lesnir
     const r = rowById.get(h0.row.id) || h0.row;
@@ -657,6 +742,55 @@ export default function SvifForeldrar() {
       </header>
 
       <main className="max-w-5xl mx-auto px-4 py-6 space-y-6">
+        {!loading && rows.length > 0 && (
+          <section className="rounded-2xl border-2 border-emerald-200 dark:border-emerald-900 bg-card shadow-sm overflow-hidden">
+            <button
+              onClick={() => setShowBaeklingur(!showBaeklingur)}
+              className="w-full flex flex-wrap items-center gap-x-3 gap-y-1 px-4 py-3 bg-emerald-50/60 dark:bg-emerald-950/20 text-left"
+            >
+              {showBaeklingur ? <ChevronDown className="w-5 h-5 shrink-0" /> : <ChevronRight className="w-5 h-5 shrink-0" />}
+              <h2 className="text-xl font-extrabold flex items-center gap-2 flex-1 min-w-0"><BookOpen className="w-5 h-5 text-emerald-600" />Bæklingurinn</h2>
+              <span className="text-sm text-muted-foreground">
+                {baeklingurTolur.fyrirtaeki === 0
+                  ? "Ekkert fyrirtæki skráð enn"
+                  : `${baeklingurTolur.fyrirtaeki} fyrirtæki í ${baeklingurTolur.flokkar} flokkum · ${baeklingurTolur.ja} já · ${baeklingurTolur.spyr} spyrja`}
+              </span>
+            </button>
+            {showBaeklingur && (
+              <div className="p-4 space-y-4">
+                {baeklingur.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    Hakaðu við fyrirtæki í flokki hér að neðan til að skrá það í bæklinginn. Mest þrjú fyrirtæki komast að í hverjum flokki.
+                  </p>
+                ) : (
+                  baeklingur.map((g) => (
+                    <div key={g.geiri} className="space-y-2">
+                      <h3 className="text-sm font-extrabold uppercase tracking-wide text-muted-foreground">{g.geiri}</h3>
+                      <div className="grid gap-3 md:grid-cols-2 items-start">
+                        {g.flokkar.map((f) => (
+                          <div key={f.flokkur} className="rounded-xl border bg-card overflow-hidden">
+                            <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-muted/50">
+                              <span className="text-sm font-bold min-w-0 truncate">{f.flokkur}</span>
+                              <span
+                                className={cn(
+                                  "text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0",
+                                  f.radir.length > 3 ? "bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300" : "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+                                )}
+                              >
+                                {f.radir.length} af 3 plássum
+                              </span>
+                            </div>
+                            <ul className="divide-y">{f.radir.map(renderBaeklingsRod)}</ul>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            )}
+          </section>
+        )}
         {!loading && rows.length > 0 && (
           <section className="rounded-2xl border-2 border-indigo-200 dark:border-indigo-900 bg-card shadow-sm overflow-hidden">
             <button

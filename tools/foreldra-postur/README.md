@@ -62,6 +62,11 @@ Nothing is sent until Helgi has said go for that day's batch.
        These are the Já / Spyr / Nei pills on the page; Helgi can change them there.
    - A bounce is a row with `source_ref "foreldrar:skil:<gmail message id>"` and nothing else.
    A company that has answered anything real, or been called, gets no further automatic email.
+   - A company that is interested or asking also gets `svif_valid = true` on the one row whose category
+     fits it best. Those rows make up the "Bæklingurinn" section at the top of the page: the booklet's
+     line-up by sector and category, with the Já / Spyr pill, contacts and notes, and a count against
+     the three places each category has. Helgi can move a company by unticking it and ticking another
+     category further down the page. Terms discussed on a call go in `notes` on all the company's rows.
 3. **Follow-ups.** Póstur 2 to companies whose póstur 1 is at least one working day old, and póstur 3
    to those whose póstur 2 is at least three working days old, in both cases only with no inbound
    row and no bounce. Send as a reply to the previous message so it lands in the same thread.

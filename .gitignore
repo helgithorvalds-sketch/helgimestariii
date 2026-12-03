@@ -25,3 +25,6 @@ dist-ssr
 
 # Póstherferðir: sendingalistar með netföngum eru aldrei geymdir í repo
 tools/foreldra-postur/out
+
+# Python
+__pycache__/
