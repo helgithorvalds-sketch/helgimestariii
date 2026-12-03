@@ -68,6 +68,8 @@ THOLFALL = {
     "Unnur Anna ljósmyndari": "Unni Önnu ljósmyndara", "Ljósa": "Ljósu", "Lucina": "Lucinu",
     "Kjólaleiga": "Kjólaleigu", "María Katrín ljósmyndastúdíó": "Maríu Katrínu ljósmyndastúdíó",
     "Tannlæknastofan Valhöll": "Tannlæknastofuna Valhöll",
+    "Domus barnalæknar": "Domus barnalækna", "Lóa": "Lóu", "Skyndihjálparskólinn": "Skyndihjálparskólann",
+    "Styrkur sjúkraþjálfun": "Styrk sjúkraþjálfun", "Sundskóli Marínar": "Sundskóla Marínar",
 }
 
 
