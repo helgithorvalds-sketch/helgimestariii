@@ -31,7 +31,7 @@ import herferd as h  # noqa: E402
 
 TEGUNDIR = {"Verslun", "Netverslun", "Keðja", "Þjónusta", "Framleiðandi/vörumerki", "Heildsali/umboð", "Vettvangur/app"}
 NETFANG = re.compile(r"^[^@\s]+@[^@\s]+\.[a-z]{2,}$")
-MERKI = "Bætt við í seinni leit 2.12.2026"
+MERKI = "Bætt við í leit 3.12.2026"
 
 
 def env() -> tuple[str, str]:

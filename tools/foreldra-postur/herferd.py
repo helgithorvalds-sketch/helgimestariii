@@ -39,6 +39,8 @@ EFNI_1 = "Nýtt markaðskerfi fyrir {nafn} til að ná til verðandi foreldra"
 
 # Nafnið stendur í þolfalli í efnislínunni („fyrir Lyfju“). Hér eru þau nöfn sem beygjast; önnur standa óbreytt.
 THOLFALL = {
+    "Húnar": "Húna", "Káti Fíllinn": "Káta Fílinn", "Græni Unginn": "Græna Ungann", "Helgadóttir": "Helgadóttur",
+    "Unga ástin mín": "Ungu ástina mína", "Krílamolar": "Krílamola", "Fæðingin ykkar": "Fæðinguna ykkar",
     "9 mánuðir": "9 mánuði", "Apótekarinn": "Apótekarann", "Arion banki": "Arion banka",
     "Barnabílstólar": "Barnabílstóla", "Barnaloppan": "Barnaloppuna", "Björkin": "Björkina",
     "BR Tannlæknar": "BR Tannlækna", "Brosið tannlæknastofa": "Brosið tannlæknastofu",
