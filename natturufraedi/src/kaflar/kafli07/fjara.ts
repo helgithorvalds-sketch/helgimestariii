@@ -6,7 +6,7 @@
 import * as THREE from "three";
 import { Batch, kmat, key, mixC, C } from "../../shared/kit/batch";
 import { sandMat } from "../../shared/kit/sandur";
-import { polarHill } from "../../shared/kit/terrain";
+import { polarHill, gradedGrid } from "../../shared/kit/terrain";
 import { DAYLIGHT_FADE } from "../../shared/look/macro";
 import { vnoise, hh, sm } from "../../shared/math";
 import { FJARA, sandY, beachD } from "./geo";
@@ -31,19 +31,11 @@ export function buildFjara(o: FjaraOpts): THREE.Group {
   const xs: number[] = [], zs: number[] = [];
   for (let x = COVE.x0 - 40; x <= COVE.x1 + 40; x += Math.abs(x - FJARA.at[0]) < 40 ? 1 : 3) xs.push(x);
   for (let z = 610; z <= 760; z += Math.abs(z - FJARA.at[2] - 12) < 25 ? 0.8 : 3) zs.push(z);
-  const pos: number[] = [], col: number[] = [], uv: number[] = [], idx: number[] = [], c = new THREE.Color();
-  for (const z of zs) for (const x of xs) {
-    const d = beachD(x, z), y = fjaraY(x, z, s);
-    pos.push(x, y, z); uv.push(x / 6, z / 6);
-    const wet = sm(14, 23, d), sheen = Math.exp(-(((d - 23.2) / 1.6) ** 2));
+  const geo = gradedGrid(xs, zs, (x, z, c) => {
+    const d = beachD(x, z), wet = sm(14, 23, d), sheen = Math.exp(-(((d - 23.2) / 1.6) ** 2));
     c.copy(mixC("#c4c4c8", "#a8a9ae", 0.5 + 0.5 * vnoise(x * 0.3, z * 0.3, 0.6))).lerp(C("#6a6d76"), wet).lerp(C("#d6dee8"), 0.6 * sheen);
-    col.push(c.r, c.g, c.b);
-  }
-  const nx = xs.length;
-  for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, cc = a + nx, d = cc + 1; idx.push(a, cc, b, b, cc, d); }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+    return fjaraY(x, z, s);
+  }, 6);
   const sand = new THREE.Mesh(geo, sandMat(DAYLIGHT_FADE));
   sand.name = "sand"; sand.receiveShadow = true; g.add(sand);
   // dark basalt boulders at the cove's ends, half in the water, and a few on the beach's top
@@ -59,9 +51,14 @@ export function buildFjara(o: FjaraOpts): THREE.Group {
   }
   const rocks = new THREE.Group(); rocks.name = "rocks"; b.build(rocks); g.add(rocks);
   for (const m of rocks.children) { m.castShadow = true; m.receiveShadow = true; }
-  // Stórhöfði across the bay: green cliffs over a dark rock foot, a grassy crown
+  // Stórhöfði across the bay: dark basalt cliffs (a little moss on their ledges) over a black rock foot, under a
+  // grey-green grassy crown (Icelandic grass, never lawn: the crown measured lime at saturation 0.78 on the render)
   const [hx, , hz] = STORHOFDI.at, hill = polarHill(STORHOFDI.r, 22, 56, (r, a) => { const u = r / STORHOFDI.r, w = 1 + 0.08 * Math.sin(a * 3 + 1) + 0.05 * Math.sin(a * 7); return -6 + (STORHOFDI.h + 6) * Math.min(1, ((1 - u) * 3.2) ** 0.8) * (1 - 0.25 * u * u) * w; },
-    (x, z, y, sl) => (y < 9 ? mixC("#3a383c", "#4a474c", 0.5 + 0.5 * vnoise(x, z, 0.05)) : sl > 0.6 ? mixC("#5d6a4a", "#6f6656", 0.5 + 0.5 * vnoise(z, x, 0.04)) : mixC("#6f9a46", "#5f8a40", 0.5 + 0.5 * vnoise(x, z, 0.03))));
+    (x, z, y, sl) => {
+      if (y < 9) return mixC("#2f2e33", "#3c3a40", 0.5 + 0.5 * vnoise(x, z, 0.05));
+      const cliff = mixC("#3f3d43", "#4d4a4f", 0.5 + 0.5 * vnoise(z, x, 0.04)).lerp(C("#5a5c4c"), 0.25 * Math.max(0, vnoise(x, y, 0.08)));
+      return mixC("#8a917a", "#7b846c", 0.5 + 0.5 * vnoise(x, z, 0.03)).lerp(cliff, sm(0.22, 0.42, sl));
+    });
   hill.translate(hx, 0, hz);
   const hm = new THREE.Mesh(hill, mat("storhofdi", () => ({ vertexColors: true })));
   hm.name = "storhofdi"; hm.castShadow = true; hm.receiveShadow = true; g.add(hm);

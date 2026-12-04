@@ -58,9 +58,10 @@ const person = (c: Ctx, p: Who) => {
   c.out.places.push(card(c.cam, p.id, { e: p.expr, b: lid, f: p.facing ?? 0, l: p.look ?? 0, ly: p.lookY ?? 0, r: p.reach?.map((r) => r.to) ?? [], ...p.key }, (pp, light) => { bodyFront(pp, p.o, { ...o, light }); p.over?.(pp, u); }, p.at[0], p.at[1], p.at[2], p.sc));
   if (!p.noBlob && (p.mode ?? "stand") === "stand") blob(c.out, p.at[0], p.at[1], p.at[2], c.contact, p.sc);
 };
-/** the puffling's card standing (or hovering) at `at` */
+/** the puffling's card standing (or hovering) at `at` (drawn with the flap and the blink its key names: in steps) */
 const pysja = (c: Ctx, id: string, at: V3, o: PysjaOpts, sc = PYSJA_SCALE, blob0 = true) => {
-  c.out.places.push(card(c.cam, "pysja" + id, { ...o, flap: q(o.flap ?? 0.5, 8), blink: q(o.blink ?? 0, 4) }, (pp, light) => drawPysja(pp, { ...o, light }), at[0], at[1], at[2], sc));
+  const k: PysjaOpts = { ...o, flap: q(o.flap ?? 0.5, 8), blink: q(o.blink ?? 0, 4) };
+  c.out.places.push(card(c.cam, "pysja" + id, k, (pp, light) => drawPysja(pp, { ...k, light }), at[0], at[1], at[2], sc));
   if (blob0) blob(c.out, at[0], at[1], at[2], c.contact, sc * 1.4, 0.8);
 };
 /** a world point of a card's drawing (design units), a little toward the lens */
@@ -247,9 +248,12 @@ const fjara = (c: Ctx) => {
   }
   const P = facePts(SEEDS.soley, 0), on = (p: V3): V3 => [p[0], fjaraY(p[0], p[2], SEED), p[2]];
   if (row === 33) {
-    // Sóley holds the puffling up in both hands, its wings free, to throw it gently up over the sea; Amma and Kári by her
-    person(c, { id: "soleyRel", o: SOLEY, seed: SEEDS.soley, expr: w.soley!, at: on(FJARA.soley), sc: KID_SCALE, facing: 1, look: 0.8, lookY: -1.6, reach: [{ side: -1, to: [250, P.crown - 40] }, { side: 1, to: [356, P.crown - 46] }],
-      over: (pp) => { pp.g.save(); pp.g.translate(303, P.crown - 28); pp.g.scale(0.34, 0.34); pp.g.translate(-300, -800); drawPysja(pp, { pose: "flap", flap: 0.8 + 0.2 * Math.sin(c.t * 14), look: 0.6 }); pp.g.restore(); for (const h of [[250, P.crown - 40], [356, P.crown - 46]] as [number, number][]) pp.dot(h[0], h[1], 12, "#ffe2c2"); }, key: { fl: q(Math.sin(c.t * 14), 4) } });
+    // Sóley holds the puffling in both hands in front of her, just under her chin, its wings free (as row 10's lift):
+    // the hands stay below the chin, out of the head's silhouette (front arms draw behind the head); 7.2 animates the
+    // gentle throw up over the sea. Amma and Kári by her
+    const hands: [number, number][] = [[256, P.chin + 101], [354, P.chin + 95]], fl = q(Math.sin(c.t * 14), 4);
+    person(c, { id: "soleyRel", o: SOLEY, seed: SEEDS.soley, expr: w.soley!, at: on(FJARA.soley), sc: KID_SCALE, facing: 1, look: 0.5, lookY: 1.0, reach: hands.map((to, i) => ({ side: i ? 1 : -1, to })),
+      over: (pp) => { pp.g.save(); pp.g.translate(305, P.chin + 113); pp.g.scale(0.36, 0.36); pp.g.translate(-300, -800); drawPysja(pp, { pose: "flap", flap: 0.8 + 0.2 * fl, look: 0.6 }); pp.g.restore(); for (const h of hands) pp.dot(h[0], h[1], 12, "#ffe2c2"); }, key: { fl } });
     person(c, { id: "ammaFj", o: AMMA_GOMUL, seed: SEEDS.amma, expr: w.amma!, at: on(FJARA.amma), sc: AMMA_SCALE, facing: 1, look: 0.7, lookY: -0.6 });
     person(c, { id: "kariFj", o: KARI, seed: SEEDS.kari, expr: w.kari!, at: on(FJARA.kari), sc: KID_SCALE, facing: -1, look: -0.4, lookY: -1 });
   }
@@ -308,7 +312,8 @@ const haf = (c: Ctx) => {
   }
   if (row === 19) { // the puffin flying under water, up toward the surface, a row of sandeels in its bill; its bubbles
     const p = Hs([0.2, -4.4, 0]), sc = 0.7;
-    c.out.places.push(card(c.cam, "lundi", { st: q(Math.sin(c.t * 9), 4) }, (pp, light) => drawLundi(pp, 1, 0.5 + 0.5 * Math.sin(c.t * 9), true, light), p[0], p[1] - 0.52 * 2.16 * sc * 0.45, p[2], sc));
+    const stroke = q(Math.sin(c.t * 9), 4); // (its wings' stroke in steps, as the key names it)
+    c.out.places.push(card(c.cam, "lundi", { st: stroke }, (pp, light) => drawLundi(pp, 1, 0.5 + 0.5 * stroke, true, light), p[0], p[1] - 0.52 * 2.16 * sc * 0.45, p[2], sc));
     for (let i = 0; i < 12; i++) { const u = (c.t * 0.8 + i / 12) % 1, b: V3 = add(p, [-0.6 - 1.6 * u + 0.1 * Math.sin(i * 3 + c.t * 4), 0.12 + 0.9 * u, (hh(i, 121) - 0.5) * 0.4]); c.out.fx.push({ key: "bubble", cw: 128, ch: 128, draw: fxBubble, x: b[0], y: b[1], z: b[2], w: 0.06 + 0.06 * hh(i, 122), h: 0.06 + 0.06 * hh(i, 122), mode: "soft", opacity: 0.9 * (1 - u) }); }
   }
   if (row === 21 || row === 23 || row === 24) { // the dead fish: sinking, resting on the sand, dissolving

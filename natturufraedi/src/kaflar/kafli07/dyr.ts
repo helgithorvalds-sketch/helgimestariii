@@ -79,43 +79,75 @@ export const drawPysja = (p: Pen, o: PysjaOpts) => {
   p.g.restore();
 };
 
-/** the adult puffin flying under water (a 600 x 1000 card, its body across the card's middle, heading `dir`: 1 right,
- *  -1 left): a black back and head, the white face and belly, the grey-based red-and-yellow bill, its wings out like
- *  oars, orange feet trailing; with `eels` a row of silver sandeels hanging crosswise from its bill */
+/** the adult puffin's colours: its black back and head, white face and belly, the bill's red, its grey base plate and
+ *  the yellow stripe between them, the orange feet, the sandeels' silver and blue-grey back */
+export const LUNDI = { back: "#26222c", face: "#f1efea", belly: "#f4f2ee", bill: "#e8562e", billBase: "#6a6f78", billStripe: "#f2c230", groove: "#f6a23a", feet: "#f08a3a", eel: "#d8e6ee", eelBack: "#7f9bb0" };
+/** half of a sandeel hanging from a bill (the other half hangs down the bill's far side): a slim silver body from
+ *  `a` (held in the bill) drooping to `b`, bowed out by `bow`; at b its head (an eye) or its tail (a fork) */
+const eelHalf = (p: Pen, a: P2, b: P2, bow: number, head: boolean) => {
+  const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy), nx = -dy / l, ny = dx / l, L = LUNDI;
+  const at = (u: number): P2 => [a[0] + dx * u + nx * bow * 4 * u * (1 - u), a[1] + dy * u + ny * bow * 4 * u * (1 - u)];
+  const side: P2[] = [], other: P2[] = [];
+  for (let k = 0; k <= 10; k++) { const u = k / 10, w = 7 * (head ? 1 - 0.55 * u * u : 1 - 0.8 * u), [x, y] = at(u); side.push([x + nx * w, y + ny * w]); other.unshift([x - nx * w, y - ny * w]); }
+  if (!head) { const [x, y] = at(1); p.poly([[x, y - 2], [x - 9, y + 13], [x, y + 7], [x + 9, y + 13]], L.eelBack, 3); }
+  p.poly([...side, ...other], L.eel, 4);
+  p.stroke(side.slice(1, 9).map(([x, y]) => [x - nx * 3, y - ny * 3] as P2), 3, L.eelBack);
+  if (head) { const [x, y] = at(0.93); p.dot(x, y, 2.6, "#1c1820"); }
+};
+
+/** the adult puffin flying under water (a 600 x 1000 card, all of it inside the card, its body across the middle,
+ *  heading `dir`: 1 right, -1 left): a stubby black body over a white belly, a big round black head with its white
+ *  face, a black collar under it, and the big bill (a grey base plate, a yellow stripe, red), its narrow wings out like
+ *  oars, orange feet trailing; with `eels` a row of silver sandeels hanging from its bill, their heads and tails
+ *  drooping either side (drawn first, the bill over them) */
 export const drawLundi = (p: Pen, dir: 1 | -1, stroke: number, eels: boolean, light?: number) => {
-  const g = p.g, cy = 520;
+  const g = p.g, cy = 520, L = LUNDI;
   g.save(); g.translate(300, 0); g.scale(dir, 1); g.translate(-300, 0);
-  // feet trailing behind
-  for (const k of [0, 1]) p.poly([[110, cy + 20 + k * 22], [40, cy + 6 + k * 30], [52, cy + 40 + k * 24]], "#f08a3a", 7);
-  // the far wing, then the body, then the near wing (strokes down and up)
-  const w = (s: number, y0: number) => { const tip: P2 = [250 - 40 * stroke, cy + s * (150 - 70 * stroke)]; p.poly([[300, y0], [360, y0 + s * 20], tip, [210, cy + s * 30]], "#1f1c24", 9); };
-  w(-1, cy - 30);
+  // feet trailing behind, and the short tail
+  for (const k of [0, 1]) p.poly([[128, cy + 12 + k * 20], [54, cy + 2 + k * 28], [66, cy + 36 + k * 22]], L.feet, 7);
+  p.poly([[132, cy - 14], [92, cy + 2], [132, cy + 18]], L.back, 8);
+  // a narrow wing swept back from the body (s -1 the far one, above; 1 the near one, below), its tip out by the stroke
+  const wing = (s: number) => {
+    const r0: P2 = [312, cy + s * 14], r1: P2 = [236, cy + s * 18], tip: P2 = [168 - 34 * stroke, cy + s * (150 - 64 * stroke)];
+    p.poly([r0, [262, cy + s * (62 - 10 * stroke)], tip, [216, cy + s * 52], r1], L.back, 9);
+  };
+  wing(-1);
+  // the body: stubby, black over a white belly
   const body: P2[] = [];
-  for (let i = 0; i < 40; i++) { const t = (i / 40) * Math.PI * 2; body.push([300 + Math.cos(t) * 190, cy + Math.sin(t) * 82 * (Math.cos(t) > 0 ? 0.92 : 0.8)]); }
-  p.poly(body, "#26222c", 0);
-  p.clip(body, () => { p.ell(320, cy + 70, 200, 70, "#f4f2ee", 0); if (light !== undefined) p.ell(300, cy - 60, 200, 40, "rgba(120,150,170,0.25)", 0); });
+  for (let i = 0; i < 40; i++) { const t = (i / 40) * Math.PI * 2, c = Math.cos(t); body.push([272 + c * (c > 0 ? 150 : 140), cy + Math.sin(t) * 74 * (c > 0 ? 0.96 : 0.8)]); }
+  p.poly(body, L.back, 0);
+  p.clip(body, () => { p.ell(286, cy + 62, 170, 54, L.belly, 0); if (light !== undefined) p.ell(272, cy - 58, 180, 34, "rgba(120,150,170,0.25)", 0); });
   p.poly(body, null, 10);
-  // the head with its white face disc and the big bill
-  const hx = 470, hy = cy - 40;
-  p.ell(hx, hy, 78, 70, "#26222c", 10);
-  p.ell(hx + 12, hy + 8, 52, 44, "#f1efea", 0);
-  p.dot(hx + 22, hy - 4, 11, "#1c1820"); p.dot(hx + 18, hy - 8, 4, "#ffffff");
-  p.stroke([[hx + 30, hy - 4], [hx + 44, hy - 10]], 5, "#c8402f"); // the red eye-ring's tail
-  const bx = hx + 60;
-  p.poly([[bx, hy - 36], [bx + 78, hy + 4], [bx, hy + 40]], "#e8562e", 9);
-  p.poly([[bx, hy - 36], [bx + 22, hy - 24], [bx + 22, hy + 28], [bx, hy + 40]], "#6a6f78", 0);
-  p.stroke([[bx + 40, hy - 14], [bx + 44, hy + 22]], 6, "#f2c230");
-  p.stroke([[bx, hy + 2], [bx + 76, hy + 4]], 5, INK);
-  if (eels) for (let i = 0; i < 4; i++) { // sandeels held crosswise in the bill, their heads and tails drooping either side
-    const x = bx + 16 + i * 13, L = 70 + 8 * (i % 2), pts: P2[] = [], back: P2[] = [];
-    for (let k = 0; k <= 10; k++) {
-      const v = k / 10 * 2 - 1, y = hy + v * L, x0 = x - 18 * v * v - 4 * i * v, w = 7 * (1 - 0.75 * Math.abs(v));
-      pts.push([x0 - w, y]); back.unshift([x0 + w, y]);
-    }
-    p.poly([...pts, ...back], "#d8e6ee", 5);
-    p.stroke(pts.map(([px, py]) => [px + 4, py] as P2), 3, "#7f9bb0");
+  // the head: big and round, black, its white face disc (the black crown above it, the collar below)
+  const hx = 414, hy = cy - 36;
+  p.ell(hx, hy, 76, 70, L.back, 10);
+  p.ell(hx + 16, hy + 8, 52, 44, L.face, 0);
+  p.poly([[hx + 18, hy - 14], [hx + 34, hy - 14], [hx + 26, hy - 30]], "#8a8f98", 0); // the grey horn over the eye
+  p.dot(hx + 26, hy - 2, 11, "#1c1820"); p.dot(hx + 22, hy - 6, 4, "#ffffff");
+  p.arc(hx + 26, hy - 2, 14, 14, 0, 360, 3, "#c8402f"); // the red eye-ring
+  p.stroke([[hx + 38, hy + 2], [hx + 48, hy + 8]], 4, "#3b3742"); // the line from the eye back over the face
+  // the bill's shape: tall at the base, its ridge arched to the tip; its gape from the face to the tip
+  const bx = hx + 60, tip: P2 = [bx + 82, hy + 8];
+  const bill: P2[] = [[bx - 4, hy - 40], [bx + 30, hy - 36], [bx + 56, hy - 22], [bx + 74, hy - 6], tip, [bx + 58, hy + 18], [bx + 28, hy + 34], [bx - 4, hy + 44]];
+  const low = (x: number) => hy + 44 - ((x - bx + 4) / 86) * 36; // the lower mandible's edge
+  // the sandeels, hanging crosswise from the lower mandible (their middles in the bill): heads drooping one side,
+  // tails the other
+  if (eels) for (let i = 0; i < 3; i++) {
+    const x = bx + 12 + i * 20, y = low(x) - 12, L1 = 96 + 10 * (i % 2), L2 = 86 + 8 * ((i + 1) % 2);
+    eelHalf(p, [x, y], [x - 26 - 4 * i, y + L1], -9, i % 2 === 0);
+    eelHalf(p, [x + 2, y], [x + 22 + 4 * i, y + L2], 9, i % 2 === 1);
   }
-  w(1, cy + 10);
+  // the bill over them: red, its grey base plate and the yellow stripe between, two pale grooves near the tip
+  p.poly(bill, L.bill, 0);
+  p.clip(bill, () => {
+    p.poly([[bx - 20, hy - 60], [bx + 20, hy - 60], [bx + 20, hy + 60], [bx - 20, hy + 60]], L.billBase, 0);
+    p.poly([[bx + 20, hy - 60], [bx + 30, hy - 60], [bx + 30, hy + 60], [bx + 20, hy + 60]], L.billStripe, 0);
+    for (const k of [0, 1]) p.stroke([[bx + 46 + k * 13, hy - 40], [bx + 42 + k * 13, hy + 40]], 3.5, L.groove);
+  });
+  p.poly(bill, null, 9);
+  p.stroke([[bx - 6, hy + 8], [bx + 34, hy + 10], [tip[0] - 4, tip[1]]], 4.5, INK); // the gape
+  p.dot(bx - 6, hy + 9, 7, L.billStripe); // the yellow rosette at its corner
+  wing(1);
   g.restore();
 };
 

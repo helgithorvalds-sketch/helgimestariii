@@ -8,6 +8,7 @@ import * as THREE from "three";
 import { Batch, kmat, key, rp, C, mixC } from "../../shared/kit/batch";
 import { ctex } from "../../shared/look/paint";
 import { withMacro, budgetMacroTex, DAYLIGHT_FADE } from "../../shared/look/macro";
+import { gradedGrid } from "../../shared/kit/terrain";
 import { vnoise, hh, sm } from "../../shared/math";
 import { HEIMAKLETTUR } from "../kafli01/heimaey";
 import { BREKKA, BURROWS } from "./geo";
@@ -59,83 +60,111 @@ export const heimaklettur = (island: THREE.Object3D) => {
 
 /** late-summer grass up close (512 x 512, ~4 m a tile): a soft green ground with fine, faint blades (no rims) */
 const grassNearTex = () => ctex(key("07", "grassNear"), 512, 512, (g, r) => {
-  g.fillStyle = "#c8cfa8"; g.fillRect(0, 0, 512, 512);
-  for (let i = 0; i < 26; i++) { const x = r() * 512, y = r() * 512, rad = 40 + r() * 90, gr = g.createRadialGradient(x, y, 0, x, y, rad); const c = r() > 0.5 ? "232,226,170" : "150,170,110"; gr.addColorStop(0, `rgba(${c},0.22)`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(x - rad, y - rad, 2 * rad, 2 * rad); }
+  g.fillStyle = "#cbcfc2"; g.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 26; i++) { const x = r() * 512, y = r() * 512, rad = 40 + r() * 90, gr = g.createRadialGradient(x, y, 0, x, y, rad); const c = r() > 0.5 ? "236,234,214" : "150,165,140"; gr.addColorStop(0, `rgba(${c},0.22)`); gr.addColorStop(1, `rgba(${c},0)`); g.fillStyle = gr; g.fillRect(x - rad, y - rad, 2 * rad, 2 * rad); }
   g.lineCap = "round"; g.lineWidth = 2;
-  for (let i = 0; i < 900; i++) { const x = r() * 512, y = r() * 512, h = 5 + r() * 9; g.strokeStyle = r() < 0.5 ? "rgba(250,248,210,0.22)" : "rgba(70,90,50,0.2)"; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 4, y - h); g.stroke(); }
+  for (let i = 0; i < 900; i++) { const x = r() * 512, y = r() * 512, h = 5 + r() * 9; g.strokeStyle = r() < 0.5 ? "rgba(250,250,236,0.22)" : "rgba(70,86,64,0.2)"; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 4, y - h); g.stroke(); }
 });
 /** the slope's soft macro, inside the texture budget: broad pale dry patches and darker damp hollows */
-const slopeMacro = () => budgetMacroTex(key("07", "slopeMacro"), "#d8d8cf", [
-  { n: 22, rx: [60, 160], ry: [30, 90], rgb: [255, 246, 200], alpha: 0.14 },
-  { n: 18, rx: [40, 120], ry: [30, 80], rgb: [60, 80, 50], alpha: 0.13 },
+const slopeMacro = () => budgetMacroTex(key("07", "slopeMacro"), "#d8d8d2", [
+  { n: 22, rx: [60, 160], ry: [30, 90], rgb: [255, 250, 226], alpha: 0.14 },
+  { n: 18, rx: [40, 120], ry: [30, 80], rgb: [60, 76, 58], alpha: 0.13 },
 ], 0.05);
 const grassMat = () => withMacro(mat("brekka", () => ({ vertexColors: true, map: rp(grassNearTex()) })), rp(slopeMacro()), "k07slope", 60, 17, { fade: DAYLIGHT_FADE });
 
-const GRASS = C("#8fb35a"), DRY = C("#b8b070"), SOIL = C("#6e5240");
+/** the slope's tones: Icelandic late-summer grass, grey-green (on the render at dusk, hue 81-96 and saturation about
+ *  0.2-0.35, Geysir's grass; the pilot island's green measured lawn-lime there, 0.85-0.9), its drier tussocks, the
+ *  bare earth of the burrows' heaps */
+const LUSH = "#9cb094", DAMP = "#8e9b86", DRY = C("#b2b39c"), SOIL = C("#6e5a4c"), LIP = "#7d9078";
+/** a colour toward its own grey, keeping k of its chroma (sRGB) */
+const desat = (c: THREE.Color, k: number) => { const y = 0.2126 * c.r + 0.7152 * c.g + 0.0722 * c.b; return c.setRGB(y + (c.r - y) * k, y + (c.g - y) * k, y + (c.b - y) * k, THREE.SRGBColorSpace); };
+/** Heimaklettur's vertex colours with its grass as the slope's (the pilot's island grass, lime at dusk, kept at 0.3 of
+ *  its chroma, a little bluer): the World shows them in the slope's shots only (per shot), so the patch meets its mountain in one tone */
+export const duskColours = (hk: THREE.Mesh) => {
+  const src = hk.geometry.attributes.color as THREE.BufferAttribute, out = src.clone(), c = new THREE.Color();
+  for (let i = 0; i < out.count; i++) { desat(c.setRGB(out.getX(i), out.getY(i), out.getZ(i), THREE.LinearSRGBColorSpace), 0.3); c.b *= 1.12; out.setXYZ(i, c.r, c.g, c.b); }
+  return out;
+};
+/** an unlit material by chapter key (page-wide, as kmat's): the burrows' insides, which no light reaches (a lit dark
+ *  is lifted to brown by the dusk preset's shade lift) */
+const unlit = new Map<string, THREE.MeshBasicMaterial>();
+const umat = (name: string, color: string) => { const k = key("07", name); let m = unlit.get(k); if (!m) { m = new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide }); unlit.set(k, m); } return m; };
 
 /** the slope as a Group: "ground" (the patch), "burrows" (the dark mouths), "stones" */
 export function buildBrekka(o: BrekkaOpts): THREE.Group {
   const hk = heimaklettur(o.island), H = surfaceOf(hk), [cx, , cz] = BREKKA.at, R = BREKKA.r, s = o.seed;
-  // (this World's own mountain, lying a hand's breadth under the patch, casts no shadow on it: at the low dusk key its
-  // facets would stripe the grass)
-  hk.castShadow = false;
-  // the mountain under the patch, its facets' creases softened (a cross of samples 2.5 m apart): at the low lens of the
-  // close shots a crease between two big facets reads as a ridge line across the grass; the patch's lift keeps it over
-  // the facets (a softened convex crease dips under them by a few centimetres)
-  const raw = (x: number, z: number) => H(x, z) ?? BREKKA.at[1], E = 2.5;
-  const base = (x: number, z: number) => (2 * raw(x, z) + raw(x + E, z) + raw(x - E, z) + raw(x, z + E) + raw(x, z - E)) / 6;
+  // the mountain under the patch made smooth: a Catmull-Rom spline through its height sampled every 2.5 m (smooth
+  // slopes, no creases). The facets' creases, even softened, kink the depth at the close shots' grazing lens and the
+  // ink draws them as long straight lines across the grass. Where the spline rounds a convex crease it dips under the
+  // facets, so the patch lies that much higher (`lift`: the deepest dip over the patch, plus 2 cm; over most of it the
+  // patch then lies about where the old softened one did, a hand's breadth over the facets)
+  const raw = (x: number, z: number) => H(x, z) ?? BREKKA.at[1], G = 2.5, x0 = cx - R - 2 * G, z0 = cz - R - 2 * G, nl = Math.ceil((2 * R + 4 * G) / G) + 1;
+  const lat = Array.from({ length: nl }, (_, i) => Array.from({ length: nl }, (_, j) => raw(x0 + i * G, z0 + j * G)));
+  const bs = (t: number) => [(-(t ** 3) + 2 * t * t - t) / 2, (3 * t ** 3 - 5 * t * t + 2) / 2, (-3 * t ** 3 + 4 * t * t + t) / 2, (t ** 3 - t * t) / 2];
+  const base = (x: number, z: number) => {
+    const u = (x - x0) / G, v = (z - z0) / G, i = Math.min(nl - 3, Math.max(1, Math.floor(u))), j = Math.min(nl - 3, Math.max(1, Math.floor(v))), bu = bs(u - i), bv = bs(v - j);
+    let y = 0;
+    for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) y += bu[a] * bv[b] * lat[i - 1 + a][j - 1 + b];
+    return y;
+  };
+  let dip = 0;
+  for (let x = cx - R; x <= cx + R; x += 0.5) for (let z = cz - R; z <= cz + R; z += 0.5) dip = Math.max(dip, raw(x, z) - base(x, z));
+  const lift = 0.02 + dip;
   // where each burrow is, and which way its mouth looks (downhill)
   const down = (x: number, z: number): [number, number] => { const e = 0.6, gx = base(x + e, z) - base(x - e, z), gz = base(x, z + e) - base(x, z - e), l = Math.hypot(gx, gz) || 1; return [-gx / l, -gz / l]; };
   // (the puffling's own burrow, the first, looks west along the slope, so the row-5 lens beside it sees into its mouth)
   const holes = BURROWS.map(([bx, bz], i) => { const x = cx + bx + (i ? 0.4 * (hh(i, s) - 0.5) : 0), z = cz + bz + (i ? 0.4 * (hh(i, s + 1) - 0.5) : 0); return { x, z, d: i ? down(x, z) : [-1, 0] as [number, number] }; });
   // the patch: the mountain's facets, a hand's breadth over them, plus tussocks and the burrows' lips and heaps
-  const step = 0.4, n = Math.round((2 * R) / step), pos: number[] = [], col: number[] = [], uv: number[] = [], idx: number[] = [];
-  const c = new THREE.Color();
+  const step = 0.4, n = Math.round((2 * R) / step), grid = Array.from({ length: n + 1 }, (_, i) => i * step);
   /** the patch's height at (x, z) (its lift, the tussocks, the burrows' banks, heaps and hollows) and how much bare
    *  earth shows there (0..1) */
   const lie = (x: number, z: number) => {
     const edge = sm(R, R * 0.78, Math.max(Math.abs(x - cx), Math.abs(z - cz)));
-    let tus = 0.07 * Math.max(0, vnoise(x, z, 1.1 + 0.07 * s)) + 0.02 * vnoise(x * 2.3, z * 2.3, 1.7), soil = 0;
+    const tn = vnoise(x, z, 1.1 + 0.07 * s);
+    // (the tussocks rise smoothly out of the grass: a hard max(0, noise) kinks the ground along the noise's zero line,
+    // and at the close shots' grazing lens the ink drew that kink as a long line across the slope)
+    let tus = 0.035 * (tn + Math.sqrt(tn * tn + 0.09)) + 0.02 * vnoise(x * 2.3, z * 2.3, 1.7), soil = 0;
     for (const hl of holes) {
       const dx = x - hl.x, dz = z - hl.z;
       if (dx * dx + dz * dz > 4) continue;
       const along = dx * hl.d[0] + dz * hl.d[1], side = -dx * hl.d[1] + dz * hl.d[0], r = Math.hypot(dx, dz);
-      tus += 0.22 * Math.exp(-((along - 0.55) ** 2 / 0.09 + side ** 2 / 0.1)) + 0.2 * Math.exp(-((along + 0.2) ** 2 / 0.05 + side ** 2 / 0.12)) - 0.12 * Math.exp(-(r * r) / 0.03); // the heap downhill, the bank the mouth opens in, its hollow
+      // (the heap is low and broad: a tall narrow one, seen across the slope from the close lens, stood its crest up
+      // against the grass behind it and the ink drew that crest as a long line under the puffling)
+      tus += 0.12 * Math.exp(-((along - 0.65) ** 2 / 0.3 + side ** 2 / 0.2)) + 0.12 * Math.exp(-((along + 0.24) ** 2 / 0.05 + side ** 2 / 0.08)) - 0.1 * Math.exp(-(r * r) / 0.03); // the heap downhill, the bank the mouth opens in, its hollow
       soil = Math.max(soil, Math.exp(-(((along - 0.3) ** 2) / 0.18 + side ** 2 / 0.14)));
     }
-    return { y: base(x, z) + edge * (0.15 + tus) - (1 - edge) * 0.05, soil, edge, tus };
+    return { y: base(x, z) + edge * (lift + tus) - (1 - edge) * 0.05, soil, edge, tus };
   };
-  for (let j = 0; j <= n; j++) for (let i = 0; i <= n; i++) {
-    const x = cx - R + i * step, z = cz - R + j * step, { y, soil, edge, tus } = lie(x, z);
-    pos.push(x, y, z); uv.push(x / 4, z / 4);
-    c.copy(mixC("#93b65a", "#76994a", 0.5 + 0.5 * vnoise(x * 0.5, z * 0.5, 0.9 + 0.05 * s))).lerp(DRY, 0.35 * Math.max(0, vnoise(x, z, 0.7)) + 0.2 * Math.max(0, tus * 4 - 0.4)).lerp(GRASS, 1 - edge).lerp(SOIL, Math.min(0.85, soil));
-    col.push(c.r, c.g, c.b);
-  }
-  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const a = j * (n + 1) + i, b = a + 1, cc = a + n + 1, d = cc + 1; idx.push(a, cc, b, b, cc, d); }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+  const geo = gradedGrid(grid.map((v) => cx - R + v), grid.map((v) => cz - R + v), (x, z, c) => {
+    const { y, soil, edge, tus } = lie(x, z);
+    c.copy(mixC(LUSH, DAMP, 0.5 + 0.5 * vnoise(x * 0.5, z * 0.5, 0.9 + 0.05 * s))).lerp(DRY, 0.35 * Math.max(0, vnoise(x, z, 0.7)) + 0.2 * Math.max(0, tus * 4 - 0.4)).lerp(SOIL, Math.min(0.85, soil));
+    return y;
+  }, 4);
   const g = new THREE.Group(), ground = new THREE.Mesh(geo, grassMat());
   ground.name = "ground"; ground.receiveShadow = true; g.add(ground);
-  // the burrows' mouths: a dark oval in the slope, looking downhill, a little sunk into the heap's uphill face
-  const bb = new Batch(), dark = mat("burrow", () => ({ color: "#1d1714", side: THREE.DoubleSide })), rim = mat("burrowRim", () => ({ color: "#4a3628", side: THREE.DoubleSide }));
+  // the burrows' mouths: a dark opening in the bank's downhill face, standing near upright and leaning a little out
+  // over the slope (so it reads face-on from in front and from up the slope alike), its sides following the ground's
+  // fall across it, its foot sunk in the hollow; black inside (unlit: a lit dark is lifted to brown by the dusk
+  // preset's shade lift), under a lip of turf arching over its top (the bank's edge)
+  const bb = new Batch(), inside = umat("burrowIn", "#0b0909"), lip = mat("burrowLip", () => ({ color: LIP })), lean = -0.22;
   holes.forEach((hl, i) => {
-    const w = 0.38 + 0.1 * hh(i, s + 3), h = 0.28 + 0.06 * hh(i, s + 4), y = base(hl.x, hl.z) + 0.27;
-    const m = new THREE.Matrix4().lookAt(new THREE.Vector3(0, 0, 0), new THREE.Vector3(hl.d[0], -0.25, hl.d[1]), new THREE.Vector3(0, 1, 0)).setPosition(hl.x + hl.d[0] * 0.12, y, hl.z + hl.d[1] * 0.12);
-    bb.add(new THREE.CircleGeometry(1, 18).scale(w / 2 + 0.05, h / 2 + 0.04, 1).translate(0, 0, -0.005).applyMatrix4(m), rim);
-    bb.add(new THREE.CircleGeometry(1, 18).scale(w / 2, h / 2, 1).applyMatrix4(m), dark);
+    const w = 0.4 + 0.1 * hh(i, s + 3), h = 0.3 + 0.06 * hh(i, s + 4), [dx, dz] = hl.d, x = hl.x + dx * 0.1, z = hl.z + dz * 0.1;
+    const k = (lie(x - dz * 0.3, z + dx * 0.3).y - lie(x + dz * 0.3, z - dx * 0.3).y) / 0.6; // the ground's fall across the mouth
+    const X = new THREE.Vector3(-dz, k, dx), N = new THREE.Vector3(dx * Math.cos(lean), Math.sin(lean), dz * Math.cos(lean)), Y = new THREE.Vector3().crossVectors(X, N).normalize();
+    const m = new THREE.Matrix4().makeBasis(X, Y, N).setPosition(x, lie(x, z).y + 0.08, z);
+    bb.add(new THREE.CircleGeometry(1, 20).scale(w / 2, h / 2, 1).applyMatrix4(m), inside);
+    bb.add(new THREE.TorusGeometry(1, 0.16, 6, 18, Math.PI).scale(w / 2 + 0.03, h / 2 + 0.03, 0.45).applyMatrix4(m), lip);
   });
-  const burrows = new THREE.Group(); burrows.name = "burrows"; bb.build(burrows); g.add(burrows);
+  const burrows = new THREE.Group(); burrows.name = "burrows"; bb.build(burrows, false, true); g.add(burrows); // (a mouth casting at the low key would draw a line down the slope)
   // a few grey stones (near-lens detail: the ink rims them)
   const sb = new Batch(), stone = mat("stone", () => ({ color: "#8d8a86" }));
   for (let i = 0; i < 9; i++) {
     const x = cx + (hh(i, s + 11) - 0.5) * 2 * R * 0.7, z = cz + (hh(i, s + 12) - 0.5) * 2 * R * 0.7, r = 0.2 + 0.45 * hh(i, s + 13);
     if (holes.some((hl) => Math.hypot(hl.x - x, hl.z - z) < 1.2)) continue;
-    sb.add(new THREE.IcosahedronGeometry(r, 0).scale(1.3, 0.6, 1).rotateY(6.28 * hh(i, s + 14)).translate(x, base(x, z) + r * 0.25, z), stone);
+    sb.add(new THREE.IcosahedronGeometry(r, 0).scale(1.3, 0.6, 1).rotateY(6.28 * hh(i, s + 14)).translate(x, lie(x, z).y + r * 0.1, z), stone);
   }
   const tufts = new THREE.Group(); tufts.name = "stones"; sb.build(tufts); g.add(tufts);
   for (const m of tufts.children) { m.castShadow = true; m.receiveShadow = true; }
-  for (const m of burrows.children) m.receiveShadow = true; // (a mouth casting at the low key would draw a line down the slope)
   g.userData.holes = holes; g.userData.y = (x: number, z: number) => lie(x, z).y;
   return g;
 }

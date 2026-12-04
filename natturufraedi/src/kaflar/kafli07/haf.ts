@@ -13,6 +13,7 @@ import { ctex } from "../../shared/look/paint";
 import { LIGHTS } from "../../shared/look/lights";
 import { withCaustics, causticsPerDraw } from "../../shared/look/caustics";
 import { NOINK } from "../../shared/look/ink";
+import { gradedGrid } from "../../shared/kit/terrain";
 import { vnoise, hh } from "../../shared/math";
 import { HAF } from "./geo";
 
@@ -36,10 +37,11 @@ const surfaceTex = () => ctex(key("07", "hafSurface2"), 512, 512, (g, r) => {
   }
   g.filter = "none";
 });
-/** a shaft of sunlight (64 x 512): a soft vertical band, brightest at its top, fading down and at its sides */
-const shaftTex = () => ctex(key("07", "hafShaft"), 64, 512, (g) => {
+/** a shaft of sunlight (64 x 512): a soft vertical band, brightest near its top, fading down and at its sides; its
+ *  first tenth fades in, so the plane's top edge draws no line across the ceiling */
+const shaftTex = () => ctex(key("07", "hafShaft2"), 64, 512, (g) => {
   for (let y = 0; y < 512; y += 2) {
-    const v = 1 - y / 512, gr = g.createLinearGradient(0, 0, 64, 0);
+    const v = (1 - y / 512) * Math.min(1, y / 56) ** 1.5, gr = g.createLinearGradient(0, 0, 64, 0);
     gr.addColorStop(0, "rgba(255,255,255,0)"); gr.addColorStop(0.5, `rgba(255,255,255,${0.9 * v ** 1.5})`); gr.addColorStop(1, "rgba(255,255,255,0)");
     g.fillStyle = gr; g.fillRect(0, y, 64, 2);
   }
@@ -67,17 +69,7 @@ export function buildHaf(o: HafOpts): THREE.Group {
   const xs: number[] = [], zs: number[] = [], F = HAF.fish;
   for (let x = -R; x <= R; x += Math.abs(x - F[0]) < 8 ? 0.25 : Math.abs(x - F[0]) < 25 ? 1 : 3) xs.push(x);
   for (let z = -R; z <= R; z += Math.abs(z - F[2]) < 8 ? 0.25 : Math.abs(z - F[2]) < 25 ? 1 : 3) zs.push(z);
-  const pos: number[] = [], col: number[] = [], uv: number[] = [], idx: number[] = [], c = new THREE.Color();
-  for (const z of zs) for (const x of xs) {
-    pos.push(x, sandAt(x, z, s), z); uv.push(x / 3, z / 3);
-    c.copy(mixC("#cfc6ae", "#b9b29c", 0.5 + 0.5 * vnoise(x, z, 0.12 + 0.01 * s)));
-    col.push(c.r, c.g, c.b);
-  }
-  const nx = xs.length;
-  for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, cc = a + nx, d = cc + 1; idx.push(a, cc, b, b, cc, d); }
-  const geo = new THREE.BufferGeometry();
-  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
-  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+  const geo = gradedGrid(xs, zs, (x, z, c) => { c.copy(mixC("#cfc6ae", "#b9b29c", 0.5 + 0.5 * vnoise(x, z, 0.12 + 0.01 * s))); return sandAt(x, z, s); }, 3);
   const sand = new THREE.Mesh(geo, sandMat()); sand.name = "sand"; sand.receiveShadow = true; g.add(sand);
   // a few dark boulders, kelp swaying over them
   const sb = new Batch(), stones: [number, number, number][] = [];

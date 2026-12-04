@@ -67,3 +67,16 @@ export const gradedPolarGround = (o: { centre: [number, number]; rMax: number; s
   geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
   return geo;
 };
+
+/** a ground over a graded grid (moved from Kafli 7's slope, beach and sea floor, its three users): a vertex at every
+ *  (x, z) of the ascending lists xs x zs, so it can be finer where the lens is close; `at(x, z, c)` gives the height
+ *  there and sets the vertex's colour in c; uv = position / uvScale */
+export const gradedGrid = (xs: readonly number[], zs: readonly number[], at: (x: number, z: number, c: THREE.Color) => number, uvScale: number) => {
+  const pos: number[] = [], col: number[] = [], uv: number[] = [], idx: number[] = [], c = new THREE.Color(), nx = xs.length;
+  for (const z of zs) for (const x of xs) { pos.push(x, at(x, z, c), z); uv.push(x / uvScale, z / uvScale); col.push(c.r, c.g, c.b); }
+  for (let j = 0; j < zs.length - 1; j++) for (let i = 0; i < nx - 1; i++) { const a = j * nx + i, b = a + 1, cc = a + nx, d = cc + 1; idx.push(a, cc, b, b, cc, d); }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+  geo.setAttribute("uv", new THREE.Float32BufferAttribute(uv, 2)); geo.setIndex(idx); geo.computeVertexNormals();
+  return geo;
+};

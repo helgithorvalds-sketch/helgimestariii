@@ -17,7 +17,7 @@ import { Cards, CamInfo } from "../../shared/cast/cards";
 import { buildStofa } from "../../shared/sets/stofa";
 import { SHOTS, ShotDef, camAt, stateAt, keyOf, whereOf, SEED, STOFA, HAF, FPS, type Where } from "./story";
 import { buildEyjar, setEyjar } from "./eyjar";
-import { buildBrekka } from "./brekka";
+import { buildBrekka, heimaklettur, duskColours } from "./brekka";
 import { buildFjara } from "./fjara";
 import { buildHaf, setHaf } from "./haf";
 import { stage } from "./cast";
@@ -56,6 +56,8 @@ export class World {
   private clouds: THREE.Mesh[] = [];
   private sunCache = new Map<number, THREE.Vector3>(); private headCache = new Map<number, THREE.Vector3>();
   private sets = new Map<string, THREE.Object3D>();
+  /** this World's Heimaklettur (the island's mesh under the puffin slope), its own colours and the slope's dusk ones */
+  private hk: { mesh: THREE.Mesh; own: THREE.BufferAttribute; dusk: THREE.BufferAttribute } | null = null;
   private cards: Cards;
 
   constructor() {
@@ -73,7 +75,12 @@ export class World {
     let g = this.sets.get(name);
     if (g) return g;
     switch (name) {
-      case "eyjar": g = buildEyjar({ seed: SEED }); break;
+      case "eyjar": {
+        g = buildEyjar({ seed: SEED });
+        const mesh = heimaklettur(g.getObjectByName("island")!);
+        this.hk = { mesh, own: mesh.geometry.attributes.color as THREE.BufferAttribute, dusk: duskColours(mesh) };
+        break;
+      }
       case "brekka": g = buildBrekka({ seed: SEED, island: this.set("eyjar").getObjectByName("island")! }); break;
       case "fjara": g = buildFjara({ seed: SEED }); break;
       case "stofa": g = buildStofa({ view: "nott", box: true }); g.position.set(...STOFA); break;
@@ -106,6 +113,14 @@ export class World {
     const want = new Set(SETS[w]);
     for (const n of want) this.set(n);
     for (const [n, g] of this.sets) g.visible = want.has(n);
+    // Heimaklettur in the slope's shots: it casts no shadow on the patch lying a hand's breadth over it (at the low dusk
+    // key its facets would stripe the grass), and its grass is the patch's grey-green (the pilot's lime elsewhere). Set
+    // per shot (this World's own mesh and geometry), so a shot never depends on which shots were posed before it
+    if (this.hk) {
+      const sl = w === "brekka";
+      this.hk.mesh.castShadow = !sl;
+      this.hk.mesh.geometry.setAttribute("color", sl ? this.hk.dusk : this.hk.own);
+    }
     let boats: ReturnType<typeof setEyjar> = [];
     if (want.has("eyjar")) boats = setEyjar(this.set("eyjar"), { glow: st.lights, sea: SEA[s.light] ?? "#1b2d58", t, boats: s.row === 3 ? "home" : "moor", t0: s.a / FPS, ...(s.row === 9 ? { farCar: st.k } : {}), box: s.row === 10 });
     if (want.has("haf")) setHaf(this.set("haf"), { t, glow: st.bloom, count: 0.45 + 0.55 * st.bloom, shafts: s.row === 15 || s.row === 16 ? 1 : 0.65, size: s.row === 17 || s.row === 23 ? 0.035 : 0.06 });

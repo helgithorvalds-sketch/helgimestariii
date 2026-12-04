@@ -46,9 +46,9 @@ const poolTex = () => ctex(key("07", "lampPool"), 256, 256, (g) => {
 });
 /** the street's side of a lamp at (x, z): which way its arm reaches (toward the street's middle) */
 const armDir = (x: number, z: number): [number, number] => {
-  const ew = [0, 50, 100, 150].find((sz) => Math.abs(Math.abs(z - sz) - 4.8) < 0.6);
+  const ew = STREETS_Z.find((sz) => Math.abs(Math.abs(z - sz) - 4.8) < 0.6);
   if (ew !== undefined) return [0, Math.sign(ew - z)];
-  const ns = [-160, -80, 0, 80, 160].find((sx) => Math.abs(Math.abs(x - sx) - 4.8) < 0.6)!;
+  const ns = STREETS_X.find((sx) => Math.abs(Math.abs(x - sx) - 4.8) < 0.6)!;
   return [Math.sign(ns - x), 0];
 };
 /** a lamp head's world point (its glowing underside) */
