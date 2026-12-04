@@ -53,7 +53,7 @@ export const BoardHjol: React.FC<{ f: number }> = ({ f }) => {
   const k = pop(f, a, 8);
   // the bike rides in from the left, skids on "dettir" and falls on its side
   const ride = interpolate(f, [a, fall], [0, 1], cl), tip = interpolate(f, [fall, fall + 14], [0, 1], { ...cl, easing: Easing.in(Easing.quad) });
-  const bx = 200 + 60 * ride + 60 * interpolate(f, [fall, fall + 14], [0, 1], { ...cl, easing: Easing.out(Easing.quad) });
+  const bx = 300 + 40 * ride + 30 * interpolate(f, [fall, fall + 14], [0, 1], { ...cl, easing: Easing.out(Easing.quad) });
   const skid = lin(f, fall, fall + 12), aside = interpolate(f, [arm - 6, arm + 10], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
