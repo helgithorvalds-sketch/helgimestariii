@@ -31,18 +31,20 @@ The stages are: B handrit · C rödd · D heimur (N.1) · E tímalína (N.2) · 
 | 09 | Líkaminn, kynþroski, erfðir | ✅ | ⏸ recorded, held for a fix (see Q1) | — | — | — | — |
 | 10 | Sólkerfið, tunglið, árstíðir | ✅ | ✅ | — | — | — | — |
 
-**Order of work** (the single implementer seat): timelines (E) first, then worlds and fix rounds while E reviews
-run. Each chapter goes on to sound, render and delivery as soon as its timeline passes. Chapter 2 is first.
+**Order of work** (the single implementer seat): the 02 look round; the 05/07/09 voices (Ruling 29); timelines
+03, 04, 06, 05 and 07; worlds 08, 09 and 10; then their timelines. Fix rounds slot in as reviews return. Each
+chapter goes on to sound, render and delivery as soon as its timeline passes.
 
 ## Open questions to the user
 
-- **Q1 (chapters 05 and 07 length).** Both recorded takes run about 99 s, over the 90 s format. Two options:
-  - **A:** allow about 1:40 (TOTAL ≤ 3000), keep both chapters whole, and restore chapter 09's "eins og pabbi Kára"
-    and the "Þannig að" connectors.
-  - **B:** cut about 10 s from each script and re-record.
+None right now.
 
-  The user has been asked several times and hasn't answered. If there is still no answer when 05's timeline is
-  next, go with **A** and tell the user. Chapter 09's voice fix follows the same answer.
+- **Q1, decided 2026-12-04 (Ruling 29):** the length of chapters 05 and 07.
+  - The user said "Finish this" without choosing, so the recorded default **A** applies. 05, 07 and 09 may run to
+    TOTAL ≤ 3000 (about 100 s); every other chapter stays ≤ 2700.
+  - 05 and 07 keep their whole content.
+  - 09 gets back "eins og pabbi Kára" and its "Þannig að", and 07 its "Þannig að".
+  - If the user later picks B instead, those three chapters are cut and re-voiced.
 
 ## Standing decisions (they bind every task)
 
@@ -52,6 +54,8 @@ run. Each chapter goes on to sound, render and delivery as soon as its timeline 
   - "Keep going."
   - On 2026-11-30, "go to the animations": gate (c) passed for 02, 03, 04, 06, 08 and 10 as recorded. A word they
     flag later costs one re-voiced line and re-timing.
+  - On 2026-12-04, "Finish this": finish every chapter through delivery without stopping at gates. The voices of 05,
+    07 and 09 are sent to the user when they are picked, and the work goes on.
 - **The voice.** It is the user's own ElevenLabs voice, and mispronunciations are fixed by respelling. No human
   recordings.
 - **Budget per chapter.** At most 5 voice takes (about 530 credits each) and 2 music generations (about 1.1k
