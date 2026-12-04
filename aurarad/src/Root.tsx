@@ -5,6 +5,7 @@ import { CastSheet, CAST_FRAMES } from "./dev/CastSheet";
 import { Kafli01, KAFLI01_FRAMES } from "./kaflar/kafli01/Kafli01";
 import { Kafli02, KAFLI02_FRAMES } from "./kaflar/kafli02/Kafli02";
 import { Kafli03, KAFLI03_FRAMES } from "./kaflar/kafli03/Kafli03";
+import { Kafli04, KAFLI04_FRAMES } from "./kaflar/kafli04/Kafli04";
 
 export const Root: React.FC = () => (
   <>
@@ -13,5 +14,6 @@ export const Root: React.FC = () => (
     <Composition id="Kafli01" component={Kafli01} durationInFrames={KAFLI01_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Kafli02" component={Kafli02} durationInFrames={KAFLI02_FRAMES} fps={30} width={1080} height={1920} />
     <Composition id="Kafli03" component={Kafli03} durationInFrames={KAFLI03_FRAMES} fps={30} width={1080} height={1920} />
+    <Composition id="Kafli04" component={Kafli04} durationInFrames={KAFLI04_FRAMES} fps={30} width={1080} height={1920} />
   </>
 );

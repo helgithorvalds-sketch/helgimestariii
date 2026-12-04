@@ -48,7 +48,7 @@ export function buildStofaExtra(o: StofaExtraOpts): THREE.Group {
   }
   if (o.flowers) {
     // a glass vase of tulips and roses on the coffee table (its top at 0.45), the card standing beside it
-    const vx = -0.25, vz = -0.78;
+    const vx = 0.05, vz = -0.78;
     b.add(new THREE.CylinderGeometry(0.07, 0.06, 0.26, 14).translate(vx, 0.45 + 0.13, vz), mat("vase", () => ({ color: "#9fc2d0" })));
     const stem = mat("stem", () => ({ color: "#3d6a45" })), heads = ["#c8402f", "#f2c230", "#e98a8a", "#f4efe3", "#d9553f"];
     for (let i = 0; i < 9; i++) {
@@ -59,7 +59,7 @@ export function buildStofaExtra(o: StofaExtraOpts): THREE.Group {
     }
     for (let i = 0; i < 5; i++) b.add(new THREE.ConeGeometry(0.03, 0.12, 4).rotateZ(1.2 * (i % 2 ? 1 : -1)).translate(vx + (i - 2) * 0.05, 0.78, vz + 0.04), stem);
     // the card: folded, standing as a tent
-    const m = new THREE.Matrix4().compose(V(0.12, 0.45, -0.7), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -0.35), V(1, 1, 1));
+    const m = new THREE.Matrix4().compose(V(0.36, 0.45, -0.66), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -0.35), V(1, 1, 1));
     b.add(quad(V(-0.09, 0, 0.04), V(0.09, 0, 0.04), V(0.09, 0.13, 0), V(-0.09, 0.13, 0)).applyMatrix4(m), mat("card", () => ({ map: cardTex() })));
     b.add(quad(V(0.09, 0, -0.04), V(-0.09, 0, -0.04), V(-0.09, 0.13, 0), V(0.09, 0.13, 0)).applyMatrix4(m), mat("cardBack", () => ({ color: "#f7f3ea" })));
   }

@@ -1,0 +1,139 @@
+// Kafli 4's snowy hill below Esja (brekka), a clear winter day: the slope falling toward the lens from its plateau
+// (a graded polar ground, snow white in the sun with blue in its hollows and shade, its near snow a soft rippled map),
+// the age signs on wooden posts along the run (17, 27, 47 and 67 ÁRA), dark spruce with snow on their boughs at the
+// slope's sides and on the plateau, a few rocks and fence posts poking through, and Esja's long flat-topped ridge
+// behind: snow on its lava terraces, its dark cliff bands between, blue-grey with distance. The snowball ("ball") and
+// the generations' balls ("balls"), each with its track, are this World's own meshes: setBrekka rolls and grows them
+// per shot. In metres in the set's own frame (x across, the slope rising toward -z).
+import * as THREE from "three";
+import { Batch, kmat, box, quad, V, rp, C } from "../../shared/kit/batch";
+import { gradedPolarGround } from "../../shared/kit/terrain";
+import { hh, sm, vnoise } from "../../shared/math";
+import { akey, brekkaH, ballAt, ballR, ballTurn, signAt, AGE_SIGNS, ESJA, GENERATIONS, RUN, SLOPE } from "./geo";
+import { snowTex, ballTex, ageSignTex } from "./paint";
+
+const mat = (name: string, make: () => THREE.MeshLambertMaterialParameters) => kmat(akey(name), make);
+export type BrekkaOpts = { seed: number };
+/** snow's albedo: a cool white (the key's lit multiply clips it to white; the shade keeps its blue), bluer in hollows */
+const SNOW = C("#e6eefa"), SNOW_BLUE = C("#c9d9f2"), SNOW_FAR = C("#dbe5f4");
+/** the track's segments down the run */
+const TRACK_N = 80;
+
+export const snowCol = (x: number, z: number, y: number, slope: number, c: THREE.Color) => {
+  const v = vnoise(x, z, 1 / 40), d = Math.hypot(x, z + 60);
+  c.copy(SNOW).lerp(SNOW_BLUE, 0.35 * sm(0.1, 0.8, v) + 0.4 * sm(0.15, 0.4, slope)).lerp(SNOW_FAR, sm(300, 1500, d) * 0.5);
+  void y;
+  return c;
+};
+
+/** Esja's colour at a height y over its base, on a face of slope `sl`: snow on the terraces, dark lava cliff bands
+ *  between (steeper, at regular heights), blue-grey rock in its gullies */
+const ROCK = C("#5c6a80"), ROCK_LIGHT = C("#8695ab"), ESJA_SNOW = C("#eef3fb");
+const esjaCol = (x: number, y: number, sl: number, c: THREE.Color) => {
+  const band = (y + 18 * vnoise(x, y, 1 / 400)) / 95, f = band - Math.floor(band), cliff = sm(0.5, 0.6, f) * (1 - sm(0.82, 0.92, f));
+  const gully = sm(0.55, 0.85, Math.abs(Math.sin(x / 170 + 2.2 * vnoise(x, 0, 1 / 900))));
+  c.copy(ESJA_SNOW).lerp(ROCK, Math.min(1, cliff * (0.75 + 0.5 * sm(0.2, 0.6, sl)) + 0.35 * gully * sm(80, 300, y) * (1 - sm(700, 860, y))));
+  c.lerp(ROCK_LIGHT, 0.25 * sm(0, 120, -y + 120));
+  return c;
+};
+
+export function buildBrekka(o: BrekkaOpts): THREE.Group {
+  const g = new THREE.Group(), b = new Batch(), s = o.seed;
+  g.name = "brekka";
+  // ---- the ground: the slope, the plateau, the run-out ----
+  const geo = gradedPolarGround({ centre: [0, -50], rMax: 7000, step: [1.5, 0.03], na: 300, uvScale: 6, height: (x, z) => brekkaH(x, z), colour: snowCol });
+  const gm = mat("snow", () => ({ vertexColors: true, map: rp(snowTex()) }));
+  const ground = new THREE.Mesh(geo, gm); ground.name = "ground"; ground.receiveShadow = true; ground.matrixAutoUpdate = false; g.add(ground);
+  // ---- Esja: a heightfield ridge, flat-topped with gentle notches, its face toward the hill ----
+  {
+    const nx = 160, nz = 36, pos: number[] = [], col: number[] = [], idx: number[] = [], c = new THREE.Color();
+    const crest = (x: number) => ESJA.h * (0.9 + 0.06 * Math.sin(x / 900) + 0.04 * vnoise(x, 3, 1 / 500)) * Math.min(1, sm(ESJA.x0, ESJA.x0 + 2500, x) * 1.2, (1 - sm(ESJA.x1 - 2500, ESJA.x1, x)) * 1.2);
+    const Z0 = ESJA.zFoot, Z1 = ESJA.zCrest - 1500;
+    for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+      const x = ESJA.x0 + (ESJA.x1 - ESJA.x0) * i / nx, z = Z0 + (Z1 - Z0) * j / nz, t = (z - Z0) / (ESJA.zCrest - Z0);
+      const prof = t <= 1 ? Math.pow(Math.max(0, t), 1.25) : Math.max(0, 1 - (t - 1) * 0.5);
+      const y = ESJA.base + crest(x) * prof + 30 * vnoise(x, z, 1 / 250) * sm(0, 0.2, t);
+      pos.push(x, y, z);
+    }
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) { const a = j * (nx + 1) + i, b2 = a + 1, c2 = a + nx + 1, d = c2 + 1; idx.push(a, b2, c2, b2, d, c2); }
+    const eg = new THREE.BufferGeometry(); eg.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3)); eg.setIndex(idx); eg.computeVertexNormals();
+    const nrm = eg.attributes.normal as THREE.BufferAttribute;
+    for (let k = 0; k < nrm.count; k++) { esjaCol(pos[k * 3], pos[k * 3 + 1] - ESJA.base, 1 - Math.abs(nrm.getY(k)), c); col.push(c.r, c.g, c.b); }
+    eg.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    eg.setAttribute("uv", new THREE.Float32BufferAttribute(new Float32Array((nx + 1) * (nz + 1) * 2), 2));
+    const em = new THREE.Mesh(eg, mat("esja", () => ({ vertexColors: true }))); em.name = "esja"; em.matrixAutoUpdate = false; g.add(em);
+  }
+  // ---- spruce with snow on their boughs: in stands at the slope's sides and over the plateau ----
+  const needle = mat("spruce", () => ({ color: "#2e4a40" })), snowCap = mat("spruceSnow", () => ({ color: "#eef3fb" })), bark = mat("bark", () => ({ color: "#5a3d2c" }));
+  const tree = (x: number, z: number, h: number) => {
+    const y = brekkaH(x, z) - 0.2;
+    b.add(new THREE.CylinderGeometry(0.08 * h / 4, 0.12 * h / 4, h * 0.3, 6).translate(x, y + h * 0.15, z), bark);
+    for (let k = 0; k < 3; k++) {
+      const r = (0.34 - k * 0.09) * h, cy = y + h * (0.3 + k * 0.22), ch = h * 0.38;
+      b.add(new THREE.ConeGeometry(r, ch, 9).translate(x, cy + ch / 2, z), needle);
+      b.add(new THREE.ConeGeometry(r * 0.72, ch * 0.42, 9).translate(x, cy + ch * 0.82, z), snowCap);
+    }
+  };
+  for (let k = 0; k < 90; k++) {
+    const side = k % 2 ? 1 : -1, x = side * (17 + 40 * hh(k, s) ** 1.5), z = 10 - 170 * hh(k, s + 1);
+    if (hh(k, s + 2) < 0.25) continue;
+    tree(x, z, 3.2 + 3.5 * hh(k, s + 3));
+  }
+  for (let k = 0; k < 70; k++) { const x = -260 + 520 * hh(k, s + 5), z = -150 - 500 * hh(k, s + 6); if (Math.abs(x) < 30 && z > -260) continue; tree(x, z, 4 + 4 * hh(k, s + 7)); }
+  // ---- a few rocks through the snow, a row of fence posts down the left side ----
+  const rock = mat("rock", () => ({ color: "#4f5866" }));
+  for (let k = 0; k < 14; k++) { const x = (k % 2 ? 1 : -1) * (9 + 9 * hh(k, s + 8)), z = -10 - 115 * hh(k, s + 9); b.add(new THREE.IcosahedronGeometry(0.4 + 0.5 * hh(k, 3), 0).scale(1.3, 0.55, 1).translate(x, brekkaH(x, z) + 0.05, z), rock); }
+  const post = mat("post", () => ({ color: "#6b4a35" }));
+  for (let z = 6; z > SLOPE.zTop - 10; z -= 6) { const x = -11.5; b.add(new THREE.CylinderGeometry(0.06, 0.07, 1.1, 6).translate(x, brekkaH(x, z) + 0.45, z), post); }
+  // ---- the age signs on their posts along the run ----
+  AGE_SIGNS.forEach((S, i) => {
+    const [x, y, z] = signAt(i), big = S.s >= 1 ? 1.5 : 1, w = 1.1 * big, h = 0.47 * big, top = y + 1.5 * big;
+    const m = new THREE.Matrix4().compose(V(x, top - h / 2, z + 0.06), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -0.25), V(1, 1, 1));
+    // the posts behind the board, turned with it
+    for (const dx of [-w * 0.35, w * 0.35]) b.add(new THREE.CylinderGeometry(0.05 * big, 0.06 * big, top - y + 0.1, 6).translate(dx, (y + top) / 2 - 0.1 - (top - h / 2), -0.04 - 0.07 * big).applyMatrix4(m), post);
+    b.add(box(V(-w / 2, -h / 2, -0.04), V(w / 2, h / 2, 0)).applyMatrix4(m), post);
+    b.add(quad(V(-w / 2, -h / 2, 0.002), V(w / 2, -h / 2, 0.002), V(w / 2, h / 2, 0.002), V(-w / 2, h / 2, 0.002)).applyMatrix4(m), mat("ageSign" + i, () => ({ map: ageSignTex(S.text) })));
+    b.add(box(V(-w / 2 - 0.02, h / 2, -0.06), V(w / 2 + 0.02, h / 2 + 0.06, 0.02)).applyMatrix4(m), mat("signSnow", () => ({ color: "#eef3fb" })));
+  });
+  b.build(g);
+  // ---- the snowballs and their tracks (this World's own) ----
+  const ballM = mat("ballMat", () => ({ map: ballTex() })), trackM = mat("track", () => ({ color: "#bccde8", map: rp(snowTex()) }));
+  const mkBall = (name: string, x: number) => {
+    const sg = new THREE.SphereGeometry(1, 48, 32), p = sg.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) { const v = V(p.getX(i), p.getY(i), p.getZ(i)), k = 1 + 0.035 * vnoise(v.x * 3 + v.z * 2, v.y * 3, 1); p.setXYZ(i, v.x * k, v.y * k, v.z * k); }
+    sg.computeVertexNormals();
+    const ball = new THREE.Mesh(sg, ballM); ball.name = name; ball.castShadow = true; ball.receiveShadow = true; ball.userData.x = x;
+    // its track: a strip down the run behind it, as wide as the ball was at each point, shown down to the ball
+    const tp: number[] = [], ti: number[] = [], tu: number[] = [];
+    for (let i = 0; i <= TRACK_N; i++) {
+      const sh = i / TRACK_N, [cx, , cz] = ballAt(sh, x), w = ballR(sh) * 0.75;
+      for (const sd of [-1, 1]) { const px = cx + sd * w; tp.push(px, brekkaH(px, cz) + 0.03, cz); tu.push(px / 6, cz / 6); }
+      if (i) { const a = (i - 1) * 2; ti.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+    }
+    const tg = new THREE.BufferGeometry(); tg.setAttribute("position", new THREE.Float32BufferAttribute(tp, 3)); tg.setAttribute("uv", new THREE.Float32BufferAttribute(tu, 2)); tg.setIndex(ti); tg.computeVertexNormals();
+    const track = new THREE.Mesh(tg, trackM); track.name = name + "Track"; track.receiveShadow = true;
+    return [ball, track] as const;
+  };
+  const [ball, track] = mkBall("ball", 0); g.add(ball, track);
+  const many = new THREE.Group(); many.name = "balls";
+  GENERATIONS.forEach((G, i) => { const [bl, tr] = mkBall("gen" + i, G.x); many.add(bl, tr); });
+  g.add(many);
+  setBrekka(g, 0, false);
+  return g;
+}
+
+/** pose a ball and its track at run share s */
+const poseBall = (ball: THREE.Object3D, track: THREE.Mesh, s: number) => {
+  const p = ballAt(s, ball.userData.x as number), r = ballR(s);
+  ball.position.set(...p); ball.scale.setScalar(r); ball.rotation.set(ballTurn(s), 0, 0);
+  const n = Math.floor(s * TRACK_N);
+  track.geometry.setDrawRange(0, Math.max(0, n) * 6); track.visible = n > 0;
+};
+/** the snowball at run share `run` (0 at the top .. 1 at the bottom); the generations' balls shown when `many` */
+export function setBrekka(g: THREE.Object3D, run: number, many: boolean) {
+  poseBall(g.getObjectByName("ball")!, g.getObjectByName("ballTrack") as THREE.Mesh, run);
+  const m = g.getObjectByName("balls")!;
+  m.visible = many;
+  if (many) GENERATIONS.forEach((G, i) => poseBall(m.getObjectByName("gen" + i)!, m.getObjectByName("gen" + i + "Track") as THREE.Mesh, G.s));
+}
+export { RUN };
