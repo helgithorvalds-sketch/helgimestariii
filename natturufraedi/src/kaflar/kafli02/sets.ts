@@ -79,8 +79,9 @@ const kmatLift = (k: string, make: () => THREE.MeshLambertMaterialParameters, li
   if (!m) { m = twoTone(new THREE.MeshLambertMaterial(make()), lift); LIFTED.set(k, m); }
   return m;
 };
-// albedos: lit by the day key they land on screen near #6a6c74 / #50525a (blue-grey basalt), shaded near #3a3c48
-const ROCK0 = "#8c8f98", ROCK1 = "#6c6f78", GAP = C("#141317");
+// albedos: a warm grey-brown basalt, light enough that the clear day's key models its columns on screen (the cold
+// #8c8f98 read as one navy slab)
+const ROCK0 = "#a8a29c", ROCK1 = "#86807b", GAP = C("#141317");
 /** the face's relief at (x, y) (m, in the set's frame): columns, ledges, and the flake's recess */
 const faceZ = (x: number, y: number, recess = true) => {
   const tri = Math.abs(((x / 0.95 + 0.15 * Math.sin(y * 0.4)) % 1 + 1) % 1 * 2 - 1);
@@ -185,7 +186,7 @@ export function buildBerg(o: { seed: number }): THREE.Group {
   const tm = new THREE.Mesh(tal, mat("talus2", () => ({ vertexColors: true, map: rp(screeTex()) })));
   tm.position.set(bx, by, bz); tm.receiveShadow = true;
   g.add(tm);
-  const tb = new Batch(), moss = mat("moss2", () => ({ color: "#66784a" })), grass = mat("cliffGrass2", () => ({ color: "#6b8048" })); // (muted: lime read as plastic)
+  const tb = new Batch(), moss = mat("moss3", () => ({ color: "#59654a" })), grass = mat("cliffGrass2", () => ({ color: "#6b8048" })); // (muted: lime read as plastic)
   for (let i = 0; i < 34; i++) { // mossy tufts on the scree, for scale
     const x = -9 + 18 * hh(i, 101), z = 0.6 + 9 * hh(i, 102) ** 1.4, r = 0.12 + 0.22 * hh(i, 103);
     tb.add(new THREE.SphereGeometry(r, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.3, 0.6, 1).translate(x, talusY(x, z + bz) - by - 0.02, z), moss);
@@ -273,9 +274,12 @@ export function buildSkafl(o: { seed: number }): THREE.Group {
     return H * Math.max(0, back) - 0.05;
   };
   const drift = heightfield(hw - 0.3, hw + DRIFT.len, -hd - 6, hd + 6, 90, 60, driftH,
-    (x, z, _y, sl) => C("#ffffff").lerp(C("#cddbea"), x > crestX(z) ? Math.min(1, sl * 2.2) : 0), 10);
+    (x, z, _y, sl) => C("#ffffff").lerp(C("#8fa3bf"), x > crestX(z) ? Math.min(1, sl * 4) : 0.6 * Math.min(1, sl * 1.5)), 10);
   const dm = new THREE.Mesh(drift, mat("snowDrift", () => ({ vertexColors: true, map: rp(snowTex()) })));
   dm.name = "drift"; dm.position.set(sx, sy, sz); dm.castShadow = true; dm.receiveShadow = true;
+  // its crest inked (a child, so it rises with the drift): white on white, the line is what draws the drift's shape
+  const crest = Array.from({ length: 25 }, (_, i) => { const z = -(hd + 2.5) + ((2 * hd + 5) * i) / 24; return V(crestX(z), driftH(crestX(z), z) + 0.03, z); });
+  dm.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(crest), 72, 0.045, 6, false), mat("driftCrest", () => ({ color: "#3a4658" }))));
   g.add(dm);
   // the fence along the front of the yard (a gap at the path), half buried; a lamp post by the path
   const b = new Batch(), wood = mat("fence", () => ({ color: "#6b5443" }));

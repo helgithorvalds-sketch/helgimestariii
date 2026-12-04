@@ -67,6 +67,28 @@ export function lookups<S extends Span>(TL: { SHOTS: S[]; XFADE: Record<number, 
   return { shotAt, layersAt, dofAt };
 }
 
+/** an overlay cue (moved from Kafli 1's cues.ts on its first reuse, Kafli 2): a reaction to one spoken word. It lands
+ *  `lead` (0-3) frames before the word's onset, a = frameOf(wordAt(words, word, nth)) - lead, and ends on another word
+ *  (`until`) or after a fixed run */
+export type Cue = { kind: "slam" | "burst" | "stamp" | "badge" | "flash" | "board"; id: string; word: string; nth: number; lead: number; a: number; b: number; until?: Anchor };
+/** a chapter's cue table row: [kind, id, word, nth, lead, until]; until = [word, nth, lead] the cue ends on, or a run in
+ *  frames */
+export type CueSpec = [Cue["kind"], string, string, number, number, [string, number, number] | number];
+/** every overlay cue of a chapter, from its table and a word list */
+export function cuesOf(specs: CueSpec[], W: Word[]): Cue[] {
+  const A = (w: string, nth: number, lead: number) => frameOf(wordAt(W, w, nth)) - lead;
+  return specs.map(([kind, id, word, nth, lead, until]) => {
+    const a = A(word, nth, lead);
+    if (typeof until === "number") return { kind, id, word, nth, lead, a, b: a + until };
+    return { kind, id, word, nth, lead, a, b: A(...until), until: { word: until[0], nth: until[1], lead: until[2] } };
+  });
+}
+/** a chapter's cue lookup: the cue with this id (throws on a typo) */
+export function cueLookup(CUES: Cue[]) {
+  const BY_ID = new Map(CUES.map((c) => [c.id, c]));
+  return (id: string): Cue => { const c = BY_ID.get(id); if (!c) throw new Error(`no cue ${id}`); return c; };
+}
+
 /** captionChunks' options for every chapter (review Minor 5): no chunk runs into the next. Geysir keeps the default. */
 export const captionDefaults: Readonly<ChunkOpts> = { noOverlap: true };
 

@@ -25,7 +25,7 @@ const BELT = "#30333b";
 /** Kári and Sóley belted in the back seat (in the cabin, or seen through the windows from outside); faces per row (geo
  *  FACES), Kári pouring from his bottle into his palm in row 12 */
 const bill = (c: Ctx, s: ShotDef) => {
-  const [cx, cy, cz] = carOf(s, c.f), w = FACES(s.row ?? 12, c.st.k), y = cy + SEAT.y - 0.095 * SEAT.scale, lk = lidAt(c.f, 34), ls = lidAt(c.f, 21);
+  const [cx, cy, cz] = carOf(s, c.f), w = FACES(s.row ?? 12, c.st.late), y = cy + SEAT.y - 0.095 * SEAT.scale, lk = lidAt(c.f, 34), ls = lidAt(c.f, 21);
   c.out.places.push(card(c.cam, "kari-bil", { e: w.kari, b: lk, l: w.kariLook ?? -1, y: w.kariY ?? 0, bt: !!w.bottle }, (p, light) =>
     drawKari(p, w.kari, { mode: "sit", facing: -1, look: w.kariLook ?? -1, lookY: w.kariY ?? 0, light, blink: lk, seatbelt: { col: BELT, side: -1 }, ...(w.bottle ? { prop: ["bottle", 1] as ["bottle", number] } : {}) }),
     cx + SEAT.x, y, cz + SEAT.kari, SEAT.scale));
@@ -139,7 +139,7 @@ const skafl = (c: Ctx, wind: number) => {
   for (let i = 0; i < 26; i++) {
     const d = 5 + 10 * hh(i, 31), v = (11 + 5 * hh(i, 33)) * wind;
     const x = cx - 24 + ((hh(i, 34) * 60 + v * t) % 60), z = cz - d, y = 0.1 + 1.6 * hh(i, 35) ** 1.6, w = 2 + 2 * hh(i, 36);
-    out.fx.push({ key: "streakN", cw: 128, ch: 24, draw: fxSnowStreak, x: sx + x, y: sy + y, z: sz + z, w, h: 0.14 + 0.1 * hh(i, 37), mode: "soft", rot: -0.05, tint: T3(1.05, 1.08, 1.15), opacity: 0.85 });
+    out.fx.push({ key: "streakN", cw: 128, ch: 24, draw: fxSnowStreak, x: sx + x, y: sy + y, z: sz + z, w, h: 0.14 + 0.1 * hh(i, 37), mode: "soft", rot: -0.05, tint: T3(1.05, 1.08, 1.15), opacity: 0.85 * Math.min(1, wind) ** 2 });
   }
   // the kóf near the lens: big sheets of blowing snow 20-30 m wide and 3-4 m tall, 4-12 m off along the view, sweeping
   // past downwind (+x) over the house's lower half
@@ -148,12 +148,20 @@ const skafl = (c: Ctx, wind: number) => {
   for (let i = 0; i < 4; i++) {
     const d = 4 + 8 * hh(i, 51), v = (7 + 4 * hh(i, 52)) * wind, x = c.cam.pos.x + fwd.x * d - 30 + ((hh(i, 53) * 60 + v * t) % 60), z = c.cam.pos.z + fwd.z * d;
     const h = 3 + hh(i, 54), y = c.cam.pos.y + (sy + 0.3 + 1.2 * hh(i, 57) - c.cam.pos.y) * (d / D) + 0.2 * h;
-    out.fx.push({ key: `kofN${i % 3}`, cw: 512, ch: 96, draw: (p) => fxSnowHaze(p, 7 + (i % 3)), x, y, z, w: 20 + 10 * hh(i, 55), h, mode: "soft", opacity: 0.5, tint: T3(1.08, 1.1, 1.15) });
+    out.fx.push({ key: `kofN${i % 3}`, cw: 512, ch: 96, draw: (p) => fxSnowHaze(p, 7 + (i % 3)), x, y, z, w: 20 + 10 * hh(i, 55), h, mode: "soft", opacity: 0.5 * Math.min(1, wind), tint: T3(1.08, 1.1, 1.15) });
   }
-  // the kóf: bands of blowing snow 0-1.5 m deep sweeping across the yard, the house front and the fence
+  // a blizzard of flakes near the lens: 3:1 streaks 2-14 m off along the view, blowing across it (+x) and sinking
+  const rot = Math.atan2(c.up.x, c.cam.right.x) - 0.12;
+  for (let i = 0; i < 160; i++) {
+    const d = 2 + 12 * hh(i, 91), v = (8 + 6 * hh(i, 92)) * wind, x = c.cam.pos.x + fwd.x * d - 14 + ((hh(i, 93) * 28 + v * t) % 28), z = c.cam.pos.z + fwd.z * d;
+    const y = sy + 0.15 + ((5 * hh(i, 94) - 0.7 * t) % 5 + 5) % 5, w = 0.14 + 0.08 * hh(i, 95);
+    out.fx.push({ key: "flakeS", cw: 48, ch: 16, draw: fxFlakeStreak, x, y, z, w, h: w / 3, rot, mode: "soft", tint: T3(1.1, 1.1, 1.15) });
+  }
+  // the kóf: bands of blowing snow 0-1.5 m deep sweeping across the yard, the house front and the fence (thinner as
+  // the wind drops: row 24 stands in the lee, where it slows and the drift shows)
   for (let i = 0; i < 10; i++) {
     const z = [hd + 1.2, 9.6, 12, 6, 15][i % 5] + (hh(i, 41) - 0.5) * 2, x = -40 + ((hh(i, 42) * 80 + 10 * wind * t) % 80);
-    out.fx.push({ key: `kof${i % 3}`, cw: 512, ch: 96, draw: (p) => fxSnowHaze(p, i % 3), x: sx + x, y: sy + 0.7, z: sz + z, w: 16, h: 1.8, mode: "soft", opacity: 0.75, tint: T3(1.08, 1.1, 1.15) });
+    out.fx.push({ key: `kof${i % 3}`, cw: 512, ch: 96, draw: (p) => fxSnowHaze(p, i % 3), x: sx + x, y: sy + 0.7, z: sz + z, w: 16, h: 1.8, mode: "soft", opacity: 0.75 * Math.min(1, wind) ** 2, tint: T3(1.08, 1.1, 1.15) });
   }
   /** the snow's speed at x (local): full in the open, slowed in the house's lee over the drift */
   const lee = (x: number, z: number) => (x > hw - 1 && x < hw + DRIFT.len && Math.abs(z) < hd + 3 ? 0.25 + 0.75 * Math.min(1, (x - hw) / DRIFT.len) ** 2 : 1);
@@ -165,14 +173,13 @@ const skafl = (c: Ctx, wind: number) => {
     out.fx.push({ key: "streak", cw: 128, ch: 24, draw: fxSnowStreak, x: sx + x, y: sy + 0.15 + y0 - sink * 0.9, z: sz + z, w, h: 0.1 + 0.07 * hh(i, 7), mode: "soft", rot: -0.04 - 0.06 * hh(i, 8), tint: T3(1.15, 1.17, 1.2) });
   }
   // flakes higher up, blowing across and falling: 3:1 streaks along the wind as the lens sees it (+x, sinking a little)
-  const rot = Math.atan2(c.up.x, c.cam.right.x) - 0.12;
   for (let i = 0; i < 140; i++) {
     const z = -16 + 40 * hh(i, 11), v = (6 + 5 * hh(i, 12)) * wind, x = -40 + ((hh(i, 13) * 80 + v * t) % 80), y = 0.5 + ((7 * hh(i, 14) - 0.6 * t) % 7 + 7) % 7;
     out.fx.push({ key: "flakeS", cw: 48, ch: 16, draw: fxFlakeStreak, x: sx + x, y: sy + y, z: sz + z, w: 0.3, h: 0.09, rot, mode: "soft", tint: T3(1.1, 1.1, 1.15) });
   }
   for (let i = 0; i < 14; i++) { // haze bands along the ground, and snow smoking off the ridge and the drift's crest
     const z = -14 + 30 * hh(i, 21), x = -50 + ((hh(i, 22) * 100 + 8 * wind * t) % 100);
-    out.fx.push({ key: `haze${i % 3}`, cw: 512, ch: 96, draw: (p) => fxSnowHaze(p, i % 3), x: sx + x, y: sy + 0.5, z: sz + z, w: 14, h: 1.6, mode: "soft", opacity: 0.55 });
+    out.fx.push({ key: `haze${i % 3}`, cw: 512, ch: 96, draw: (p) => fxSnowHaze(p, i % 3), x: sx + x, y: sy + 0.5, z: sz + z, w: 14, h: 1.6, mode: "soft", opacity: 0.55 * Math.min(1, wind) ** 2 });
   }
   // plumes: snow smoking off the roof's ridge and its lee eave, and off the drift's crest, streaming downwind (+x)
   const plume = (x: number, y: number, z: number, w: number, seed: number) => {

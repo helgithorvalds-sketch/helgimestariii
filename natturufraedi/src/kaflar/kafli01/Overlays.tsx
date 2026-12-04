@@ -4,16 +4,14 @@
 // Everything is a pure function of the frame and is timed from cues.ts, so each reaction lands 0-3 frames before its word.
 import React from "react";
 import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { DISPLAY } from "../../fonts";
-import { fieldSize } from "../../shared/timing";
 import { Slam } from "../../shared/overlays/Slam";
 import { Burst } from "../../shared/overlays/Burst";
 import { Stamp } from "../../shared/overlays/Stamp";
 import { Badge } from "../../shared/overlays/Badge";
 import { Captions } from "../../shared/overlays/Captions";
-import { INK, YEL, ease } from "../../shared/overlays/util";
+import { FieldCaption } from "../../shared/overlays/FieldCaption";
 import { shotAt } from "./story";
-import { CAPTIONS, cue, type K1Chunk } from "./cues";
+import { CAPTIONS, cue } from "./cues";
 import { BoardStakes, BoardMap, BoardPlates, BoardLavaLamp, BoardCooling } from "./boards";
 
 /** the slams by cue id (tests/kafli01.story.test.ts checks each text fits 1000 px at its size, Review Focus 4) */
@@ -30,19 +28,8 @@ const SlamAt: React.FC<{ f: number; id: keyof typeof SLAMS }> = ({ f, id }) => <
 /** caption top (px): lower on the boards, so the diagrams keep the middle of the frame */
 export const captionTop = (f: number) => (shotAt(f).scene === "bord" ? 1610 : 1390);
 
-/** Sóley's question on a coloured field, like the Geysir short's "SÁPA?" card */
-const FieldCaption: React.FC<{ f: number; c: K1Chunk; top: number }> = ({ f, c, top }) => {
-  const k = ease(f, c.a, c.a + 7), size = fieldSize(c.text), wob = Math.sin((f - c.a) * 0.35) * 1.5;
-  return (
-    <div style={{ position: "absolute", left: 0, right: 0, top: top - 34, display: "flex", justifyContent: "center", transform: `scale(${0.4 + 0.6 * k}) rotate(${-3 + wob}deg)` }}>
-      <div style={{ background: "#f08a2c", border: `12px solid ${INK}`, borderRadius: 40, padding: "18px 56px 26px", boxShadow: `0 14px 0 ${INK}` }}>
-        <span style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: size, letterSpacing: "-0.01em", textTransform: "uppercase", lineHeight: 1.05,
-          color: YEL, WebkitTextStroke: `${size * 0.11}px ${INK}`, paintOrder: "stroke fill" }}>{c.text}</span>
-      </div>
-    </div>
-  );
-};
-
+// Sóley's question on a coloured field, like the Geysir short's "SÁPA?" card (FieldCaption, moved to
+// shared/overlays/FieldCaption.tsx on its first reuse, Kafli 2)
 
 export const Overlays: React.FC = () => {
   const f = useCurrentFrame();

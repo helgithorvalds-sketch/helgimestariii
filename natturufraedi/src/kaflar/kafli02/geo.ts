@@ -133,16 +133,16 @@ export const settleAt = (i: number, u: number) => {
   return { at: [xAt(t), u >= land ? fall(land) : fall(t), -0.4 - 1.4 * hh(i, 64)] as V3, r: g.r, landed: u >= land, stone: g.stone };
 };
 
-// ---------------- faces per row (cast.ts); Task 2.2 times the changes to the words ----------------
+// ---------------- faces per row (cast.ts); story.ts times each change to its word (ShotDef.swap) ----------------
 export type Faces = { kari: Expr; soley: Expr; kariLook?: number; soleyLook?: number; kariY?: number; soleyY?: number; bottle?: boolean };
-/** who looks how in the back seat for Skotlisti row `row`, k = 0..1 through the shot */
-export const FACES = (row: number, k: number): Faces => {
+/** who looks how in the back seat for Skotlisti row `row`; `late` = after the shot's face change (its swap word) */
+export const FACES = (row: number, late: boolean): Faces => {
   switch (row) {
     case 12: return { kari: "grin", soley: "whistle", soleyLook: -1, bottle: true }; // "vatn er mjúkt!": Kári pours, doubting
-    // Sóley, forvitin: whistling (the Skotlisti's `whistle`), then wide-eyed (`curious`: open eyes, so they can be seen
-    // on the window), looking up and out of it; Task 2.2 times the change to the words or keeps her whistling
-    case 17: return { kari: "smile", soley: k < 0.45 ? "whistle" : "curious", soleyLook: 1, soleyY: -0.3 };
-    case 28: return { kari: k < 0.6 ? "whistle" : "shock", soley: "smile", kariLook: -1, kariY: k < 0.6 ? 2 : 0 }; // thinking -> it dawns
+    // Sóley, forvitin: whistling (the Skotlisti's `whistle`), then wide-eyed on "grjótið?" (`curious`: open eyes, so
+    // they can be seen on the window; a logged deviation), looking up and out of it
+    case 17: return { kari: "smile", soley: late ? "curious" : "whistle", soleyLook: 1, soleyY: -0.3 };
+    case 28: return { kari: late ? "shock" : "whistle", soley: "smile", kariLook: -1, kariY: late ? 0 : 2 }; // thinking -> it dawns on "brúna"
     default: return { kari: "grin", soley: "whistle", soleyLook: -1 };
   }
 };
@@ -241,6 +241,11 @@ export type ShotDef = {
   row?: number;
   /** the word the shot cuts on (story.build) */
   anchor?: { word: string; nth: number; lead: number };
+  /** the frames [f0, f1] the shot's ramps (flood, bridge, wall, melt, crack, frost, ice, drift) run over, each on a word
+   *  (story.build); unset, they run over the whole shot. `slow` always runs over the whole shot (flowT integrates it) */
+  ramp?: [number, number];
+  /** the frame the shot's face changes (rows 17, 28: FACES' late), on its word */
+  swap?: number;
   /** a scene's second set: the bridge close up (hlaup), the slow water's bed (hlaup), the cut under the ice (jokull),
    *  the pit under the road (sandur) */
   set?: "bru" | "botn" | "sneid" | "log";
@@ -283,12 +288,13 @@ export const keyOf = (s: ShotDef) => {
 /** story state of shot s at frame f */
 export const stateOf = (s: ShotDef, f: number) => {
   const n = Math.max(1, s.b - s.a - 1), k = clamp01((f - s.a) / n);
-  const lerp = (r?: [number, number]) => (r ? r[0] + (r[1] - r[0]) * k : 0);
+  const kr = s.ramp ? clamp01((f - s.ramp[0]) / Math.max(1, s.ramp[1] - s.ramp[0])) : k;
+  const lerp = (r?: [number, number]) => (r ? r[0] + (r[1] - r[0]) * kr : 0);
   // the water's own clock: film time, held back by the slowing (the integral of slowFactor over the shot so far)
   const d = Math.min(Math.max(0, f - s.a), n), [s0, s1] = s.slow ?? [0, 0];
   const flowT = (s.a + d - 0.85 * (s0 * d + ((s1 - s0) * d * d) / (2 * n)) + Math.max(0, f - s.a - n) * slowFactor(s1)) / FPS;
   return {
-    wall: lerp(s.wall), slow: lerp(s.slow), flowT, inside: s.inside ?? false,
+    wall: lerp(s.wall), slow: s.slow ? s.slow[0] + (s.slow[1] - s.slow[0]) * k : 0, flowT, inside: s.inside ?? false, late: s.swap !== undefined && f >= s.swap,
     k, flood: lerp(s.flood), brk: lerp(s.bridge), melt: lerp(s.melt), crack: lerp(s.crack),
     frost: lerp(s.frost), ice: lerp(s.ice), spall: s.spall === undefined ? -1 : (f - s.spall) / FPS,
     drift: lerp(s.drift), wind: s.wind ?? (s.scene === "skafl" ? 1 : 0),

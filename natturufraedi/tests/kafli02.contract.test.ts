@@ -1,5 +1,5 @@
-// Kafli 2's world, look round 2 (Task 2.1 review 2): the contract bits that hold whatever the camera, since Task 2.2
-// gives every shot its own lens. Each scene's default key comes from beside or behind the lens's shoulder (X1); the
+// Kafli 2's world contract (from Task 2.1's look round 2, review 2): the bits that hold whatever the camera, since
+// Task 2.2 gives every shot its own lens. Each scene's default key comes from beside or behind the lens's shoulder (X1); the
 // glacier kit can keep its snout cliff at an outlet and cut a dark arch in it (X5), and row 7's blocks break from that
 // cliff's lip; the hero bergs below the outlet stand tall in the torrent; the slowing flood spreads in lobes on a grid
 // fine enough at its margins; the slow water's bed is a cut through the plain itself (row 21), its grains trailing
@@ -25,16 +25,15 @@ describe("X1: the default key per scene", () => {
       expect(k.el, name).toBeLessThanOrEqual(32);
     }
   });
-  it("the sampler shots take the table's key, the set's own before the scene's; the aerials over the flat sand (rows 3, 20) only lower it (the daylight pack's low key)", () => {
-    for (const s of SHOTS) {
-      const k = KEYS[s.set ?? s.scene];
-      expect(s.sunAz, `shot ${s.id}`).toBeUndefined();
-      if (s.row === 3 || s.row === 20) { expect(keyOf(s), `shot ${s.id}`).toEqual({ az: k.az, el: 16 }); continue; }
-      expect(s.sunEl, `shot ${s.id}`).toBeUndefined();
-      expect(keyOf(s), `shot ${s.id}`).toEqual(k);
+  it("every outdoor shot keeps its key beside or behind the lens's shoulder (|az| 100-130, el 22-32); the aerials over the flat sand (rows 3, 20, 29) only lower it (the daylight pack's low key)", () => {
+    for (const s of SHOTS.filter((x) => x.scene !== "bord" && x.scene !== "bill")) {
+      const k = keyOf(s), tag = `shot ${s.id} row ${s.row}`;
+      expect(Math.abs(k.az), tag).toBeGreaterThanOrEqual(100); expect(Math.abs(k.az), tag).toBeLessThanOrEqual(130);
+      if (s.row === 3 || s.row === 20 || s.row === 29) { expect(k, tag).toEqual({ az: KEYS[s.set ?? s.scene].az, el: 16 }); continue; }
+      expect(k.el, tag).toBeGreaterThanOrEqual(22); expect(k.el, tag).toBeLessThanOrEqual(32);
     }
     const s: ShotDef = { id: 1, a: 0, b: 20, scene: "hlaup", light: "day", sunAz: 30, sunEl: 5 };
-    expect(keyOf(s)).toEqual({ az: 30, el: 5 }); // a real shot may still set its own
+    expect(keyOf(s)).toEqual({ az: 30, el: 5 }); // a shot may still set its own
   });
 });
 
@@ -139,9 +138,9 @@ describe("the car and the cabin", () => {
     expect(carOf({ ...s, carX: undefined }, 330)).toEqual(carAt(330 / FPS));
   });
   it("row 17: Sóley looks up and out of her window (eyes to it, raised to the glacier), whistling, then wide-eyed", () => {
-    expect(FACES(17, 0.2).soley).toBe("whistle");
-    expect(FACES(17, 0.8).soley).toBe("curious"); // her eyes open on the window (whistle's are dashes)
-    const w = FACES(17, 0.8);
+    expect(FACES(17, false).soley).toBe("whistle");
+    expect(FACES(17, true).soley).toBe("curious"); // her eyes open on the window (whistle's are dashes)
+    const w = FACES(17, true);
     expect(w.soleyLook).toBeGreaterThan(0);
     expect(w.soleyY).toBeLessThan(0); // + looks down
   });

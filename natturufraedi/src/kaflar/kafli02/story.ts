@@ -1,112 +1,176 @@
-// Timeline of Kafli 2 (Skeiðarárhlaup 1996), the world sampler (Recipe W): a 20-frame shot per 3D scene of the
-// Skotlisti (handrit/kafli-02.md) in its light, plus the scenes' second sets (the bridge close up, the slow water's
-// bed, the cut under the ice, the pit under the road) and the rows the world stages on its own (the ice wall breaking,
-// the flood slowing, Sóley at her window), so every set and every row's element has a still for the look review. Task 2.2 replaces this with the real
-// timeline from the narration's words (shared/timeline.ts), keeping the world's contract (geo.ts, re-exported here).
-// Cameras use the shared grammar (shared/camera.ts): every hold creeps in. The outdoor shots are in the daylight pack
-// (Task 0.3: the clear day, depth of field on every outdoor shot, a low key on the aerials over the flat sand).
-import { cameras, dolly, pushK, zoom, type Key } from "../../shared/camera";
-import { lookups, type Dof, type Timeline as ChapterTimeline } from "../../shared/timeline";
+// Timeline of Kafli 2 (Skeiðarárhlaup 1996): the Skotlisti (handrit/kafli-02.md) as shots timed to the narration's word
+// onsets (words.json), the world's ramps and the faces on their words, story beats, white flashes, and the cameras in
+// the shared camera grammar (shared/camera.ts: hard cuts on the word, smootherstep glides, every hold creeps in, kicks
+// on impacts, rolls on drama), each 3D shot with its own lens key (the daylight pack: depth of field on every outdoor
+// shot, a tilt-shift on the aerials over the flat sand, which take a low key). Nothing here is typed in as a frame
+// number: build(words) derives every boundary, beat, ramp and camera key from a word (shared/timeline.ts:
+// frameOf(wordAt(words, word, nth)) - lead), so a re-timed narration re-times the film. 3D shots render the
+// Skeiðarársandur world; "bord" shots are flat explainer boards (Overlays.tsx, boards/) with no 3D layer.
+// The world's contract (geography, the flood, the bridge, the cliff, the yard, ShotDef, stateOf) lives in geo.ts and is
+// re-exported from here.
+import words from "./words.json";
+import { type Word } from "../../shared/timing";
+import { at, cameras, dolly, pushK, rolled, zoom, type Key, type Shot } from "../../shared/camera";
+import { anchors, lookups, shotsOf, type Beat, type Dof, type Timeline as ChapterTimeline } from "../../shared/timeline";
 import { daylightDof } from "../../shared/look/rig";
-import { ShotDef, stateOf, V3, carOf, FLAKE, SKAFL, SNEID, LOG, BOTN, OUTLET, SNOUT } from "./geo";
+import { ShotDef, stateOf, V3, carOf, FLAKE, SKAFL, SNEID, LOG, BOTN, OUTLET, SNOUT, HOUSE } from "./geo";
 export * from "./geo";
+export { TAIL } from "../../shared/timeline";
 
-type Row = Omit<ShotDef, "id" | "a" | "b">;
+type Row = Omit<ShotDef, "id" | "a" | "b"> & { at?: [string, number] };
 export type Timeline = ChapterTimeline<ShotDef>;
-/** frames per sampler shot */
-export const SAMPLE = 20;
 
-const add = (p: V3, d: V3): V3 => [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
+/** the whole timeline from a word list (seconds): shots, beats, ramps, flashes, cameras, lens, kicks */
+export function build(W: Word[]): Timeline {
+  const { A, beat, TOTAL } = anchors(W);
+  const BEATS: Record<string, Beat> = {
+    tear: beat("hrifsaði"), melt: beat("brætt"), holds: beat("heldur"), burst: beat("brýst"), hverfur: beat("hverfur"),
+    frost: beat("vatn", 3), swell: beat("út"), krakk: beat("brýtur", 1), grjotid: beat("grjótið"), missir: beat("missir"),
+    lee: beat("hægir", 1), skafl: beat("skafl"), bruna: beat("brúna"),
+  };
+  const B = (k: string) => BEATS[k].f;
 
-export function build(): Timeline {
-  // keys: each scene's default (geo KEYS: from beside or behind the lens's shoulder, so what faces it is lit); the two
-  // aerials over the flat sand take a low key (el 16) so the plain has light and shade to model it
+  // ---- the Skotlisti, row by row (one shot each); the hook (rows 1-2) shows the flood and the bridge going, then the
+  // story runs from 1996's aerial; a shot's ramp runs its world change over the words that speak it ----
   const ROWS: Row[] = [
-    // 1: the hook: the brown flood bursting out of the arch in the white snout, bergs in it, the black sand either side
     { row: 1, scene: "hlaup", light: "clearday", flood: [1, 1] },
-    // 2 / 11: the flood slams into the steel bridge; a span tips and drops, a pier leans; backlit spray
-    { row: 2, scene: "hlaup", set: "bru", light: "clearday", flood: [1, 1], bridge: [0.45, 0.6] },
-    // 3: Vatnajökull from the air (1996): white ice above, black sand below, the road a line across with its bridges
-    { row: 3, scene: "jokull", light: "clearday", sunEl: 16 }, // (a low key over the flat sand: its swells and braids model)
-    // 4-6: the cut under the ice: the eruption glowing at the bed, the cauldron steaming, the lake lifting the shelf
-    { row: 5, scene: "jokull", set: "sneid", light: "clearday", melt: [0.62, 0.66], crack: [0.4, 0.45] },
-    // 12: today, in the cabin: Kári, belted, pours water into his palm; Sóley watches; window light
-    { row: 12, scene: "bill", inside: true, light: "cabin" },
-    // 18-19: the cliff: water in the crack round a flake, frost creeping from it, the ice swelling; raking light
-    { row: 18, scene: "berg", light: "clearday", frost: [0.55, 0.6], ice: [0.6, 0.65] },
-    // 23-24: winter, drifting snow across the yard to the red house; the drift in its lee
-    { row: 24, scene: "skafl", light: "overcast", drift: [0.75, 0.78], wind: 1 },
-    // 26: today, the car crosses the wide black sand, the glacier white far off
-    { row: 26, scene: "sandur", light: "clearday" },
-    // 27: down through the road: layer on layer of sediment under the asphalt
-    { row: 27, scene: "sandur", set: "log", light: "clearday" },
-    // 7: the water bursts out: blocks break off the cliff's lip over the arch and fall into the flood
-    { row: 7, scene: "hlaup", light: "clearday", flood: [1, 1], wall: [0.25, 0.55] },
-    // 20: the flood slows and spreads out over the flat sand
-    { row: 20, scene: "hlaup", light: "clearday", flood: [1, 1], slow: [0.45, 0.65], sunEl: 16 },
-    // 21: it drops its load: a cut through the plain across a slow channel, stones and sand settling onto the bed
-    { row: 21, scene: "hlaup", set: "botn", light: "clearday" },
-    // 17: Sóley, belted, looks up and out of her window at the glacier (the car staged where it is nearest)
-    { row: 17, scene: "bill", inside: true, light: "cabin", carX: 200 },
+    { row: 2, at: ["og", 0], scene: "hlaup", set: "bru", light: "clearday", flood: [1, 1], bridge: [0, 0.72], ramp: [B("tear"), A("skeiðarársandur", 0, 2)] },
+    { row: 3, at: ["skeiðarársandur", 0], scene: "jokull", light: "clearday", sunEl: 16 },
+    { row: 4, at: ["eldgos", 0], scene: "jokull", set: "sneid", light: "clearday", melt: [0, 0.3], ramp: [B("melt"), A("í", 0, 2)] },
+    { row: 5, at: ["í", 0], scene: "jokull", set: "sneid", light: "clearday", melt: [0.3, 0.8] },
+    { row: 6, at: ["en", 0], scene: "jokull", set: "sneid", light: "clearday", melt: [0.8, 1], crack: [0, 1], ramp: [B("holds"), A("það", 0, 2)] },
+    { row: 7, at: ["það", 0], scene: "hlaup", light: "clearday", flood: [1, 1], wall: [0, 0.9], ramp: [B("burst"), A("þegar", 0, 2)] },
+    { row: 8, at: ["þegar", 0], scene: "bord", light: "day" },
+    { row: 9, at: ["það", 1], scene: "bord", light: "day" },
+    { row: 10, at: ["ísjakar", 0], scene: "hlaup", light: "clearday", flood: [1, 1] },
+    { row: 11, at: ["brúin", 0], scene: "hlaup", set: "bru", light: "clearday", flood: [1, 1], bridge: [0.18, 1], ramp: [A("brúin", 0, 2), B("hverfur") + 8] },
+    { row: 12, at: ["bíddu", 0], scene: "bill", inside: true, light: "cabin" },
+    { row: 13, at: ["málið", 0], scene: "bord", light: "day" },
+    { row: 14, at: ["ef", 0], scene: "bord", light: "day" },
+    { row: 15, at: ["getur", 0], scene: "bord", light: "day" },
+    { row: 16, at: ["þegar", 1], scene: "bord", light: "day" },
+    { row: 17, at: ["en", 1], scene: "bill", inside: true, light: "cabin", carX: 200, swap: B("grjotid") },
+    { row: 18, at: ["úr", 0], scene: "berg", light: "clearday", sunAz: 120, frost: [0.05, 1], ice: [0, 1], ramp: [B("frost"), B("swell") + 8] },
+    { row: 19, at: ["og", 4], scene: "berg", light: "clearday", sunAz: 120, frost: [1, 1], ice: [1, 1], spall: B("krakk") },
+    { row: 20, at: ["hvað", 0], scene: "hlaup", light: "clearday", flood: [1, 1], slow: [0, 0.85], sunEl: 16 },
+    { row: 21, at: ["það", 7], scene: "hlaup", set: "botn", light: "clearday" },
+    { row: 22, at: ["grjótið", 1], scene: "bord", light: "day" },
+    { row: 23, at: ["þetta", 0], scene: "skafl", light: "overcast", drift: [0.12, 0.2], wind: 1 },
+    { row: 24, at: ["en", 2], scene: "skafl", light: "overcast", drift: [0.2, 0.95], wind: 0.55, ramp: [B("lee"), B("skafl") + 6] },
+    { row: 25, at: ["vindurinn", 1], scene: "bord", light: "day" },
+    { row: 26, at: ["og", 8], scene: "sandur", light: "clearday" },
+    { row: 27, at: ["hann", 1], scene: "sandur", set: "log", light: "clearday" },
+    { row: 28, at: ["þannig", 0], scene: "bill", inside: true, light: "cabin", carX: -45, swap: B("bruna") },
+    { row: 29, at: ["en", 3], scene: "sandur", light: "clearday", sunEl: 16 },
   ];
-  const SHOTS: ShotDef[] = ROWS.map((r, i) => ({ ...r, id: i + 1, a: i * SAMPLE, b: (i + 1) * SAMPLE }));
-  const TOTAL = SHOTS.length * SAMPLE;
+  const SHOTS: ShotDef[] = shotsOf(ROWS, A, TOTAL);
   const sh = (row: number) => SHOTS.find((s) => s.row === row)!;
 
+  /** crossfades (frames) at a change of time and place: 1996's flood into today's car, the road into the cut under it */
+  const XFADE: Record<number, number> = { [sh(12).id]: 10, [sh(27).id]: 12 };
+  /** white flashes: the hook's payoff (the bridge torn away) and the water bursting out */
+  const FLASHES = [B("tear"), B("burst")];
+  /** impact kicks (frame, gain) */
+  const KICKS: [number, number][] = [[B("tear"), 1.4], [B("burst"), 1.8], [B("hverfur"), 0.6], [B("krakk"), 1.0], [B("missir"), 0.7]];
+
   // ---- cameras ----
-  const car = (row: number, f: number): V3 => carOf(sh(row), f);
-  const C: Record<number, (f: number) => ReturnType<typeof zoom>> = {
-    // 1: a high oblique from the west bank: the flood a diagonal from the arch toward us, the bergs in its middle
-    1: (f) => zoom([-260, 70, -980], [40, 8, -1250], 40, pushK(f, sh(1).a, 0.002)),
-    // 2: low on the east bank downstream of the bridge, ~35 m from the nearest pier; the truss across the upper middle
-    2: (f) => zoom([62, 5.5, 26], [-10, 5, -1], 38, pushK(f, sh(2).a, 0.003), { roll: -0.05 }),
-    // 3: oblique from the air along the road: the bridges at Núpsvötn and Gígjukvísl, the glacier to the north
-    3: (f) => zoom([-2200, 700, 1400], [300, 0, -1000], 44, pushK(f, sh(3).a, 0.0012)),
-    // 5: in front of the cut, the steam's top in frame, the bed in the lower third
-    5: (f) => zoom(add(SNEID, [-5, 75, 340]), add(SNEID, [-10, 45, 0]), 46, pushK(f, sh(5).a, 0.002)),
-    // 12: between the front seats, back at the two of them
-    12: (f) => { const c = car(12, f); return dolly([c[0] + 1.3, c[1] + 1.22, c[2] + 0.04], [c[0] - 1.24, c[1] + 1.05, c[2] - 0.02], pushK(f, sh(12).a, 0.003), { fov: 44 }); },
-    // 18: the cliff from 10 m: its top and the sky above, the talus below, the flake and its crack in the middle
-    18: (f) => dolly(add(FLAKE.c, [-1.6, -1.1, 10]), add(FLAKE.c, [-0.3, 1.1, 0]), pushK(f, sh(18).a, 0.003), { fov: 38 }),
-    // 24: the yard from the south-west: the whole house, the drift in its lee, the snow streaming past
-    24: (f) => zoom(add(SKAFL, [-15, 2.0, 30]), add(SKAFL, [3.5, 2.6, 0]), 40, pushK(f, sh(24).a, 0.002)),
-    // 26: low on the road ahead of the car, three-quarter on its nose: the black sand both sides, the glacier far off
-    26: (f) => { const c = car(26, f); return zoom(add(c, [16, 2.2, 3]), add(c, [0, 1.0, 0.4]), 34, pushK(f, sh(26).a, 0.002)); },
-    // 27: from the pit's corner at its rim, three-quarter down onto the cut face under the road, the road and the plain beyond
-    27: (f) => zoom([LOG.x + 8, 1.0, -17], [LOG.x - 8, -4.5, 0], 42, pushK(f, sh(27).a, 0.002)),
-    // 7: frontal three-quarter on the cliff and its arch, the flood bursting toward us
-    7: (f) => zoom([OUTLET.x + 60, 10, SNOUT.z + 170], [OUTLET.x, 16, SNOUT.z], 40, pushK(f, sh(7).a, 0.002)),
-    // 20: high over the flood's fan as it spreads out and slows on the flat sand
-    20: (f) => zoom([700, 130, 1350], [260, 0, 820], 44, pushK(f, sh(20).a, 0.0015)),
-    // 21: three-quarter from above the cut: the channel's water receding to the glacier, the load sinking in the cut
-    21: (f) => zoom(add(BOTN.at, [6, 5.5, 9]), add(BOTN.at, [0, 1.5, -2]), 40, pushK(f, sh(21).a, 0.002)),
-    // 17: over Sóley's inner shoulder into her window: the black sand and the glacier going by
-    17: (f) => { const c = car(17, f); return dolly([c[0] - 0.15, c[1] + 1.3, c[2] + 0.7], [c[0] - 1.35, c[1] + 1.12, c[2] - 0.84], pushK(f, sh(17).a, 0.003), { fov: 40 }); },
-  };
-  const CAMS: Record<number, Key[]> = Object.fromEntries(SHOTS.map((s) => [s.id, [{ f: s.a, s: C[s.row!] }]]));
-  // ---- lens: every shot (the daylight pack: simplify with depth of field, not fog): the cabin's close-ups, and each
-  // outdoor shot on its subject (its camera's target unless named), the aerials a tilt-shift ----
-  const look = (row: number) => (f: number) => C[row](f).look;
+  const car = (row: number) => (f: number): V3 => carOf(sh(row), f);
+  // 1: the hook, wide: high over the flood's east bank 400 m below the snout: the arch and its breakers in the upper
+  // middle under the white ice, the brown torrent with its bergs widening toward the lens over the black sand
+  const C1 = (f: number) => zoom([OUTLET.x + 150, 58, SNOUT.z + 420], [OUTLET.x - 6, 6, SNOUT.z + 70], 40, pushK(f, 0, 0.0016));
+  // 2: the steel bridge from the downstream bank, 3-4 m over the water: the truss runs from the right foreground into
+  // the frame, the flood fills the lower half, the glacier behind it (not Lómagnúpur); on "hrifsaði" a roll and a push
+  const s2 = sh(2);
+  const C2 = (f: number) => zoom([62, 13, 58], [-10, 4.5, -2], 34, pushK(f, s2.a, 0.0018));
+  const C2b = (f: number) => zoom([62, 13, 58], [-6, 4, 2], 34, pushK(f, B("tear"), 0.0035, 0.009, 24), { roll: -0.07 });
+  // 3: Skeiðarársandur from the air (1996): the road a line across the black sand with its bridges, the glacier above
+  const C3 = (f: number) => zoom([-260, 520, 1250], [60, 0, -260], 40, pushK(f, sh(3).a, 0.0011));
+  // 4-6: the cut under the ice: the whole column (chamber, vent, ice, the cauldron's steam), then the lake under the
+  // shelf, then the shelf lifting and cracking (the bed never more than a third of the frame)
+  const C4 = (f: number) => zoom(at(SNEID, [-30, 62, 300]), at(SNEID, [-30, 32, 0]), 44, pushK(f, sh(4).a, 0.0018));
+  const C5 = (f: number) => zoom(at(SNEID, [150, 40, 150]), at(SNEID, [-5, 10, -10]), 40, pushK(f, sh(5).a, 0.0022));
+  const C6 = (f: number) => zoom(at(SNEID, [125, 50, 115]), at(SNEID, [30, 18, -15]), 46, pushK(f, sh(6).a, 0.0025, 0.007, 26), { roll: 0.05 });
+  // 7: the burst: low and close on the arch, the lip's blocks breaking and falling in the upper half
+  const C7 = (f: number) => zoom([OUTLET.x + 62, 26, SNOUT.z + 175], [OUTLET.x, 13, SNOUT.z], 36, pushK(f, sh(7).a, 0.002, 0.008, 20), { roll: -0.05 });
+  // 10: low on the east bank among the bergs: ice rolling and grinding in the brown water
+  const C10 = (f: number) => zoom([82, 26, SNOUT.z + 335], [-6, 2, SNOUT.z + 205], 30, pushK(f, sh(10).a, 0.0022));
+  // 11: down the bridge from the west bank, long lens: its standing spans either side, the middle ones torn off and gone
+  const s11 = sh(11);
+  const C11 = (f: number) => zoom([-125, 12, 22], [-10, 3.5, 0], 24, pushK(f, s11.a, 0.0018));
+  const C11b = rolled((f: number) => zoom([-125, 12, 22], [-6, 2.5, 3], 24, pushK(f, B("hverfur"), 0.002)), 0.05);
+  // 12: today, in the cabin: Kári (screen left) pours from his bottle into his palm, doubting; Sóley beside him
+  const C12 = (f: number) => { const c = car(12)(f); return dolly([c[0] + 1.3, c[1] + 1.24, c[2] + 0.18], [c[0] - 1.24, c[1] + 0.98, c[2] + 0.16], pushK(f, sh(12).a, 0.0025), { fov: 44 }); };
+  // 17: from the front seats, on Sóley at her window (Kári's shoulder at the left edge), she wonders
+  const C17 = (f: number) => { const c = car(17)(f); return dolly([c[0] + 1.25, c[1] + 1.3, c[2] - 0.62], [c[0] - 1.24, c[1] + 1.02, c[2] - 0.3], pushK(f, sh(17).a, 0.0022), { fov: 40 }); };
+  // 18-19: the cliff three-quarter from the left, the key from behind the lens's right shoulder: the crack, its water
+  // freezing and the rime; then wider, the flake breaking off and its pieces hopping down the talus
+  const C18 = (f: number) => dolly(at(FLAKE.c, [-6.2, 0.3, 9.6]), at(FLAKE.c, [0.6, 0.9, 0]), pushK(f, sh(18).a, 0.0028), { fov: 40 });
+  const C19 = (f: number) => dolly(at(FLAKE.c, [-4.8, 1.0, 10.5]), at(FLAKE.c, [0.6, -1.5, 2.4]), pushK(f, sh(19).a, 0.002), { fov: 42 });
+  const C19b = (f: number) => dolly(at(FLAKE.c, [-4.8, 1.0, 10.5]), at(FLAKE.c, [0.8, -1.9, 2.8]), pushK(f, B("krakk"), 0.003, 0.008, 20), { fov: 42, roll: 0.05 });
+  // 20: a low oblique over the flood's fan as it spreads and slows on the flat sand, its lobed edge in the lower middle
+  const C20 = (f: number) => zoom([560, 58, 1180], [270, 0, 800], 40, pushK(f, sh(20).a, 0.0016));
+  // 21: close on the cut through the slow channel: the load sinking onto the bed, the channel and the arch beyond
+  const C21 = (f: number) => zoom(at(BOTN.at, [5, 4.4, 11.5]), at(BOTN.at, [0, 1.7, -1.5]), 38, pushK(f, sh(21).a, 0.003, 0.008, 18));
+  // 23: winter, low on the windward side: the kóf streaming across the yard to the red house
+  const C23 = (f: number) => zoom(at(SKAFL, [-15, 0.9, 19]), at(SKAFL, [1.5, 2.6, 0]), 40, pushK(f, sh(23).a, 0.002));
+  // 24: the lee from the east, low: the drift banked against the wall, its crest against the red boards, the wind calmer
+  const C24 = (f: number) => zoom(at(SKAFL, [24, 1.0, 6]), at(SKAFL, [9, 1.5, -0.5]), 40, pushK(f, sh(24).a, 0.002));
+  // 26: today: a low three-quarter chase close on the car crossing the wide black sand, the glacier white far off
+  const C26 = (f: number) => { const c = car(26)(f); return zoom(at(c, [-13, 4.5, 9.5]), at(c, [7, 1.2, -6]), 36, pushK(f, sh(26).a, 0.0015)); };
+  // 27: down through the road: from over the pit's rim, sinking into it, three-quarter onto the cut face under the road
+  const s27 = sh(27);
+  const C27a = (f: number) => zoom([LOG.x + 7, 11, -22], [LOG.x - 4, -1, 0], 42, pushK(f, s27.a, 0.001));
+  const C27 = (f: number) => zoom([LOG.x + 8, 0.6, -17], [LOG.x - 7, -5, 0], 42, pushK(f, s27.a + 30, 0.0018));
+  // 28: on Kári at his window, the new bridge's rail and the river going by below; it dawns on him
+  const C28 = (f: number) => { const c = car(28)(f); return dolly([c[0] - 0.35, c[1] + 1.26, c[2] - 0.7], [c[0] - 1.3, c[1] + 1.0, c[2] + 0.55], pushK(f, sh(28).a, 0.0025), { fov: 42 }); };
+  // 29: from the air: the road a thin line over the sand the rivers braid across, the glacier above; ends on "á"
+  const C29 = (f: number) => zoom([300, 520, 1500], [-80, 0, -300], 40, pushK(f, sh(29).a, 0.001));
+
+  const one = (row: number, s: (f: number) => Shot): [number, Key[]] => [sh(row).id, [{ f: sh(row).a, s }]];
+  const CAMS: Record<number, Key[]> = Object.fromEntries([
+    one(1, C1),
+    [s2.id, [{ f: s2.a, s: C2 }, { f: B("tear"), dur: 14, s: C2b }]],
+    one(3, C3), one(4, C4), one(5, C5), one(6, C6), one(7, C7), one(10, C10),
+    [s11.id, [{ f: s11.a, s: C11 }, { f: B("hverfur"), dur: 16, s: C11b }]],
+    one(12, C12), one(17, C17), one(18, C18),
+    [sh(19).id, [{ f: sh(19).a, s: C19 }, { f: B("krakk"), dur: 14, s: C19b }]],
+    one(20, C20), one(21, C21), one(23, C23), one(24, C24), one(26, C26),
+    [s27.id, [{ f: s27.a, s: C27a }, { f: s27.a + 30, dur: 30, s: C27 }]],
+    one(28, C28), one(29, C29),
+  ]);
+
+  // ---- lens: every outdoor shot on its subject (daylightDof: cInf 6-10, the aerials a tilt-shift of 6), the cabin's
+  // close-ups on the speaker's head ----
+  const look = (s: (f: number) => Shot) => (f: number) => s(f).look as V3;
+  const head = (row: number, dz: number) => (f: number): V3 => at(car(row)(f), [-1.24, 1.12, dz]);
   const DOF: Dof[] = [
-    daylightDof(sh(1).a, () => [OUTLET.x + 10, 8, SNOUT.z + 40]),          // the arch and the flood bursting out of it
-    daylightDof(sh(2).a, look(2)),                                         // the truss
-    daylightDof(sh(3).a, look(3), "aerial"),
-    daylightDof(sh(5).a, look(5), "ground", 7),                            // the cut under the ice
-    { f: sh(12).a, cInf: 9, focus: (f) => add(car(12, f), [-1.24, 1.1, 0.2]) },
-    daylightDof(sh(18).a, () => FLAKE.c, "ground", 7),
-    daylightDof(sh(24).a, look(24), "ground", 7),                          // the house and its drift
-    daylightDof(sh(26).a, (f) => add(car(26, f), [0, 1.0, 0.4])),          // the car
-    daylightDof(sh(27).a, look(27), "ground", 7),                          // the cut face under the road
-    daylightDof(sh(7).a, look(7), "ground", 6),                            // the arch and the lip over it (the near flood a soft mass)
-    daylightDof(sh(20).a, look(20), "aerial"),
-    daylightDof(sh(21).a, look(21), "ground", 7),                          // the cut through the slow channel
-    { f: sh(17).a, cInf: 9, focus: (f) => add(car(17, f), [-1.24, 1.15, -0.37]) },
+    daylightDof(sh(1).a, () => [OUTLET.x, 10, SNOUT.z + 120], "ground", 6),   // the arch and the torrent bursting out
+    daylightDof(s2.a, () => [0, 5.5, 0], "ground", 6),                         // the truss's breaking middle
+    daylightDof(sh(3).a, look(C3), "aerial"),
+    daylightDof(sh(4).a, look(C4), "ground", 6),                               // the cut under the ice (a section: sharp)
+    daylightDof(sh(5).a, look(C5), "ground", 6),
+    daylightDof(sh(6).a, look(C6), "ground", 6),
+    daylightDof(sh(7).a, look(C7), "ground", 7),                               // the arch and the lip over it
+    daylightDof(sh(10).a, () => [-6, 4, SNOUT.z + 210], "ground", 6),          // the bergs in mid-flood
+    daylightDof(s11.a, () => [-30, 5, 0], "ground", 8),                          // the bridge
+    { f: sh(12).a, cInf: 9, focus: head(12, 0.37) },                           // Kári
+    { f: sh(17).a, cInf: 8, focus: head(17, -0.37) },                          // Sóley
+    daylightDof(sh(18).a, () => FLAKE.c, "ground", 8),                         // the crack round the flake
+    daylightDof(sh(19).a, () => at(FLAKE.c, [0.5, -1.6, 1.8]), "ground", 7),   // the flake and the talus it hops down
+    daylightDof(sh(20).a, look(C20), "aerial"),
+    daylightDof(sh(21).a, look(C21), "ground", 7),                             // the cut through the slow channel
+    daylightDof(sh(23).a, () => at(SKAFL, [0, 1.8, HOUSE.d / 2]), "ground", 7), // the house through the kóf
+    daylightDof(sh(24).a, look(C24), "ground", 7),                             // the drift in the lee
+    daylightDof(sh(26).a, (f) => at(car(26)(f), [0, 1, 0]), "ground", 8),     // the car
+    daylightDof(s27.a, look(C27), "ground", 6),                                // the cut face under the road
+    { f: sh(28).a, cInf: 9, focus: head(28, 0.37) },                           // Kári
+    daylightDof(sh(29).a, look(C29), "aerial"),
   ];
-  return { SHOTS, TOTAL, XFADE: {}, FLASHES: [], BEATS: {}, CAMS, DOF, KICKS: [] };
+  return { SHOTS, TOTAL, XFADE, FLASHES, BEATS, CAMS, DOF, KICKS };
 }
 
-// ---------------- the sampler ----------------
-export const TL = build();
+// ---------------- the film, from the recorded narration ----------------
+export const TL = build(words as Word[]);
 export const { SHOTS, TOTAL, XFADE, FLASHES, BEATS } = TL;
 export const { shotAt, layersAt, dofAt } = lookups(TL);
 export const { camAt, kickAt } = cameras(TL.CAMS, TL.KICKS);

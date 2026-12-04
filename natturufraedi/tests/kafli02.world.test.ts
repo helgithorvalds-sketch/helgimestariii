@@ -1,6 +1,6 @@
-// Kafli 2's world (Recipe W, Task 2.1): the sampler timeline covers every 3D scene of the Skotlisti (one 20-frame shot
-// each, the cutaways their own), every set builder is deterministic for a fixed seed, and the world's contract (the
-// bridge breaking away, the ice in the flood, the flake spalling off the cliff) behaves as the Skotlisti needs.
+// Kafli 2's world (Recipe W, Task 2.1): the timeline (Task 2.2's, from the words) covers every 3D scene of the
+// Skotlisti (the cutaways their own), every set builder is deterministic for a fixed seed, and the world's contract
+// (the bridge breaking away, the ice in the flood, the flake spalling off the cliff) behaves as the Skotlisti needs.
 import { describe, it, expect, beforeAll } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -21,12 +21,12 @@ const skotlistiScenes = () => {
   return [...new Set(ids)];
 };
 
-describe("kafli02 sampler timeline", () => {
-  it("shots are contiguous from 0 to TOTAL, numbered 1..n, 20 frames each", () => {
+describe("kafli02 timeline covers the world", () => {
+  it("shots are contiguous from 0 to TOTAL, numbered 1..n", () => {
     expect(SHOTS[0].a).toBe(0);
     SHOTS.forEach((s, i) => {
       expect(s.id).toBe(i + 1);
-      expect(s.b - s.a).toBe(20);
+      expect(s.b).toBeGreaterThan(s.a);
       if (i) expect(s.a).toBe(SHOTS[i - 1].b);
     });
     expect(SHOTS[SHOTS.length - 1].b).toBe(TOTAL);
@@ -36,15 +36,15 @@ describe("kafli02 sampler timeline", () => {
     expect(scenes).toContain("bord");
     for (const sc of scenes.filter((x) => x !== "bord")) {
       const s = SHOTS.find((x) => x.scene === sc);
-      expect(s, `no sampler shot for ${sc}`).toBeDefined();
+      expect(s, `no shot for ${sc}`).toBeDefined();
       expect(is3D(s!.id), sc).toBe(true);
     }
-    expect(SHOTS.every((s) => s.scene !== "bord")).toBe(true);
+    for (const s of SHOTS) expect(is3D(s.id), `shot ${s.id}`).toBe(s.scene !== "bord");
   });
   it("the second sets (bridge, the cut under the ice, the pit under the road, the slow water's bed) have their shots", () => {
-    expect(SHOTS.filter((s) => s.set).map((s) => `${s.scene}/${s.set}`).sort()).toEqual(["hlaup/botn", "hlaup/bru", "jokull/sneid", "sandur/log"]);
+    expect([...new Set(SHOTS.filter((s) => s.set).map((s) => `${s.scene}/${s.set}`))].sort()).toEqual(["hlaup/botn", "hlaup/bru", "jokull/sneid", "sandur/log"]);
   });
-  it("the Skotlisti rows the world must stage each have a sampler shot: the wall breaking (7), Kári's bottle (12), Sóley at her window (17), the flood slowing (20) and dropping its load (21)", () => {
+  it("the Skotlisti rows the world must stage each have a shot: the wall breaking (7), Kári's bottle (12), Sóley at her window (17), the flood slowing (20) and dropping its load (21)", () => {
     const rows = SHOTS.map((s) => s.row);
     for (const r of [1, 2, 3, 5, 7, 12, 17, 18, 20, 21, 24, 26, 27]) expect(rows, `row ${r}`).toContain(r);
     expect(SHOTS.find((s) => s.row === 7)!.wall).toBeDefined();
@@ -177,12 +177,12 @@ describe("kafli02 world contract", () => {
     expect(botnBed(0, 4)).toBeGreaterThan(botnBed(0, 0)); // the bed builds up
     expect(BOTN.depth).toBeGreaterThan(1);
   });
-  it("faces per row: Kári pours from his bottle (12), Sóley looks out of her window (17), Kári goes from thinking to shock (28)", () => {
-    expect(FACES(12, 0.5)).toMatchObject({ kari: "grin", bottle: true });
-    expect(FACES(17, 0.2).soley).toBe("whistle");
-    expect(FACES(17, 0.5).soleyLook).toBeGreaterThan(0); // toward her window
-    expect(FACES(28, 0.2).kari).toBe("whistle");
-    expect(FACES(28, 0.9).kari).toBe("shock");
+  it("faces per row: Kári pours from his bottle (12), Sóley looks out of her window (17), Kári goes from thinking to shock (28), each change on its word (late)", () => {
+    expect(FACES(12, false)).toMatchObject({ kari: "grin", bottle: true });
+    expect(FACES(17, false).soley).toBe("whistle");
+    expect(FACES(17, true).soleyLook).toBeGreaterThan(0); // toward her window
+    expect(FACES(28, false).kari).toBe("whistle");
+    expect(FACES(28, true).kari).toBe("shock");
   });
   it("Kári's seated bottle pours into his cupped hand: its mouth above the palm, both on the card", () => {
     const { mouth, palm } = seatBottle(KARI, 34);
@@ -211,7 +211,9 @@ describe("kafli02 cut under the ice", () => {
   });
 });
 
+// (the boards have no 3D layer and no lens: like the cabin, they are not outdoor shots; rows 3, 20 and 29 are the aerials
+// over the flat sand)
 describeDaylightChapter({
   nn: "02", story: async () => (await import("../src/kaflar/kafli02/story")) as never, world: async () => (await import("../src/kaflar/kafli02/world")) as never,
-  indoor: (s) => s.scene === "bill", aerial: [3, 20], exempt: (s) => s.scene === "skafl",
+  indoor: (s) => s.scene === "bill" || s.scene === "bord", aerial: [3, 20, 29], exempt: (s) => s.scene === "skafl",
 });

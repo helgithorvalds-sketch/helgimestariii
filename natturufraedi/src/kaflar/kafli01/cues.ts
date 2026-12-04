@@ -4,13 +4,12 @@
 // the boards time every reveal inside them from their own cues.
 import words from "./words.json";
 import { captionChunks, frameOf, wordAt, type Chunk, type Word } from "../../shared/timing";
-import { captionDefaults, type Anchor } from "../../shared/timeline";
+import { captionDefaults, cuesOf, cueLookup, type Cue, type CueSpec as Spec } from "../../shared/timeline";
 import { FPS } from "./geo";
 
-/** a cue starts on [word, nth] `lead` frames early, and ends on the word `until` names or after a fixed run */
-export type Cue = { kind: "slam" | "burst" | "stamp" | "badge" | "flash" | "board"; id: string; word: string; nth: number; lead: number; a: number; b: number; until?: Anchor };
-/** [kind, id, word, nth, lead, until]: until = [word, nth, lead] the cue ends on, or a run in frames */
-type Spec = [Cue["kind"], string, string, number, number, [string, number, number] | number];
+/** a cue starts on [word, nth] `lead` frames early, and ends on the word `until` names or after a fixed run (the type
+ *  and its builder moved to shared/timeline.ts on their first reuse, Kafli 2) */
+export type { Cue };
 const L = 2; // the house lead: as the captions
 
 const SPECS: Spec[] = [
@@ -64,18 +63,10 @@ const SPECS: Spec[] = [
 ];
 
 /** every overlay cue, from a word list */
-export function build(W: Word[]): Cue[] {
-  const A = (w: string, nth: number, lead: number) => frameOf(wordAt(W, w, nth)) - lead;
-  return SPECS.map(([kind, id, word, nth, lead, until]) => {
-    const a = A(word, nth, lead);
-    if (typeof until === "number") return { kind, id, word, nth, lead, a, b: a + until };
-    return { kind, id, word, nth, lead, a, b: A(...until), until: { word: until[0], nth: until[1], lead: until[2] } };
-  });
-}
+export const build = (W: Word[]): Cue[] => cuesOf(SPECS, W);
 export const CUES = build(words as Word[]);
-const BY_ID = new Map(CUES.map((c) => [c.id, c]));
 /** the cue with this id (throws on a typo) */
-export const cue = (id: string): Cue => { const c = BY_ID.get(id); if (!c) throw new Error(`no cue ${id}`); return c; };
+export const cue = cueLookup(CUES);
 
 // ---------------- captions ----------------
 /** yellow words (Word.i): the Skotlisti's highlights, the íðorð (kvika, flekaskil, storknar), Heimaey and the numbers */

@@ -3,6 +3,7 @@
 import * as K01 from "./kafli01/story";
 import { CUES as K01_CUES } from "./kafli01/cues";
 import * as K02 from "./kafli02/story";
+import { CUES as K02_CUES } from "./kafli02/cues";
 import * as K03 from "./kafli03/story";
 import * as K04 from "./kafli04/story";
 import * as K05 from "./kafli05/story";
@@ -23,8 +24,7 @@ export type ChapterTimeline = {
 
 export const REGISTRY: Record<string, ChapterTimeline> = {
   Kafli01: { SHOTS: K01.SHOTS, TOTAL: K01.TOTAL, XFADE: K01.XFADE, FLASHES: K01.FLASHES, FPS: K01.FPS, CUES: K01_CUES },
-  // the world sampler (Task 2.1) until Task 2.2's timeline and cues.ts
-  Kafli02: { SHOTS: K02.SHOTS, TOTAL: K02.TOTAL, XFADE: K02.XFADE, FLASHES: K02.FLASHES, FPS: K02.FPS, CUES: [] },
+  Kafli02: { SHOTS: K02.SHOTS, TOTAL: K02.TOTAL, XFADE: K02.XFADE, FLASHES: K02.FLASHES, FPS: K02.FPS, CUES: K02_CUES },
   // the world sampler (Task 3.1) until Task 3.2's timeline and cues.ts
   Kafli03: { SHOTS: K03.SHOTS, TOTAL: K03.TOTAL, XFADE: K03.XFADE, FLASHES: K03.FLASHES, FPS: K03.FPS, CUES: [] },
   // the world sampler (Task 4.1) until Task 4.2's timeline and cues.ts
