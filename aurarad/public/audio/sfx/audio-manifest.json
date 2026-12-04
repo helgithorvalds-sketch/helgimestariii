@@ -756,6 +756,190 @@
         "active_end_seconds": 4.09,
         "activity_threshold_db_below_peak_rms": -40
       }
+    },
+    {
+      "id": "syn:buzz",
+      "title": "Synthesized buzz",
+      "author": "tools/synth_sfx.py",
+      "provider": "synth",
+      "license": "own work",
+      "file": "syn-buzz.wav",
+      "sha256": "76c1d8d60f0689087384ceeda86d5807132ff18eb4f9efe88068c69230ed847d",
+      "changes": [],
+      "analysis": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_seconds": 0.5,
+        "sample_peak_dbfs": -1.939,
+        "rms_dbfs": -11.045,
+        "energy_window_seconds": 0.01,
+        "energy_peak_seconds": 0.0,
+        "active_start_seconds": 0.0,
+        "active_end_seconds": 0.5,
+        "activity_threshold_db_below_peak_rms": -40
+      }
+    },
+    {
+      "id": "syn:coin",
+      "title": "Synthesized coin",
+      "author": "tools/synth_sfx.py",
+      "provider": "synth",
+      "license": "own work",
+      "file": "syn-coin.wav",
+      "sha256": "479ddc222112258251d738d607ce89f4da94d27f70105bd6ba68eae7d0e0e6fd",
+      "changes": [],
+      "analysis": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_seconds": 0.6,
+        "sample_peak_dbfs": -1.939,
+        "rms_dbfs": -19.335,
+        "energy_window_seconds": 0.01,
+        "energy_peak_seconds": 0.0,
+        "active_start_seconds": 0.0,
+        "active_end_seconds": 0.6,
+        "activity_threshold_db_below_peak_rms": -40
+      }
+    },
+    {
+      "id": "syn:coins",
+      "title": "Synthesized coins",
+      "author": "tools/synth_sfx.py",
+      "provider": "synth",
+      "license": "own work",
+      "file": "syn-coins.wav",
+      "sha256": "907cc80a14e10997eb53ce45a5e0b396c788b974a758ca4d9a4f5c641d1b1d91",
+      "changes": [],
+      "analysis": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_seconds": 1.6,
+        "sample_peak_dbfs": -1.939,
+        "rms_dbfs": -17.932,
+        "energy_window_seconds": 0.01,
+        "energy_peak_seconds": 0.44,
+        "active_start_seconds": 0.0,
+        "active_end_seconds": 1.41,
+        "activity_threshold_db_below_peak_rms": -40
+      }
+    },
+    {
+      "id": "syn:ding",
+      "title": "Synthesized ding",
+      "author": "tools/synth_sfx.py",
+      "provider": "synth",
+      "license": "own work",
+      "file": "syn-ding.wav",
+      "sha256": "9f1191f672dded3ca556c9958f3d3204387bcbacb699d9980127e2cdbee326ab",
+      "changes": [],
+      "analysis": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_seconds": 1.0,
+        "sample_peak_dbfs": -1.939,
+        "rms_dbfs": -15.003,
+        "energy_window_seconds": 0.01,
+        "energy_peak_seconds": 0.0,
+        "active_start_seconds": 0.0,
+        "active_end_seconds": 1.0,
+        "activity_threshold_db_below_peak_rms": -40
+      }
+    },
+    {
+      "id": "syn:kaching",
+      "title": "Synthesized kaching",
+      "author": "tools/synth_sfx.py",
+      "provider": "synth",
+      "license": "own work",
+      "file": "syn-kaching.wav",
+      "sha256": "9adf1b0df25dede5646034d5c50a65aa99599f7756cb7c236faa5781e5e0c2bd",
+      "changes": [],
+      "analysis": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_seconds": 1.2,
+        "sample_peak_dbfs": -1.939,
+        "rms_dbfs": -19.666,
+        "energy_window_seconds": 0.01,
+        "energy_peak_seconds": 0.0,
+        "active_start_seconds": 0.0,
+        "active_end_seconds": 1.2,
+        "activity_threshold_db_below_peak_rms": -40
+      }
+    },
+    {
+      "id": "syn:paper",
+      "title": "Synthesized paper",
+      "author": "tools/synth_sfx.py",
+      "provider": "synth",
+      "license": "own work",
+      "file": "syn-paper.wav",
+      "sha256": "79c082cdfb93f05542eec4d28e9c1bb7dd9550bc3244337f901a3ded3970f00e",
+      "changes": [],
+      "analysis": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_seconds": 0.45,
+        "sample_peak_dbfs": -1.939,
+        "rms_dbfs": -17.122,
+        "energy_window_seconds": 0.01,
+        "energy_peak_seconds": 0.22,
+        "active_start_seconds": 0.01,
+        "active_end_seconds": 0.44,
+        "activity_threshold_db_below_peak_rms": -40
+      }
+    },
+    {
+      "id": "syn:pop",
+      "title": "Synthesized pop",
+      "author": "tools/synth_sfx.py",
+      "provider": "synth",
+      "license": "own work",
+      "file": "syn-pop.wav",
+      "sha256": "76781cf12a4fb80894c9ff6d5ff798ad482dba2240aad86454fba7d35f81bc21",
+      "changes": [],
+      "analysis": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_seconds": 0.15,
+        "sample_peak_dbfs": -1.939,
+        "rms_dbfs": -14.384,
+        "energy_window_seconds": 0.01,
+        "energy_peak_seconds": 0.0,
+        "active_start_seconds": 0.0,
+        "active_end_seconds": 0.15,
+        "activity_threshold_db_below_peak_rms": -40
+      }
+    },
+    {
+      "id": "syn:tick",
+      "title": "Synthesized tick",
+      "author": "tools/synth_sfx.py",
+      "provider": "synth",
+      "license": "own work",
+      "file": "syn-tick.wav",
+      "sha256": "3b4cae934a7e734d648ed66b871311e18a3bbf3e766e52c17524e1625f34b624",
+      "changes": [],
+      "analysis": {
+        "codec": "pcm_s16le",
+        "sample_rate": 48000,
+        "channels": 1,
+        "duration_seconds": 0.08,
+        "sample_peak_dbfs": -1.939,
+        "rms_dbfs": -22.245,
+        "energy_window_seconds": 0.01,
+        "energy_peak_seconds": 0.0,
+        "active_start_seconds": 0.0,
+        "active_end_seconds": 0.06,
+        "activity_threshold_db_below_peak_rms": -40
+      }
     }
   ]
 }

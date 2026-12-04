@@ -233,7 +233,8 @@ def pause_window(ch: Chapter, meta: dict, voice: np.ndarray) -> tuple | None:
     if ch.pause is None:
         return None
     hover, snap = ch.pause
-    a, b = fr(anchor_frame(f"cue:{hover}", meta, [])), fr(anchor_frame(f"cue:{snap}", meta, []))
+    ref = lambda r: r if ":" in r else f"cue:{r}"  # a bare id is a cue (the pilot's form); "shot:<id>" also works
+    a, b = fr(anchor_frame(ref(hover), meta, [])), fr(anchor_frame(ref(snap), meta, []))
     w = SR // 100
     quiet = frame_rms(voice[a:b], w) < db(-40)
     best, run, i0 = (0, 0), 0, 0
