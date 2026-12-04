@@ -9,15 +9,16 @@ Usage: voice.py <folder> narration              write <folder>/narration.txt fro
        voice.py <folder> pick                   the same again from <folder>/pick.json
 
 narration.txt is always rewritten from the script's Raddtexti (handrit_check.raddtexti) and never edited by hand.
-A take is never overwritten: each one costs about 1.5k characters of the month's quota. Before paying, take runs the
-script through handrit_check --strict (estimated over 90 s: refused), and it logs character_count before and after the
-call. The API's response is saved first, with the exact text sent, as take-<n>.response.json (git-ignored);
-take-<n>.mp3 and take-<n>.align.json are then written as .part files and renamed together, and the response is
-deleted. After a kill, the same take number finishes from the saved response and its text without paying.
+A take is never overwritten: each one costs about 530 characters of the month's quota. Before paying, take runs the
+script through handrit_check --strict (estimated over the chapter's cap: refused), and it logs character_count before
+and after the call. The API's response is saved first, with the exact text sent, as take-<n>.response.json
+(git-ignored); take-<n>.mp3 and take-<n>.align.json are then written as .part files and renamed together, and the
+response is deleted. After a kill, the same take number finishes from the saved response and its text without paying.
 
-pick resolves every --pause-after and checks TOTAL (frameOf(last word end) + tail, at most maxTotal) before it writes
-voice.wav, voice.mp3, words.json or pick.json, so a typo or an over-long take leaves the last good pick untouched.
-fps, tail, tempo and maxTotal come from pipeline.json.
+pick resolves every --pause-after and checks TOTAL (frameOf(last word end) + tail, at most the chapter's cap) before it
+writes voice.wav, voice.mp3, words.json or pick.json, so a typo or an over-long take leaves the last good pick
+untouched. fps, tail, tempo and the caps come from pipeline.json: maxTotal (2700), or maxTotalBy for the chapter the
+folder names (Ruling 29: 3000 for kafli05, kafli07 and kafli09).
 
 --pause-after splices digital silence into voice.wav after a word (addressed as wordAt does: normalised text and
 nth occurrence), at the quietest point between the word's last letter and the next word, and moves every later
@@ -41,7 +42,7 @@ ROOT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
 from align_to_words import dump_words, speech_ends, words_from_alignment  # noqa: E402
 from elevenlabs import HEADERS, credits, credits_after, request  # noqa: E402
-from handrit_check import check, raddtexti  # noqa: E402
+from handrit_check import check, max_total, raddtexti  # noqa: E402
 
 PIPELINE = json.loads((ROOT / "pipeline.json").read_text(encoding="utf-8"))
 VOICE_ID = "vuKNwSXHmXUQ2BKzoJCH"  # "Íslensk kennslurödd (kona)", the user's teacher voice
@@ -51,18 +52,24 @@ TEMPO = PIPELINE["tempo"]  # generated at speed 1.0, then ffmpeg atempo; word ti
 SETTINGS = {"stability": 0.5, "similarity_boost": 0.75, "speed": 1.0}  # as the Geysir takes
 FPS = PIPELINE["fps"]
 TAIL = PIPELINE["tail"]  # frames after the last word: TOTAL = frameOf(last word end) + TAIL
-MIN_TOTAL, MAX_TOTAL = 1800, PIPELINE["maxTotal"]  # 60–90 s
+MIN_TOTAL, MAX_TOTAL = 1800, PIPELINE["maxTotal"]  # 60–90 s; a chapter in maxTotalBy has its own cap (max_total)
 SR = 48000
 FADE = 0.004  # seconds of fade on each side of a splice
 URL = f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE_ID}/with-timestamps?output_format=mp3_44100_128"
 
 
+def chapter_of(folder: str | os.PathLike) -> str | None:
+    """hljod/kafli05 -> "05"; None for a folder that is not a chapter's"""
+    m = re.fullmatch(r"kafli(\d{2})", pathlib.Path(folder).resolve().name)
+    return m.group(1) if m else None
+
+
 def handrit_for(folder: str | os.PathLike) -> pathlib.Path:
     """hljod/kafli01 -> handrit/kafli-01.md"""
-    m = re.fullmatch(r"kafli(\d{2})", pathlib.Path(folder).resolve().name)
-    if not m:
+    nn = chapter_of(folder)
+    if nn is None:
         raise ValueError(f"not a chapter folder (hljod/kafliNN): {folder}")
-    return ROOT / "handrit" / f"kafli-{m.group(1)}.md"
+    return ROOT / "handrit" / f"kafli-{nn}.md"
 
 
 def write_narration(folder: str | os.PathLike, strict: bool = False) -> str:
@@ -229,7 +236,8 @@ def total_frames(words: list[dict]) -> int:
 def pick(folder: str | os.PathLike, n: int, words_path: str | os.PathLike,
          pauses: list[tuple[str, float]] = ()) -> None:
     """take n -> voice.wav, voice.mp3, words.json and pick.json: all of it worked out and checked first (every pause
-    word found, TOTAL within MIN_TOTAL-MAX_TOTAL), then written as .part files and renamed into place"""
+    word found, TOTAL within MIN_TOTAL and the chapter's max_total), then written as .part files and renamed into
+    place"""
     folder = pathlib.Path(folder)
     words_path = pathlib.Path(words_path)
     mp3, wav, out = folder / f"take-{n}.mp3", folder / "voice.wav", folder / "voice.mp3"
@@ -258,8 +266,10 @@ def pick(folder: str | os.PathLike, n: int, words_path: str | os.PathLike,
         dur = duration(parts[0])
         print(f"{wav}: {dur:.3f} s = {round(dur * FPS)} frames; {len(words)} words, last word ends at frame {last}, "
               f"TOTAL = {last} + {TAIL} = {total}")
-        if not MIN_TOTAL <= total <= MAX_TOTAL:
-            raise SystemExit(f"TOTAL {total} is outside {MIN_TOTAL}–{MAX_TOTAL} frames (60–90 s); nothing was written")
+        cap = max_total(chapter_of(folder))
+        if not MIN_TOTAL <= total <= cap:
+            raise SystemExit(f"TOTAL {total} is outside {MIN_TOTAL}–{cap} frames ({MIN_TOTAL // FPS}–{cap // FPS} s) "
+                             f"for {folder.resolve().name}; nothing was written")
         # every check has passed: write the rest, then put all four in place
         subprocess.run(ff + ["-i", str(parts[0]), "-b:a", "192k", "-f", "mp3", str(parts[1])], check=True)
         words_path.parent.mkdir(parents=True, exist_ok=True)

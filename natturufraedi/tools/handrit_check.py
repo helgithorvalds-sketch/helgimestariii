@@ -3,9 +3,11 @@
 
 Usage: handrit_check.py [--strict] <md>...  -> prints each file's errors (or OK, its word count and its estimated
        length); exit 1 on any error. --strict (voice.py runs it before every paid take) also fails a script whose
-       estimated length is over 90 s: words / 2.48 + 0.6 s (the picture's tail) + 1.0 s per prediction pause (each
-       Skotlisti row with "spáhlé"; the Raddtexti's "..." are spoken trailing-off, not pauses). With one pause that
-       allows 219 words. The rate, tail and limit come from pipeline.json.
+       estimated length is over its chapter's cap: words / 2.48 + 0.6 s (the picture's tail) + 1.0 s per prediction
+       pause (each Skotlisti row with "spáhlé"; the Raddtexti's "..." are spoken trailing-off, not pauses). The cap is
+       90 s (pipeline.json maxTotal, 2700 frames), or the chapter's own in maxTotalBy (Ruling 29: 100 s for 05, 07 and
+       09); the chapter is the NN of the title "# Kafli NN – …". With one pause, 90 s allows 219 words. The rate, tail
+       and caps come from pipeline.json.
 
 File format, headings in this order:
     # Kafli NN – <titill>
@@ -32,12 +34,30 @@ MIN_WORDS, MAX_WORDS = 150, 230  # the format's cap; the length itself is checke
 WORDS_PER_S = PIPELINE["rate"]  # measured: Chapter 1's voice, 218 words in 87.9 s after tempo
 TAIL_S = PIPELINE["tail"] / PIPELINE["fps"]  # the picture holds 0.6 s after the last word
 PAUSE_S = 1.0  # each prediction pause, spliced in by voice.py pick --pause-after
-MAX_SECONDS = PIPELINE["maxTotal"] / PIPELINE["fps"]  # 90 s: TOTAL <= maxTotal frames
+MAX_SECONDS = PIPELINE["maxTotal"] / PIPELINE["fps"]  # 90 s: TOTAL <= maxTotal frames, unless maxTotalBy says more
 PAUSE_MARK = "spáhlé"  # a Skotlisti row with this word holds the prediction pause
 
-TITLE = re.compile(r"^# Kafli \d{2} – \S.*$")
+TITLE = re.compile(r"^# Kafli (\d{2}) – \S.*$")
 TAG = re.compile(r"\[[^\]]*\]")
 URL = re.compile(r"https?://\S+")
+
+
+def max_total(nn: str | None) -> int:
+    """Kafli nn's longest TOTAL in frames: pipeline.json's maxTotalBy[nn] (Ruling 29: 3000, about 100 s, for 05, 07
+    and 09), else maxTotal (2700, 90 s)"""
+    return PIPELINE.get("maxTotalBy", {}).get(nn, PIPELINE["maxTotal"])
+
+
+def max_seconds(nn: str | None) -> float:
+    """Kafli nn's cap in seconds, which --strict holds the estimate to"""
+    return max_total(nn) / PIPELINE["fps"]
+
+
+def chapter(text: str) -> str | None:
+    """the NN of the script's title line "# Kafli NN – …", or None"""
+    first = next((l for l in text.splitlines() if l.strip()), "")
+    m = TITLE.match(first)
+    return m.group(1) if m else None
 
 
 def _is_digit(c: str) -> bool:
@@ -179,8 +199,9 @@ def check(path: str, strict: bool = False) -> list[str]:
             errs.append(f"Raddtexti: orðafjöldi {n} er utan marka {MIN_WORDS}–{MAX_WORDS}.")
         if strict:
             s, n, pauses = estimate(path)
-            if s > MAX_SECONDS:
-                errs.append(f"Raddtexti: áætluð lengd {s:.1f} s ({n} orð, {pauses} spáhlé) er yfir {MAX_SECONDS:.0f} s; "
+            cap = max_seconds(chapter(text))
+            if s > cap:
+                errs.append(f"Raddtexti: áætluð lengd {s:.1f} s ({n} orð, {pauses} spáhlé) er yfir {cap:.0f} s; "
                             "styttu hann um heilar setningar.")
     return errs
 
@@ -200,7 +221,9 @@ def main(argv: list[str]) -> int:
                 print(f"{p}: {e}")
         else:
             s, n, pauses = estimate(p)
-            over = f" – yfir {MAX_SECONDS:.0f} s, svo --strict hafnar honum" if s > MAX_SECONDS else ""
+            with open(p, encoding="utf-8") as f:
+                cap = max_seconds(chapter(f.read()))
+            over = f" – yfir {cap:.0f} s, svo --strict hafnar honum" if s > cap else ""
             print(f"{p}: OK – {n} orð og {pauses} spáhlé, um {s:.1f} s{over}")
     return 1 if bad else 0
 

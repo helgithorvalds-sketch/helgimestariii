@@ -9,7 +9,8 @@ import geysirWords from "../src/kaflar/geysir/words.json";
 import { GEYSIR_HL } from "../src/kaflar/geysir/Overlays";
 import { captionChunks, type Word } from "../src/shared/timing";
 import { anchors, captionDefaults, shotsOf } from "../src/shared/timeline";
-import { anchorsMatchSnapshot, captionsFit, captionsNeverOverlap } from "./helpers/chapter";
+import { anchorsMatchSnapshot, captionsFit, captionsNeverOverlap, maxTotal } from "./helpers/chapter";
+import PIPELINE from "../pipeline.json";
 
 describe("captionsFit", () => {
   it("measures a slam's sub line at its own size (subSize, else size x 0.28) with 0.12 em spacing", () => {
@@ -65,5 +66,14 @@ describe("anchorsMatchSnapshot", () => {
     const file = path.join(dir, "changed.json");
     fs.writeFileSync(file, '[\n ["shot:2","halló#1",0,"heimur"]\n]\n');
     expect(() => anchorsMatchSnapshot(file, SHOTS, [], W)).toThrow();
+  });
+});
+
+describe("maxTotal", () => {
+  it("is each chapter's longest TOTAL: 3000 (about 100 s) for 05, 07 and 09 (pipeline.json maxTotalBy, Ruling 29), else 2700", () => {
+    const every = Array.from({ length: 10 }, (_, i) => String(i + 1).padStart(2, "0"));
+    expect(Object.fromEntries(every.map((nn) => [nn, maxTotal(nn)])))
+      .toEqual(Object.fromEntries(every.map((nn) => [nn, ["05", "07", "09"].includes(nn) ? 3000 : 2700])));
+    expect(PIPELINE.maxTotal).toBe(2700);
   });
 });

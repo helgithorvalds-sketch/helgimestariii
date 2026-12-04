@@ -181,6 +181,55 @@ def test_kafli_04_untrimmed_fails_strict(tmp_path):
     assert "93.1 s" in r.stdout and "yfir 90 s" in r.stdout and "227 orð, 1 spáhlé" in r.stdout
 
 
+LONG = ("05", "07", "09")  # Ruling 29: these three may run to about 100 s (TOTAL 3000); every other chapter 90 s
+EVERY = [f"{n:02d}" for n in range(1, 11)]
+
+
+def test_each_chapter_has_its_own_length_cap():
+    """the cap is pipeline.json's maxTotalBy for the chapter, else maxTotal, in frames and in seconds"""
+    import handrit_check
+    assert {nn: handrit_check.max_total(nn) for nn in EVERY} == {nn: 3000 if nn in LONG else 2700 for nn in EVERY}
+    assert {nn: handrit_check.max_seconds(nn) for nn in EVERY} == {nn: 100 if nn in LONG else 90 for nn in EVERY}
+    assert handrit_check.max_total(None) == 2700  # a script whose title names no chapter
+
+
+def chapter_padded(nn, words, pauses=1):
+    """Kafli nn's script with its Raddtexti (the last section) padded to `words` spoken words, and `pauses` prediction-
+    pause rows ("spáhlé") in its Skotlisti in all (each chapter has one)"""
+    from handrit_check import raddtexti, word_count
+    src = ROOT / "handrit" / f"kafli-{nn}.md"
+    head, skot = src.read_text(encoding="utf-8").split("## Skotlisti", 1)
+    sep = re.search(r"^\|(?:\s*:?-+:?\s*\|)+\n", skot, re.M)
+    row = "| 0 | `bord` – Ein sekúnda af þögn (spáhlé). | – | – |\n"
+    skot = skot[:sep.end()] + row * (pauses - 1) + skot[sep.end():]
+    pad = words - word_count(raddtexti(str(src)))
+    return (head + "## Skotlisti" + skot).rstrip("\n") + " orð" * pad + "\n"
+
+
+@pytest.mark.parametrize("nn", EVERY)
+def test_strict_allows_93_s_only_in_05_07_09(tmp_path, nn):
+    """227 words and the pause (93.1 s, untrimmed Kafli 4's estimate): over 90 s, so refused, except in the three
+    chapters allowed about 100 s"""
+    r = run_strict(write(tmp_path, chapter_padded(nn, 227)))
+    assert "93.1 s" in r.stdout and "227 orð" in r.stdout, r.stdout
+    if nn in LONG:
+        assert r.returncode == 0 and "OK" in r.stdout, r.stdout
+    else:
+        assert r.returncode == 1 and "yfir 90 s" in r.stdout, r.stdout
+
+
+@pytest.mark.parametrize("nn", LONG)
+@pytest.mark.parametrize("pauses, ok", [(6, True), (7, False)])
+def test_strict_stops_05_07_09_at_100_s(tmp_path, nn, pauses, ok):
+    """230 words (the format's cap) / 2.48 + 0.6 s + 1.0 s per pause: 99.3 s with six pauses passes, 100.3 s with
+    seven is refused"""
+    r = run_strict(write(tmp_path, chapter_padded(nn, 230, pauses)))
+    if ok:
+        assert r.returncode == 0 and "um 99.3 s" in r.stdout, r.stdout
+    else:
+        assert r.returncode == 1 and "100.3 s" in r.stdout and "yfir 100 s" in r.stdout, r.stdout
+
+
 def test_kafli_01_as_voiced_passes_strict():
     """218 words and the pause: 89.5 s estimated; the take measured 2674 frames (89.1 s)"""
     r = run_strict(str(ROOT / "handrit" / "kafli-01.md"))

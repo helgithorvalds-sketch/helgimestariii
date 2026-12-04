@@ -125,7 +125,7 @@ def test_words_json_is_the_script_word_for_word():
     import json
 
     from align_to_words import TAG, display
-    from handrit_check import raddtexti, word_count
+    from handrit_check import max_total, raddtexti, word_count
 
     words = json.loads(WORDS.read_text(encoding="utf-8"))
     voice = raddtexti(str(MD))
@@ -137,7 +137,7 @@ def test_words_json_is_the_script_word_for_word():
     assert all(a["start"] <= b["start"] for a, b in zip(words, words[1:]))
     pipe = json.loads((ROOT / "pipeline.json").read_text())
     total = round(words[-1]["end"] * pipe["fps"]) + pipe["tail"]  # TOTAL = frameOf(last word end) + tail
-    assert 1800 <= total <= pipe["maxTotal"]
+    assert 1800 <= total <= max_total("01")
 
 
 PICK = FOLDER / "pick.json"

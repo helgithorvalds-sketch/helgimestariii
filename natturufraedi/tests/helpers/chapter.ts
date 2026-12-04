@@ -8,6 +8,12 @@ import PIPELINE from "../../pipeline.json";
 import { captionSize, fieldSize, type Word } from "../../src/shared/timing";
 import { anchorSnapshot, type SnapshotOpts, type Span } from "../../src/shared/timeline";
 
+/** Kafli nn's longest TOTAL in frames: pipeline.json's maxTotalBy[nn] (Ruling 29: 3000, about 100 s, for 05, 07 and
+ *  09), else maxTotal (2700, 90 s). Every chapter's story test asserts 1800 <= TOTAL <= maxTotal("NN"). */
+export function maxTotal(nn: string): number {
+  return (PIPELINE.maxTotalBy as Record<string, number | undefined>)[nn] ?? PIPELINE.maxTotal;
+}
+
 /** what a chapter's story.build(words) returns, as far as the shifted fixture reads it */
 type Story = {
   SHOTS: Span[]; TOTAL: number; FLASHES: number[]; BEATS: Record<string, { f: number }>;

@@ -110,11 +110,56 @@ def _no_paid_call(*a, **k):
     raise AssertionError("a paid API call was made")
 
 
+LONG = ("05", "07", "09")  # Ruling 29: these three may run to TOTAL 3000 (about 100 s); every other chapter 2700
+
+
 def test_the_constants_come_from_pipeline_json():
     import voice
     pipe = json.loads((ROOT / "pipeline.json").read_text())
     assert (voice.FPS, voice.TAIL, voice.TEMPO, voice.MAX_TOTAL) == (pipe["fps"], pipe["tail"], pipe["tempo"], pipe["maxTotal"])
     assert (voice.TAIL, voice.MAX_TOTAL) == (18, 2700)
+    assert pipe["maxTotalBy"] == {nn: 3000 for nn in LONG}
+    every = [f"{n:02d}" for n in range(1, 11)]
+    assert {nn: voice.max_total(nn) for nn in every} == {nn: 3000 if nn in LONG else 2700 for nn in every}
+    assert voice.max_total(None) == 2700  # a folder that names no chapter
+
+
+def synthetic_take(folder, total, n=1):
+    """<folder>/take-<n>.mp3 (half a second of silence) and take-<n>.align.json: one word, "Hæ.", ending where TOTAL
+    (frameOf(last word end) + tail, after tempo) is exactly `total`"""
+    import subprocess
+
+    import voice
+    folder.mkdir(parents=True)
+    subprocess.run(["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", "0.5",
+                    "-b:a", "128k", str(folder / f"take-{n}.mp3")], check=True)
+    end = (total - voice.TAIL) / voice.FPS * voice.TEMPO  # seconds at speed 1.0, before atempo
+    al = {"characters": list("Hæ."), "character_start_times_seconds": [0.0, 0.1, end - 0.05],
+          "character_end_times_seconds": [0.1, end - 0.05, end]}
+    (folder / f"take-{n}.align.json").write_text(json.dumps({"alignment": al, "normalized_alignment": al}))
+
+
+@pytest.mark.parametrize("nn, total, ok", [
+    ("02", 2700, True), ("02", 2701, False), ("10", 2701, False),
+    ("05", 3000, True), ("05", 3001, False),
+    ("07", 3000, True), ("07", 3001, False),
+    ("09", 3000, True), ("09", 3001, False),
+])
+def test_pick_holds_each_chapter_to_its_own_total_cap(tmp_path, nn, total, ok):
+    """Ruling 29: pick refuses TOTAL over the chapter's cap (pipeline.json maxTotalBy, else maxTotal), and then writes
+    nothing; a chapter outside the override still stops at 2700"""
+    import voice
+    folder = tmp_path / "hljod" / f"kafli{nn}"
+    synthetic_take(folder, total)
+    words = tmp_path / "words.json"
+    if ok:
+        voice.pick(folder, 1, words)
+        assert voice.total_frames(json.loads(words.read_text())) == total
+        assert (folder / "voice.wav").exists() and (folder / "pick.json").exists()
+    else:
+        with pytest.raises(SystemExit, match=f"TOTAL {total} is outside 1800–{3000 if nn in LONG else 2700} frames"):
+            voice.pick(folder, 1, words)
+        assert not words.exists() and not (folder / "voice.wav").exists() and not (folder / "pick.json").exists()
 
 
 def padded_kafli_04(root, words=227):
@@ -245,7 +290,7 @@ def test_pick_still_makes_the_committed_kafli_1_voice(k1_copy):
     assert {k: v for k, v in rec.items() if k != "words"} == {k: v for k, v in was.items() if k != "words"}
 
 
-# ---------------- chapters 2–10: the narration fits 90 s with its prediction pause (Task 0.2) ----------------
+# ---------- chapters 2–10: the narration fits its cap (90 s; 100 s for 05, 07, 09) with its prediction pause ----------
 import math  # noqa: E402
 
 CHAPTERS = [f"{n:02d}" for n in range(2, 11)]
@@ -254,7 +299,8 @@ PIPE = json.loads((ROOT / "pipeline.json").read_text())
 PAUSE_WORD = {"02": "sér", "03": "sæng", "04": "bremsurnar", "05": "sjái", "06": "hana", "07": "sig",
               "08": "mikið", "09": "spil", "10": "ekki"}
 # picked voices the controller holds unchanged until the user answers on length (ledger Ruling 12): Kafli 09's pause
-# is still the old 1.0 s insert (1.52 s of silence). strict: the xfail must go when 09 is re-picked.
+# is still the old 1.0 s insert (1.52 s of silence). strict: the xfail (on the silence test only) must go when 09 is
+# re-picked.
 HELD = {"09": "held (Ruling 12): pause not yet re-picked to 1.0 s of silence"}
 PAUSE_SILENCE, PAUSE_TOL = 1.0, 0.05  # seconds of silence at the pause in voice.wav (the pilot's measures 1.02)
 
@@ -275,7 +321,8 @@ def _md(nn):
 
 @pytest.mark.parametrize("nn", CHAPTERS)
 def test_chapter_script_passes_strict(nn):
-    """each Raddtexti is trimmed to fit 90 s with its pause (estimate) before its first take"""
+    """each Raddtexti fits its chapter's cap with its pause (estimate) before its first take: 90 s, or about 100 s for
+    05, 07 and 09 (Ruling 29)"""
     from handrit_check import check
     assert check(_md(nn), strict=True) == []
 
@@ -285,37 +332,49 @@ def test_the_pilot_pause_measures_about_one_second():
     assert _pause_silence(K1) == pytest.approx(1.02, abs=0.011)
 
 
-@pytest.mark.parametrize("nn", [pytest.param(nn, marks=pytest.mark.xfail(reason=HELD[nn], strict=True))
-                                if nn in HELD else nn for nn in CHAPTERS])
-def test_chapter_lengths(nn):
-    """the picked voice is the script as it stands, ends by TOTAL <= 2700 with the pause in, and has exactly one
-    pause after the chapter's "Hvað heldurðu …?" question, where voice.wav is silent for 1.0 ± 0.05 s (the take's own
-    silence plus the inserted seconds, which are therefore under 1.0)"""
-    import voice
-    from handrit_check import raddtexti, word_count
+def _picked(nn):
+    """(voice folder, pick.json, words.json) of the chapter's picked voice; skipped while it has none"""
     words_path = ROOT / "src" / "kaflar" / f"kafli{nn}" / "words.json"
     if not words_path.exists():
         pytest.skip(f"Kafli {nn} has no picked voice yet")
     folder = ROOT / "hljod" / f"kafli{nn}"
+    pick = json.loads((folder / "pick.json").read_text(encoding="utf-8"))
+    return folder, pick, json.loads(words_path.read_text(encoding="utf-8"))
+
+
+@pytest.mark.parametrize("nn", CHAPTERS)
+def test_chapter_lengths(nn):
+    """the picked voice is the script as it stands, ends by TOTAL <= the chapter's cap (2700; 3000 for 05, 07 and 09,
+    Ruling 29) with the pause in, and has exactly one pause, after the chapter's "Hvað heldurðu …?" question"""
+    import voice
+    from handrit_check import raddtexti, word_count
+    folder, pick, words = _picked(nn)
     text = raddtexti(_md(nn))
     assert (folder / "narration.txt").read_text(encoding="utf-8") == text + "\n"
 
-    pick = json.loads((folder / "pick.json").read_text(encoding="utf-8"))
     align = json.loads((folder / f"take-{pick['take']}.align.json").read_text(encoding="utf-8"))
     assert align["request"]["text"] == text  # the picked take was voiced from this exact script
 
-    words = json.loads(words_path.read_text(encoding="utf-8"))
     assert len(words) == word_count(text)
     total = math.floor(words[-1]["end"] * PIPE["fps"] + 0.5) + PIPE["tail"]
-    assert 1800 <= total <= PIPE["maxTotal"], total
+    assert 1800 <= total <= voice.max_total(nn), total
 
     assert len(pick["pause_after"]) == 1 and len(pick["splices"]) == 1
-    (ref, seconds), = pick["pause_after"]
-    assert 0 < seconds < PAUSE_SILENCE
-    silence = _pause_silence(folder)
-    assert silence == pytest.approx(PAUSE_SILENCE, abs=PAUSE_TOL), (ref, seconds, silence)
+    (ref, _), = pick["pause_after"]
     assert ref.partition("#")[0] == PAUSE_WORD[nn]
     w = voice.word_at(words, ref)
     assert w["word"].endswith("?"), w
     before = [voice.norm(x["word"]) for x in words[max(0, w["i"] - 12):w["i"]]]
     assert "heldurðu" in before, (ref, before)  # the nth occurrence is the one in the prediction question
+
+
+@pytest.mark.parametrize("nn", [pytest.param(nn, marks=pytest.mark.xfail(reason=HELD[nn], strict=True))
+                                if nn in HELD else nn for nn in CHAPTERS])
+def test_chapter_pause_silence(nn):
+    """voice.wav is silent for 1.0 ± 0.05 s at the pause: the take's own silence plus the inserted seconds, which are
+    therefore under 1.0"""
+    folder, pick, _ = _picked(nn)
+    (ref, seconds), = pick["pause_after"]
+    assert 0 < seconds < PAUSE_SILENCE
+    silence = _pause_silence(folder)
+    assert silence == pytest.approx(PAUSE_SILENCE, abs=PAUSE_TOL), (ref, seconds, silence)

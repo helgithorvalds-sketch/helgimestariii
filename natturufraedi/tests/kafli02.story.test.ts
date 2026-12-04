@@ -16,7 +16,7 @@ import { build as buildCues, CUES, CAPTIONS, CAPTION_ANCHORS, captions, PAUSE_Q,
 import { captionTop, SLAMS, BURSTS, OVERLAY_TEXTS } from "../src/kaflar/kafli02/Overlays";
 import { FONT_FACES } from "../src/fonts-data";
 import { frameOf, wordAt, type Word } from "../src/shared/timing";
-import { anchorsMatchSnapshot, captionsFit, captionsNeverOverlap, shiftedFixture } from "./helpers/chapter";
+import { anchorsMatchSnapshot, captionsFit, captionsNeverOverlap, maxTotal, shiftedFixture } from "./helpers/chapter";
 import { fakeCanvas } from "./helpers/canvas";
 import { expectPerDrawSafe } from "./helpers/perDraw";
 import PIPELINE from "../pipeline.json";
@@ -41,12 +41,13 @@ describe("kafli02 timeline", () => {
     });
     expect(SHOTS[SHOTS.length - 1].b).toBe(TOTAL);
   });
-  it("TOTAL = the last word's end + the tail (pipeline.json), inside 1800-2700", () => {
+  it("TOTAL = the last word's end + the tail (pipeline.json), inside 1800-maxTotal (2700)", () => {
     expect(TAIL).toBe(PIPELINE.tail);
     expect(TOTAL).toBe(Math.round(W[W.length - 1].end * FPS) + PIPELINE.tail);
     expect(TOTAL).toBe(2569);
     expect(TOTAL).toBeGreaterThanOrEqual(1800);
-    expect(TOTAL).toBeLessThanOrEqual(2700);
+    expect(maxTotal("02")).toBe(2700);
+    expect(TOTAL).toBeLessThanOrEqual(maxTotal("02"));
   });
   it("covers the 29 Skotlisti rows in order, each in its own scene; only bord is flat, and every scene is used", () => {
     expect(SKOTLISTI.length).toBe(29);

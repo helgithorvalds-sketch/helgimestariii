@@ -16,7 +16,7 @@ import { kvikaColumn } from "../src/kaflar/kafli01/boards";
 import { passengers, wakeSpots } from "../src/kaflar/kafli01/deck";
 import { Fleet } from "../src/shared/kit/boats";
 import { frameOf, wordAt, type Word } from "../src/shared/timing";
-import { anchorsMatchSnapshot, captionsFit, captionsNeverOverlap, shiftedFixture } from "./helpers/chapter";
+import { anchorsMatchSnapshot, captionsFit, captionsNeverOverlap, maxTotal, shiftedFixture } from "./helpers/chapter";
 import PIPELINE from "../pipeline.json";
 
 const W = words as Word[];
@@ -40,7 +40,7 @@ describe("kafli01 timeline", () => {
     expect(TOTAL).toBe(Math.round(W[W.length - 1].end * FPS) + PIPELINE.tail);
     expect(TOTAL).toBe(2674);
     expect(TOTAL).toBeGreaterThanOrEqual(1800);
-    expect(TOTAL).toBeLessThanOrEqual(PIPELINE.maxTotal);
+    expect(TOTAL).toBeLessThanOrEqual(maxTotal("01"));
   });
   it("every scene is in the Task 6 set, each one is used, and only bord is flat", () => {
     for (const s of SHOTS) {

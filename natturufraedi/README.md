@@ -1,7 +1,8 @@
 # Náttúrufræði — vertical Icelandic science shorts for 7th grade
 
-Ten 60–90 s vertical (1080×1920, 30 fps) cartoon shorts, one per chapter (`Kafli 01`–`Kafli 10`), each a Remotion 4 +
-three.js film with Icelandic narration (ElevenLabs), word-by-word captions, explainer boards, music and sound effects.
+Ten 60–90 s vertical (1080×1920, 30 fps) cartoon shorts, one per chapter (`Kafli 01`–`Kafli 10`; 05, 07 and 09 may
+run to about 100 s), each a Remotion 4 + three.js film with Icelandic narration (ElevenLabs), word-by-word captions,
+explainer boards, music and sound effects.
 Spec: `../docs/superpowers/specs/2026-11-27-natturufraedi-myndbond-design.md`; plan for chapters 2–10:
 `../docs/superpowers/plans/2026-11-29-natturufraedi-kaflar-2-10.md`. Kafli 1 is finished: `final/kafli-01.mp4`.
 
@@ -18,7 +19,7 @@ reports, reviews, rulings) are archived in `../docs/natturufraedi/ferill/`.
 | `src/kaflar/registry.ts` | Every chapter's timeline by composition id, for `tools/export_shots.ts` |
 | `src/shared/` | Looks, cast, kit, overlays and timing shared by every chapter (a change here must pass `tools/regress.sh`) |
 | `audio/mixkit.py`, `audio/kafliNN_mix.py` | The mix engine, and each chapter's mix as data on it |
-| `pipeline.json` | fps, the tail after the last word, the longest TOTAL, the voice tempo and the measured speaking rate |
+| `pipeline.json` | fps, the tail after the last word, the longest TOTAL (`maxTotal`; `maxTotalBy` per chapter), the voice tempo, the speaking rate |
 | `tools/`, `scripts/` | The pipeline below; `tests/` its tests |
 | `final/kafli-NN.mp4` | The delivered films |
 
@@ -41,12 +42,13 @@ export REMOTION_GL=swangle REMOTION_BROWSER=/opt/pw-browsers/chromium-1243/chrom
 
 Commands run from `natturufraedi/`; `NN` is the chapter (`02`), `KafliNN` its composition (`Kafli02`).
 
-1. **Script.** The Raddtexti must fit 90 s with its prediction pause: about 219 words. The estimate is
+1. **Script.** The Raddtexti must fit its chapter's cap with its prediction pause: 90 s (TOTAL ≤ 2700), about 219
+   words; or about 100 s (TOTAL ≤ 3000) for 05, 07 and 09 (`maxTotalBy`, ledger Ruling 29). The estimate is
    words / 2.48 + 0.6 s + 1.0 s per pause (each Skotlisti row with "spáhlé").
    ```bash
    python3 tools/handrit_check.py --strict handrit/kafli-NN.md
    ```
-2. **Voice** (ElevenLabs; about 1.5k characters of the monthly quota per take, at most 3 takes a chapter).
+2. **Voice** (ElevenLabs; about 530 characters of the monthly quota per take, at most 5 takes a chapter).
    `take` runs the `--strict` check first; a killed take finishes from its saved response without paying again.
    ```bash
    python3 tools/voice.py hljod/kafliNN narration                 # narration.txt = the Raddtexti (no API call)
