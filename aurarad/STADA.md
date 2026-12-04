@@ -5,10 +5,10 @@ Fylgir skillinu `natturufraedi-kafli` (A Efni → B Handrit → C Rödd → D He
 
 | Kafli | Titill | A | B | C | D | E | F | G |
 |---|---|---|---|---|---|---|---|---|
-| 01 | Við borgum skatta | ✔ | ✔ (b) | ✔ upptaka 2 (c) | ✔ sýnishorn | – | – | – |
-| 02 | Hvað færðu útborgað? | ✔ | ✔ (b) | ✔ upptaka 2 (c) | – | – | – | – |
-| 03 | Uppsafnaður persónuafsláttur | ✔ | ✔ (b) | ✔ upptaka 2 (c) | – | – | – | – |
-| 04 | Af hverju borgum við í lífeyrissjóð? | ✔ | ✔ (b) | ✔ upptaka 2 (c) | – | – | – | – |
+| 01 | Við borgum skatta | ✔ | ✔ (b) | ✔ upptaka 2 (c) | ✔ | yfirferð 2 í gangi | ✔ −14,1 LUFS | – |
+| 02 | Hvað færðu útborgað? | ✔ | ✔ (b) | ✔ upptaka 2 (c) | ✔ | – | – | – |
+| 03 | Uppsafnaður persónuafsláttur | ✔ | ✔ (b) | ✔ upptaka 2 (c) | ✔ | – | – | – |
+| 04 | Af hverju borgum við í lífeyrissjóð? | ✔ | ✔ (b) | ✔ upptaka 2 (c) | ✔ | – | – | – |
 
 ## Athugasemdir
 - 2026-12-04: Handritin endurskrifuð að ósk notanda: skýr og kennandi, góð íslenska, minni áhersla á „krók“. Hver
