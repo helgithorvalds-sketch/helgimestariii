@@ -35,7 +35,7 @@ export function build(): Timeline {
   const S = BUD_SPOTS.soleyTill, R = ROOM_SPOTS;
   const C: Record<number, (f: number, a: number) => Shot> = {
     1: (f, a) => dolly(inShop([4.3, 1.58, 4.3]), inShop([2.75, 1.14, 0.75]), pushK(f, a, 0.006), { fov: 38 }),
-    2: (f, a) => dolly(inShop([3.85, 1.45, 3.45]), inShop([2.62, 1.05, 1.15]), pushK(f, a, 0.003), { fov: 40 }),
+    2: (f, a) => dolly(inShop([2.0, 1.62, 3.55]), inShop([2.75, 0.98, 1.2]), pushK(f, a, 0.003), { fov: 40 }),
     3: (f, a) => dolly(inRoom([-1.05, 1.2, 1.25]), inRoom([-1.3, 1.22, -2.0]), pushK(f, a, 0.003), { fov: 40 }),
     4: (f, a) => dolly(inRoom([-0.8, 1.12, 0.05]), inRoom([-0.88, 0.98, -1.72]), pushK(f, a, 0.004), { fov: 42 }),
     5: (f, a) => dolly(inRoom([-1.95, 1.15, 1.55]), inRoom([-1.55, 1.05, -1.1]), pushK(f, a, 0.003), { fov: 46 }),

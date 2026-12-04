@@ -10,7 +10,7 @@ import { expectPerDrawSafe } from "./helpers/perDraw";
 import { SHOTS, TOTAL, is3D } from "../src/kaflar/kafli02/story";
 import {
   FACES, keyOf, stateOf, lightOf, akey, BUD_AT, BUD_ROOM, BUD_NAME, GONDOLAS, GONDOLA, KAELIR, KASSI, SCANNER, TILL, AVEXTIR, LAGER, LAGER_DOOR_SIGN,
-  LAGER_SEATS, BUD_SPOTS, STOFA_AT, CALENDAR, BIN, ROOM_SPOTS, SOFA_SEAT, SIT, type ShotDef,
+  LAGER_SEATS, BUD_SPOTS, STOFA_AT, CALENDAR, BIN, CHAIR_FRONT, ROOM_SPOTS, SOFA_SEAT, SIT, type ShotDef,
 } from "../src/kaflar/kafli02/geo";
 import { STOFA_ROOM, STOFA_SPOTS } from "../src/shared/sets/stofa-geo";
 
@@ -97,7 +97,10 @@ describe("kafli02 world contract", () => {
     const s = local(ROOM_SPOTS.soleySofa, STOFA_AT);
     expect(s[0]).toBeGreaterThan(-1.6); expect(s[0]).toBeLessThan(0.9); expect(s[1]).toBeCloseTo(SOFA_SEAT - SIT, 6);
     expect(Math.abs(s[0] - CALENDAR.at[0])).toBeLessThan(0.6);
-    local(ROOM_SPOTS.kariChair, STOFA_AT).forEach((v, i) => expect(v).toBeCloseTo(STOFA_SPOTS.amma[i], 6));
+    // Kári perches on the armchair's front edge, his card just in front of the seat's face (his legs hang over it)
+    const k = local(ROOM_SPOTS.kariChair, STOFA_AT);
+    expect(k[0]).toBeCloseTo(STOFA_SPOTS.amma[0], 6); expect(k[1]).toBeCloseTo(STOFA_SPOTS.amma[1], 6);
+    expect(k[2]).toBeGreaterThan(CHAIR_FRONT); expect(k[2]).toBeLessThan(CHAIR_FRONT + 0.1);
   });
   it("standing cards stand clear of the coffee table and the armchair", () => {
     const table = { x0: -1.2, x1: 0.4, z0: -1.05, z1: -0.45 }, chair = { x0: -0.54, x1: 0.54, z0: 0.86, z1: 1.62 };

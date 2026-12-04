@@ -62,12 +62,16 @@ export const SOFA_SEAT = 0.45, SIT = 0.095;
  *  bin on the floor right of the sofa */
 export const CALENDAR = { at: [-1.62, 1.88, -2.57] as V3, w: 0.5, h: 0.7 } as const;
 export const BIN: V3 = [1.35, 0, -1.75];
+/** the armchair's seat front face (shared/sets/stofa.ts: the seat box runs z 0.98..1.62) */
+export const CHAIR_FRONT = 1.62;
 /** who sits or stands where: Sóley on the sofa's left end, under the calendar (rows 5, 6, 9), standing up off it
  *  (row 7); Kári in Amma's armchair (row 8); Amma by the bin (row 9) and standing by the sofa with the biscuits (row 38) */
 export const ROOM_SPOTS = {
   soleySofa: inStofa([-1.15, SOFA_SEAT - SIT, -1.72]),
   soleyUp: inStofa([-1.6, 0, -1.1]),
-  kariChair: inStofa(STOFA_SPOTS.amma),
+  /** on the front edge of Amma's armchair (its seat top 0.42 m, its front face at z 1.62): the card just in front of
+   *  the seat's face, so his legs hang over it instead of hiding behind it */
+  kariChair: inStofa([STOFA_SPOTS.amma[0], STOFA_SPOTS.amma[1], CHAIR_FRONT + 0.04]),
   kariStand: inStofa([1.55, 0, -0.9]),
   ammaBin: inStofa([0.75, 0, -0.85]),
   ammaPlate: inStofa([2.4, 0, -0.7]),
