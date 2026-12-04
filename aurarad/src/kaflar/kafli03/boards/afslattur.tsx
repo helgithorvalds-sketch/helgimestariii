@@ -43,7 +43,7 @@ export const BoardUpprifjun: React.FC<{ f: number }> = ({ f }) => {
       </svg>
       <Tag f={f} a={a + 6} x={CX} y={BASE - H - 60} text="TEKJUSKATTUR" size={44} />
       <Tag f={f} a={sk + 8} x={340} y={1300} text="PERSÓNUAFSLÁTTUR" size={42} bg={YEL} rot={-2} />
-      <Tag f={f} a={kr} x={720} y={560} text="72.492 kr. / mán." size={56} bg={YEL} rot={-3} />
+      <Tag f={f} a={kr} x={720} y={480} text="72.492 kr. / mán." size={56} bg={YEL} rot={-3} />
     </AbsoluteFill>
   );
 };

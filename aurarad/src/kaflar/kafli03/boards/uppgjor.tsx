@@ -61,7 +61,7 @@ export const BoardUppgjor: React.FC<{ f: number; row: number }> = ({ f, row }) =
       </svg>
       <Tag f={f} a={a + 6} x={STOPS[0]} y={LY + 70} text="SUMAR" size={40} />
       <Tag f={f} a={am + 4} x={STOPS[1]} y={LY + 70} text="ÁRAMÓT" size={40} />
-      <Tag f={f} a={fr + 4} x={STOPS[2] - 30} y={LY + 70} text="SKATTFRAMTAL" size={36} />
+      <Tag f={f} a={fr + 4} x={STOPS[2] - 45} y={LY + 70} text="SKATTFRAMTAL" size={36} />
       {f >= ar && back < 0.3 && <Tag f={f} a={ar + 8} x={540} y={LY + 170} text="ALLT ÁRIÐ" size={46} bg={YEL} />}
       {row === 28 && f < en + 10 && <Tag f={f} a={of + 2} x={540} y={1030} text="OF MIKIÐ" size={56} bg={YEL} rot={-3} />}
       <Tag f={f} a={a + 12} x={blockX} y={1420} text="SKATTUR" size={34} />

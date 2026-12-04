@@ -60,7 +60,7 @@ export const BoardBorn: React.FC<{ f: number; row: number }> = ({ f, row }) => {
         <path d={`M ${X - W / 2 - 60} ${LINE} L ${X + W / 2 + 60} ${LINE}`} stroke={INK} strokeWidth={20} strokeLinecap="round" />
         <path d={`M ${X - W / 2 - 60} ${LINE} L ${X + W / 2 + 60} ${LINE}`} stroke={YEL} strokeWidth={9} strokeDasharray="22 14" />
       </svg>
-      <Tag f={f} a={row === 32 ? mk : 0} x={235} y={LINE - 70} text="FRÍTEKJUMARK" size={40} bg={YEL} rot={-2} />
+      <Tag f={f} a={row === 32 ? mk : 0} x={245} y={LINE - 70} text="FRÍTEKJUMARK" size={40} bg={YEL} rot={-2} />
       {row === 33 && <Tag f={f} a={yf + 14} x={870} y={LINE - 55} text="6 %" size={52} rot={3} />}
     </AbsoluteFill>
   );

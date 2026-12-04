@@ -89,7 +89,7 @@ export function build(W: Word[]): Timeline {
   // 5: the stockroom: the two on their cartons with their payslips, the LAGER sign over them
   const C5 = (f: number) => dolly(inShop([4.05, 1.15, -8.4]), mid(P.kariBox, P.soleyBox, [0, 0.62, 0]), pushK(f, sh(5).a, 0.0008), { fov: 60 });
   // 7: a little lower and wider: Sóley up off her carton, waving her payslip
-  const C7 = (f: number) => dolly(inShop([3.82, 1.1, -8.2]), mid(P.kariBox, P.soleyUp, [-0.12, 0.9, 0]), pushK(f, sh(7).a, 0.0006), { fov: 60 });
+  const C7 = (f: number) => dolly(inShop([3.82, 1.1, -8.2]), mid(P.kariBox, P.soleyUp, [-0.12, 0.9, 0]), pushK(f, sh(7).a, 0.0003), { fov: 63 });
   // 8: close on Kári on his carton: hands up, then the stamped statement
   const C8 = (f: number) => zoom(at(P.kariBox, [-0.35, 0.95, 2.35]), at(P.kariBox, [0.02, 0.72, 0]), 44, pushK(f, sh(8).a, 0.0006));
   // 20: Kári at the second shelf run, holding a can up to it, whistling

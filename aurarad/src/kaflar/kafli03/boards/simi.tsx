@@ -15,7 +15,7 @@ import { cue } from "../cues";
 import { Phone, Meter, Person, ShieldMini, GREEN, GREEN_D, BLUE, RED } from "./icons";
 
 /** the strings these boards write (the glyph check) */
-export const LABELS = ["INNEIGN", "+72.492 kr.", "31. DES.", "23:59", "00:00", "JANÚAR", "FEBRÚAR", "MARS", "APRÍL", "MAÍ", "JÚNÍ", "JÚLÍ", "ÁGÚST",
+export const LABELS = ["INNEIGN", "+72.492 kr.", "31. DES.", "1. JAN.", "23:59", "00:00", "JANÚAR", "FEBRÚAR", "MARS", "APRÍL", "MAÍ", "JÚNÍ", "JÚLÍ", "ÁGÚST",
   "SEPTEMBER", "OKTÓBER", "NÓVEMBER", "DESEMBER", "ÞJÓNUSTUVEFUR", "UPPSAFNAÐUR PERSÓNUAFSLÁTTUR", "434.952 kr.",
   "SÆKJA YFIRLIT", "TIL LAUNAGREIÐANDA", "YFIRLIT", "ÁMINNING", "NÆSTA SUMAR", "Muna eftir", "uppsafnaða", "persónuafslættinum!", "VISTA"];
 const MONTHS = ["JANÚAR", "FEBRÚAR", "MARS", "APRÍL", "MAÍ", "JÚNÍ", "JÚLÍ", "ÁGÚST", "SEPTEMBER", "OKTÓBER", "NÓVEMBER", "DESEMBER"];
@@ -45,7 +45,7 @@ export const BoardInneign: React.FC<{ f: number; row: number }> = ({ f, row }) =
             <rect x={0} y={0} width={sw} height={130} fill={GREEN} />
             <T x={sw / 2} y={86} s={56} col="#fff">INNEIGN</T>
             {/* the clock (row 15) or the month */}
-            {clock ? <g><T x={sw / 2} y={200} s={40}>31. DES.</T><T x={sw / 2} y={280} s={86} col={midnight ? RED : INK}>{midnight ? "00:00" : "23:59"}</T></g>
+            {clock ? <g><T x={sw / 2} y={200} s={40}>{midnight ? "1. JAN." : "31. DES."}</T><T x={sw / 2} y={280} s={86} col={midnight ? RED : INK}>{midnight ? "00:00" : "23:59"}</T></g>
               : months > 0 && <T x={sw / 2} y={230} s={58}>{MONTHS[Math.max(0, Math.min(11, months - 1))]}</T>}
             {/* the bar: twelve cells */}
             <g transform={`translate(${sw / 2 - 100} 330)`}><Meter x={0} y={0} w={200} h={540} n={12} fill={fill} /></g>
