@@ -43,7 +43,7 @@ export const BoardBakhlid: React.FC<{ f: number }> = ({ f }) => {
 
 // ---------------- row 33: the employer's share ----------------
 /** the coins' path from the employer, round the outside of the payslip, into the bank */
-const PATH: [number, number][] = [[320, 760], [130, 900], [120, 1180], [210, 1380], [420, 1440], [560, 1400], [640, 1060], [800, 1030], [800, 1130]];
+const PATH: [number, number][] = [[320, 760], [130, 900], [120, 1180], [210, 1380], [420, 1440], [640, 1420], [700, 1040], [800, 1030], [800, 1130]];
 /** the bank (its coin slot at the top, x 800, y about 1134) */
 const BANK = { x: 800, y: 1250, s: 1.1 };
 const along = (u: number): [number, number] => {
@@ -62,7 +62,7 @@ export const BoardMotframlag: React.FC<{ f: number }> = ({ f }) => {
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
         <g transform={`translate(320 640) scale(${1.05 * k})`}><Workplace /></g>
         {/* her payslip, small, in the middle: the path goes round it, never through */}
-        <g transform="translate(290 930) scale(0.42)"><Payslip /></g>
+        <g transform="translate(330 930) scale(0.38)"><Payslip /></g>
         <path d={d} fill="none" stroke={YEL} strokeWidth={14} strokeDasharray={`28 18`} strokeLinecap="round" opacity={path} />
         {/* the bank, with a gulp as each coin drops into its slot */}
         <g transform={`translate(${BANK.x} ${BANK.y}) scale(${BANK.s * (1 + 0.05 * gulp)})`}><Piggy lock={0} /></g>

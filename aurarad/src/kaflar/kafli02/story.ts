@@ -95,7 +95,7 @@ export function build(W: Word[]): Timeline {
   // 5: Sóley on the sofa, the app opening in her lap; the calendar on the 1st over her
   const C5 = (f: number) => dolly(inRoom([-1.05, 1.2, 1.6]), inRoom([-1.3, 1.12, -2.0]), pushK(f, sh(5).a, 0.0016), { fov: 50 });
   // 6: close on her face and the phone's figure: 386.083 kr.
-  const C6 = (f: number) => dolly(inRoom([-0.95, 1.12, 0.05]), inRoom([-1.03, 0.98, -1.72]), pushK(f, sh(6).a, 0.0005), { fov: 48 });
+  const C6 = (f: number) => dolly(inRoom([-0.98, 1.1, 0.6]), inRoom([-0.98, 0.98, -1.72]), pushK(f, sh(6).a, 0.0005), { fov: 48 });
   // 7: lower and wider from the left: Sóley up off the sofa, the phone aloft
   const C7 = (f: number) => dolly(inRoom([-1.95, 1.08, 1.55]), inRoom([-1.55, 1.2, -1.1]), pushK(f, sh(7).a, 0.0010), { fov: 46 });
   // 8: Kári on the armchair's front edge, pointing; the room behind him (the dream in the bubble over his shoulder)
@@ -103,13 +103,13 @@ export function build(W: Word[]): Timeline {
   // 9: from the front right, wide: Amma by the bin with the smoothed-out payslip, the bin at her side, Sóley on the sofa
   const C9 = (f: number) => dolly(inRoom([2.6, 1.35, 2.4]), inRoom([0.68, 0.95, -0.85]), pushK(f, sh(9).a, 0.0005), { fov: 60 });
   // 24: the sofa square on: Sóley's hands on her head, Kári beside her grinning at her
-  const C24 = (f: number) => dolly(inRoom([0.75, 1.12, 1.55]), inRoom([-0.8, 0.86, -1.72]), pushK(f, sh(24).a, 0.0014), { fov: 46 });
+  const C24 = (f: number) => dolly(inRoom([-0.2, 1.12, 1.9]), inRoom([-0.75, 0.86, -1.72]), pushK(f, sh(24).a, 0.0008), { fov: 46 });
   // 25: Amma in her armchair, from the front right: knitting, then a finger up
   const C25 = (f: number) => dolly(inRoom([0.85, 1.15, 4.5]), inRoom([0.02, 0.98, 1.66]), pushK(f, sh(25).a, 0.0008), { fov: 36 });
   // 34: close from the right of the coffee table: Sóley looks up from the payslip
   const C34 = (f: number) => dolly(inRoom([-0.25, 1.08, 0.55]), inRoom([-1.15, 0.8, -1.72]), pushK(f, sh(34).a, 0.0009), { fov: 40 });
   // 38: Kári scratching his neck, Amma holding out the biscuits, the window behind them
-  const C38 = (f: number) => zoom(inRoom([1.45, 1.3, 2.6]), inRoom([1.95, 0.95, -0.8]), 50, pushK(f, sh(38).a, 0.0016));
+  const C38 = (f: number) => zoom(inRoom([1.45, 1.3, 2.6]), inRoom([2.0, 0.95, -0.8]), 54, pushK(f, sh(38).a, 0.0007));
 
   const one = (row: number, s: (f: number) => Shot): [number, Key[]] => [sh(row).id, [{ f: sh(row).a, s }]];
   const CAMS: Record<number, Key[]> = Object.fromEntries([

@@ -15,8 +15,8 @@ export const LABELS = ["STÉTTARFÉLAG", "LAUNAFÓLK", "LAUN", "ORLOF", "RÉTTIN
 export const BoardFelag: React.FC<{ f: number }> = ({ f }) => {
   const a = cue("felag").a, fo = cue("felag-folk").a, k = pop(f, a, 10);
   const ICONS = [
-    { at: cue("felag-laun").a, x: 195, text: "LAUN", icon: <g transform="scale(0.3) translate(-410 -390)"><Payslip /></g> },
-    { at: cue("felag-orlof").a, x: 400, text: "ORLOF", icon: <g transform="scale(1.05)"><Umbrella /></g> },
+    { at: cue("felag-laun").a, x: 195, text: "LAUN", icon: <g transform="scale(0.24) translate(-410 -390)"><Payslip /></g> },
+    { at: cue("felag-orlof").a, x: 425, text: "ORLOF", icon: <g transform="scale(1.05)"><Umbrella /></g> },
     { at: cue("felag-rettindi").a, x: 680, text: "RÉTTINDI", icon: <g transform="scale(1.05)"><Document /></g> },
     { at: cue("felag-hjalp").a, x: 885, text: "HJÁLP", icon: <g transform="scale(1.05) translate(0 40)"><HelpHand /></g> },
   ];

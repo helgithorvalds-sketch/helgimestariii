@@ -14,7 +14,7 @@ import { cue } from "../cues";
 import { Gate, Bill, Stack, Coffer, Piggy, PAPER, RED, TAX, TAX_D } from "./icons";
 
 /** the strings these boards write (the glyph check) */
-export const LABELS = ["STRAX", "SEINNA", "481.932 kr.", "− 19.277 kr.", "= 462.655 kr.", "462.655 kr.", "× 31,49 %", "= 145.690 kr.", "SKATTUR"];
+export const LABELS = ["STRAX", "SEINNA", "481.932 kr.", "− 19.277 kr.", "= 462.655 kr.", "462.655 kr.", "× 31,49 %", "= 145.690 kr.", "SKATTUR", "ÁN SKATTS"];
 
 // ---------------- row 20: straight away, not later ----------------
 export const BoardHlid: React.FC<{ f: number }> = ({ f }) => {
@@ -85,11 +85,12 @@ export const BoardDaemi: React.FC<{ f: number; row: number }> = ({ f, row }) => 
           </>}
         </g>
         {/* row 21: no tax on the pension: the line goes to the piggy bank */}
-        {kp > 0 && <g transform={`translate(${X0 + 110} 1250) scale(${0.5 * kp})`}><Piggy /></g>}
+        {kp > 0 && <g transform={`translate(300 1430) scale(${0.7 * kp})`}><Piggy /></g>}
         {/* row 23: the tax column rises */}
         {tax && rise > 0 && <g transform={`translate(890 1460)`}><Stack w={190} h={620 * rise} col={TAX} line={TAX_D} /></g>}
       </svg>
       {tax && <Tag f={f} a={sx + 18} x={890} y={1520} text="SKATTUR" size={40} bg={YEL} />}
+      {!tax && <Tag f={f} a={sk + 6} x={640} y={1430} text="ÁN SKATTS" size={52} bg={YEL} />}
     </AbsoluteFill>
   );
 };

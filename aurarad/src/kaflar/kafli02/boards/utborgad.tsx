@@ -27,15 +27,20 @@ export const BoardNota: React.FC<{ f: number; row: number }> = ({ f, row }) => {
   const ring = row === 31 ? pop(f, cue("slam-radstofun").a + 8, 12) : 0;
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
+      {/* row 31: the whole picture shrinks a little as the ring comes round it, so the ring fits inside the margins */}
+      <div style={{ position: "absolute", inset: 0, transform: `scale(${1 - 0.14 * ring})`, transformOrigin: "540px 1080px" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
         {sp <= 0 && <g transform={`translate(540 ${BASE})`}><Stack w={300} h={H * 0.7} /></g>}
         {sp > 0 && XS.map((x, i) => <g key={i} transform={`translate(${540 + (x - 540) * sp} ${BASE})`}><Stack w={300 - 120 * sp} h={H * 0.7 / (1 + 3 * sp) * (i === 0 ? 1.15 : i === 3 ? 0.9 : 1)} /></g>)}
         {XS.map((x, i) => { const ki = row > 30 ? 1 : pop(f, ATS[i], 9); return ki > 0 && <g key={i} transform={`translate(${x} ${BASE - 420}) scale(${ki})`}>{ICONS[i]}</g>; })}
-        {ring > 0 && <rect x={80} y={700} width={920} height={760} rx={50} fill="none" stroke={YEL} strokeWidth={14} strokeDasharray="34 20" opacity={ring} transform={`translate(540 1080) scale(${0.9 + 0.1 * ring}) translate(-540 -1080)`} />}
       </svg>
       {sp <= 0 && <Tag f={f} a={a + 6} x={540} y={BASE - H * 0.7 - 70} text="386.083 kr." size={52} bg={YEL} />}
       {/* the labels zigzag (every other one lower) so the four fit side by side */}
       {XS.map((x, i) => <Tag key={i} f={f} a={row > 30 ? 0 : ATS[i] + 4} x={lx(x, TEXTS[i])} y={BASE + 60 + (i % 2) * 76} text={TEXTS[i]} size={LS} />)}
+      </div>
+      {ring > 0 && <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+        <rect x={70} y={640} width={940} height={860} rx={50} fill="none" stroke={YEL} strokeWidth={14} strokeDasharray="34 20" opacity={ring} transform={`translate(540 1080) scale(${0.9 + 0.1 * ring}) translate(-540 -1080)`} />
+      </svg>}
     </AbsoluteFill>
   );
 };

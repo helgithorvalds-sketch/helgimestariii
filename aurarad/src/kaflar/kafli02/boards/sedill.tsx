@@ -107,7 +107,7 @@ export const BoardLina: React.FC<{ f: number; row: number }> = ({ f, row }) => {
         {kp > 0 && <g transform={`translate(330 1310) scale(${0.85 * kp})`}><Piggy lock={row >= 16 ? 1 : 0} /></g>}
         {row === 16 && fly > 0 && fly < 1 && <g transform={`translate(${SX - 300 * fly} ${BASE - H - 30 - 240 * Math.sin(Math.PI * fly) + 260 * fly})`} opacity={1 - lin(f, mint + 18, mint + 26)}><Coin r={34} /></g>}
       </svg>
-      {row === 12 && <Tag f={f} a={cue("sedill-stafli").a + 18} x={SX - 40} y={BASE - H - 60} text="HEILDARLAUN" size={40} bg={YEL} />}
+      {row === 12 && <Tag f={f} a={cue("sedill-stafli").a + 18} x={SX - 90} y={BASE - H / 2 + 60} text="HEILDARLAUN" size={40} bg={YEL} rot={-4} />}
       {row === 13 && <Tag f={f} a={cue("sedill-baukur").a + 6} x={330} y={1480} text="LÍFEYRISSJÓÐUR" size={44} bg={YEL} />}
       {row === 13 && <Tag f={f} a={at + 14} x={SX} y={BASE - H - 60} text="4 %" size={46} />}
       {row === 16 && <Tag f={f} a={cue("sedill-prosent").a} x={SX} y={BASE - H - 60} text="0,7 %" size={48} bg={YEL} rot={-4} />}
