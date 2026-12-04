@@ -1,17 +1,17 @@
 {
- "take": 1,
+ "take": 2,
  "words": "src/kaflar/kafli01/words.json",
  "pause_after": [
   [
-   "taki#0",
-   1.0
+   "mínum#0",
+   0.28
   ]
  ],
  "splices": [
   {
-   "after": "taki#0",
-   "at_sample": 2525946,
-   "samples": 48000,
+   "after": "mínum#0",
+   "at_sample": 6003089,
+   "samples": 13440,
    "sample_rate": 48000,
    "fade": 192
   }

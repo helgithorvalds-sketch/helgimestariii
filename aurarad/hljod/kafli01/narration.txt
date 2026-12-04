@@ -1,12 +1,31 @@
-[excited] Kári ætlar að lifa einn dag án þess að borga skatt. Hann tapar eftir þrjár mínútur.
-Hann kaupir tölvuleik á tíu þúsund krónur. Næstum tvö þúsund af þeim fara beint til ríkisins.
-Það heitir virðisaukaskattur. Hann felur sig inni í verðinu á næstum öllu sem þú kaupir.
-„Bíddu... ég er ekki einu sinni með vinnu! Af hverju borga ég skatt?“
-[curious] Málið er nefnilega að skattur er eins og pítsupöntun bekkjarins. Enginn kaupir risapítsu einn. En ef allir leggja í pottinn fá allir sneið.
-Pítsan er spítalinn, skólinn, vegirnir og löggan. Stærsta sneiðin fer í heilbrigðismál.
-Eitt ár af þér í grunnskóla kostar um þrjár milljónir. Tíu ár? Yfir þrjátíu milljónir. Þú ert ansi dýr sneið!
-En þegar þú færð vinnu borgarðu líka beint af laununum. Það heitir staðgreiðsla.
-Segjum að þú vinnir þér inn hundrað þúsund krónur á mánuði. Hvað heldurðu að ríkið taki? ... [excited] Ekki krónu!
-Það er út af persónuafslættinum. Á hverjum mánuði eru rúmlega sjötíu og tvö þúsund krónur dregnar af skattinum þínum.
-Þannig að þú mátt þéna um tvö hundruð og fjörutíu þúsund á mánuði áður en þú borgar krónu í tekjuskatt. Þetta heita skattleysismörk, og þau gilda fyrir alla sextán ára og eldri.
-Og skattlausi dagurinn hans Kára? Hann gengur heim eftir gangstétt... sem er líka sneið af pítsunni.
+[curious] Hefurðu einhvern tímann hugsað út í það af hverju við borgum skatta? Og vissirðu að þú borgar skatt nú þegar, jafnvel þótt þú sért ekki með vinnu?
+Kári fer í tölvuleikjaverslun og kaupir sér tölvuleik á tíu þúsund krónur. Hluti af peningunum sem hann borgar fer til ríkisins.
+Þetta kallast virðisaukaskattur. Hann er innifalinn í verðinu á flestum vörum og þjónustu. Þú sérð hann kannski ekki sérstaklega, en hann er þarna samt.
+Það sama gerist þegar þú kaupir ný heyrnartól, fótboltaskó eða hamborgara.
+„Bíddu aðeins. Ég er ekki einu sinni með vinnu. Af hverju er ég þá að borga skatt?“
+Góð spurning!
+Ímyndaðu þér að allur bekkurinn ætli að panta pítsu. Ef einn nemandi ætti að borga fyrir allt yrði það ansi dýrt. En ef allir leggja smá pening í sameiginlegan pott geta allir fengið að borða.
+Skattar virka svolítið svona. Við leggjum öll okkar af mörkum og peningarnir eru notaðir til að borga fyrir þjónustu sem við nýtum sameiginlega.
+Til dæmis skóla, sjúkrahús, lögreglu, slökkvilið, vegi og götulýsingu.
+Hugsaðu þér að þú dettir á hjólinu og brjótir handlegginn. Þú ferð á sjúkrahús, færð myndatöku og meðferð. Þú þarft ekki að borga allan kostnaðinn sjálfur. Þjónustan er að stórum hluta fjármögnuð með sameiginlegum skattpeningum.
+En skattar eru ekki bara eitthvað sem þú borgar þegar þú verslar. Þegar þú ferð að vinna og færð laun kemur annar skattur til sögunnar.
+Hann kallast tekjuskattur.
+Segjum að þú fáir fjögur hundruð þúsund krónur í laun í sumarvinnunni. Ríkið tekur hluta af þeim launum í tekjuskatt. Á Íslandi er skatturinn reiknaður eftir ákveðnum skattþrepum, þannig að fólk með hærri tekjur greiðir hærra hlutfall af þeim hluta teknanna sem fer yfir ákveðin mörk.
+Árið tvö þúsund tuttugu og sex er skatturinn í lægsta þrepinu þrjátíu og eitt komma fjörutíu og níu prósent.
+Ef við tökum einfalt dæmi og reiknum þrjátíu og eitt komma fjörutíu og níu prósent af fjögur hundruð þúsund krónum fáum við tæplega hundrað tuttugu og sex þúsund krónur.
+„Bíddu, á ég þá bara að missa hundrað tuttugu og sex þúsund krónur af laununum mínum?“
+Ekki alveg. Það er nefnilega eitt mikilvægt atriði sem kemur til sögunnar áður en þú borgar skattinn: persónuafslátturinn.
+Persónuafsláttur er eins konar skattaafsláttur sem þú færð til að lækka tekjuskattinn þinn. Árið tvö þúsund tuttugu og sex er hann sjötíu og tvö þúsund fjögur hundruð níutíu og tvær krónur á mánuði.
+Hugsaðu um þetta eins og inneign sem ríkið gefur þér til að nota á móti skattinum.
+Skoðum dæmið aftur.
+Kári fær fjögur hundruð þúsund krónur í laun. Skatturinn hans er reiknaður, en síðan fær hann persónuafslátt upp á sjötíu og tvö þúsund fjögur hundruð níutíu og tvær krónur sem dregst frá skattinum.
+Þannig borgar hann ekki hundrað tuttugu og sex þúsund krónur í skatt, heldur um fimmtíu og þrjú þúsund krónur, miðað við einfaldar forsendur dæmisins.
+„Þannig að persónuafslátturinn lækkar skattinn sem ég þarf að borga?“
+Nákvæmlega!
+Og ef skatturinn þinn er lægri en persónuafslátturinn geturðu jafnvel sloppið alveg við tekjuskatt.
+Segjum að þú fáir aðeins hundrað þúsund krónur í laun. Þá er skatturinn þinn mun lægri en persónuafslátturinn. Þú notar því persónuafsláttinn til að dekka allan skattinn og borgar ekkert í tekjuskatt.
+Það er líka ástæðan fyrir því að þú getur unnið í sumarvinnu og fengið laun án þess að greiða tekjuskatt, svo framarlega sem launin eru ekki of há.
+Þú átt rétt á persónuafslætti frá og með því ári sem þú verður sextán ára, hvort sem þú ert í vinnu eða ekki.
+En mundu að persónuafslátturinn er ekki peningur sem þú færð sjálfkrafa inn á bankareikninginn. Hann er notaður til að lækka skattinn sem þú annars þyrftir að greiða.
+Svo nú vitum við að skattar eru ekki allir eins. Virðisaukaskattur er innifalinn í verðinu þegar þú verslar, en tekjuskattur er reiknaður af laununum þínum. Persónuafslátturinn hjálpar svo til við að lækka þann skatt.
+Og Kári? Hann gengur heim eftir gangstétt sem skattarnir hjálpuðu til við að borga.
