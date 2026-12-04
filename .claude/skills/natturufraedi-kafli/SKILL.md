@@ -100,12 +100,13 @@ Run the stages as tasks with **superpowers:subagent-driven-development**. You ar
 - **No subagent tool in this session:** run each task yourself with superpowers:executing-plans. Keep the same gates,
   and say in the report that the review was a self-review, which the next session with subagents re-runs fresh.
 - **Mechanics.**
-  - Dispatch with the Agent tool. Use `opus` for implementers and reviewers, and `sonnet` for cheap checks.
+  - Dispatch with the Agent tool. Use the most capable model for implementers and reviewers, and a cheaper one for quick checks.
   - The superpowers SDD skill's `scripts/task-brief PLAN N` writes a brief, and `scripts/review-package PLAN BASE
     HEAD` writes the diff a reviewer reads.
   - Tell every implementer to `git add` its own paths only.
 - **Record every decision.**
-  - Log rulings and hand-backs in the ledger (`.superpowers/sdd/<plan>/progress.md`).
+  - Log rulings and hand-backs in the ledger (`.superpowers/sdd/<plan>/progress.md`). It gets archived, so write
+    no model names or personal details in it.
   - At the end of each task, copy that folder's `*.md` files (not the big `.diff` packages) to
     `docs/natturufraedi/ferill/<plan>/`.
   - Update `natturufraedi/STADA.md` when a stage finishes or the user answers a gate.

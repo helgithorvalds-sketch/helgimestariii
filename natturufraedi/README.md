@@ -5,6 +5,11 @@ three.js film with Icelandic narration (ElevenLabs), word-by-word captions, expl
 Spec: `../docs/superpowers/specs/2026-11-27-natturufraedi-myndbond-design.md`; plan for chapters 2–10:
 `../docs/superpowers/plans/2026-11-29-natturufraedi-kaflar-2-10.md`. Kafli 1 is finished: `final/kafli-01.mp4`.
 
+**Start here:** `STADA.md` is the status board (each chapter's stage, open questions to the user, standing
+decisions). The project skill `../.claude/skills/natturufraedi-kafli/` runs a chapter from A to Ö: topic, script,
+voice, world, timeline, sound, render and delivery, with the gates and the process. The process records (briefs,
+reports, reviews, rulings) are archived in `../docs/natturufraedi/ferill/`.
+
 | Path | What |
 |---|---|
 | `handrit/kafli-NN.md` | A chapter's script: facts with sources, Handrit, Skotlisti and the exact voice copy (Raddtexti) |

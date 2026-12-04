@@ -1,0 +1,117 @@
+# Staða: where every chapter stands
+
+The committed status board for the náttúrufræði shorts. Read it first; the skill `.claude/skills/natturufraedi-kafli`
+explains the stages. Update it whenever a stage finishes or the user answers a gate, and commit it with that work.
+The repo is the truth: if this file and `git log` disagree, fix this file.
+
+**Last updated:** 2026-12-04
+
+## Chapters
+
+**Legend:**
+- ✅ done (commit);
+- 🔍 in review;
+- 🔧 fix round running;
+- ⏸ waiting on the user;
+- ▶ next;
+- — not started.
+
+The stages are: B handrit · C rödd · D heimur (N.1) · E tímalína (N.2) · F hljóð (N.3) · G útgáfa (N.4).
+
+| # | Topic | B | C | D | E | F | G |
+|---|---|---|---|---|---|---|---|
+| 01 | Ísland verður til (Heimaey 1973) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ `final/kafli-01.mp4` (a4fc25e) |
+| 02 | Jöklar og ytri öfl (Skeiðarárhlaup 1996) | ✅ | ✅ take 3, pause `sér#1` +0.61 s | ✅ 4114c0e, 1f265c8 | 🔧 deb8ebd, look round 1 of 3 (mean 6.78; rows 1, 5, 6, 8, 10, 17, 19, 24 below 7; see `task-2.2-review-1.md`) | — | — |
+| 03 | Gróðurhúsaáhrif (Okjökull 2019) | ✅ | ✅ take 2, pause `sæng#1` +0.42 s | ✅ 54a849f | ▶ | — | — |
+| 04 | Orka: jarðhiti og vatnsafl | ✅ | ✅ | ✅ 34ffe90 | ▶ | — | — |
+| 05 | Rafmagn, segulmagn, norðurljós | ✅ | ⏸ take 1 only (~99 s), see Q1 | ✅ 43ef3bb | needs C | — | — |
+| 06 | Efnin (Carbfix, Hellisheiði) | ✅ | ✅ | ✅ cab1502 | ▶ | — | — |
+| 07 | Hafið og lífríki (pysjur, Vestmannaeyjar) | ✅ | ⏸ take 1 only (~99 s), see Q1 | 🔍 fix round 1 in 24069f0, re-review | needs C | — | — |
+| 08 | Ljóstillífun og líf á landi | ✅ | ✅ | ▶ | — | — | — |
+| 09 | Líkaminn, kynþroski, erfðir | ✅ | ⏸ recorded, held for a fix (see Q1) | — | — | — | — |
+| 10 | Sólkerfið, tunglið, árstíðir | ✅ | ✅ | — | — | — | — |
+
+**Order of work** (the single implementer seat): timelines (E) first, then worlds and fix rounds while E reviews
+run. Each chapter goes on to sound, render and delivery as soon as its timeline passes. Chapter 2 is first.
+
+## Open questions to the user
+
+- **Q1 (chapters 05 and 07 length).** Both recorded takes run about 99 s, over the 90 s format. Two options:
+  - **A:** allow about 1:40 (TOTAL ≤ 3000), keep both chapters whole, and restore chapter 09's "eins og pabbi Kára"
+    and the "Þannig að" connectors.
+  - **B:** cut about 10 s from each script and re-record.
+
+  The user has been asked several times and hasn't answered. If there is still no answer when 05's timeline is
+  next, go with **A** and tell the user. Chapter 09's voice fix follows the same answer.
+
+## Standing decisions (they bind every task)
+
+- **The user's approvals.**
+  - The pilot was approved with "Okeietta er gott gerðu öll hin myndböndin": make all the other videos the same
+    way.
+  - "Keep going."
+  - On 2026-11-30, "go to the animations": gate (c) passed for 02, 03, 04, 06, 08 and 10 as recorded. A word they
+    flag later costs one re-voiced line and re-timing.
+- **The voice.** It is the user's own ElevenLabs voice, and mispronunciations are fixed by respelling. No human
+  recordings.
+- **Budget per chapter.** At most 5 voice takes (about 530 credits each) and 2 music generations (about 1.1k
+  each). Within those caps, don't ask.
+- **Gates.** A world (N.1) passes on readiness: no scene marked NO. A timeline (N.2) passes when every shot is ≥ 7/10
+  against the pilot, with at most 3 look rounds. A fresh reviewer judges both, never the implementer.
+- **Frozen.** The `evening` preset, `EVENING`, the FINISHED fingerprints, `geysir-short/` and Kafli 01's pixels
+  (`tools/regress.sh`). Run regress on an idle machine.
+- **Accepted deviations.**
+  - Sóley is `curious` instead of `whistle` in some rows of 02, 03 and 05.
+  - Ok's crown stays grey (real scree).
+  - Kafli 06: the plant sits about 750 m off, row 1's cut is its own set, and row 8 is the backlit exception.
+  - Kafli 07: Höfðavík sits on the pilot island's south bend, Stórhöfði is stylised, and `haf` is chapter-local.
+
+## Carried items: the FIRST steps of each chapter's timeline task (E)
+
+- **03:**
+  - Row 29's trickle must flow: a per-draw texture scroll, long overlapping strokes 0.08–0.18 m with a foam head,
+    and fade noise beyond the cap margin, plus k = 1 in the island test.
+  - The bias comment.
+- **04:**
+  - **Must:** Kári's sniff-tilt signs (`kafli04/cast.ts:87`).
+  - **Optional:** a smoke pall; the lake a step darker.
+  - Move the row-20 thermometer off the front wheel.
+  - Window-side keys per room.
+  - No crossfade from a smoke-dimmed shot into a clean one.
+  - Frame the bike staging properly.
+- **05:**
+  - O4–O6 from `task-5.1-review-1.md`.
+  - Row 6's zap needs a tighter lens.
+  - Row 9's bolt needs fov 34–38 or a size floor.
+- **06:**
+  - The cellar is plum-black.
+  - The alarm lamp is salmon, with a lavender sky glow.
+  - The tablet's hand dots read as a face.
+  - The trestles are off the lines.
+  - The kitchen block box stands in front of a kid.
+  - The hummock cap overhangs and reads pale, and the lava block reads violet-navy. Fix before row 28 renders.
+  - The cut: its pits read as smudges, and the pore-water saturation needs tuning. Fix both before the cut renders.
+  - The plume needs a fade-in and a fixed wind direction, set in Kafli 06.
+  - One palette pass for the cool darks that render violet-navy.
+- **02** (look round 1, from `task-2.2-review-1.md`):
+  - Rows 1, 5, 6, 8, 10, 17, 19 and 24 below 7; the fixes are in that review's table.
+  - Move the caption algorithm (`kafli02/cues.ts` ≈ `kafli01/cues.ts`) into `shared/timeline.ts`, proved pure.
+  - Row 8's stopwatch counts the second on its word, with odometer digits; row 20 gets its current arrows.
+  - `Burst` gets optional `dur`/`cy` props with byte-identical defaults.
+- **07** (after its fix round):
+  - Row 9's far car is hidden behind the parked car: move the lens about 1.5 m north, or move the lane.
+  - Every YES WITH framing note in `task-7.1-review-1.md`.
+  - `dim` values about 0.6–0.7 on rows 5 and 30, and about 0.4 on row 13.
+- **10:** the herbergi house needs a glow option on its lit window for the June night.
+
+## Where the details are
+
+- **Plans and spec:**
+  - `docs/superpowers/specs/2026-11-27-natturufraedi-myndbond-design.md`;
+  - `docs/superpowers/plans/2026-11-27-natturufraedi-myndbond.md` (the pilot);
+  - `docs/superpowers/plans/2026-11-29-natturufraedi-kaflar-2-10.md` (chapters 2–10: Global Constraints, Recipes
+    W/T/S/R, and each chapter's parameters).
+- **Process records** (briefs, reports, reviews, and the ledger with every ruling): `docs/natturufraedi/ferill/`,
+  copied from the git-ignored `.superpowers/sdd/`. The per-scene framing notes for each timeline task are in
+  `task-N.1-review-*.md` there.
+- **Runbook:** `natturufraedi/README.md`. Where it gives numbers, the skill's are newer.
