@@ -17,8 +17,8 @@ export const BoardFelag: React.FC<{ f: number }> = ({ f }) => {
   const ICONS = [
     { at: cue("felag-laun").a, x: 195, text: "LAUN", icon: <g transform="scale(0.24) translate(-410 -390)"><Payslip /></g> },
     { at: cue("felag-orlof").a, x: 425, text: "ORLOF", icon: <g transform="scale(1.05)"><Umbrella /></g> },
-    { at: cue("felag-rettindi").a, x: 680, text: "RÉTTINDI", icon: <g transform="scale(1.05)"><Document /></g> },
-    { at: cue("felag-hjalp").a, x: 885, text: "HJÁLP", icon: <g transform="scale(1.05) translate(0 40)"><HelpHand /></g> },
+    { at: cue("felag-rettindi").a, x: 660, text: "RÉTTINDI", icon: <g transform="scale(1.05)"><Document /></g> },
+    { at: cue("felag-hjalp").a, x: 900, text: "HJÁLP", icon: <g transform="scale(1.05) translate(0 40)"><HelpHand /></g> },
   ];
   // the workers (left) and the employers (right), behind the table
   const WORKERS = ["#2e7d5b", "#c8402f", "#2f6fb8"], BOSSES = ["#4a4f5e", "#5a4636"];

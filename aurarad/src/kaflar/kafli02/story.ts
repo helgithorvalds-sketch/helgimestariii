@@ -103,7 +103,7 @@ export function build(W: Word[]): Timeline {
   // 9: from the front right, wide: Amma by the bin with the smoothed-out payslip, the bin at her side, Sóley on the sofa
   const C9 = (f: number) => dolly(inRoom([2.6, 1.35, 2.4]), inRoom([0.68, 0.95, -0.85]), pushK(f, sh(9).a, 0.0005), { fov: 60 });
   // 24: the sofa square on: Sóley's hands on her head, Kári beside her grinning at her
-  const C24 = (f: number) => dolly(inRoom([-0.2, 1.12, 1.9]), inRoom([-0.75, 0.86, -1.72]), pushK(f, sh(24).a, 0.0008), { fov: 46 });
+  const C24 = (f: number) => dolly(inRoom([-0.2, 1.12, 1.9]), inRoom([-0.75, 0.86, -1.72]), pushK(f, sh(24).a, 0.0005), { fov: 46 });
   // 25: Amma in her armchair, from the front right: knitting, then a finger up
   const C25 = (f: number) => dolly(inRoom([0.85, 1.15, 4.5]), inRoom([0.02, 0.98, 1.66]), pushK(f, sh(25).a, 0.0008), { fov: 36 });
   // 34: close from the right of the coffee table: Sóley looks up from the payslip

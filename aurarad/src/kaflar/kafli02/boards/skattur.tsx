@@ -85,7 +85,7 @@ export const BoardDaemi: React.FC<{ f: number; row: number }> = ({ f, row }) => 
           </>}
         </g>
         {/* row 21: no tax on the pension: the line goes to the piggy bank */}
-        {kp > 0 && <g transform={`translate(300 1430) scale(${0.7 * kp})`}><Piggy /></g>}
+        {kp > 0 && <g transform={`translate(300 1460) scale(${0.7 * kp})`}><Piggy /></g>}
         {/* row 23: the tax column rises */}
         {tax && rise > 0 && <g transform={`translate(890 1460)`}><Stack w={190} h={620 * rise} col={TAX} line={TAX_D} /></g>}
       </svg>
