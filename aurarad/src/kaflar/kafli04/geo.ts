@@ -76,23 +76,38 @@ export const VASE: V3 = [0.05, 0.45, -0.78];
 export const ROOM_SPOTS = {
   amma: inRoom([-0.95, SOFA_SEAT - SIT, -1.72]), soley: inRoom([-0.32, SOFA_SEAT - SIT, -1.76]),
   kariChair: inRoom(STOFA_SPOTS.amma), kariSofa: inRoom([-0.32, SOFA_SEAT - SIT, -1.76]),
+  /** Kári on the armchair's front edge, leaning in (rows 12, 25) */
+  kariEdge: inRoom([STOFA_SPOTS.amma[0], STOFA_SPOTS.amma[1] + 0.02, STOFA_SPOTS.amma[2] + 0.16]),
 };
 
 // ---------------- who looks how ----------------
 export type Faces = {
   kari?: Expr; soley?: Expr; amma?: Expr;
-  /** Kári's arms crossed (row 2); Amma putting on her glasses (row 3); the old photo in her hands (row 8) */
-  cross?: boolean; glasses?: boolean; photo?: boolean;
-  /** the mittens round the little snowball (row 4) */
+  /** Kári's arms crossed (rows 7, 12); leaning forward on the armchair's edge (rows 12, 25); shrugging (row 32) */
+  cross?: boolean; lean?: boolean; shrug?: boolean;
+  /** Amma putting on her glasses (row 8); knitting (row 4); her phone up, the deposit on it (rows 4, 31); the coffee
+   *  cup raised (row 31); nodding (row 26); the old photo in her hands (row 39) */
+  glasses?: boolean; knit?: boolean; phone?: boolean; cup?: boolean; nod?: boolean; photo?: boolean;
+  /** the calendar on the wall flipping month after month (row 5) */
+  flip?: boolean;
+  /** the mittens round the little snowball (row 13) */
   mittens?: boolean;
 };
-export const FACES = (row: number, _k: number): Faces => {
+/** who is on stage and how they look in Skotlisti row `row`; `late` once the shot's swap word is spoken */
+export const FACES = (row: number, late = false): Faces => {
   switch (row) {
-    case 1: return { amma: "smile" };                                   // nýhætt að vinna, blómvöndurinn
-    case 2: return { kari: "stern", cross: true };                      // „ekkert eftir í sjóðnum“
-    case 3: return { amma: "curious", soley: "grin", glasses: true };    // Amma setur upp gleraugun
-    case 4: return { mittens: true };                                   // lítill snjóbolti efst
-    case 8: return { amma: "smile_closed", kari: "smile", photo: true }; // gamla myndin
+    case 3: return { amma: "smile" };                                                  // nýhætt að vinna, blómvöndurinn
+    case 4: return late ? { amma: "smile", phone: true } : { amma: "smile_closed", knit: true }; // prjónar; síminn pípir
+    case 5: return { amma: "smile", phone: true, flip: true };                          // dagatalið flettist áfram
+    case 7: return { kari: "stern", cross: true };                                     // „ekkert eftir í sjóðnum“
+    case 8: return { amma: "curious", soley: "grin", glasses: true };                  // Amma setur upp gleraugun
+    case 12: return late ? { kari: "curious", lean: true } : { kari: "stern", cross: true }; // losar hendurnar, hallar sér fram
+    case 13: return { mittens: true };                                                 // lítill snjóbolti efst
+    case 25: return { kari: "curious", lean: true };                                   // fremst á stólbríkinni
+    case 26: return late ? { amma: "smile", kari: "grin", nod: true } : { amma: "smile", kari: "curious", nod: true }; // Amma kinkar kolli; Kári glottir
+    case 31: return { amma: "laugh", cup: true, phone: true };                         // kaffibollinn, síminn pípir
+    case 32: return { kari: "curious", shrug: true };                                  // yppir öxlum
+    case 39: return late ? { amma: "smile_closed", kari: "smile", photo: true } : { amma: "smile_closed", kari: "curious", photo: true }; // gamla myndin
     default: return {};
   }
 };
@@ -104,10 +119,20 @@ export type ShotDef = {
   row?: number;
   anchor?: { word: string; nth: number; lead: number };
   dim?: number;
-  /** the snowball's time share in this shot (0 made at the top .. 1 stopped at the bottom) */
+  /** the snowball holding still in this shot at this time share (0 made at the top .. 1 stopped at the bottom) */
   ball?: number;
-  /** every generation's ball on the broad slope (row 7) */
+  /** the snowball rolling: at run share run[0] on frame ramp[0], run[1] on ramp[1] (both word-anchored); "lin" runs on
+   *  at that speed through the whole shot, "in" starts from rest (speeding up), "out" comes to rest at ramp[1] */
+  run?: [number, number]; ease?: "lin" | "in" | "out";
+  /** a word-anchored span the shot's story runs over: the snowball's roll, the age signs springing up one by one
+   *  (row 18), the calendar flipping (row 5) */
+  ramp?: [number, number];
+  /** the age signs spring up over the ramp (row 18) */
+  signs?: boolean;
+  /** every generation's ball on the broad slope (row 36) */
   many?: boolean;
+  /** the frame the faces change on (a word) */
+  swap?: number;
 };
 export type Where = Exclude<Scene, "bord">;
 export const whereOf = (s: Pick<ShotDef, "scene">): Where => (s.scene === "bord" ? "stofa" : s.scene);
@@ -119,9 +144,22 @@ export const keyOf = (s: ShotDef) => {
   const k = KEYS[whereOf(s)];
   return s.sunAz === undefined && s.sunEl === undefined ? k : { az: s.sunAz ?? k.az, el: s.sunEl ?? k.el };
 };
-/** story state of shot s at frame f: k through the shot; the snowball's run share (it rolls on through the shot) */
+/** how far up an age sign is (0..~1.1..1) when it springs up at frame a0: out-back over 10 frames */
+const spring = (f: number, a0: number) => { const x = clamp01((f - a0) / 10), c = 1.7; return x <= 0 ? 0 : 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
+/** story state of shot s at frame f: k through the shot; r through its ramp; the snowball's run share; how far up
+ *  each age sign is; whether the faces have swapped */
 export const stateOf = (s: ShotDef, f: number) => {
   const n = Math.max(1, s.b - s.a - 1), k = clamp01((f - s.a) / n);
-  const t = s.ball === undefined ? 0 : s.ball >= 1 || s.ball <= 0 ? s.ball : clamp01(s.ball + 0.02 * (k - 0.5));
-  return { k, run: runK(t) };
+  const u = s.ramp ? (f - s.ramp[0]) / Math.max(1, s.ramp[1] - s.ramp[0]) : 0, r = clamp01(u);
+  let run: number;
+  if (s.run) {
+    const [r0, r1] = s.run, e = s.ease ?? "lin";
+    const w = e === "lin" ? u : e === "in" ? r ** 1.8 : 1 - (1 - r) ** 2.2;
+    run = clamp01(r0 + (r1 - r0) * w);
+  } else {
+    const t = s.ball === undefined ? 0 : s.ball >= 1 || s.ball <= 0 ? s.ball : clamp01(s.ball + 0.02 * (k - 0.5));
+    run = runK(t);
+  }
+  const signs = AGE_SIGNS.map((_, i) => (s.signs && s.ramp ? spring(f, s.ramp[0] + (i * (s.ramp[1] - s.ramp[0])) / AGE_SIGNS.length) : 1));
+  return { k, r, run, signs, late: s.swap !== undefined && f >= s.swap };
 };

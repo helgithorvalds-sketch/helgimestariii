@@ -85,15 +85,18 @@ export function buildBrekka(o: BrekkaOpts): THREE.Group {
   for (let k = 0; k < 14; k++) { const x = (k % 2 ? 1 : -1) * (9 + 9 * hh(k, s + 8)), z = -10 - 115 * hh(k, s + 9); b.add(new THREE.IcosahedronGeometry(0.4 + 0.5 * hh(k, 3), 0).scale(1.3, 0.55, 1).translate(x, brekkaH(x, z) + 0.05, z), rock); }
   const post = mat("post", () => ({ color: "#6b4a35" }));
   for (let z = 6; z > SLOPE.zTop - 10; z -= 6) { const x = -11.5; b.add(new THREE.CylinderGeometry(0.06, 0.07, 1.1, 6).translate(x, brekkaH(x, z) + 0.45, z), post); }
-  // ---- the age signs on their posts along the run ----
+  // ---- the age signs on their posts along the run: each its own group, its origin at its foot, so a shot can
+  // spring it up out of the snow (setBrekka) ----
   AGE_SIGNS.forEach((S, i) => {
-    const [x, y, z] = signAt(i), big = S.s >= 1 ? 1.5 : 1, w = 1.1 * big, h = 0.47 * big, top = y + 1.5 * big;
-    const m = new THREE.Matrix4().compose(V(x, top - h / 2, z + 0.06), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -0.25), V(1, 1, 1));
+    const [x, y, z] = signAt(i), big = S.s >= 1 ? 1.5 : 1, w = 1.1 * big, h = 0.47 * big, top = y + 1.5 * big, sb = new Batch();
+    const toFoot = new THREE.Matrix4().makeTranslation(-x, -y, -z);
+    const m = new THREE.Matrix4().compose(V(x, top - h / 2, z + 0.06), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), -0.25), V(1, 1, 1)).premultiply(toFoot);
     // the posts behind the board, turned with it
-    for (const dx of [-w * 0.35, w * 0.35]) b.add(new THREE.CylinderGeometry(0.05 * big, 0.06 * big, top - y + 0.1, 6).translate(dx, (y + top) / 2 - 0.1 - (top - h / 2), -0.04 - 0.07 * big).applyMatrix4(m), post);
-    b.add(box(V(-w / 2, -h / 2, -0.04), V(w / 2, h / 2, 0)).applyMatrix4(m), post);
-    b.add(quad(V(-w / 2, -h / 2, 0.002), V(w / 2, -h / 2, 0.002), V(w / 2, h / 2, 0.002), V(-w / 2, h / 2, 0.002)).applyMatrix4(m), mat("ageSign" + i, () => ({ map: ageSignTex(S.text) })));
-    b.add(box(V(-w / 2 - 0.02, h / 2, -0.06), V(w / 2 + 0.02, h / 2 + 0.06, 0.02)).applyMatrix4(m), mat("signSnow", () => ({ color: "#eef3fb" })));
+    for (const dx of [-w * 0.35, w * 0.35]) sb.add(new THREE.CylinderGeometry(0.05 * big, 0.06 * big, top - y + 0.1, 6).translate(dx, (y + top) / 2 - 0.1 - (top - h / 2), -0.04 - 0.07 * big).applyMatrix4(m), post);
+    sb.add(box(V(-w / 2, -h / 2, -0.04), V(w / 2, h / 2, 0)).applyMatrix4(m), post);
+    sb.add(quad(V(-w / 2, -h / 2, 0.002), V(w / 2, -h / 2, 0.002), V(w / 2, h / 2, 0.002), V(-w / 2, h / 2, 0.002)).applyMatrix4(m), mat("ageSign" + i, () => ({ map: ageSignTex(S.text) })));
+    sb.add(box(V(-w / 2 - 0.02, h / 2, -0.06), V(w / 2 + 0.02, h / 2 + 0.06, 0.02)).applyMatrix4(m), mat("signSnow", () => ({ color: "#eef3fb" })));
+    const sg = new THREE.Group(); sg.name = "sign" + i; sg.position.set(x, y, z); sb.build(sg); g.add(sg);
   });
   b.build(g);
   // ---- the snowballs and their tracks (this World's own) ----
@@ -129,8 +132,10 @@ const poseBall = (ball: THREE.Object3D, track: THREE.Mesh, s: number) => {
   const n = Math.floor(s * TRACK_N);
   track.geometry.setDrawRange(0, Math.max(0, n) * 6); track.visible = n > 0;
 };
-/** the snowball at run share `run` (0 at the top .. 1 at the bottom); the generations' balls shown when `many` */
-export function setBrekka(g: THREE.Object3D, run: number, many: boolean) {
+/** the snowball at run share `run` (0 at the top .. 1 at the bottom); the generations' balls shown when `many`; each
+ *  age sign up out of the snow by its share of `signs` (default all up) */
+export function setBrekka(g: THREE.Object3D, run: number, many: boolean, signs: readonly number[] = AGE_SIGNS.map(() => 1)) {
+  AGE_SIGNS.forEach((_, i) => { const o = g.getObjectByName("sign" + i)!, k = signs[i] ?? 1; o.visible = k > 0.01; o.scale.set(Math.max(0.01, Math.min(1, k)), Math.max(0.01, k), Math.max(0.01, Math.min(1, k))); });
   poseBall(g.getObjectByName("ball")!, g.getObjectByName("ballTrack") as THREE.Mesh, run);
   const m = g.getObjectByName("balls")!;
   m.visible = many;

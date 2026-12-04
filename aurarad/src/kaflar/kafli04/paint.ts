@@ -54,3 +54,18 @@ export const fxMittens = (p: Pen) => {
   };
   mitten(-1); mitten(1);
 };
+/** the months, for the calendar flipping on the wall (row 5) */
+export const MONTHS = ["JANÚAR", "FEBRÚAR", "MARS", "APRÍL", "MAÍ", "JÚNÍ", "JÚLÍ", "ÁGÚST", "SEPTEMBER", "OKTÓBER", "NÓVEMBER", "DESEMBER"] as const;
+/** a page of the wall calendar (drawn on a 384 x 540 card, as Kafli 2's calendar texture): the month on its red head,
+ *  the day big below it, the grid of days */
+export const fxCalendar = (p: Pen, month: string, day: string) => {
+  const g = p.g;
+  g.fillStyle = "#f7f3ea"; g.fillRect(0, 0, 384, 540);
+  g.fillStyle = "#c8402f"; g.fillRect(0, 34, 384, 92);
+  let s = 62; g.font = `900 ${s}px sans-serif`; while (g.measureText(month).width > 350) { s -= 2; g.font = `900 ${s}px sans-serif`; }
+  g.fillStyle = "#f7f3ea"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(month, 192, 82);
+  g.fillStyle = INK; g.font = "900 230px sans-serif"; g.fillText(day, 192, 270);
+  g.fillStyle = "rgba(36,23,38,0.28)"; for (let i = 0; i < 5; i++) for (let j = 0; j < 7; j++) g.fillRect(30 + j * 47, 400 + i * 24, 34, 14);
+  g.fillStyle = "#8a8f9a"; for (let x = 60; x < 384; x += 66) { g.beginPath(); g.arc(x, 16, 8, 0, 7); g.fill(); }
+  g.strokeStyle = INK; g.lineWidth = 8; g.strokeRect(4, 4, 376, 532);
+};

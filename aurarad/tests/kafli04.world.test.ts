@@ -1,5 +1,5 @@
-// Auraráð Kafli 4's world (Recipe W): the sampler timeline covers the chapter's distinct 3D setups (one 20-frame shot
-// each, in its light: Amma's living room by day, the snowy hill below Esja in the daylight pack's clear day), the posed
+// Auraráð Kafli 4's world (Recipe W): the timeline's 3D shots stand in their places and lights (Amma's living room by
+// day, the snowy hill below Esja in the daylight pack's clear day; tests/kafli04.story.test.ts checks the timing), the posed
 // World's per-draw writes are safe in every shot, and the world's contract behaves as the story needs: the snowball is
 // small at the top and grows faster the further down it rolls; the age signs say "NN ÁRA" in order along its run,
 // clear of every ball and track; the hill's snow is white with blue shade (never grey, never violet); Amma and the kids
@@ -9,7 +9,7 @@ import * as THREE from "three";
 import { fakeCanvas, digest } from "./helpers/canvas";
 import { expectPerDrawSafe } from "./helpers/perDraw";
 import { describeDaylightChapter } from "./helpers/daylight";
-import { SHOTS, TOTAL, is3D } from "../src/kaflar/kafli04/story";
+import { SHOTS, is3D } from "../src/kaflar/kafli04/story";
 import {
   FACES, keyOf, stateOf, lightOf, akey, ROOM_SPOTS, STOFA_AT, SOFA_SEAT, SIT, RUN, runK, ballR, ballAt, AGE_SIGNS, signAt, GENERATIONS,
   brekkaH, SLOPE, ESJA, HORIZON, type ShotDef,
@@ -17,18 +17,15 @@ import {
 
 const local = (p: readonly number[], o: readonly number[]) => [p[0] - o[0], p[1] - o[1], p[2] - o[2]];
 
-describe("kafli04 sampler timeline", () => {
-  it("shots are contiguous from 0 to TOTAL, numbered 1..n, 20 frames each, at most 8", () => {
-    expect(SHOTS[0].a).toBe(0); expect(SHOTS.length).toBeLessThanOrEqual(8);
-    SHOTS.forEach((s, i) => { expect(s.id).toBe(i + 1); expect(s.b - s.a).toBe(20); if (i) expect(s.a).toBe(SHOTS[i - 1].b); });
-    expect(SHOTS[SHOTS.length - 1].b).toBe(TOTAL);
-  });
-  it("the Skotlisti's 3D places, all 3D: the room (1-3, 8), the hill (4-7)", () => {
-    expect(SHOTS.map((s) => s.scene)).toEqual(["stofa", "stofa", "stofa", "brekka", "brekka", "brekka", "brekka", "stofa"]);
-    for (const s of SHOTS) expect(is3D(s.id)).toBe(true);
+describe("kafli04 timeline's 3D shots", () => {
+  const D3 = SHOTS.filter((s) => s.scene !== "bord");
+  it("the 3D rows of the Skotlisti, each in its place: the room (3, 4, 5, 7, 8, 12, 25, 26, 31, 32, 39), the hill (13, 14, 18, 23, 24, 36)", () => {
+    expect(D3.map((s) => [s.row, s.scene])).toEqual([[3, "stofa"], [4, "stofa"], [5, "stofa"], [7, "stofa"], [8, "stofa"], [12, "stofa"], [13, "brekka"],
+      [14, "brekka"], [18, "brekka"], [23, "brekka"], [24, "brekka"], [25, "stofa"], [26, "stofa"], [31, "stofa"], [32, "stofa"], [36, "brekka"], [39, "stofa"]]);
+    for (const s of SHOTS) expect(is3D(s.id), `row ${s.row}`).toBe(s.scene !== "bord");
   });
   it("lights: the room by day, the hill the clear day; keys from beside the lens's shoulder, the winter sun low", () => {
-    for (const s of SHOTS) {
+    for (const s of D3) {
       expect(s.light).toBe(s.scene === "brekka" ? "clearday" : "day"); expect(lightOf(s)).toBe(s.light);
       const k = keyOf(s); expect(Math.abs(k.az)).toBeGreaterThanOrEqual(100); expect(Math.abs(k.az)).toBeLessThanOrEqual(130);
       if (s.scene === "brekka") { expect(k.el).toBeGreaterThanOrEqual(18); expect(k.el).toBeLessThanOrEqual(32); }
@@ -101,26 +98,35 @@ describe("kafli04 world contract", () => {
     expect(digest(a)).toEqual(digest(b));
     for (const n of ["ball", "ballTrack", "balls", "esja", "ground"]) expect(a.getObjectByName(n), n).toBeTruthy();
   });
-  it("the World rolls the ball per shot: small at the top (row 4), huge at the bottom (row 6), the generations only in row 7", async () => {
+  it("the World rolls the ball per shot: small at the top (row 13), huge at the bottom (row 24), the generations only in row 36; the signs spring up in row 18", async () => {
     fakeCanvas();
     const { World } = await import("../src/kaflar/kafli04/world");
     const W = new World(), cam = new THREE.PerspectiveCamera(), sc = new THREE.Scene(), at = (row: number) => SHOTS.find((s) => s.row === row)!;
-    const pose = (row: number) => { const s = at(row); W.update(s.id, s.a + 10, cam, sc); const g = W.set("brekka"); return { r: g.getObjectByName("ball")!.scale.x, many: g.getObjectByName("balls")!.visible }; };
-    const p4 = pose(4), p6 = pose(6), p7 = pose(7);
-    expect(p4.r).toBeLessThan(0.15); expect(p6.r).toBeGreaterThan(2); expect(p4.many).toBe(false); expect(p6.many).toBe(false); expect(p7.many).toBe(true);
+    const pose = (row: number, f = at(row).b - 1) => { const s = at(row); W.update(s.id, f, cam, sc); const g = W.set("brekka"); return { r: g.getObjectByName("ball")!.scale.x, many: g.getObjectByName("balls")!.visible, sign: g.getObjectByName("sign3")!.scale.y }; };
+    const p13 = pose(13), p24 = pose(24), p36 = pose(36);
+    expect(p13.r).toBeLessThan(0.15); expect(p24.r).toBeGreaterThan(2); expect(p13.many).toBe(false); expect(p24.many).toBe(false); expect(p36.many).toBe(true);
+    expect(pose(18, at(18).a).sign).toBeLessThan(0.05); expect(pose(18).sign).toBe(1); expect(p24.sign).toBe(1);
   }, 120000);
   it("in the room: Amma and a grandchild side by side on the sofa's seat; Kári in the armchair", () => {
     for (const p of [ROOM_SPOTS.amma, ROOM_SPOTS.soley, ROOM_SPOTS.kariSofa]) { const q = local(p, STOFA_AT); expect(q[0]).toBeGreaterThan(-1.6); expect(q[0]).toBeLessThan(0.9); expect(q[1]).toBeCloseTo(SOFA_SEAT - SIT, 6); }
     const d = ROOM_SPOTS.soley[0] - ROOM_SPOTS.amma[0]; expect(d).toBeGreaterThan(0.45); expect(d).toBeLessThan(0.75);
   });
-  it("who looks how in each scene", () => {
-    expect(FACES(1, 0.5)).toMatchObject({ amma: "smile" });
-    expect(FACES(2, 0.5)).toMatchObject({ kari: "stern", cross: true });
-    expect(FACES(3, 0.5)).toMatchObject({ amma: "curious", soley: "grin", glasses: true });
-    expect(FACES(4, 0.5)).toMatchObject({ mittens: true });
-    expect(FACES(8, 0.5)).toMatchObject({ amma: "smile_closed", kari: "smile", photo: true });
+  it("who looks how in each scene, and the faces that change on their word", () => {
+    expect(FACES(3)).toMatchObject({ amma: "smile" });
+    expect(FACES(4)).toMatchObject({ amma: "smile_closed", knit: true }); expect(FACES(4, true)).toMatchObject({ amma: "smile", phone: true });
+    expect(FACES(5)).toMatchObject({ amma: "smile", flip: true });
+    expect(FACES(7)).toMatchObject({ kari: "stern", cross: true });
+    expect(FACES(8)).toMatchObject({ amma: "curious", soley: "grin", glasses: true });
+    expect(FACES(12)).toMatchObject({ kari: "stern", cross: true }); expect(FACES(12, true)).toMatchObject({ kari: "curious", lean: true });
+    expect(FACES(13)).toMatchObject({ mittens: true });
+    expect(FACES(25)).toMatchObject({ kari: "curious", lean: true });
+    expect(FACES(26)).toMatchObject({ amma: "smile", kari: "curious", nod: true }); expect(FACES(26, true)).toMatchObject({ kari: "grin" });
+    expect(FACES(31)).toMatchObject({ amma: "laugh", cup: true, phone: true });
+    expect(FACES(32)).toMatchObject({ kari: "curious", shrug: true });
+    expect(FACES(39)).toMatchObject({ amma: "smile_closed", kari: "curious", photo: true }); expect(FACES(39, true)).toMatchObject({ kari: "smile" });
+    for (const r of [3, 4, 5, 7, 12, 25, 31, 32, 39]) expect(FACES(r).soley, `row ${r}`).toBeUndefined();
   });
-  it("the generations' slope (row 7): the nearest ball fills >= 30 % of the frame's height, and every ball is wholly in frame", async () => {
+  it("the generations' slope (row 36): the nearest ball fills >= 30 % of the frame's height, and every ball is wholly in frame", async () => {
     const { camAt } = await import("../src/kaflar/kafli04/story");
     const s = SHOTS.find((x) => x.many)!, cam = new THREE.PerspectiveCamera(), c = camAt(s.id, (s.a + s.b) >> 1);
     cam.fov = c.fov; cam.aspect = 1080 / 1920; cam.position.set(...c.pos); cam.lookAt(...c.look); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
@@ -134,9 +140,9 @@ describe("kafli04 world contract", () => {
     expect(Math.max(...share)).toBeGreaterThanOrEqual(0.3);
   });
   it("story state: the ball rolls on through a shot on the slope, made and stopped shots hold still", () => {
-    const s5 = SHOTS.find((x) => x.row === 5) as ShotDef, s4 = SHOTS.find((x) => x.row === 4) as ShotDef, s6 = SHOTS.find((x) => x.row === 6) as ShotDef;
-    expect(stateOf(s5, s5.b - 1).run).toBeGreaterThan(stateOf(s5, s5.a).run);
-    expect(stateOf(s4, s4.b - 1).run).toBe(0); expect(stateOf(s6, s6.a).run).toBe(1);
+    const s23 = SHOTS.find((x) => x.row === 23) as ShotDef, s13 = SHOTS.find((x) => x.row === 13) as ShotDef, s24 = SHOTS.find((x) => x.row === 24) as ShotDef;
+    expect(stateOf(s23, s23.b - 1).run).toBeGreaterThan(stateOf(s23, s23.a).run);
+    expect(stateOf(s13, s13.b - 1).run).toBe(0); expect(stateOf(s24, s24.b - 1).run).toBe(1);
   });
 });
 
@@ -145,7 +151,7 @@ describe("kafli04 World: per-draw writes are safe (the guard on the posed World)
     fakeCanvas();
     const { World } = await import("../src/kaflar/kafli04/world");
     const W = new World(), cam = new THREE.PerspectiveCamera(), sc = new THREE.Scene();
-    for (const s of SHOTS) { W.update(s.id, s.a + 10, cam, sc); expectPerDrawSafe(W.root, `row ${s.row} ${s.scene}`); }
+    for (const s of SHOTS.filter((x) => is3D(x.id))) { W.update(s.id, (s.a + s.b) >> 1, cam, sc); expectPerDrawSafe(W.root, `row ${s.row} ${s.scene}`); }
   }, 240000);
 });
 

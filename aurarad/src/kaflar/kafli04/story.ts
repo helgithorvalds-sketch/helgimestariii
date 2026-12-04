@@ -1,66 +1,167 @@
-// Timeline of Auraráð Kafli 4 (Af hverju borgum við í lífeyrissjóð?), the world sampler (Recipe W): one 20-frame shot
-// per distinct 3D setup of the Skotlisti, in its light. In Amma's living room by day: Amma, just retired, on the sofa
-// by her colleagues' bouquet and card (1, Skotlisti 3); Kári leaning back in the armchair, arms crossed (2, Skotlisti
-// 7); Amma putting on her glasses, Sóley grinning beside her (3, Skotlisti 8). On the snowy hill below Esja: the
-// little snowball in mittens at the top (4, Skotlisti 13); rolling down past the 27 sign, bigger (5, Skotlisti 23);
-// huge, stopped by the 67 sign at the bottom (6, Skotlisti 24); the broad slope, every generation rolling its own (7,
-// Skotlisti 36). Back in the room: Amma with the old photo of herself young, Kári beside her on the sofa (8, Skotlisti 39).
-// The `bord` rows are boards, not in the world. The real timeline replaces this and keeps the world's contract.
-import { cameras, dolly, pushK, type Key, type Shot } from "../../shared/camera";
-import { lookups, type Dof, type Timeline as ChapterTimeline } from "../../shared/timeline";
+// Timeline of Auraráð Kafli 4 (Af hverju borgum við í lífeyrissjóð?): the Skotlisti (handrit/kafli-04.md, 39 rows) as
+// shots timed to the narration's word onsets (words.json), the world's ramps (the snowball's roll, the age signs
+// springing up, the calendar flipping) and the faces on their words, and the cameras in the shared camera grammar
+// (shared/camera.ts: hard cuts on the word, every hold creeps in), each 3D shot with its own lens key (the daylight
+// pack's depth of field on the hill, a soft one indoors). Nothing here is typed in as a frame number: build(words)
+// derives every boundary, beat, ramp and camera key from a word (shared/timeline.ts: frameOf(wordAt(words, word, nth))
+// - lead), so a re-timed narration re-times the film. 3D shots render the world (world.ts: Amma's living room, the
+// snowy hill below Esja); "bord" shots are the flat explainer boards (Overlays.tsx, boards/) with no 3D layer: more
+// than half the chapter. The world's contract lives in geo.ts and is re-exported from here.
+import words from "./words.json";
+import { type Word } from "../../shared/timing";
+import { at, cameras, dolly, pushK, type Key, type Shot } from "../../shared/camera";
+import { anchors, lookups, shotsOf, type Beat, type Dof, type Timeline as ChapterTimeline } from "../../shared/timeline";
 import { daylightDof } from "../../shared/look/rig";
-import { ShotDef, lightOf, stateOf, ROOM_SPOTS, VASE, inRoom, ballAt, ballR, runK, signAt, GENERATIONS, type V3 } from "./geo";
+import { ShotDef, lightOf, stateOf, ROOM_SPOTS, VASE, inRoom, ballAt, ballR, GENERATIONS, type V3 } from "./geo";
 export * from "./geo";
+export { TAIL } from "../../shared/timeline";
 
-type Row = Omit<ShotDef, "id" | "a" | "b" | "light">;
+type Row = Omit<ShotDef, "id" | "a" | "b" | "light"> & { at?: [string, number] };
 export type Timeline = ChapterTimeline<ShotDef>;
-export const SAMPLE = 20;
-const add = (p: V3, d: V3): V3 => [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
-const mid = (a: V3, b: V3, d: V3 = [0, 0, 0]): V3 => add([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], d);
+const mid = (a: V3, b: V3, d: V3 = [0, 0, 0]): V3 => at([(a[0] + b[0]) / 2, (a[1] + b[1]) / 2, (a[2] + b[2]) / 2], d);
 
-export function build(): Timeline {
+/** the whole timeline from a word list (seconds): shots, beats, ramps, cameras, lens */
+export function build(W: Word[]): Timeline {
+  const { A, beat, TOTAL } = anchors(W);
+  const BEATS: Record<string, Beat> = {
+    peningar: beat("peningar", 0),     // row 4: "samt koma peningar": Amma puts down her knitting, her phone up
+    heldur: beat("heldur", 0),         // row 5: "heldur áfram": the calendar starts flipping
+    aevi: beat("ævi", 0),              // row 5: "alla ævi": ... and keeps on
+    hvernig: beat("hvernig", 0),       // row 12: Kári uncrosses his arms and leans in
+    rullar: beat("rúllar", 0),         // row 14: the snowball sets off
+    festist: beat("hann", 5),          // row 14: "... festist við hann": rolling fast now
+    brekkan: beat("brekkan", 0),       // row 18: the first age sign springs up ...
+    timinn: beat("tíminn", 0),         // row 18: ... the last
+    tiu: beat("tíu", 0),               // row 23: "eftir tíu ár": the ball passes the 27 sign
+    thrjatiu: beat("þrjátíu", 0),      // row 23: "eftir þrjátíu ár": the 47 sign
+    sjo: beat("sjö", 0),               // row 24: "sextíu og sjö ára": it stops by the 67 sign
+    lengur: beat("lengur", 1),         // row 26: "því lengur ...": Kári grins
+    brosir: beat("brosir", 0),         // row 39: "Hún brosir": Kári smiles with her
+  };
+  const B = (k: string) => BEATS[k].f;
+
+  // ---- the Skotlisti, row by row (one shot each) ----
   const ROWS: Row[] = [
-    { row: 1, scene: "stofa" },                 // Skotlisti 3: Amma by the bouquet
-    { row: 2, scene: "stofa" },                 // Skotlisti 7: Kári, arms crossed, in the armchair
-    { row: 3, scene: "stofa" },                 // Skotlisti 8: Amma's glasses, Sóley's grin
-    { row: 4, scene: "brekka", ball: 0 },       // Skotlisti 13: the little snowball at the top
-    { row: 5, scene: "brekka", ball: 0.62 },    // Skotlisti 23: rolling past the 27 sign
-    { row: 6, scene: "brekka", ball: 1 },       // Skotlisti 24: huge at the bottom, by the 67 sign
-    { row: 7, scene: "brekka", ball: 0.91, many: true }, // Skotlisti 36: every generation's own ball
-    { row: 8, scene: "stofa" },                 // Skotlisti 39: Amma's old photo
+    { row: 1, scene: "bord" },
+    { row: 2, at: ["en", 0], scene: "bord" },
+    { row: 3, at: ["amma", 0], scene: "stofa" },
+    { row: 4, at: ["nú", 0], scene: "stofa", swap: B("peningar") },
+    { row: 5, at: ["og", 1], scene: "stofa", ramp: [B("heldur"), B("aevi")] },
+    { row: 6, at: ["þessar", 0], scene: "bord" },
+    { row: 7, at: ["já", 0], scene: "stofa" },
+    { row: 8, at: ["þetta", 0], scene: "stofa" },
+    { row: 9, at: ["íslensku", 0], scene: "bord" },
+    { row: 10, at: ["það", 1], scene: "bord" },
+    { row: 11, at: ["miðað", 0], scene: "bord" },
+    { row: 12, at: ["en", 5], scene: "stofa", swap: B("hvernig") },
+    { row: 13, at: ["ímyndaðu", 0], scene: "brekka", ball: 0 },
+    { row: 14, at: ["en", 6], scene: "brekka", ramp: [B("rullar"), B("festist")], run: [0, 0.6], ease: "in" },
+    { row: 15, at: ["lífeyrissjóður", 1], scene: "bord" },
+    { row: 16, at: ["þú", 1], scene: "bord" },
+    { row: 17, at: ["samtals", 1], scene: "bord" },
+    { row: 18, at: ["brekkan", 0], scene: "brekka", ball: 0, ramp: [B("brekkan"), B("timinn")], signs: true },
+    { row: 19, at: ["sjóðurinn", 0], scene: "bord" },
+    { row: 20, at: ["ávöxtunin", 0], scene: "bord" },
+    { row: 21, at: ["skoðum", 1], scene: "bord" },
+    { row: 22, at: ["lífeyrissjóðir", 0], scene: "bord" },
+    // the ball passes the 27 sign on "tíu" and the 47 sign on "þrjátíu", rolling on at that speed
+    { row: 23, at: ["eftir", 1], scene: "brekka", ramp: [B("tiu"), B("thrjatiu")], run: [0.3, 0.62], ease: "lin" },
+    { row: 24, at: ["og", 14], scene: "brekka", run: [0.86, 1], ease: "out" },
+    { row: 25, at: ["þannig", 0], scene: "stofa" },
+    { row: 26, at: ["einmitt", 0], scene: "stofa", swap: B("lengur") },
+    { row: 27, at: ["en", 7], scene: "bord" },
+    { row: 28, at: ["það", 4], scene: "bord" },
+    { row: 29, at: ["ef", 0], scene: "bord" },
+    { row: 30, at: ["ef", 1], scene: "bord" },
+    { row: 31, at: ["og", 18], scene: "stofa" },
+    { row: 32, at: ["en", 8], scene: "stofa" },
+    { row: 33, at: ["ástæðan", 0], scene: "bord" },
+    { row: 34, at: ["eftir", 3], scene: "bord" },
+    { row: 35, at: ["ef", 2], scene: "bord" },
+    { row: 36, at: ["þess", 0], scene: "brekka", ball: 0.91, many: true },
+    { row: 37, at: ["svo", 0], scene: "bord" },
+    { row: 38, at: ["þú", 8], scene: "bord" },
+    { row: 39, at: ["og", 23], scene: "stofa", swap: B("brosir") },
   ];
-  const SHOTS: ShotDef[] = ROWS.map((r, i) => ({ ...r, light: lightOf(r), id: i + 1, a: i * SAMPLE, b: (i + 1) * SAMPLE }));
-  const TOTAL = SHOTS.length * SAMPLE;
-  const R = ROOM_SPOTS, B = (t: number) => ballAt(runK(t));
-  const C: Record<number, (f: number, a: number) => Shot> = {
-    1: (f, a) => dolly(inRoom([-0.72, 1.28, 2.3]), mid(R.amma, inRoom(VASE), [0, 0.72, -0.2]), pushK(f, a, 0.003), { fov: 44 }),
-    2: (f, a) => dolly(inRoom([0.4, 1.22, 3.85]), inRoom([0.12, 0.85, 1.1]), pushK(f, a, 0.003), { fov: 42 }),
-    3: (f, a) => dolly(inRoom([-0.55, 1.22, 1.15]), mid(R.amma, R.soley, [0, 0.72, -0.1]), pushK(f, a, 0.003), { fov: 42 }),
-    4: (f, a) => dolly(add(B(0), [0.3, 0.05, 1.1]), add(B(0), [0, 0.22, 0]), pushK(f, a, 0.004), { fov: 40 }),
-    5: (f, a) => dolly(add(B(0.62), [0.7, 0.5, 3.8]), add(B(0.62), [-0.4, 1.2, -6]), pushK(f, a, 0.003), { fov: 44 }),
-    6: (f, a) => dolly(add(B(1), [4.5, -0.6, 16]), add(B(1), [1.2, 0.3, 0]), pushK(f, a, 0.003), { fov: 48 }),
-    // from above the nearest generation's run, a little ahead of it: its ball fills the lower middle (>= 30 % of the
-    // frame's height), the others recede up the slope beside it, each down its own track, none hiding another
-    7: (f, a) => dolly([-4, 6, 0], [-2, 3, -60], pushK(f, a, 0.003), { fov: 50 }),
-    8: (f, a) => dolly(inRoom([-0.75, 1.15, 1.0]), mid(R.amma, R.kariSofa, [0, 0.62, -0.1]), pushK(f, a, 0.003), { fov: 40 }),
+  const SHOTS: ShotDef[] = shotsOf(ROWS.map((r) => ({ ...r, light: lightOf(r) })), A, TOTAL);
+  const sh = (row: number) => SHOTS.find((s) => s.row === row)!;
+  // row 24 comes to rest by the 67 sign on "sjö": its ramp from its own cut
+  { const s = sh(24); s.ramp = [s.a, B("sjo")]; }
+  /** no crossfades: every cut lands on its word; no flashes or kicks (a calm, teaching chapter) */
+  const XFADE: Record<number, number> = {};
+  const FLASHES: number[] = [];
+  const KICKS: [number, number][] = [];
+
+  // ---- cameras ----
+  const R = ROOM_SPOTS, run = (row: number, f: number) => stateOf(sh(row), f).run;
+  const C: Record<number, (f: number) => Shot> = {
+    // 3: Amma on the sofa, just retired, her colleagues' bouquet and card on the coffee table in front of her
+    3: (f) => dolly(inRoom([-0.72, 1.28, 2.3]), mid(R.amma, inRoom(VASE), [0, 0.72, -0.2]), pushK(f, sh(3).a, 0.0012), { fov: 44 }),
+    // 4: from the front left, Amma knitting under the wall calendar (on the 1st); her phone up on "peningar"
+    4: (f) => dolly(inRoom([-0.55, 1.32, 1.25]), inRoom([-1.15, 1.5, -2.0]), pushK(f, sh(4).a, 0.0012), { fov: 44 }),
+    // 5: up on the calendar flipping month after month, Amma's smile under it
+    5: (f) => dolly(inRoom([-0.75, 1.42, 0.9]), inRoom([-1.22, 1.3, -2.3]), pushK(f, sh(5).a, 0.0016), { fov: 44 }),
+    // 7: Kári leaning back in the armchair, arms crossed: from the front, the sofa behind him
+    7: (f) => dolly(inRoom([0.4, 1.22, 3.85]), inRoom([0.12, 0.85, 1.1]), pushK(f, sh(7).a, 0.0012), { fov: 42 }),
+    // 8: Amma putting on her glasses, Sóley grinning beside her on the sofa
+    8: (f) => dolly(inRoom([-0.55, 1.22, 1.15]), mid(R.amma, R.soley, [0, 0.72, -0.1]), pushK(f, sh(8).a, 0.0012), { fov: 42 }),
+    // 12: Kári in the armchair from the front left, closer: he uncrosses his arms and leans in on "hvernig"
+    12: (f) => dolly(inRoom([-0.4, 1.12, 3.25]), at(R.kariEdge, [0.02, 0.66, 0]), pushK(f, sh(12).a, 0.0016), { fov: 40 }),
+    // 13: low over the hilltop, the little snowball in the mittens
+    13: (f) => dolly(at(ballAt(0), [0.3, 0.05, 1.1]), at(ballAt(0), [0, 0.22, 0]), pushK(f, sh(13).a, 0.002), { fov: 40 }),
+    // 14: ahead of the ball as it sets off down the slope toward the lens, backing away with it as it grows
+    14: (f) => { const s = run(14, f), p = ballAt(s), r = ballR(s), d = 1.0 + 3.4 * r; return { pos: at(p, [0.4 * d, 0.32 * d + 0.12, d]), look: at(p, [0.05 * d, 0.2 * r + 0.05 * d, 0]), fov: 42 }; },
+    // 18: low beside the run-out, up the slope: the age signs spring up one by one, 67 near the lens, 17 at the top
+    18: (f) => dolly([5.6, 2.0, 5], [2.4, 2.6, -30], pushK(f, sh(18).a, 0.0012), { fov: 40 }),
+    // 23: beside the ball as it rolls down past the 27 and 47 signs (on its right), the lens keeping pace
+    23: (f) => { const s = run(23, f), p = ballAt(s), r = ballR(s), d = 1.6 + 3.4 * r; return { pos: at(p, [-0.5 * d, 0.32 * d + 0.2, d]), look: at(p, [0.35 * d, 0.3 * r + 0.1, -0.6 * d]), fov: 44 }; },
+    // 24: the run-out: the huge ball rolls in and stops by the 67 sign
+    24: (f) => dolly(at(ballAt(1), [5.0, -0.2, 23]), at(ballAt(1), [1.5, 0.7, 0]), pushK(f, sh(24).a, 0.0012), { fov: 46 }),
+    // 25: close on Kári on the armchair's edge, leaning in with his question (held through the pause)
+    25: (f) => dolly(inRoom([0.5, 1.05, 2.9]), at(R.kariEdge, [0, 0.64, 0]), pushK(f, sh(25).a, 0.0012), { fov: 38 }),
+    // 26: the two of them: Kári in the armchair in front on the right, Amma on the sofa behind him nodding
+    26: (f) => dolly(inRoom([1.7, 1.25, 3.7]), mid(R.kariEdge, mid(R.kariEdge, R.amma), [0, 0.62, 0]), pushK(f, sh(26).a, 0.0012), { fov: 44 }),
+    // 31: Amma from the front left, laughing, her coffee cup raised
+    31: (f) => dolly(inRoom([-1.3, 1.22, 0.55]), at(R.amma, [0.05, 0.72, 0]), pushK(f, sh(31).a, 0.0016), { fov: 40 }),
+    // 32: Kári shrugging in the armchair, looking round at Amma behind him
+    32: (f) => dolly(inRoom([0.75, 1.2, 3.55]), inRoom([-0.2, 0.9, 0.6]), pushK(f, sh(32).a, 0.0012), { fov: 42 }),
+    // 36: the broad slope from above the nearest generation's run: every generation rolling its own ball
+    36: (f) => dolly([-4, 6, 0], [-2, 3, -60], pushK(f, sh(36).a, 0.0012), { fov: 50 }),
+    // 39: Amma with the old photo of herself young, Kári beside her on the sofa
+    39: (f) => dolly(inRoom([-0.75, 1.15, 1.0]), mid(R.amma, R.kariSofa, [0, 0.62, -0.1]), pushK(f, sh(39).a, 0.0012), { fov: 40 }),
   };
-  const CAMS: Record<number, Key[]> = Object.fromEntries(SHOTS.map((s) => [s.id, [{ f: s.a, s: (f: number) => C[s.row!](f, s.a) }]]));
-  // ---- lens: the hill the daylight pack's cInf 8 on the ball; the room a soft 6 ----
-  const ballFocus = (t: number) => () => B(t);
-  const focus: Record<number, (f: number) => V3> = {
-    1: () => add(R.amma, [0, 0.75, 0]), 2: () => add(R.kariChair, [0, 0.7, 0]), 3: () => mid(R.amma, R.soley, [0, 0.8, 0]),
-    4: ballFocus(0), 5: ballFocus(0.62), 6: () => add(B(1), [0, 0, ballR(1)]), 7: () => ballAt(GENERATIONS[0].s, GENERATIONS[0].x),
-    8: () => mid(R.amma, R.kariSofa, [0, 0.8, 0]),
-  };
-  const DOF: Dof[] = SHOTS.map((s) => (s.scene === "brekka" ? daylightDof(s.a, focus[s.row!]) : { f: s.a, cInf: 6, focus: focus[s.row!] }));
-  return { SHOTS, TOTAL, XFADE: {}, FLASHES: [], BEATS: {}, CAMS, DOF, KICKS: [] };
+  const CAMS: Record<number, Key[]> = Object.fromEntries(Object.entries(C).map(([row, s]) => [sh(+row).id, [{ f: sh(+row).a, s }]]));
+
+  // ---- lens: the hill the daylight pack's on the ball; the room a soft 6-8 on the speaker ----
+  const head = (p: V3, dy: number): V3 => at(p, [0, dy, 0]);
+  const ballF = (row: number) => (f: number) => ballAt(run(row, f));
+  const DOF: Dof[] = [
+    { f: sh(3).a, cInf: 6, focus: () => head(R.amma, 0.75) },
+    { f: sh(4).a, cInf: 6, focus: () => head(R.amma, 0.75) },
+    { f: sh(5).a, cInf: 6, focus: () => inRoom([-1.55, 1.7, -2.4]) },
+    { f: sh(7).a, cInf: 6, focus: () => head(R.kariChair, 0.7) },
+    { f: sh(8).a, cInf: 6, focus: () => mid(R.amma, R.soley, [0, 0.8, 0]) },
+    { f: sh(12).a, cInf: 7, focus: () => head(R.kariEdge, 0.7) },
+    daylightDof(sh(13).a, ballF(13)),
+    daylightDof(sh(14).a, ballF(14)),
+    daylightDof(sh(18).a, () => [3.8, 1.5, -6], "ground", 6),
+    daylightDof(sh(23).a, ballF(23)),
+    daylightDof(sh(24).a, (f) => at(ballF(24)(f), [0, 0, ballR(run(24, f))])),
+    { f: sh(25).a, cInf: 8, focus: () => head(R.kariEdge, 0.7) },
+    { f: sh(26).a, cInf: 5, focus: () => mid(R.amma, R.kariChair, [0, 0.75, 0]) },
+    { f: sh(31).a, cInf: 7, focus: () => head(R.amma, 0.75) },
+    { f: sh(32).a, cInf: 6, focus: () => head(R.kariChair, 0.7) },
+    daylightDof(sh(36).a, () => ballAt(GENERATIONS[0].s, GENERATIONS[0].x)),
+    { f: sh(39).a, cInf: 6, focus: () => mid(R.amma, R.kariSofa, [0, 0.8, 0]) },
+  ];
+  return { SHOTS, TOTAL, XFADE, FLASHES, BEATS, CAMS, DOF, KICKS };
 }
 
-export const TL = build();
+// ---------------- the film, from the recorded narration ----------------
+export const TL = build(words as Word[]);
 export const { SHOTS, TOTAL, XFADE, FLASHES, BEATS } = TL;
 export const { shotAt, layersAt, dofAt } = lookups(TL);
 export const { camAt, kickAt } = cameras(TL.CAMS, TL.KICKS);
 export const is3D = (id: number) => SHOTS[id - 1].scene !== "bord";
+/** story state of shot `id` at frame f */
 export const stateAt = (id: number, f: number) => stateOf(SHOTS[id - 1], f);
-/** the age sign nearest a shot's ball (for its framing and the test) */
-export const signNear = (i: number) => signAt(i);
