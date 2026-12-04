@@ -57,14 +57,14 @@ export const BoardHjol: React.FC<{ f: number }> = ({ f }) => {
   const skid = lin(f, fall, fall + 12), aside = interpolate(f, [arm - 6, arm + 10], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
-      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
+      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}><g transform="translate(0 200)">
         <path d="M -20 1180 L 1100 1180" stroke="#2c3f75" strokeWidth={14} />
         {skid > 0 && [0, 1].map((i) => <path key={i} d={`M ${bx - 330 * skid} ${1172 - i * 14} L ${bx - 40} ${1172 - i * 14}`} stroke="#0b1026" strokeWidth={8} strokeLinecap="round" />)}
         {skid > 0 && [0, 1, 2].map((i) => { const t = lin(f, fall + i * 3, fall + 20 + i * 3); return <circle key={i} cx={bx - 60 - 70 * t - i * 30} cy={1150 - 50 * t} r={22 + 20 * t} fill="#9aa3c0" opacity={0.6 * (1 - t)} />; })}
-        <g opacity={1 - 0.45 * aside} transform={`translate(${bx - 260 * aside} ${1005}) scale(1.45) rotate(${30 * tip}, 120, 118)`}><Bike spin={f * 14 * (1 - tip)} /></g>
+        <g opacity={1 - 0.45 * aside} transform={`translate(${bx - 70 * aside} ${1005 + 40 * aside}) scale(${1.45 - 0.35 * aside}) rotate(${30 * tip}, 120, 118)`}><Bike spin={f * 14 * (1 - tip)} /></g>
         {tip >= 1 && [0, 1, 2, 3].map((i) => { const t = lin(f, fall + 14, fall + 26); return <path key={i} d={`M ${bx + 40 + 50 * Math.cos(i * 1.6)} ${1080 + 50 * Math.sin(i * 1.6)} l ${30 * Math.cos(i * 1.6) * t} ${30 * Math.sin(i * 1.6) * t}`} stroke={YEL} strokeWidth={10} strokeLinecap="round" opacity={1 - lin(f, fall + 30, fall + 40)} />; })}
-      </svg>
-      <KariSling x={800} y={1196} k={0.86} expr="pained" a={arm} f={f} />
+      </g></svg>
+      <KariSling x={690} y={1396} k={1.12} expr="pained" a={arm} f={f} />
     </AbsoluteFill>
   );
 };

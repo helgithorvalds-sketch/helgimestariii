@@ -12,7 +12,7 @@ import { cue } from "../cues";
 import { Shield, Payslip, GREEN, NAVY_L, PAPER } from "./icons";
 
 /** the strings these boards write (the glyph check) */
-export const LABELS = ["TEKJUSKATTUR", "PERSÓNUAFSLÁTTUR", "100.000 kr.", "31.490 kr.", "≈ 240.000 kr. / mán.", "<"];
+export const LABELS = ["TEKJUSKATTUR", "PERSÓNUAFSLÁTTUR", "100.000 kr.", "31.490 kr.", "≈ 240.000 kr. / mán.", "<", "ENGINN TEKJUSKATTUR"];
 const TAX = "#d8584f", TAX_D = "#a83a33";
 
 const Column: React.FC<{ x: number; base: number; w: number; h: number }> = ({ x, base, w, h }) => h <= 0 ? null : (
@@ -81,6 +81,9 @@ export const BoardMaelir: React.FC<{ f: number }> = ({ f }) => {
         {f >= fy && <Arrow f={f} a={fy + 6} x0={700} y0={1180} x1={X + W / 2 + 30} y1={1180} w={20} />}
       </svg>
       <Tag f={f} a={a + 8} x={785} y={LINE} text="≈ 240.000 kr. / mán." size={44} bg={YEL} />
+      {/* what the line means: under it no income tax; over it the tax starts (the tinted top) */}
+      <Tag f={f} a={fy + 40} x={740} y={950} text="ENGINN TEKJUSKATTUR" size={40} bg={GREEN} col="#fff" rot={-2} />
+      <Tag f={f} a={mk + 4} x={785} y={610} text="TEKJUSKATTUR" size={40} bg={TAX} col="#fff" rot={2} />
     </AbsoluteFill>
   );
 };

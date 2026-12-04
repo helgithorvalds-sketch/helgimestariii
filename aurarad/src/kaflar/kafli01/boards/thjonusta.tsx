@@ -24,12 +24,12 @@ export const ServiceChips: React.FC<{ f: number }> = ({ f }) => (
     {CHIPS.map(({ id, text, Icon }, i) => {
       const c = cue(id), k = pop(f, c.a, 8);
       if (f < c.a || f >= c.b || k <= 0) return null;
-      const x = i % 2 ? 790 : 290, y = 250 + Math.floor(i / 2) * 170;
+      const x = i % 2 ? 790 : 290, y = 240 + Math.floor(i / 2) * 150;
       return (
-        <div key={id} style={{ position: "absolute", left: x - 230, top: y - 70, width: 460, height: 140, transform: `scale(${k}) rotate(${i % 2 ? 2 : -2}deg)`,
-          background: "#fff", border: `8px solid ${INK}`, borderRadius: 30, boxShadow: sh(8), display: "flex", alignItems: "center" }}>
-          <svg width={140} height={124} style={{ flex: "none" }}><g transform="translate(70 62) scale(0.5)"><Icon /></g></svg>
-          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 46, color: INK, whiteSpace: "nowrap" }}>{text}</div>
+        <div key={id} style={{ position: "absolute", left: x, top: y, transform: `translate(-50%, -50%) scale(${0.86 * k}) rotate(${i % 2 ? 2 : -2}deg)`,
+          background: "#fff", border: `8px solid ${INK}`, borderRadius: 30, boxShadow: sh(8), display: "flex", alignItems: "center", padding: "0 30px 0 6px", height: 128, whiteSpace: "nowrap" }}>
+          <svg width={124} height={116} style={{ flex: "none" }}><g transform="translate(62 58) scale(0.46)"><Icon /></g></svg>
+          <div style={{ fontFamily: DISPLAY, fontWeight: 800, fontSize: 44, color: INK, whiteSpace: "nowrap" }}>{text}</div>
         </div>
       );
     })}

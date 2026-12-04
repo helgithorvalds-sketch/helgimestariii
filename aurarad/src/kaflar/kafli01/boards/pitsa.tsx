@@ -12,7 +12,7 @@ import { cue } from "../cues";
 import { Coin, Coffer, School, Hospital, Police, Road, PAPER } from "./icons";
 
 /** the strings these boards write (the glyph check) */
-export const LABELS = ["SKATTAR", "ÞJÓNUSTA"];
+export const LABELS = ["SKATTAR", "ÞJÓNUSTA", "ALLT"];
 
 /** the class: five pupils (Kári and Sóley among them), each in their own colours */
 const KIDS: { o: Outfit; seed: number; x: number }[] = [
@@ -55,16 +55,22 @@ const Pot: React.FC<{ fill: number }> = ({ fill }) => (
     {[-170, 170].map((x) => <path key={x} d={`M ${x * 0.88} -20 Q ${x} -20 ${x} 10 Q ${x} 34 ${x * 0.82} 30`} fill="none" stroke={INK} strokeWidth={14} strokeLinecap="round" />)}
   </g>
 );
-/** a long bill: down from the hand to the floor (160 px), then on along the floor to the right, `len` px in all */
+/** a long bill, 150 px wide: down from the hand to the floor (200 px), then on along the floor to the right and curling
+ *  up at its end, `len` px in all; the red total line at its end */
 const Bill: React.FC<{ len: number }> = ({ len }) => {
-  const down = Math.min(len, 150), along = Math.max(0, len - 150);
+  const W = 150, DOWN = 200, down = Math.min(len, DOWN), along = Math.max(0, len - DOWN), y0 = down - 46;
   return (
     <g>
-      <rect x={-40} y={0} width={80} height={down} fill={PAPER} stroke={INK} strokeWidth={6} />
-      {along > 0 && <rect x={-40} y={down - 34} width={along + 80} height={34} fill={PAPER} stroke={INK} strokeWidth={6} />}
-      {Array.from({ length: Math.floor(down / 22) }, (_, i) => <path key={i} d={`M -24 ${16 + i * 22} L ${16 - (i % 3) * 10} ${16 + i * 22}`} stroke="#b3b0b8" strokeWidth={6} strokeLinecap="round" />)}
-      {Array.from({ length: Math.floor(along / 40) }, (_, i) => <path key={i} d={`M ${60 + i * 40} ${down - 24} L ${60 + i * 40} ${down - 10}`} stroke="#b3b0b8" strokeWidth={6} strokeLinecap="round" />)}
-      <rect x={-50} y={-12} width={100} height={22} rx={10} fill="#e9dcc0" stroke={INK} strokeWidth={6} />
+      <rect x={-W / 2} y={0} width={W} height={down} fill={PAPER} stroke={INK} strokeWidth={7} />
+      {Array.from({ length: Math.floor(down / 26) }, (_, i) => <path key={i} d={`M ${-W / 2 + 20} ${18 + i * 26} L ${W / 2 - 30 - (i % 3) * 18} ${18 + i * 26}`} stroke="#b3b0b8" strokeWidth={7} strokeLinecap="round" />)}
+      {along > 0 && <g>
+        <rect x={-W / 2} y={y0} width={along + W} height={46} fill={PAPER} stroke={INK} strokeWidth={7} />
+        {Array.from({ length: Math.floor(along / 36) }, (_, i) => <path key={i} d={`M ${W / 2 + 14 + i * 36} ${y0 + 12} L ${W / 2 + 14 + i * 36} ${y0 + 34}`} stroke="#b3b0b8" strokeWidth={7} strokeLinecap="round" />)}
+        {/* the curl at the end, and the total in red */}
+        <path d={`M ${W / 2 + along} ${y0} q 56 -10 50 -60 q -6 -40 -46 -26`} fill="none" stroke={INK} strokeWidth={9} strokeLinecap="round" />
+        {along > 120 && <rect x={W / 2 + along - 110} y={y0 + 10} width={96} height={26} rx={6} fill="#d64541" stroke={INK} strokeWidth={5} />}
+      </g>}
+      <rect x={-W / 2 - 12} y={-14} width={W + 24} height={26} rx={12} fill="#e9dcc0" stroke={INK} strokeWidth={7} />
     </g>
   );
 };
@@ -78,7 +84,7 @@ export const BoardPitsa: React.FC<{ f: number }> = ({ f }) => {
   const pin = interpolate(f, [inn - 4, inn + 20], [0, 1], { ...cl, easing: Easing.out(Easing.back(1.3)) });
   const py = 590 - 560 * (1 - pin) + 10 * Math.sin(f * 0.12), pOut = lin(f, skattar, skattar + 10);
   // row 11: one pupil alone, the others dimmed; the bill unrolls to the floor and his knees give
-  const alone = f >= einn && f < allir, billLen = 560 * interpolate(f, [reik, reik + 30], [0, 1], { ...cl, easing: Easing.out(Easing.cubic) });
+  const alone = f >= einn && f < allir, billLen = 600 * interpolate(f, [reik, reik + 30], [0, 1], { ...cl, easing: Easing.out(Easing.cubic) });
   const sag = alone ? interpolate(f, [reik + 20, reik + 30], [0, 1], cl) : 0;
   // row 12: the pot, the coins in (staggered per pupil), then a slice to everyone
   const kp = pop(f, pott - 8, 8), slicesT = (i: number) => interpolate(f, [borda + i * 3, borda + i * 3 + 18], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
@@ -119,8 +125,8 @@ export const BoardPitsa: React.FC<{ f: number }> = ({ f }) => {
       {/* the class */}
       {KIDS.map(({ o, seed, x }, i) => {
         const ex = expr(i), dim = alone && i !== 2;
-        return <div key={i} style={{ position: "absolute", left: x - KW / 2, top: KTOP + 40 * (1 - k) + (i === 2 ? 30 * sag : 0), width: KW, height: KH, opacity: (dim ? 0.3 : 1) * Math.min(1, k * 1.5),
-          transform: i === 2 && sag ? `scaleY(${1 - 0.08 * sag})` : undefined, transformOrigin: "50% 100%" }}>
+        return <div key={i} style={{ position: "absolute", left: x - KW / 2, top: KTOP + 40 * (1 - k) + (i === 2 ? 34 * sag : 0), width: KW, height: KH, opacity: (dim ? 0.3 : 1) * Math.min(1, k * 1.5),
+          transform: i === 2 && sag ? `scaleY(${1 - 0.1 * sag}) rotate(${-3 * sag}deg)` : undefined, transformOrigin: "50% 100%" }}>
           <PenPic w={KW} h={KH} k={KS} dep={`${i}${ex}`} draw={(p) => bodyFront(p, o, { mode: "stand", expr: ex, seed, look: (540 - x) / 900, lookY: -0.4, reach: [{ side: 1, to: [330, 650] }] })} />
         </div>;
       })}
@@ -128,6 +134,7 @@ export const BoardPitsa: React.FC<{ f: number }> = ({ f }) => {
       {alone && <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
         <g transform={`translate(558 ${KTOP + 386 + 40 * sag})`}><Bill len={billLen} /></g>
       </svg>}
+      {alone && <Tag f={f} a={reik + 26} x={900} y={KTOP + 470} text="ALLT" size={60} bg="#d64541" col="#fff" rot={-4} />}
       <Tag f={f} a={skattar} x={540} y={1040} text="SKATTAR" size={58} bg={YEL} rot={-2} />
       <Tag f={f} a={thj} x={540} y={380} text="ÞJÓNUSTA" size={62} bg={YEL} rot={2} />
     </AbsoluteFill>

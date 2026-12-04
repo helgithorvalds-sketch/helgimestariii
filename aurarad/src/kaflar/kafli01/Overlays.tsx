@@ -71,6 +71,14 @@ const Board: React.FC<{ f: number; row: number }> = ({ f, row }) => {
   }
 };
 
+/** the words of a slam or caption, for telling when a caption only repeats the slam on screen */
+const wordsOf = (t: string) => t.toUpperCase().split(/[^0-9A-ZÁÐÉÍÓÚÝÞÆÖ]+/).filter((w) => w.length > 1);
+/** a caption chunk is hidden while a slam showing one of its words is up (DÝRT under ANSI DÝRT, TEKJUSKATTUR twice) */
+const repeatsSlam = (f: number, text: string) => {
+  const w = wordsOf(text);
+  return (Object.keys(SLAMS) as SlamId[]).some((id) => f >= cue(id).a && f < cue(id).b && wordsOf(SLAMS[id].text).some((x) => w.includes(x)));
+};
+
 export const Overlays: React.FC = () => {
   const f = useCurrentFrame();
   const s = shotAt(f), top = captionTop(f), row = s.row ?? 0;
@@ -80,7 +88,7 @@ export const Overlays: React.FC = () => {
       {s.scene === "bord" && <Board f={f} row={row} />}
       {row === 14 && <ServiceChips f={f} />}
       {(Object.keys(SLAMS) as SlamId[]).map((id) => <SlamAt key={id} f={f} id={id} />)}
-      {field ? <FieldCaption f={f} c={field} top={top} /> : <Captions f={f} chunks={CAPTIONS} top={top} />}
+      {field ? <FieldCaption f={f} c={field} top={top} /> : <Captions f={f} chunks={CAPTIONS.filter((c) => !(f >= c.a && f < c.b && repeatsSlam(f, c.text)))} top={top} />}
     </AbsoluteFill>
   );
 };

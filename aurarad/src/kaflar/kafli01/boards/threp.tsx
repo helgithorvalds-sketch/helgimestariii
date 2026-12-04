@@ -9,7 +9,7 @@ import React from "react";
 import { AbsoluteFill, Easing, interpolate } from "remotion";
 import { DISPLAY } from "../../../fonts";
 import { INK, YEL, cl, lin } from "../../../shared/overlays/util";
-import { BOARD_BG, Tag, pop } from "../../../shared/overlays/board";
+import { BOARD_BG, Tag, Arrow, pop } from "../../../shared/overlays/board";
 import { cue } from "../cues";
 import { Note, Coffer, Payslip, MONEY, MONEY_D, PAPER, NAVY_L } from "./icons";
 
@@ -40,29 +40,31 @@ export const BoardTekjur: React.FC<{ f: number }> = ({ f }) => {
   const toSide = interpolate(f, [bu - 4, bu + 14], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
   const kb = pop(f, bu, 9), ks = pop(f, sk, 9), kc = pop(f, sk + 6, 9);
   // the scissors glide in on "Ríkið", snip twice, and the top note flies to the coffer on "tekjuskatt"
-  const sx = interpolate(f, [sk, sk + 18], [1180, 760], { ...cl, easing: Easing.out(Easing.cubic) });
+  const sx = interpolate(f, [sk, sk + 18], [1180, 700], { ...cl, easing: Easing.out(Easing.cubic) });
   const snip = f >= sn - 10 && f < sn + 4 ? Math.abs(Math.sin(((f - sn + 10) / 7) * Math.PI)) : f < sn - 10 ? 1 : 0.1;
   const fly = interpolate(f, [sn + 2, sn + 26], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
-  const NOTES = 6, NW = 560, NH = 220, BX = 470, BY = 1080;
-  const slX = BX + (800 - BX) * fly, slY = BY - NOTES * 26 - 10 + (1250 - (BY - NOTES * 26 - 10)) * fly - 260 * Math.sin(Math.PI * fly);
+  const NOTES = 6, NW = 460, NH = 190, BX = 370, BY = 1100, CX = 850, CY = 1130;
+  const slX = BX + (CX - BX) * fly, slY = BY - NOTES * 26 - 10 + (CY - 40 - (BY - NOTES * 26 - 10)) * fly - 260 * Math.sin(Math.PI * fly);
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
-        <g transform={`translate(${540 - 330 * toSide} ${980 - 380 * toSide + 40 * (1 - k)}) rotate(${-4 - 6 * toSide}) scale(${(2.3 - 1.25 * toSide) * k})`}><Payslip hl={f >= a + 20} /></g>
+        <g transform={`translate(${540 - 330 * toSide} ${960 - 380 * toSide + 40 * (1 - k)}) rotate(${-4 - 6 * toSide}) scale(${(3.4 - 2.35 * toSide) * k})`}><Payslip hl={f >= a + 20} /></g>
         {/* the bundle: six notes stacked, the paper band with the sum */}
         {kb > 0 && <g transform={`translate(${BX} ${BY + 40 * (1 - kb)}) scale(${kb})`}>
           {Array.from({ length: NOTES }, (_, i) => (i === NOTES - 1 && f >= sn + 2) ? null : <g key={i} transform={`translate(${(i % 2) * 8 - 4} ${-i * 26})`}><Note w={NW} h={NH} /></g>)}
           <rect x={-60} y={-NOTES * 26 - NH / 2 + 10} width={120} height={NH + NOTES * 26 - 20} fill={PAPER} stroke={INK} strokeWidth={8} />
         </g>}
         {/* the coffer, waiting for the slice */}
-        {kc > 0 && <g transform={`translate(800 1290) scale(${1.5 * kc})`}><Coffer /></g>}
+        {kc > 0 && <g transform={`translate(${CX} ${CY}) scale(${1.95 * kc})`}><Coffer /></g>}
+        {/* the payslip is where the bundle comes from */}
+        {toSide >= 1 && <Arrow f={f} a={bu + 8} x0={240} y0={720} x1={BX - 120} y1={BY - NOTES * 26 - 120} w={18} />}
         {fly > 0 && fly < 1 && <g transform={`translate(${slX} ${slY}) rotate(${-14 * fly}) scale(${1 - 0.55 * fly})`}><Note w={NW} h={NH} /></g>}
         {ks > 0 && fly < 0.6 && <g transform={`translate(${sx} ${BY - NOTES * 26 - 20}) scale(${ks}) rotate(-8)`} opacity={1 - lin(f, sn + 8, sn + 16)}><Scissors open={snip} /></g>}
         
       </svg>
       <Tag f={f} a={bu + 6} x={BX} y={BY + NH / 2 + 50} text="400.000 kr." size={60} />
-      <Tag f={f} a={sk + 8} x={800} y={1445} text="RÍKIÐ" size={50} />
-      <Tag f={f} a={sn + 24} x={760} y={1535} text="TEKJUSKATTUR" size={48} bg={YEL} />
+      <Tag f={f} a={sk + 8} x={CX} y={CY + 200} text="RÍKIÐ" size={50} />
+      <Tag f={f} a={sn + 24} x={CX - 70} y={CY + 295} text="TEKJUSKATTUR" size={48} bg={YEL} />
     </AbsoluteFill>
   );
 };

@@ -80,19 +80,21 @@ export const BoardFradrattur: React.FC<{ f: number; row: number }> = ({ f, row }
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
         {/* the pay: the payslip, top left */}
         <g transform={`translate(190 ${620 + 30 * (1 - k)}) rotate(-6) scale(${1.15 * k})`}><Payslip /></g>
-        {row === 29 && <Arrow f={f} a={sk - 6} x0={230} y0={850} x1={CX - 175} y1={BASE - H + 200} w={20} />}
+        {row === 29 && <Arrow f={f} a={sk - 6} x0={230} y0={850} x1={CX - 175} y1={BASE - leftH / 2} w={20} />}
         {/* the tax column: what is left, and the cut part sliding off to the right and fading */}
         <g transform={`translate(${CX} ${BASE}) scale(1 ${kc}) translate(${-CX} ${-BASE})`}>
-          <Column x={CX} base={BASE} w={300} h={cut > 0 ? leftH : H} col={row === 30 && f >= s53 ? GREEN : undefined} line={row === 30 && f >= s53 ? "#2d7445" : undefined} />
+          <Column x={CX} base={BASE} w={300} h={cut > 0 ? leftH : H} />
           {cut > 0 && cut < 1 && <g opacity={1 - 0.6 * cut} transform={`translate(${330 * cut} ${-60 * cut}) rotate(${8 * cut} ${CX} ${BASE - H})`}><Column x={CX} base={BASE - leftH} w={300} h={cutH} /></g>}
         </g>
+        {/* once cut, the cut-off part stays as a dashed ghost on top of what is left: the whole is still 125.960 kr. */}
+        {cut >= 1 && <rect x={CX - 150} y={BASE - H} width={300} height={cutH} rx={10} fill="#ffffff" fillOpacity={0.06} stroke={YEL} strokeWidth={8} strokeDasharray="24 16" />}
         {/* the dashed line where it will be cut */}
         {row === 29 && f >= sh + 10 && cut <= 0 && <path d={`M ${CX - 200} ${BASE - leftH} L ${CX + 200} ${BASE - leftH}`} stroke={YEL} strokeWidth={10} strokeDasharray="22 14" />}
         {ksh > 0 && cut < 1 && <g transform={`translate(${CX + 260 * (1 - down)} ${shY}) scale(${0.9 * ksh})`} opacity={1 - cut}><Shield /></g>}
       </svg>
       <Tag f={f} a={row > 29 ? 0 : la} x={190} y={780} text="400.000 kr." size={44} />
-      {row === 29 && cut <= 0 && <Tag f={f} a={sk + 12} x={CX} y={BASE - H - 64} text="125.960 kr." size={48} />}
-      {row === 29 && cut >= 1 && <Tag f={f} a={dr + 20} x={800} y={BASE - leftH - 150} text="−72.492 kr." size={54} bg={YEL} />}
+      {row === 29 && <Tag f={f} a={sk + 12} x={CX} y={BASE - H - 64} text="125.960 kr." size={48} />}
+      {row === 29 && cut >= 1 && <Tag f={f} a={dr + 20} x={CX} y={BASE - H + cutH / 2} text="−72.492 kr." size={54} bg={YEL} />}
       {row === 30 && <Tag f={f} a={st} x={700} y={700} text="≈ 126.000 kr." size={54} />}
       {/* row 30: the old sum struck, over its tag */}
       {strike > 0 && <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
