@@ -22,7 +22,7 @@ export const SOLEY_SCALE = 1.0, KARI_SCALE = 0.97, AMMA_SCALE = 0.97;
 /** the shop's work vest over Sóley's lopapeysa: green with darker seams (Kafli 3 dresses Kári in it too) */
 export const VEST: [string, string] = ["#2e7d5b", "#246349"];
 export const SOLEY_VINNA: Outfit = { ...SOLEY, vest: VEST };
-export const KARI_VINNA: Outfit = { ...KARI, vest: VEST };
+export const KARI_VINNA: Outfit = { ...KARI, vest: VEST, anorak: false };
 
 export type Pen2 = Parameters<typeof bodyFront>[0];
 export type Who = { id: string; o: Outfit; seed: number; expr: Expr; at: V3; sc: number; mode?: "stand" | "sit" | "stroll"; phase?: number; facing?: -1 | 0 | 1; look?: number; lookY?: number; reach?: Reach[]; tilt?: number; headTilt?: number;

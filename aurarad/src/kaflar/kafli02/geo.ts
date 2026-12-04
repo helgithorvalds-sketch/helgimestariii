@@ -46,7 +46,7 @@ export const LAGER = { x0: 1.6, x1: 7.4, z0: -14, z1: -8.2, h: 3.4, doorX: 4.6, 
 /** the sign on the stockroom's door, on the shop's side */
 export const LAGER_DOOR_SIGN = "AÐEINS STARFSFÓLK";
 /** the stockroom's racks (along its back wall and its left wall) and the boxes the kids sit on (their tops) */
-export const LAGER_SEATS = { a: [3.55, 0.44, -11.2] as V3, b: [4.45, 0.44, -11.2] as V3 };
+export const LAGER_SEATS = { a: [3.68, 0.44, -11.2] as V3, b: [4.42, 0.44, -11.2] as V3 };
 const inBud = (p: V3): V3 => add(BUD_AT, p);
 /** where the cast stands in the shop: Sóley behind the till (row 2, 3), on the cashier's side of the scanner */
 export const BUD_SPOTS = { soleyTill: inBud([2.85, 0, 0.95]), scanner: inBud(SCANNER) };

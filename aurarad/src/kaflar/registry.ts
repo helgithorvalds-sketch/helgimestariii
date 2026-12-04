@@ -2,6 +2,7 @@
 // final render). A new chapter adds one line here when its story.ts and cues.ts exist.
 import * as K01 from "./kafli01/story";
 import * as K02 from "./kafli02/story";
+import * as K03 from "./kafli03/story";
 
 /** a shot as shots.json lists it */
 export type RegistryShot = {
@@ -19,4 +20,5 @@ export const REGISTRY: Record<string, ChapterTimeline> = {
   // the world sampler until the chapter's timeline and cues.ts
   Kafli01: { SHOTS: K01.SHOTS, TOTAL: K01.TOTAL, XFADE: K01.XFADE, FLASHES: K01.FLASHES, FPS: K01.FPS, CUES: [] },
   Kafli02: { SHOTS: K02.SHOTS, TOTAL: K02.TOTAL, XFADE: K02.XFADE, FLASHES: K02.FLASHES, FPS: K02.FPS, CUES: [] },
+  Kafli03: { SHOTS: K03.SHOTS, TOTAL: K03.TOTAL, XFADE: K03.XFADE, FLASHES: K03.FLASHES, FPS: K03.FPS, CUES: [] },
 };
