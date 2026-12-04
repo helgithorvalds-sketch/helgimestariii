@@ -3,7 +3,7 @@
 // the card terminal and the customer display showing the price); a Reykjavík residential street (gata: bárujárnshús
 // behind their gardens, the pavement and kerb, the street lamps, parked cars, Leikjabúðin's shop front, the fire
 // station, and the school across the end of the street, Esja far off), by day and at dusk; Amma's living room (the
-// shared set stofa, by day). Who is where, who looks how in each sampler scene, the shot definition, its light and
+// shared set stofa, by day). Who is where, who looks how in each Skotlisti row, the shot definition, its light and
 // key, its story state, and the chapter's cache keys. story.ts builds the timeline on top of it and re-exports it; the
 // cast and the world read the world from here.
 import type { Light } from "../../shared/look/lights";
@@ -62,11 +62,13 @@ export const lampHead = ([x, z]: [number, number]): V3 => [x, LAMP_H - 0.2, z - 
 export const CARS: { x: number; z: number; body: string }[] = [
   { x: -12, z: -2.45, body: "#2f5d8f" }, { x: 13.5, z: 2.45, body: "#b8402e" }, { x: -31, z: 2.45, body: "#e9e4d8" },
 ];
-/** where the cast stands on the street: Kári outside the shop with his bag (scene 3); his walk home along the south
- *  pavement at dusk (scene 4, from `from` toward the lens, to `to`) */
+/** where the cast stands on the street: Kári outside the shop with his bag (rows 8, 9); his walk up to the shop with
+ *  his pocket money (row 2, from `arrive.from` to the shop, `kari`); his walk home along the south pavement at dusk
+ *  (row 39, from `walk.from` west toward the lens, which looks east up the street at the dusk horizon, to `walk.to`) */
 export const GATA = {
   kari: [3.6, KERB, 4.75] as V3,
-  walk: { from: [-9.0, KERB, 4.85] as V3, to: [-9.9, KERB, 4.85] as V3 },
+  arrive: { from: [8.8, KERB, 4.75] as V3 },
+  walk: { from: [-7.4, KERB, 4.85] as V3, to: [-11.2, KERB, 4.85] as V3 },
 };
 /** Esja across the bay, far off to the west and north: the long flat-topped mountain on the horizon */
 export const ESJA = { x: -2700, z0: -2200, z1: 1400, h: 270 } as const;
@@ -103,28 +105,48 @@ const SOFA_SEAT = 0.45, SIT = 0.095;
 export const ROOM_SPOTS = {
   amma: inStofa(STOFA_SPOTS.amma),
   soley: inStofa([-0.62, SOFA_SEAT - SIT, -1.72]), kari: inStofa([0.4, SOFA_SEAT - SIT, -1.72]),
+  /** Kári up off the sofa (rows 24, 25): on the floor in front of its right end, clear of the coffee table */
+  kariUp: inStofa([0.62, 0, -1.22]),
 };
 
 // ---------------- who looks how ----------------
 export type Faces = {
   kari?: Expr; soley?: Expr; amma?: Expr;
-  /** Kári holds the game up beside his head (scene 1) or in front of him (scene 2) */
-  game?: "up" | "chest";
-  /** Kári carries the shop's bag (scenes 3, 4) */
+  /** Kári holds the game up beside his head (row 3) */
+  game?: "up";
+  /** Kári holds his pocket money, a banknote (row 2) */
+  money?: boolean;
+  /** Kári holds the receipt up to us, its VAT line lit (row 6) */
+  receipt?: boolean;
+  /** Kári carries the shop's bag (rows 8, 9, 39) */
   bag?: boolean;
-  /** a question mark over Kári's head (scene 3: why does he pay tax?) */
+  /** a question mark over Kári's head (row 8: why does he pay tax?) */
   question?: boolean;
-  /** Kári walking (scene 4) */
+  /** Kári shrugs to the lens (row 9) */
+  shrug?: boolean;
+  /** Kári walking (rows 2, 39) */
   walk?: boolean;
+  /** Kári holds his first payslip (rows 18, 24, 31) */
+  payslip?: boolean;
+  /** Amma knits in her armchair (row 25: she looks up from it) */
+  knit?: boolean;
+  /** Sóley and Kári high-five (row 32) */
+  five?: boolean;
 };
-/** who is on stage and how they look in sampler scene `row`, k = 0..1 through the shot */
-export const FACES = (row: number, _k: number): Faces => {
+/** who is on stage and how they look in Skotlisti row `row`; `late` once the shot's swap word is spoken */
+export const FACES = (row: number, late = false): Faces => {
   switch (row) {
-    case 1: return { kari: "grin", game: "up" };                       // glaður með leikinn
-    case 2: return { kari: "curious", game: "chest" };                 // forvitinn: hvað kostar hann?
-    case 3: return { kari: "stern", bag: true, question: true };       // hugsi: af hverju borga ég skatt?
-    case 4: return { kari: "smile", bag: true, walk: true };           // sáttur á leiðinni heim
-    case 5: return { kari: "grin", soley: "smile", amma: "smile_closed" };
+    case 2: return { kari: "curious", money: true, walk: true };                        // forvitinn með vasapeningana
+    case 3: return { kari: "grin", game: "up" };                                        // glaður með leikinn
+    case 6: return { kari: "curious", receipt: true };                                  // kvittunin: þar af VSK
+    case 8: return { kari: late ? "stern" : "shock", bag: true, question: late };       // hissa, svo: af hverju?
+    case 9: return { kari: "curious", bag: true, shrug: true };                         // góð spurning!
+    case 18: return { kari: "curious", soley: "smile", amma: "smile_closed", payslip: true, knit: true };
+    case 24: return { kari: "shock", soley: "nervous", amma: "smile_closed", payslip: true, knit: true };
+    case 25: return { kari: late ? "curious" : "shock", soley: "curious", amma: late ? "smile_closed" : "neutral", payslip: true, knit: true };
+    case 31: return { kari: "relief", soley: "smile", amma: "smile_closed", payslip: true, knit: true };
+    case 32: return { kari: "grin", soley: "grin", amma: "smile", five: late, knit: true };
+    case 39: return { kari: "smile", bag: true, walk: true };                           // sáttur á leiðinni heim
     default: return {};
   }
 };
@@ -133,13 +155,22 @@ export const FACES = (row: number, _k: number): Faces => {
 export type Scene = "verslun" | "gata" | "stofa" | "bord";
 export type ShotDef = {
   id: number; a: number; b: number; light: Light; scene: Scene; sunAz?: number; sunEl?: number;
-  /** the sampler scene (1-5) this shot stages */
+  /** the Skotlisti row (handrit/kafli-01.md) this shot stages */
   row?: number;
   anchor?: { word: string; nth: number; lead: number };
   /** the street at dusk: the lamps and the windows lit */
   dusk?: boolean;
   /** the key light scaled down, 0..1 */
   dim?: number;
+  /** the shot's world change runs over these frames (word-anchored): Kári's walk (2, 39), the receipt's line lighting
+   *  (6), the lamps coming on one by one (39) */
+  ramp?: [number, number];
+  /** the frame Kári gets up off the sofa (row 24) */
+  stand?: number;
+  /** the frame Kári sits back down (row 31) */
+  sit?: number;
+  /** the frame the faces change (on a word) */
+  swap?: number;
 };
 export type Where = Exclude<Scene, "bord">;
 export const whereOf = (s: Pick<ShotDef, "scene">): Where => (s.scene === "bord" ? "stofa" : s.scene);
@@ -157,8 +188,11 @@ export const keyOf = (s: ShotDef) => {
   return s.sunAz === undefined && s.sunEl === undefined ? k : { az: s.sunAz ?? k.az, el: s.sunEl ?? k.el };
 };
 
-/** story state of shot s at frame f: k through the shot, the lamps' and windows' glow (dusk: on), Kári's walk */
+/** story state of shot s at frame f: k through the shot, r through its ramp, the windows' glow (dusk: on), the lamps
+ *  coming on (dusk: over the ramp), Kári's walk (over the ramp), whether he is up off the sofa, the faces' swap */
 export const stateOf = (s: ShotDef, f: number) => {
   const n = Math.max(1, s.b - s.a - 1), k = clamp01((f - s.a) / n);
-  return { k, glow: s.dusk ? 1 : 0, walk: k };
+  const r = s.ramp ? clamp01((f - s.ramp[0]) / Math.max(1, s.ramp[1] - s.ramp[0])) : 0;
+  const up = s.stand !== undefined ? (f >= s.stand ? 1 : 0) : s.sit !== undefined ? (f >= s.sit ? 0 : 1) : 0;
+  return { k, r, glow: s.dusk ? 1 : 0, lamps: s.dusk ? r : 0, walk: r, up, late: s.swap !== undefined && f >= s.swap };
 };

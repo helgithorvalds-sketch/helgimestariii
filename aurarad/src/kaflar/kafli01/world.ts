@@ -1,8 +1,8 @@
 // Auraráð Kafli 1's world as one three.js scene: the sky (its clouds by day); Leikjabúðin inside (verslun.ts), placed
 // far off at VERSLUN; the Reykjavík street (gata.ts) by day and at dusk; Amma's living room (the shared set stofa, by
 // day), at STOFA. update(id, f, cam, scene) poses everything for shot `id` at frame f (the pilot's World contract):
-// which sets are on stage (each built the first time a shot needs it), the street's dusk (its lamps, pools and lit
-// windows), the light rig (shared/look/rig.ts: the key frozen per shot, the preset on the hemisphere and the sun,
+// which sets are on stage (each built the first time a shot needs it), the street's dusk (its lamps and their pools
+// coming on one by one along the walk home, the lit windows), the light rig (shared/look/rig.ts: the key frozen per shot, the preset on the hemisphere and the sun,
 // applyLook's two-tone, cards, sky, fog and the daylight pack's ink fog), then the cast and effect cards (cast.ts).
 // Everything changed per frame is on this World's own objects, so a crossfade's two Worlds never write each other's.
 import * as THREE from "three";
@@ -15,7 +15,7 @@ import { buildStofa } from "../../shared/sets/stofa";
 import { SHOTS, ShotDef, camAt, stateAt, keyOf, whereOf, SEED, STOFA, VERSLUN, HORIZON as STREET_HORIZON, type Where } from "./story";
 import { buildGata, setGata } from "./gata";
 import { buildVerslun } from "./verslun";
-import { stage } from "./cast";
+import { stage, lampOn } from "./cast";
 
 /** the farthest land the street draws (m): Esja across the bay */
 export const HORIZON = STREET_HORIZON;
@@ -94,7 +94,7 @@ export class World {
     const want = new Set(SETS[w]);
     for (const n of want) this.set(n);
     for (const [n, g] of this.sets) g.visible = want.has(n);
-    if (want.has("gata")) setGata(this.set("gata"), st.glow);
+    if (want.has("gata")) setGata(this.set("gata"), st.glow, s.dusk ? lampOn(st.lamps) : () => 0);
     // ---- light rig ----
     const sunDir = this.shotSun(id, s);
     lightRig(L, this.hemi, this.sun);

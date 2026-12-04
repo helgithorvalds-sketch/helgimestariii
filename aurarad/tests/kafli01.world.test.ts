@@ -1,5 +1,5 @@
-// Auraráð Kafli 1's world (Recipe W): the sampler timeline covers every 3D scene of the chapter (one 20-frame shot per
-// scene, in its light: Leikjabúðin inside, the street by day and at dusk, Amma's living room), every new set builder is
+// Auraráð Kafli 1's world (Recipe W): the timeline's 3D shots stand in their places and lights (Leikjabúðin inside, the
+// street by day and at dusk, Amma's living room; tests/kafli01.story.test.ts checks the timing), every new set builder is
 // deterministic for a fixed seed, the posed World's per-draw writes are safe, the street opts into the daylight pack,
 // and the world's contract behaves as the story needs: the street's pavements, houses, lamps and cars where a street
 // has them; the shop's counter, display and Kári in front of it; the room's seats; the signs in full Icelandic; and who
@@ -18,26 +18,19 @@ import { STOFA_SPOTS } from "../src/shared/sets/stofa-geo";
 
 const row = (r: number) => SHOTS.filter((s) => s.row === r);
 
-describe("kafli01 sampler timeline", () => {
-  it("shots are contiguous from 0 to TOTAL, numbered 1..n, 20 frames each", () => {
-    expect(SHOTS[0].a).toBe(0);
-    SHOTS.forEach((s, i) => {
-      expect(s.id).toBe(i + 1);
-      expect(s.b - s.a).toBe(20);
-      if (i) expect(s.a).toBe(SHOTS[i - 1].b);
-    });
-    expect(SHOTS[SHOTS.length - 1].b).toBe(TOTAL);
-  });
-  it("one shot per scene of the brief, all 3D: the shop (1, 2), the street by day (3) and at dusk (4), the room (5)", () => {
-    expect(SHOTS.map((s) => [s.row, s.scene, !!s.dusk])).toEqual([[1, "verslun", false], [2, "verslun", false], [3, "gata", false], [4, "gata", true], [5, "stofa", false]]);
-    for (const s of SHOTS) expect(is3D(s.id)).toBe(true);
+describe("kafli01 timeline's 3D shots", () => {
+  const D3 = SHOTS.filter((s) => s.scene !== "bord");
+  it("the 3D rows of the Skotlisti, each in its place: the street by day (1, 2, 8, 9, 14) and at dusk (39), the shop (3, 6), the room (18, 24, 25, 31, 32)", () => {
+    expect(D3.map((s) => [s.row, s.scene, !!s.dusk])).toEqual([[1, "gata", false], [2, "gata", false], [3, "verslun", false], [6, "verslun", false], [8, "gata", false],
+      [9, "gata", false], [14, "gata", false], [18, "stofa", false], [24, "stofa", false], [25, "stofa", false], [31, "stofa", false], [32, "stofa", false], [39, "gata", true]]);
+    for (const s of SHOTS) expect(is3D(s.id), `row ${s.row}`).toBe(s.scene !== "bord");
   });
   it("lights: the shop under its warm lamps, the street by day and at dusk in the daylight pack, the room by day", () => {
-    const want: Record<number, string> = { 1: "salur", 2: "salur", 3: "clearday", 4: "rokkur", 5: "day" };
-    for (const s of SHOTS) { expect(s.light, `row ${s.row}`).toBe(want[s.row!]); expect(lightOf(s)).toBe(s.light); }
+    const want = { verslun: "salur", gata: "clearday", stofa: "day" } as Record<string, string>;
+    for (const s of D3) { expect(s.light, `row ${s.row}`).toBe(s.dusk ? "rokkur" : want[s.scene]); expect(lightOf(s)).toBe(s.light); }
   });
   it("keys: from beside the lens's shoulder (|az| 100-130); the street el 22-32 (faces lit)", () => {
-    for (const s of SHOTS) {
+    for (const s of D3) {
       const k = keyOf(s), tag = `row ${s.row}`;
       expect(Math.abs(k.az), tag).toBeGreaterThanOrEqual(100); expect(Math.abs(k.az), tag).toBeLessThanOrEqual(130);
       if (whereOf(s) === "gata") { expect(k.el, tag).toBeGreaterThanOrEqual(22); expect(k.el, tag).toBeLessThanOrEqual(32); }
@@ -73,13 +66,13 @@ describe("kafli01 set builders", () => {
     expect(shared, "no mesh keeps the kit's page-wide lit glass").toBe(0);
     setGata(g, 1);
     expect(lit.emissiveIntensity).toBe(before);
-    expect((g.getObjectByName("pools") as THREE.Mesh).visible).toBe(true);
+    expect((g.getObjectByName("pool0") as THREE.Mesh).visible).toBe(true);
     // at dusk every home has a lamp on: the dark windows and the far houses' bands glow too (this World's own)
     expect(g.userData.dim.emissiveIntensity).toBeGreaterThan(0.5);
     expect(g.userData.farGlass.emissiveIntensity).toBeGreaterThan(0.5);
     setGata(g, 0);
     expect(g.userData.dim.emissiveIntensity).toBe(0);
-    expect((g.getObjectByName("pools") as THREE.Mesh).visible).toBe(false);
+    expect((g.getObjectByName("pool0") as THREE.Mesh).visible).toBe(false);
   });
 });
 
@@ -154,18 +147,32 @@ describe("kafli01 world contract", () => {
     }
     expect(Math.abs(ROOM_SPOTS.kari[0] - ROOM_SPOTS.soley[0])).toBeGreaterThan(0.9);
   });
-  it("who looks how in each scene", () => {
-    expect(FACES(1, 0.5)).toMatchObject({ kari: "grin", game: "up" });
-    expect(FACES(2, 0.5)).toMatchObject({ kari: "curious", game: "chest" });
-    expect(FACES(3, 0.5)).toMatchObject({ kari: "stern", bag: true, question: true });
-    expect(FACES(4, 0.5)).toMatchObject({ kari: "smile", bag: true, walk: true });
-    expect(FACES(5, 0.5)).toMatchObject({ kari: "grin", soley: "smile", amma: "smile_closed" });
-    for (const r of [1, 2, 3, 4]) { expect(FACES(r, 0.5).soley, `row ${r}`).toBeUndefined(); expect(FACES(r, 0.5).amma, `row ${r}`).toBeUndefined(); }
+  it("who looks how in each scene, and the faces that change on their word", () => {
+    expect(FACES(2)).toMatchObject({ kari: "curious", money: true, walk: true });
+    expect(FACES(3)).toMatchObject({ kari: "grin", game: "up" });
+    expect(FACES(6)).toMatchObject({ kari: "curious", receipt: true });
+    expect(FACES(8)).toMatchObject({ kari: "shock", bag: true }); expect(FACES(8, true)).toMatchObject({ kari: "stern", question: true });
+    expect(FACES(9)).toMatchObject({ kari: "curious", shrug: true });
+    expect(FACES(24)).toMatchObject({ kari: "shock", payslip: true, knit: true });
+    expect(FACES(25)).toMatchObject({ amma: "neutral", kari: "shock" }); expect(FACES(25, true)).toMatchObject({ amma: "smile_closed", kari: "curious" });
+    expect(FACES(31)).toMatchObject({ kari: "relief" });
+    expect(FACES(32).five).toBeFalsy(); expect(FACES(32, true)).toMatchObject({ kari: "grin", soley: "grin", amma: "smile", five: true });
+    expect(FACES(39)).toMatchObject({ kari: "smile", bag: true, walk: true });
+    for (const r of [2, 3, 6, 8, 9, 39]) { expect(FACES(r).soley, `row ${r}`).toBeUndefined(); expect(FACES(r).amma, `row ${r}`).toBeUndefined(); }
   });
-  it("story state: the street's lamps glow only at dusk; Kári walks through scene 4", () => {
+  it("story state: the lamps glow only at dusk, coming on along the walk; Kári walks (2, 39), gets up (24) and sits back down (31)", () => {
     const st = (r: number, k: number) => { const s = row(r)[0] as ShotDef; return stateOf(s, s.a + Math.round(k * (s.b - s.a - 1))); };
-    expect(st(3, 0.5).glow).toBe(0); expect(st(4, 0.5).glow).toBe(1);
-    expect(st(4, 1).walk).toBeGreaterThan(st(4, 0).walk);
+    expect(st(14, 0.5).glow).toBe(0); expect(st(39, 0.5).glow).toBe(1);
+    expect(st(39, 1).lamps).toBeGreaterThan(st(39, 0).lamps);
+    expect(st(39, 1).walk).toBeGreaterThan(st(39, 0).walk); expect(st(2, 1).walk).toBeGreaterThan(st(2, 0).walk);
+    expect(st(24, 0).up).toBe(0); expect(st(24, 1).up).toBe(1);
+    expect(st(31, 0).up).toBe(1); expect(st(31, 1).up).toBe(0);
+    expect(st(18, 0.5).up).toBe(0);
+  });
+  it("in the room Kári gets up to a spot clear of the sofa and of Amma", () => {
+    const u = ROOM_SPOTS.kariUp, z = u[2] - STOFA[2];
+    expect(u[1]).toBe(STOFA[1]); expect(z).toBeGreaterThan(-1.5);
+    expect(Math.hypot(u[0] - ROOM_SPOTS.amma[0], u[2] - ROOM_SPOTS.amma[2])).toBeGreaterThan(0.8);
   });
 });
 
@@ -174,7 +181,7 @@ describe("kafli01 World: per-draw writes are safe (the guard on the posed World)
     fakeCanvas();
     const { World } = await import("../src/kaflar/kafli01/world");
     const W = new World(), cam = new THREE.PerspectiveCamera(), sc = new THREE.Scene();
-    for (const s of SHOTS) { W.update(s.id, s.a + 10, cam, sc); expectPerDrawSafe(W.root, `row ${s.row} ${s.scene}`); }
+    for (const s of SHOTS.filter((x) => is3D(x.id))) { W.update(s.id, (s.a + s.b) >> 1, cam, sc); expectPerDrawSafe(W.root, `row ${s.row} ${s.scene}`); }
   }, 240000);
 });
 
@@ -186,6 +193,6 @@ describeDaylightChapter({
   },
   world: async () => import("../src/kaflar/kafli01/world"),
   // the shop and the room are indoors; the street (by day and at dusk) opts into the daylight pack
-  indoor: (s) => s.scene === "verslun" || s.scene === "stofa",
+  indoor: (s) => s.scene === "verslun" || s.scene === "stofa" || s.scene === "bord",
   aerial: [],
 });

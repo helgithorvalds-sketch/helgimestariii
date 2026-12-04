@@ -38,7 +38,7 @@ const wallZ = (x0: number, x1: number, y0: number, y1: number, z: number, dir: 1
 /** a quad standing on the plane x = x (facing +x) over [z0, z1] x [y0, y1] (z1 to the left as seen from +x) */
 const wallX = (z0: number, z1: number, y0: number, y1: number, x: number, u = 1, v = 1) => quad(V(x, y0, z1), V(x, y0, z0), V(x, y1, z0), V(x, y1, z1), u, v);
 
-/** the street as a Group (named parts: "lampHeads", "pools", "shopWindow"; userData: the per-World materials) */
+/** the street as a Group (named parts: "lamps" with each lamp's "lampHead<i>" and "pool<i>", "shopWindow"; userData: the per-World materials) */
 export function buildGata(o: GataOpts): THREE.Group {
   const g = new THREE.Group(), b = new Batch(), seed = o.seed;
   const { x0: SX0, x1: SX1, z0: Z0, z1: Z1, walk: W } = STREET;
@@ -147,11 +147,17 @@ export function buildGata(o: GataOpts): THREE.Group {
     g.add(car);
   });
   b.build(g);
-  // ---- this World's own glowing materials ----
-  const headMat = new THREE.MeshBasicMaterial({ color: LAMP_DAY.clone(), fog: false });
-  const hm = new THREE.Mesh(merge(heads), headMat); hm.name = "lampHeads"; g.add(hm);
-  const poolMat = new THREE.MeshBasicMaterial({ map: poolTex(), color: new THREE.Color(1.9, 1.55, 1.2), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false });
-  const pm = new THREE.Mesh(merge(pools), poolMat); pm.name = "pools"; pm.layers.set(NOINK); pm.renderOrder = 1; pm.visible = false; g.add(pm);
+  // ---- this World's own glowing materials: each lamp's head and pool its own, so they can come on one by one ----
+  const lampG = new THREE.Group(); lampG.name = "lamps"; g.add(lampG);
+  const headMats: THREE.MeshBasicMaterial[] = [], poolMats: THREE.MeshBasicMaterial[] = [], poolMeshes: THREE.Mesh[] = [];
+  const pt = poolTex();
+  LAMPS.forEach((_, i) => {
+    const headMat = new THREE.MeshBasicMaterial({ color: LAMP_DAY.clone(), fog: false });
+    const hm = new THREE.Mesh(merge([heads[i]]), headMat); hm.name = "lampHead" + i; lampG.add(hm);
+    const poolMat = new THREE.MeshBasicMaterial({ map: pt, color: new THREE.Color(1.9, 1.55, 1.2), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false });
+    const pm = new THREE.Mesh(merge([pools[i]]), poolMat); pm.name = "pool" + i; pm.layers.set(NOINK); pm.renderOrder = 1; pm.visible = false; lampG.add(pm);
+    headMats.push(headMat); poolMats.push(poolMat); poolMeshes.push(pm);
+  });
   // the houses' lit windows on a material of this World's own (its glow set per frame)
   const lit = glassLitMat(), win = twoTone(new THREE.MeshLambertMaterial({ map: lit.map, emissive: lit.emissive.clone(), emissiveMap: lit.emissiveMap, emissiveIntensity: 0 }));
   g.traverse((m) => { const mesh = m as THREE.Mesh; if (mesh.isMesh && mesh.material === lit) mesh.material = win; });
@@ -169,15 +175,16 @@ export function buildGata(o: GataOpts): THREE.Group {
     g.traverse((m) => { const mesh = m as THREE.Mesh; if (mesh.isMesh && mesh.material === shared) mesh.material = own; });
     bands.push(own);
   }
-  g.userData = { headMat, poolMat, win, dim, farGlass, shopWin, pools: pm, bands };
+  g.userData = { headMats, poolMats, poolMeshes, win, dim, farGlass, shopWin, bands };
   return g;
 }
 
-/** the dusk on this World's street: 0 by day .. 1 the lamps and windows full on */
-export function setGata(g: THREE.Object3D, glow: number) {
-  const u = g.userData as { headMat: THREE.MeshBasicMaterial; poolMat: THREE.MeshBasicMaterial; win: THREE.MeshLambertMaterial; dim: THREE.MeshLambertMaterial; farGlass: THREE.MeshLambertMaterial; shopWin: THREE.MeshLambertMaterial; pools: THREE.Mesh; bands: THREE.MeshLambertMaterial[] };
-  u.headMat.color.copy(LAMP_DAY).lerp(LAMP_HDR, glow);
-  u.poolMat.opacity = glow; u.pools.visible = glow > 0.02;
+/** the dusk on this World's street: 0 by day .. 1 the windows full on; `lamp(i)` 0..1 each lamp's head and pool (by
+ *  default all with the windows) */
+export function setGata(g: THREE.Object3D, glow: number, lamp: (i: number) => number = () => glow) {
+  const u = g.userData as { headMats: THREE.MeshBasicMaterial[]; poolMats: THREE.MeshBasicMaterial[]; poolMeshes: THREE.Mesh[]; win: THREE.MeshLambertMaterial; dim: THREE.MeshLambertMaterial; farGlass: THREE.MeshLambertMaterial; shopWin: THREE.MeshLambertMaterial; bands: THREE.MeshLambertMaterial[] };
+  u.headMats.forEach((m, i) => m.color.copy(LAMP_DAY).lerp(LAMP_HDR, lamp(i)));
+  u.poolMats.forEach((m, i) => { m.opacity = lamp(i); u.poolMeshes[i].visible = lamp(i) > 0.02; });
   u.win.emissiveIntensity = WINDOW_DUSK * glow;
   u.dim.emissiveIntensity = 0.8 * glow;
   u.farGlass.emissiveIntensity = 0.9 * glow;
