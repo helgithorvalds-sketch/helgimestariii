@@ -105,7 +105,7 @@ teiknaður mildur (krossar í augum), án sára.
 | 10 | `nott` – „Þannig að Sóley og amma setja pysjuna varlega í pappakassa.“ Sóley í endurskinsvesti tekur pysjuna mjúklega upp með báðum höndum, án þess að halda um vængina, og leggur hana í pappakassa með litlum loftgötum; amma lýsir með vasaljósi; Kári heldur á öðrum tómum kassa. | Sóley – blíð (`smile`); Amma – stolt (`relief`) | myndatexti; VARLEGA gult |
 | 11 | `bord` – „Sum haustin eru pysjurnar fleiri en fólkið í bænum!“ Teiknuð mynd af bænum: pysjutákn hrúgast upp við hlið mannatákna og verða fleiri. | Kári (innskot) – gapir (`shock`) | slam „FLEIRI PYSJUR EN FÓLK!“ |
 | 12 | `stofa` – „En önnur haust koma óvenju fáar.“ Amma flettir gamalli myndabók: á einni síðu er bara ein pysja. | Amma – alvarleg (`neutral`) | myndatexti; ÓVENJU FÁAR gult |
-| 13 | `stofa` – „„Bíddu... af hverju?““ Sóley situr á gólfinu við lokaða kassann í dimmu horni og hvíslar. | Sóley – forvitin (`whistle`) | myndatexti „AF HVERJU?“ á lituðum fleti |
+| 13 | `stofa` – „„Bíddu... af hverju?““ Sóley situr á gólfinu við lokaða kassann í dimmu horni og hvíslar (Sóley segir línuna; munnurinn hreyfist). | Sóley – forvitin (`whistle`) | myndatexti „AF HVERJU?“ á lituðum fleti |
 | 14 | `bord` – „Málið er nefnilega að pysjan er hlekkur í fæðukeðju.“ Keðja teiknast; pysjan verður einn hlekkurinn. Tónlistin skiptir um gír hér. | – | spjald; FÆÐUKEÐJU gult |
 | 15 | `haf` – „Neðst eru örsmáir svifþörungar.“ Sólbjart yfirborð sjávar; grænar agnir svífa í vatninu. | – | myndatexti; SVIFÞÖRUNGAR gult |
 | 16 | `haf` – „Þeir nota sólarljós til að búa til fæðu. Þeir eru frumframleiðendur.“ Sólargeislar falla á agnirnar sem ljóma og fjölga sér. | – | spjald; FRUMFRAMLEIÐENDUR gult |

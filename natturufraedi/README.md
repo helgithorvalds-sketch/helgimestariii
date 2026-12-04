@@ -27,7 +27,8 @@ reports, reviews, rulings) are archived in `../docs/natturufraedi/ferill/`.
 
 The byte-identical guarantees (a mix's wav, the regression stills) hold within this environment only:
 node 22.23.5, Remotion 4.0.484, three 0.170.0, TypeScript 6.0.3, vitest 5.1.2; Python 3.13 with numpy 2.5.3 and
-Pillow 13.0.0; ffmpeg 6.1.1 (with libmp3lame); Playwright's Chromium build 1243. Rendering is CPU-only:
+Pillow 13.0.0; ffmpeg 6.1.1 (with libmp3lame); Playwright's Chromium build 1243 (its `--version`: Google Chrome for
+Testing 158.0.8127.36; `tools/regress.sh` and `tools/render_frozen.sh` refuse any other build). Rendering is CPU-only:
 
 ```bash
 export REMOTION_GL=swangle REMOTION_BROWSER=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome REMOTION_TMP=/tmp/remotion-tmp
@@ -55,8 +56,10 @@ Commands run from `natturufraedi/`; `NN` is the chapter (`02`), `KafliNN` its co
    python3 tools/voice.py hljod/kafliNN narration                 # narration.txt = the Raddtexti (no API call)
    python3 tools/voice.py hljod/kafliNN 1                         # take-1.mp3 + take-1.align.json (costs quota)
    python3 tools/stt_check.py hljod/kafliNN/take-1.mp3 --out hljod/kafliNN/take-1.stt.json   # >= 95 % heard
-   python3 tools/voice.py hljod/kafliNN pick 1 src/kaflar/kafliNN/words.json --pause-after "<word>#<nth>" 1.0
-           # voice.wav (atempo 1.12, the pause spliced in), voice.mp3, words.json, pick.json; checked before written
+   python3 tools/voice.py hljod/kafliNN pick 1 src/kaflar/kafliNN/words.json --pause-after "<word>#<nth>" <1.0 − natural silence>
+           # voice.wav (atempo 1.12, the pause spliced in), voice.mp3, words.json, pick.json; checked before written.
+           # The insert tops the natural silence up to about 1.0 s (Ruling 12, rodd.md): pick prints
+           # "silence X s -> Y s" for the splice; read X and re-run with 1.0 − X (a flat 1.0 gives 1.4–1.6 s)
    ```
 3. **World** (Recipe W): `src/kaflar/kafliNN/` with its `KafliNN.tsx` (a `ChapterFilm` wrapper), registered in
    `src/Root.tsx` and `src/kaflar/registry.ts`. Stills and the regression check:

@@ -11,8 +11,9 @@
 # Exit 2: bad arguments, no browser from the render env, a render that failed, or nothing to compare (no list, or no
 # stills in it).
 # Env: the render env (REMOTION_BROWSER, REMOTION_TMP; REMOTION_GL defaults to swangle). REMOTION_BROWSER must name an
-# executable file, or it refuses before it renders or blesses anything (Ruling 30: without it Remotion picks another
-# browser and every still differs from its reference). REGRESS_LIST, REGRESS_REFS and REGRESS_OUT replace
+# executable file of the README Toolchain's build (its --version), or it refuses before it renders or blesses anything
+# (Ruling 30, 0.2b review M5: without it Remotion picks another browser and every still differs from its reference).
+# REGRESS_LIST, REGRESS_REFS and REGRESS_OUT replace
 # tools/regress.txt, tests/fixtures/regress and out/regress (the test's seams).
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -32,6 +33,12 @@ browser=${REMOTION_BROWSER:-}
 if [[ ! -f $browser || ! -x $browser ]]; then
   echo "regress: REMOTION_BROWSER (${browser:-unset}) is not an executable file. Set the render env first (README," \
     "Toolchain); without the browser the references were made with, every still would differ." >&2
+  exit 2
+fi
+build="Chrome for Testing 158.0.8127.36"  # the README Toolchain's browser, Playwright's Chromium build 1243
+if ! "$browser" --version 2> /dev/null | grep -qF "$build"; then
+  echo "regress: REMOTION_BROWSER ($browser) is not $build (it says: $("$browser" --version 2> /dev/null | head -1))." \
+    "Set the render env first (README, Toolchain); another build would differ from every reference." >&2
   exit 2
 fi
 

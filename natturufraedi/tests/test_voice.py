@@ -116,8 +116,10 @@ LONG = ("05", "07", "09")  # Ruling 29: these three may run to TOTAL 3000 (about
 def test_the_constants_come_from_pipeline_json():
     import voice
     pipe = json.loads((ROOT / "pipeline.json").read_text())
-    assert (voice.FPS, voice.TAIL, voice.TEMPO, voice.MAX_TOTAL) == (pipe["fps"], pipe["tail"], pipe["tempo"], pipe["maxTotal"])
-    assert (voice.TAIL, voice.MAX_TOTAL) == (18, 2700)
+    assert (voice.FPS, voice.TAIL, voice.TEMPO) == (pipe["fps"], pipe["tail"], pipe["tempo"])
+    assert voice.TAIL == 18
+    # the cap is the chapter's (max_total(nn)), never a global a later tool could reach for (0.2b review, M3)
+    assert not hasattr(voice, "MAX_TOTAL")
     assert pipe["maxTotalBy"] == {nn: 3000 for nn in LONG}
     every = [f"{n:02d}" for n in range(1, 11)]
     assert {nn: voice.max_total(nn) for nn in every} == {nn: 3000 if nn in LONG else 2700 for nn in every}

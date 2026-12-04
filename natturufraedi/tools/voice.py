@@ -52,7 +52,7 @@ TEMPO = PIPELINE["tempo"]  # generated at speed 1.0, then ffmpeg atempo; word ti
 SETTINGS = {"stability": 0.5, "similarity_boost": 0.75, "speed": 1.0}  # as the Geysir takes
 FPS = PIPELINE["fps"]
 TAIL = PIPELINE["tail"]  # frames after the last word: TOTAL = frameOf(last word end) + TAIL
-MIN_TOTAL, MAX_TOTAL = 1800, PIPELINE["maxTotal"]  # 60–90 s; a chapter in maxTotalBy has its own cap (max_total)
+MIN_TOTAL = 1800  # 60 s; the longest TOTAL is the chapter's own cap, max_total(nn) (maxTotal, or maxTotalBy)
 SR = 48000
 FADE = 0.004  # seconds of fade on each side of a splice
 URL = f"https://api.elevenlabs.io/v1/text-to-speech/{VOICE_ID}/with-timestamps?output_format=mp3_44100_128"

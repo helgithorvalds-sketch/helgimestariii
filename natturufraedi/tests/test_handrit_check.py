@@ -157,7 +157,24 @@ def voice_with(n, dots=1):
 def test_the_constants_come_from_pipeline_json():
     import handrit_check
     assert handrit_check.WORDS_PER_S == PIPELINE["rate"] == 2.48
-    assert handrit_check.MAX_SECONDS == PIPELINE["maxTotal"] / PIPELINE["fps"] == 90
+    # the cap is the chapter's (max_seconds(nn)), never a global a later tool could reach for (0.2b review, M3)
+    assert not hasattr(handrit_check, "MAX_SECONDS")
+    assert handrit_check.max_seconds(None) == PIPELINE["maxTotal"] / PIPELINE["fps"] == 90
+
+
+@pytest.mark.parametrize("title, name, ok", [("05", "kafli-05.md", True), ("03", "kafli-05.md", False),
+                                             ("05", "kafli.md", True)])
+def test_the_title_names_the_files_chapter(tmp_path, title, name, ok):
+    """--strict takes the cap from the title, pick from the folder: a title naming another chapter than its file
+    kafli-NN.md (a copy-paste) is an error, so a paid take never runs against another chapter's cap (0.2b review, M2)"""
+    from handrit_check import check
+    p = tmp_path / name
+    p.write_text(re.sub(r"^# Kafli \d\d", f"# Kafli {title}", GOOD, count=1), encoding="utf-8")
+    errs = check(str(p))
+    if ok:
+        assert errs == [], errs
+    else:
+        assert any("kafli-05.md" in e and "03" in e for e in errs), errs
 
 
 def test_the_estimate_is_words_over_rate_plus_the_tail_plus_one_second_per_prediction_pause(tmp_path):

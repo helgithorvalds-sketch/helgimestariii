@@ -18,6 +18,7 @@ File format, headings in this order:
     ## Raddtexti                  the exact voice copy ([audio tags] allowed)
 """
 import json
+import os
 import pathlib
 import re
 import sys
@@ -34,7 +35,6 @@ MIN_WORDS, MAX_WORDS = 150, 230  # the format's cap; the length itself is checke
 WORDS_PER_S = PIPELINE["rate"]  # measured: Chapter 1's voice, 218 words in 87.9 s after tempo
 TAIL_S = PIPELINE["tail"] / PIPELINE["fps"]  # the picture holds 0.6 s after the last word
 PAUSE_S = 1.0  # each prediction pause, spliced in by voice.py pick --pause-after
-MAX_SECONDS = PIPELINE["maxTotal"] / PIPELINE["fps"]  # 90 s: TOTAL <= maxTotal frames, unless maxTotalBy says more
 PAUSE_MARK = "spáhlé"  # a Skotlisti row with this word holds the prediction pause
 
 TITLE = re.compile(r"^# Kafli (\d{2}) – \S.*$")
@@ -154,6 +154,11 @@ def check(path: str, strict: bool = False) -> list[str]:
     first = next((l for l in text.splitlines() if l.strip()), "")
     if not TITLE.match(first):
         errs.append("Fyrsta lína á að vera „# Kafli NN – titill“.")
+    # --strict takes the cap from the title, voice.py pick from the folder: they must name the same chapter
+    named = re.fullmatch(r"kafli-(\d{2})\.md", os.path.basename(path))
+    if named and chapter(text) not in (None, named.group(1)):
+        errs.append(f"Titillinn nefnir Kafla {chapter(text)} en skráin er {os.path.basename(path)}; "
+                    "lagaðu titilinn eða skráarnafnið.")
 
     order, body = _sections(text)
     for s in SECTIONS:

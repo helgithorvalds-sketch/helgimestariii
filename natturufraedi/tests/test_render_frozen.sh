@@ -5,7 +5,8 @@
 # render holds <outdir>/.frozen.lock from before it writes render.pid to its end). Renders
 # GlyphTest (60 frames, chunks of 30): once from this tree as a reference, then frozen while src/dev/GlyphTest.tsx is
 # given a red background here as soon as the worktree exists, then frozen again and stopped.
-# Without the render env's browser (REMOTION_BROWSER unset, or not an executable file) it refuses at once (Ruling 30).
+# Without the render env's browser (REMOTION_BROWSER unset, not an executable file, or another build than the README
+# Toolchain's) it refuses at once (Ruling 30).
 # Run from natturufraedi/ with the render env (REMOTION_BROWSER, REMOTION_TMP), with src/ and the render tools
 # committed: bash tests/test_render_frozen.sh. The files it edits are restored on exit.
 set -euo pipefail
@@ -19,8 +20,10 @@ cp -p pipeline.json "$tmp/pipeline.json.orig"
 tools=(tools/render_chunks.sh tools/tile_check.py)
 for t in "${tools[@]}"; do cp -p "$t" "$tmp/$(basename "$t").orig"; done
 bg=
+sleeper=
 cleanup() {
   [[ -z $bg ]] || kill -TERM "$bg" 2>/dev/null || true
+  [[ -z $sleeper ]] || kill -TERM "$sleeper" 2>/dev/null || true
   cp -p "$tmp/GlyphTest.tsx.orig" "$glyph"
   cp -p "$tmp/pipeline.json.orig" pipeline.json
   for t in "${tools[@]}"; do cp -p "$tmp/$(basename "$t").orig" "$t"; done
@@ -31,7 +34,17 @@ cleanup() {
 trap cleanup EXIT
 fail() { echo "FAIL: $*"; exit 1; }
 decoded() { ffmpeg -v error -i "$1" -map 0:v:0 -f md5 -; }
-chromes() { pgrep -f 'chrome-linux64/chrome' | sort || true; }
+# the render's own processes: render_frozen.sh in step 4 runs with this tag in its environment, which everything it
+# starts inherits (the browser too, though it runs in a session of its own and may be re-parented), so a browser
+# another render starts meanwhile (a reviewer's) is never counted as this one's
+tag=render-frozen-test-$$-$RANDOM
+tagged() {  # the live processes carrying the tag, $1 = a pattern their command line matches (default: any)
+  local p
+  for p in $(pgrep -f -- "${1:-.}" || true); do
+    tr '\0' '\n' < "/proc/$p/environ" 2> /dev/null | grep -qx "RENDER_FROZEN_TEST_TAG=$tag" && echo "$p"
+  done
+  return 0
+}
 
 [ -z "$(git status --porcelain -- src public pipeline.json package-lock.json remotion.config.ts "${tools[@]}")" ] ||
   fail "commit src/, public/, the render config and the render tools first (render_frozen.sh refuses uncommitted sources)"
@@ -39,7 +52,7 @@ sha=$(git rev-parse HEAD)
 wt=/tmp/render-GlyphTest-$sha
 wt_glyph=$wt/$(git rev-parse --show-prefix)$glyph
 
-echo "== 0. no browser from the render env (REMOTION_BROWSER missing, not executable, unset): exit 2 with the reason,"
+echo "== 0. no browser from the render env (REMOTION_BROWSER missing, not executable, unset, another build): exit 2 with the reason,"
 echo "     before it makes <outdir>, a worktree or a render (Ruling 30)"
 browser=${REMOTION_BROWSER:?run this test with the render env (REMOTION_BROWSER)}
 [[ -f $browser && -x $browser ]] || fail "REMOTION_BROWSER=$browser is not an executable file"
@@ -56,6 +69,9 @@ nobrowser() {  # $1: what REMOTION_BROWSER is
 (export REMOTION_BROWSER=$tmp/no-such-browser; nobrowser missing)
 (export REMOTION_BROWSER=$tmp/not-executable; nobrowser "not executable")
 (unset REMOTION_BROWSER; nobrowser unset)
+# another browser build, executable: not the README Toolchain's build, so refused too (0.2b review, M5)
+printf '#!/bin/sh\necho "Google Chrome for Testing 150.0.7000.1"\n' > "$tmp/other-build"; chmod +x "$tmp/other-build"
+(export REMOTION_BROWSER=$tmp/other-build; nobrowser "another build"; grep -q "158.0.8127.36" "$tmp/log" || fail "the refusal does not name the build")
 
 echo "== 1. uncommitted sources are refused with exit 2, before a worktree or a render: src/, public/, pipeline.json,"
 echo "     and the render tools the worktree runs (tools/render_chunks.sh, tools/tile_check.py)"
@@ -116,12 +132,17 @@ echo "     no process, no worktree, no new chunk, no render.sha, no render.pid, 
 out=$tmp/killed
 mkdir -p "$out"
 echo "0000000 (a render.sha left from an earlier run)" > "$out/render.sha"
-before=$(chromes)
-bash tools/render_frozen.sh GlyphTest "$out" 30 > "$tmp/killed.log" 2>&1 &
+RENDER_FROZEN_TEST_TAG=$tag bash tools/render_frozen.sh GlyphTest "$out" 30 > "$tmp/killed.log" 2>&1 &
 bg=$!
 for _ in $(seq 1200); do grep -q "render chunk-0" "$tmp/killed.log" && break; sleep 0.1; done
 grep -q "render chunk-0" "$tmp/killed.log" || { cat "$tmp/killed.log"; fail "the render never started"; }
 sleep 3  # chrome is up and capturing frames
+# an unrelated browser-named process (a reviewer's render, say) starts while this one runs: it is not the render's,
+# so it must not count as left behind
+bash -c 'exec -a "/elsewhere/chrome-linux64/chrome --unrelated" sleep 300' &
+sleeper=$!
+ours=$(tagged 'chrome-linux64/chrome')
+[ -n "$ours" ] || fail "no browser process of the render's was found while it runs (the check would be empty)"
 [ ! -e "$out/render.sha" ] || fail "a stale render.sha was kept while a new render runs"
 ! flock -n "$out/.frozen.lock" true || fail ".frozen.lock is not held while the frozen render runs"
 rc=0
@@ -150,8 +171,11 @@ bg=
 cat "$tmp/killed.log"
 [ "$rc" -eq 130 ] || fail "exit $rc after TERM, not 130"
 ! pgrep -af -- "$out" || fail "a render process for $out is still running"
-left=$(comm -13 <(echo "$before") <(chromes))
-[ -z "$left" ] || fail "browser processes left behind: $left"
+left=$(tagged)
+[ -z "$left" ] || fail "processes of the render left behind: $(ps -o pid=,args= -p "$(echo $left | tr ' ' ,)")"
+kill -0 "$sleeper" 2> /dev/null || fail "the unrelated browser-named process was stopped too"
+kill -TERM "$sleeper" 2> /dev/null || true
+sleeper=
 [ ! -e "$wt" ] || fail "the worktree $wt is still there after TERM"
 ! git worktree list --porcelain | grep -qx "worktree $wt" || fail "the worktree is still registered after TERM"
 chunks=$(ls "$out")

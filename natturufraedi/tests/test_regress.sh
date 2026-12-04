@@ -3,7 +3,8 @@
 # committed references are not touched): blessed references and an unchanged tree give exit 0; a changed reference
 # gives exit 1 and names that still only; --bless of a composition not in the list is refused; a list with
 # nothing to compare (empty, or not there) is a failure, never "all 0 stills byte-identical"; and without the render
-# env's browser (REMOTION_BROWSER unset, or not an executable file) it refuses before it renders or blesses anything
+# env's browser (REMOTION_BROWSER unset, not an executable file, or another build than the README Toolchain's) it
+# refuses before it renders or blesses anything
 # (Ruling 30: Remotion would pick another browser, and every still would differ).
 # Run from natturufraedi/ with the render env (REMOTION_BROWSER, REMOTION_TMP): bash tests/test_regress.sh
 set -euo pipefail
@@ -18,7 +19,8 @@ has() { grep -q -- "$1" "$tmp/log" || fail "expected '$1' in the output"; }
 hasnt() { ! grep -q -- "$1" "$tmp/log" || fail "did not expect '$1' in the output"; }
 code() { local rc=0; bash tools/regress.sh "$@" > "$tmp/log" 2>&1 || rc=$?; cat "$tmp/log" >&2; echo "$rc"; }
 
-echo "== 0. no browser from the render env (REMOTION_BROWSER unset, empty, missing, not executable, a directory):"
+echo "== 0. no browser from the render env (REMOTION_BROWSER unset, empty, missing, not executable, a directory, or"
+echo "     another build than the README Toolchain's):"
 echo "     exit 2 with the reason, before anything is rendered or blessed"
 browser=${REMOTION_BROWSER:?run this test with the render env (REMOTION_BROWSER)}
 [[ -f $browser && -x $browser ]] || fail "REMOTION_BROWSER=$browser is not an executable file"
@@ -35,6 +37,9 @@ refused() {  # $1: what REMOTION_BROWSER is; the rest: regress.sh's arguments
 (export REMOTION_BROWSER=$tmp/no-such-browser; refused "missing"; refused "missing" --bless GlyphTest)
 (export REMOTION_BROWSER=$tmp/not-executable; refused "not executable")
 (export REMOTION_BROWSER=$tmp; refused "a directory")
+# another browser build, executable: not the README Toolchain's build, so refused too (0.2b review, M5)
+printf '#!/bin/sh\necho "Google Chrome for Testing 150.0.7000.1"\n' > "$tmp/other-build"; chmod +x "$tmp/other-build"
+(export REMOTION_BROWSER=$tmp/other-build; refused "another build"; refused "another build" --bless GlyphTest; has "158.0.8127.36")
 
 echo "== 1. --bless GlyphTest makes the references"
 [ "$(code --bless GlyphTest)" -eq 0 ] || fail "bless failed"
