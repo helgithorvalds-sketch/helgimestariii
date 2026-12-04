@@ -65,9 +65,9 @@ export const BoardSkjoldur: React.FC<{ f: number; row: number }> = ({ f, row }) 
 const FULL = 125960, OFF = 72492;
 export const BoardFradrattur: React.FC<{ f: number; row: number }> = ({ f, row }) => {
   const a = cue("afslattur-daemi").a, la = cue("afslattur-laun").a, sk = cue("afslattur-skattur").a, sh = cue("afslattur-sker").a;
-  const dr = cue("afslattur-dregst").a, st = cue("afslattur-strika").a, s53 = cue("slam-53").a;
+  const n72 = cue("afslattur-72").a, dr = cue("afslattur-dregst").a, st = cue("afslattur-strika").a, s53 = cue("slam-53").a;
   const k = pop(f, a, 8);
-  const CX = 610, BASE = 1430, H = 760, cutH = (H * OFF) / FULL, leftH = H - cutH;
+  const CX = 600, BASE = 1430, H = 760, cutH = (H * OFF) / FULL, leftH = H - cutH;
   const kc = row > 29 ? 1 : interpolate(f, [sk, sk + 16], [0, 1], { ...cl, easing: Easing.out(Easing.cubic) });
   // the shield comes in on "persónuafslátt", rides down onto the column's top and cuts 72.492 off on "dregst"
   const ksh = row > 29 ? 0 : pop(f, sh, 10);
@@ -75,12 +75,18 @@ export const BoardFradrattur: React.FC<{ f: number; row: number }> = ({ f, row }
   const cut = row > 29 ? 1 : interpolate(f, [dr, dr + 20], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
   const shY = 640 + (BASE - H - 20 - 640) * down;
   const strike = row === 30 ? lin(f, st + 4, st + 14) : 0;
+  // the payslip starts big in the middle (Kári's 400.000 kr.) and goes to the top left on "Skatturinn"
+  const side = row > 29 ? 1 : interpolate(f, [sk - 6, sk + 12], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
+  const px = 540 + (260 - 540) * side, py = 880 + (620 - 880) * side, ps = 3 + (1.15 - 3) * side;
+  const TY = BASE - H - 64; // the tag over the column: 125.960 kr. (row 29), struck ≈ 126.000 kr. (row 30)
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
         {/* the pay: the payslip, top left */}
-        <g transform={`translate(190 ${620 + 30 * (1 - k)}) rotate(-6) scale(${1.15 * k})`}><Payslip /></g>
-        {row === 29 && <Arrow f={f} a={sk - 6} x0={230} y0={850} x1={CX - 175} y1={BASE - leftH / 2} w={20} />}
+        <g transform={`translate(${px} ${py + 30 * (1 - k)}) rotate(-6) scale(${ps * k})`}><Payslip /></g>
+        {row === 29 && side >= 1 && <Arrow f={f} a={sk + 12} x0={290} y0={850} x1={CX - 175} y1={BASE - leftH / 2} w={20} />}
+        {/* row 30: a bracket beside what is left */}
+        {row === 30 && f >= s53 + 8 && <path d={`M ${CX - 180} ${BASE - leftH + 6} l -24 0 l 0 ${leftH - 12} l 24 0`} fill="none" stroke={YEL} strokeWidth={10} strokeLinejoin="round" />}
         {/* the tax column: what is left, and the cut part sliding off to the right and fading */}
         <g transform={`translate(${CX} ${BASE}) scale(1 ${kc}) translate(${-CX} ${-BASE})`}>
           <Column x={CX} base={BASE} w={300} h={cut > 0 ? leftH : H} />
@@ -92,16 +98,16 @@ export const BoardFradrattur: React.FC<{ f: number; row: number }> = ({ f, row }
         {row === 29 && f >= sh + 10 && cut <= 0 && <path d={`M ${CX - 200} ${BASE - leftH} L ${CX + 200} ${BASE - leftH}`} stroke={YEL} strokeWidth={10} strokeDasharray="22 14" />}
         {ksh > 0 && cut < 1 && <g transform={`translate(${CX + 260 * (1 - down)} ${shY}) scale(${0.9 * ksh})`} opacity={1 - cut}><Shield /></g>}
       </svg>
-      <Tag f={f} a={row > 29 ? 0 : la} x={190} y={780} text="400.000 kr." size={44} />
-      {row === 29 && <Tag f={f} a={sk + 12} x={CX} y={BASE - H - 64} text="125.960 kr." size={48} />}
-      {row === 29 && cut >= 1 && <Tag f={f} a={dr + 20} x={CX} y={BASE - H + cutH / 2} text="−72.492 kr." size={54} bg={YEL} />}
-      {row === 30 && <Tag f={f} a={st} x={700} y={700} text="≈ 126.000 kr." size={54} />}
+      <Tag f={f} a={row > 29 ? 0 : la} x={px} y={py + 100 * ps + 40 - 20 * side} text="400.000 kr." size={44 + 14 * (1 - side)} />
+      {row === 29 && <Tag f={f} a={sk + 12} x={CX} y={TY} text="125.960 kr." size={48} />}
+      {f >= n72 && <Tag f={f} a={row > 29 ? 0 : n72} x={CX} y={BASE - H + cutH / 2} text="−72.492 kr." size={row > 29 ? 46 : 54} bg={YEL} />}
+      {row === 30 && <Tag f={f} a={st} x={CX} y={TY} text="≈ 126.000 kr." size={50} />}
       {/* row 30: the old sum struck, over its tag */}
       {strike > 0 && <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        <path d={`M ${700 - 250} 728 L ${700 - 250 + 500 * strike} ${728 - 56 * strike}`} stroke={INK} strokeWidth={12} strokeLinecap="round" />
-        <path d={`M ${700 - 250} 728 L ${700 - 250 + 500 * strike} ${728 - 56 * strike}`} stroke={RED} strokeWidth={6} strokeLinecap="round" />
+        <path d={`M ${CX - 240} ${TY + 26} L ${CX - 240 + 480 * strike} ${TY + 26 - 52 * strike}`} stroke={INK} strokeWidth={12} strokeLinecap="round" />
+        <path d={`M ${CX - 240} ${TY + 26} L ${CX - 240 + 480 * strike} ${TY + 26 - 52 * strike}`} stroke={RED} strokeWidth={6} strokeLinecap="round" />
       </svg>}
-      {row === 30 && <Tag f={f} a={s53 + 8} x={CX} y={BASE - leftH - 64} text="53.468 kr." size={52} bg={YEL} />}
+      {row === 30 && <Tag f={f} a={s53 + 8} x={CX - 395} y={BASE - leftH / 2} text="53.468 kr." size={46} bg={YEL} />}
     </AbsoluteFill>
   );
 };

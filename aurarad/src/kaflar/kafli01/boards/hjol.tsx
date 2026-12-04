@@ -57,6 +57,8 @@ export const BoardHjol: React.FC<{ f: number }> = ({ f }) => {
   const skid = lin(f, fall, fall + 12), aside = interpolate(f, [arm - 6, arm + 10], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
+      {/* the ride and the fall, drawn 1.35x about the ground's middle so they fill the frame */}
+      <div style={{ position: "absolute", inset: 0, transform: "scale(1.35)", transformOrigin: "540px 1380px" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}><g transform="translate(0 200)">
         <path d="M -20 1180 L 1100 1180" stroke="#2c3f75" strokeWidth={14} />
         {skid > 0 && [0, 1].map((i) => <path key={i} d={`M ${bx - 330 * skid} ${1172 - i * 14} L ${bx - 40} ${1172 - i * 14}`} stroke="#0b1026" strokeWidth={8} strokeLinecap="round" />)}
@@ -64,6 +66,19 @@ export const BoardHjol: React.FC<{ f: number }> = ({ f }) => {
         <g opacity={1 - 0.45 * aside} transform={`translate(${bx - 70 * aside} ${1005 + 40 * aside}) scale(${1.45 - 0.35 * aside}) rotate(${30 * tip}, 120, 118)`}><Bike spin={f * 14 * (1 - tip)} /></g>
         {tip >= 1 && [0, 1, 2, 3].map((i) => { const t = lin(f, fall + 14, fall + 26); return <path key={i} d={`M ${bx + 40 + 50 * Math.cos(i * 1.6)} ${1080 + 50 * Math.sin(i * 1.6)} l ${30 * Math.cos(i * 1.6) * t} ${30 * Math.sin(i * 1.6) * t}`} stroke={YEL} strokeWidth={10} strokeLinecap="round" opacity={1 - lin(f, fall + 30, fall + 40)} />; })}
       </g></svg>
+      {/* Kári rides the bike in, sitting on its saddle; on "dettir" he flies off over the bars, turning, and lands
+          ahead of it; on "handlegginn" he stands up with his arm in the sling */}
+      {f < arm && (() => {
+        const t = lin(f, fall, fall + 26), RK = 0.62;
+        const seatX = bx - 25, seatY = 1288;
+        const x = seatX + 190 * t, y = seatY - 230 * Math.sin(Math.PI * Math.min(1, t * 1.1)) + 70 * t, rot = 84 * t;
+        const mode = t > 0 ? "fall" : "sit", ex = t > 0 ? "shock" : "grin";
+        return <div style={{ position: "absolute", left: x - 300 * RK, top: y - 900 * RK, width: 600 * RK, height: 1000 * RK, opacity: Math.min(1, k * 1.5),
+          transform: `rotate(${rot}deg)`, transformOrigin: "50% 90%" }}>
+          <PenPic w={Math.round(600 * RK)} h={Math.round(1000 * RK)} k={RK} dep={`ride${mode}${ex}`} draw={(p) => drawKari(p, ex, { mode, look: 0.3 })} />
+        </div>;
+      })()}
+      </div>
       <KariSling x={690} y={1396} k={1.12} expr="pained" a={arm} f={f} />
     </AbsoluteFill>
   );

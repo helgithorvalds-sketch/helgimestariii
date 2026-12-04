@@ -94,6 +94,7 @@ const SPECS: CueSpec[] = [
   ["board", "afslattur-laun", "fjögur", 3, L, ["þannig", 2, L]],
   ["board", "afslattur-skattur", "skatturinn", 2, L, ["þannig", 2, L]],
   ["board", "afslattur-sker", "persónuafslátt", 0, L, ["þannig", 2, L]],
+  ["board", "afslattur-72", "sjötíu", 1, L, ["þannig", 2, L]],
   ["board", "afslattur-dregst", "dregst", 0, L, ["þannig", 2, L]],
   ["board", "afslattur-strika", "hundrað", 2, L, ["þannig", 2, L]],
   ["slam", "slam-53", "fimmtíu", 0, L, ["þannig", 2, L]],

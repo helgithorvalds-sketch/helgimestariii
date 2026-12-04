@@ -84,7 +84,7 @@ export const BoardPitsa: React.FC<{ f: number }> = ({ f }) => {
   const pin = interpolate(f, [inn - 4, inn + 20], [0, 1], { ...cl, easing: Easing.out(Easing.back(1.3)) });
   const py = 590 - 560 * (1 - pin) + 10 * Math.sin(f * 0.12), pOut = lin(f, skattar, skattar + 10);
   // row 11: one pupil alone, the others dimmed; the bill unrolls to the floor and his knees give
-  const alone = f >= einn && f < allir, billLen = 600 * interpolate(f, [reik, reik + 30], [0, 1], { ...cl, easing: Easing.out(Easing.cubic) });
+  const alone = f >= einn && f < allir, billLen = 540 * interpolate(f, [reik, reik + 30], [0, 1], { ...cl, easing: Easing.out(Easing.cubic) });
   const sag = alone ? interpolate(f, [reik + 20, reik + 30], [0, 1], cl) : 0;
   // row 12: the pot, the coins in (staggered per pupil), then a slice to everyone
   const kp = pop(f, pott - 8, 8), slicesT = (i: number) => interpolate(f, [borda + i * 3, borda + i * 3 + 18], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });

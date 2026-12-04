@@ -42,7 +42,7 @@ export const OVERLAY_TEXTS = {
     ...VSK, ...PITSA, ...CHIPS, ...HJOL, ...THREP, ...AFSL, ...SLEPPUR, ...RETTUR, ...SAMANTEKT],
   sub: Object.values(SLAMS).flatMap((s) => ("sub" in s ? [s.sub] : [])),
 };
-const SlamAt: React.FC<{ f: number; id: SlamId }> = ({ f, id }) => <Slam f={f} a={cue(id).a} b={cue(id).b} {...SLAMS[id]} />;
+const SlamAt: React.FC<{ f: number; id: SlamId }> = ({ f, id }) => <Slam f={f} a={cue(id).a} b={cue(id).b} {...SLAMS[id]} fit />;
 
 /** caption top (px): lower on the boards, so the diagrams keep the middle of the frame */
 export const captionTop = (f: number) => (shotAt(f).scene === "bord" ? 1610 : 1390);

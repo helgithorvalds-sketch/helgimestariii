@@ -43,7 +43,7 @@ export const BoardTekjur: React.FC<{ f: number }> = ({ f }) => {
   const sx = interpolate(f, [sk, sk + 18], [1180, 700], { ...cl, easing: Easing.out(Easing.cubic) });
   const snip = f >= sn - 10 && f < sn + 4 ? Math.abs(Math.sin(((f - sn + 10) / 7) * Math.PI)) : f < sn - 10 ? 1 : 0.1;
   const fly = interpolate(f, [sn + 2, sn + 26], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
-  const NOTES = 6, NW = 460, NH = 190, BX = 370, BY = 1100, CX = 850, CY = 1130;
+  const NOTES = 6, NW = 460, NH = 190, BX = 370, BY = 1100, CX = 780, CY = 1150;
   const slX = BX + (CX - BX) * fly, slY = BY - NOTES * 26 - 10 + (CY - 40 - (BY - NOTES * 26 - 10)) * fly - 260 * Math.sin(Math.PI * fly);
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
@@ -52,10 +52,10 @@ export const BoardTekjur: React.FC<{ f: number }> = ({ f }) => {
         {/* the bundle: six notes stacked, the paper band with the sum */}
         {kb > 0 && <g transform={`translate(${BX} ${BY + 40 * (1 - kb)}) scale(${kb})`}>
           {Array.from({ length: NOTES }, (_, i) => (i === NOTES - 1 && f >= sn + 2) ? null : <g key={i} transform={`translate(${(i % 2) * 8 - 4} ${-i * 26})`}><Note w={NW} h={NH} /></g>)}
-          <rect x={-60} y={-NOTES * 26 - NH / 2 + 10} width={120} height={NH + NOTES * 26 - 20} fill={PAPER} stroke={INK} strokeWidth={8} />
+          <rect x={-60} y={-(f >= sn + 2 ? NOTES - 1 : NOTES) * 26 - NH / 2 + 10} width={120} height={NH + (f >= sn + 2 ? NOTES - 1 : NOTES) * 26 - 20} fill={PAPER} stroke={INK} strokeWidth={8} />
         </g>}
         {/* the coffer, waiting for the slice */}
-        {kc > 0 && <g transform={`translate(${CX} ${CY}) scale(${1.95 * kc})`}><Coffer /></g>}
+        {kc > 0 && <g transform={`translate(${CX} ${CY}) scale(${1.6 * kc})`}><Coffer /></g>}
         {/* the payslip is where the bundle comes from */}
         {toSide >= 1 && <Arrow f={f} a={bu + 8} x0={240} y0={720} x1={BX - 120} y1={BY - NOTES * 26 - 120} w={18} />}
         {fly > 0 && fly < 1 && <g transform={`translate(${slX} ${slY}) rotate(${-14 * fly}) scale(${1 - 0.55 * fly})`}><Note w={NW} h={NH} /></g>}
@@ -63,8 +63,8 @@ export const BoardTekjur: React.FC<{ f: number }> = ({ f }) => {
         
       </svg>
       <Tag f={f} a={bu + 6} x={BX} y={BY + NH / 2 + 50} text="400.000 kr." size={60} />
-      <Tag f={f} a={sk + 8} x={CX} y={CY + 200} text="RÍKIÐ" size={50} />
-      <Tag f={f} a={sn + 24} x={CX - 70} y={CY + 295} text="TEKJUSKATTUR" size={48} bg={YEL} />
+      <Tag f={f} a={sk + 8} x={CX} y={CY + 170} text="RÍKIÐ" size={50} />
+      <Tag f={f} a={sn + 24} x={CX - 40} y={CY + 262} text="TEKJUSKATTUR" size={48} bg={YEL} />
     </AbsoluteFill>
   );
 };
