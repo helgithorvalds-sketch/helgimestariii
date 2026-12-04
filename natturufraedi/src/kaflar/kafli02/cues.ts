@@ -3,8 +3,8 @@
 // a fixed run). Overlays.tsx draws the slams, badges, bursts, the stamp, the insets and the explainer boards from these;
 // the boards time every reveal inside them from their own cues.
 import words from "./words.json";
-import { captionChunks, frameOf, wordAt, type Chunk, type Word } from "../../shared/timing";
-import { captionDefaults, cuesOf, cueLookup, type Cue, type CueSpec } from "../../shared/timeline";
+import { type Word } from "../../shared/timing";
+import { cuesOf, cueLookup, heldCaptions, type Cue, type CueSpec, type HeldChunk } from "../../shared/timeline";
 import { FPS } from "./geo";
 
 export type { Cue };
@@ -86,7 +86,7 @@ export const FIELDS = [
   { text: "Vatn er mjúkt?", from: "field-kari", to: "field-kari/b" },
   { text: "Hvaðan?", from: "field-soley", to: "field-soley/b" },
 ] as const;
-export type K2Chunk = Chunk & { field?: boolean };
+export type K2Chunk = HeldChunk;
 /** every word the captions anchor on, by name ([word, nth]; tests/kafli02.story.test.ts snapshots them): the yellow
  *  words, the fields' first and last words, the pause's end and the reveal */
 export const CAPTION_ANCHORS: Record<string, [string, number]> = {
@@ -94,31 +94,14 @@ export const CAPTION_ANCHORS: Record<string, [string, number]> = {
   "field-kari": ["vatn", 0], "field-kari/b": ["hvernig", 0], "field-soley": ["en", 1], "field-soley/b": ["úr", 0],
   "pause/b": ["það", 7], reveal: ["missir", 0],
 };
-const CA = (k: string, W: Word[]) => frameOf(wordAt(W, ...CAPTION_ANCHORS[k])) - 2;
 
 /** word-by-word captions: quote marks stripped, no overlaps; the two questions on their fields; the prediction
- *  question held for the second before "Það missir" (the spliced pause, in the "?" of "sér" or after it) */
-export function captions(W: Word[]): K2Chunk[] {
-  const clean = W.map((w) => ({ ...w, word: w.word.replace(/[„“”"]/g, "") }));
-  const hlIdx = new Set(YELLOW.map(([w, n]) => wordAt(W, w, n).i));
-  let out: K2Chunk[] = captionChunks(clean, new Set(), FPS, { ...captionDefaults, hlIdx });
-  // the fields: every chunk from the field's first word until its end word becomes one held question
-  for (const fd of FIELDS) {
-    const q0 = CA(fd.from, W), q1 = CA(fd.to, W), inQ = (c: Chunk) => c.a >= q0 && c.a < q1, i0 = out.findIndex(inQ);
-    out = [...out.slice(0, i0), { text: fd.text, a: q0, b: out.filter(inQ).pop()!.b, hl: true, field: true }, ...out.filter((c) => c.a >= q1)];
-  }
-  // the pause: the question holds for the full second before the first word after it
-  const p1 = CA("pause/b", W), p0 = p1 - FPS;
-  const j = out.findIndex((c) => c.a >= p1);
-  if (j <= 0) throw new Error("the prediction pause has no caption before it");
-  for (const c of out.slice(0, j)) if (c.b > p0) c.b = Math.max(c.a + 1, p0);
-  out.splice(j, 0, { text: PAUSE_Q, a: p0, b: p1, hl: true });
-  // the reveal word is never shown before it is spoken: "Það missir" splits so MISSIR lands on its own word
-  const r = CA("reveal", W), i = out.findIndex((c) => /missir/i.test(c.text) && c.a < r - 1 && c.b > r);
-  if (i >= 0) {
-    const c = out[i], [pre, post] = c.text.split(/(?=missir)/i);
-    out.splice(i, 1, { ...c, text: pre.trim(), b: r, hl: false }, { ...c, text: post, a: r });
-  }
-  return out;
-}
+ *  question held for the second before "Það missir" (the spliced pause, in the "?" of "sér" or after it); MISSIR on its
+ *  own word (shared/timeline.ts heldCaptions) */
+export const captions = (W: Word[]): K2Chunk[] => heldCaptions(W, {
+  fps: FPS, yellow: YELLOW,
+  fields: FIELDS.map((fd) => ({ text: fd.text, from: CAPTION_ANCHORS[fd.from], to: CAPTION_ANCHORS[fd.to] })),
+  pause: { text: PAUSE_Q, until: CAPTION_ANCHORS["pause/b"] },
+  reveals: [CAPTION_ANCHORS.reveal],
+});
 export const CAPTIONS = captions(words as Word[]);

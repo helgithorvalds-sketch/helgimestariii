@@ -4,7 +4,7 @@
 // (shotsOf), the frame lookups the film and the world read (lookups: shotAt, layersAt, dofAt), the chapters' caption
 // default and the anchor snapshot its story test commits (review Minors 4 and 5).
 import PIPELINE from "../../pipeline.json";
-import { frameOf, wordAt, type ChunkOpts, type Word } from "./timing";
+import { captionChunks, frameOf, wordAt, type Chunk, type ChunkOpts, type Word } from "./timing";
 import type { Key, V3 } from "./camera";
 
 /** cuts and beats land this many frames before their word (the captions' lead) */
@@ -91,6 +91,47 @@ export function cueLookup(CUES: Cue[]) {
 
 /** captionChunks' options for every chapter (review Minor 5): no chunk runs into the next. Geysir keeps the default. */
 export const captionDefaults: Readonly<ChunkOpts> = { noOverlap: true };
+
+/** a caption chunk; `field` puts it on a coloured field (a held question, like the Geysir short's "SÁPA?") */
+export type HeldChunk = Chunk & { field?: boolean };
+/** a chapter's caption rules, each on a [word, nth] anchor (CUT frames before the word): the yellow words; the
+ *  questions folded onto a field (every chunk from `from` until `to` becomes the one question); the prediction pause
+ *  (its question held for the second before `until`); the reveal words, each split onto its own word */
+export type CaptionRules = {
+  fps: number;
+  yellow: [string, number][];
+  fields?: { text: string; from: [string, number]; to: [string, number] }[];
+  pause?: { text: string; until: [string, number] };
+  reveals?: [string, number][];
+};
+/** word-by-word captions (moved from Kafli 1's and Kafli 2's cues.ts on the second copy, review 2.2 Important 1):
+ *  quote marks stripped, no overlaps, the yellow words highlighted; then the fields folded, the pause held for the full
+ *  second before its end word (wherever the take put the silence: in the "?" of the word before, or in the gap after
+ *  it) and each reveal split so the answer is never shown before it is spoken */
+export function heldCaptions(W: Word[], r: CaptionRules): HeldChunk[] {
+  const at = ([w, n]: [string, number]) => frameOf(wordAt(W, w, n)) - CUT;
+  const clean = W.map((w) => ({ ...w, word: w.word.replace(/[„“”"]/g, "") }));
+  const hlIdx = new Set(r.yellow.map(([w, n]) => wordAt(W, w, n).i));
+  let out: HeldChunk[] = captionChunks(clean, new Set(), r.fps, { ...captionDefaults, hlIdx });
+  for (const fd of r.fields ?? []) {
+    const q0 = at(fd.from), q1 = at(fd.to), inQ = (c: Chunk) => c.a >= q0 && c.a < q1, i0 = out.findIndex(inQ);
+    out = [...out.slice(0, i0), { text: fd.text, a: q0, b: out.filter(inQ).pop()!.b, hl: true, field: true }, ...out.filter((c) => c.a >= q1)];
+  }
+  if (r.pause) {
+    const p1 = at(r.pause.until), p0 = p1 - r.fps;
+    const j = out.findIndex((c) => c.a >= p1);
+    if (j <= 0) throw new Error("the prediction pause has no caption before it");
+    for (const c of out.slice(0, j)) if (c.b > p0) c.b = Math.max(c.a + 1, p0);
+    out.splice(j, 0, { text: r.pause.text, a: p0, b: p1, hl: true });
+  }
+  for (const rv of r.reveals ?? []) {
+    const t = at(rv), word = rv[0], i = out.findIndex((c) => new RegExp(word, "i").test(c.text) && c.a < t - 1 && c.b > t);
+    if (i < 0) continue;
+    const c = out[i], [pre, post] = c.text.split(new RegExp(`(?=${word})`, "i"));
+    out.splice(i, 1, { ...c, text: pre.trim(), b: t, hl: false }, { ...c, text: post, a: t });
+  }
+  return out;
+}
 
 /** [id, "word#nth", the word's Word.i, the word after it (null at the end)] */
 export type AnchorRow = [id: string, ref: string, wordIndex: number, nextWord: string | null];
