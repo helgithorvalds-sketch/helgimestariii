@@ -120,6 +120,19 @@ describe("kafli04 world contract", () => {
     expect(FACES(4, 0.5)).toMatchObject({ mittens: true });
     expect(FACES(8, 0.5)).toMatchObject({ amma: "smile_closed", kari: "smile", photo: true });
   });
+  it("the generations' slope (row 7): the nearest ball fills >= 30 % of the frame's height, and every ball is wholly in frame", async () => {
+    const { camAt } = await import("../src/kaflar/kafli04/story");
+    const s = SHOTS.find((x) => x.many)!, cam = new THREE.PerspectiveCamera(), c = camAt(s.id, (s.a + s.b) >> 1);
+    cam.fov = c.fov; cam.aspect = 1080 / 1920; cam.position.set(...c.pos); cam.lookAt(...c.look); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+    const runs = [{ x: 0, s: runK(s.ball!) }, ...GENERATIONS].map((g) => ({ p: ballAt(g.s, g.x), r: ballR(g.s) }));
+    const share = runs.map(({ p, r }) => {
+      const t = new THREE.Vector3(p[0], p[1] + r, p[2]).project(cam), b = new THREE.Vector3(p[0], p[1] - r, p[2]).project(cam), m = new THREE.Vector3(...p).project(cam);
+      const h = (t.y - b.y) / 2;
+      expect(Math.abs(m.x) + h * (1920 / 1080)).toBeLessThan(1); expect(Math.abs(m.y) + h).toBeLessThan(1);
+      return h;
+    });
+    expect(Math.max(...share)).toBeGreaterThanOrEqual(0.3);
+  });
   it("story state: the ball rolls on through a shot on the slope, made and stopped shots hold still", () => {
     const s5 = SHOTS.find((x) => x.row === 5) as ShotDef, s4 = SHOTS.find((x) => x.row === 4) as ShotDef, s6 = SHOTS.find((x) => x.row === 6) as ShotDef;
     expect(stateOf(s5, s5.b - 1).run).toBeGreaterThan(stateOf(s5, s5.a).run);

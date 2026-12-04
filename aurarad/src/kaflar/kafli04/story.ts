@@ -9,7 +9,7 @@
 import { cameras, dolly, pushK, type Key, type Shot } from "../../shared/camera";
 import { lookups, type Dof, type Timeline as ChapterTimeline } from "../../shared/timeline";
 import { daylightDof } from "../../shared/look/rig";
-import { ShotDef, lightOf, stateOf, ROOM_SPOTS, VASE, inRoom, ballAt, ballR, runK, signAt, type V3 } from "./geo";
+import { ShotDef, lightOf, stateOf, ROOM_SPOTS, VASE, inRoom, ballAt, ballR, runK, signAt, GENERATIONS, type V3 } from "./geo";
 export * from "./geo";
 
 type Row = Omit<ShotDef, "id" | "a" | "b" | "light">;
@@ -39,7 +39,9 @@ export function build(): Timeline {
     4: (f, a) => dolly(add(B(0), [0.3, 0.05, 1.1]), add(B(0), [0, 0.22, 0]), pushK(f, a, 0.004), { fov: 40 }),
     5: (f, a) => dolly(add(B(0.62), [0.7, 0.5, 3.8]), add(B(0.62), [-0.4, 1.2, -6]), pushK(f, a, 0.003), { fov: 44 }),
     6: (f, a) => dolly(add(B(1), [4.5, -0.6, 16]), add(B(1), [1.2, 0.3, 0]), pushK(f, a, 0.003), { fov: 48 }),
-    7: (f, a) => dolly([0, 3.4, 10], [-1, 4, -40], pushK(f, a, 0.003), { fov: 50 }),
+    // from above the nearest generation's run, a little ahead of it: its ball fills the lower middle (>= 30 % of the
+    // frame's height), the others recede up the slope beside it, each down its own track, none hiding another
+    7: (f, a) => dolly([-4, 6, 0], [-2, 3, -60], pushK(f, a, 0.003), { fov: 50 }),
     8: (f, a) => dolly(inRoom([-0.75, 1.15, 1.0]), mid(R.amma, R.kariSofa, [0, 0.62, -0.1]), pushK(f, a, 0.003), { fov: 40 }),
   };
   const CAMS: Record<number, Key[]> = Object.fromEntries(SHOTS.map((s) => [s.id, [{ f: s.a, s: (f: number) => C[s.row!](f, s.a) }]]));
@@ -47,7 +49,7 @@ export function build(): Timeline {
   const ballFocus = (t: number) => () => B(t);
   const focus: Record<number, (f: number) => V3> = {
     1: () => add(R.amma, [0, 0.75, 0]), 2: () => add(R.kariChair, [0, 0.7, 0]), 3: () => mid(R.amma, R.soley, [0, 0.8, 0]),
-    4: ballFocus(0), 5: ballFocus(0.62), 6: () => add(B(1), [0, 0, ballR(1)]), 7: () => add(ballAt(runK(0.91)), [0, 0, 0]),
+    4: ballFocus(0), 5: ballFocus(0.62), 6: () => add(B(1), [0, 0, ballR(1)]), 7: () => ballAt(GENERATIONS[0].s, GENERATIONS[0].x),
     8: () => mid(R.amma, R.kariSofa, [0, 0.8, 0]),
   };
   const DOF: Dof[] = SHOTS.map((s) => (s.scene === "brekka" ? daylightDof(s.a, focus[s.row!]) : { f: s.a, cInf: 6, focus: focus[s.row!] }));
