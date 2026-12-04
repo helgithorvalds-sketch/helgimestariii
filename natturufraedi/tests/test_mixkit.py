@@ -89,6 +89,17 @@ def test_an_anchor_that_names_no_cue_raises_naming_it(k1, meta, words):
         mk.pause_window(ch, meta, np.zeros(mk.n_samples(meta["total"]), np.float32))
 
 
+def test_a_pause_pair_may_name_the_questions_shot(k1, meta):
+    """a chapter whose question has no cue of its own (Kafli 2's is a held caption) names the question's shot
+    ("shot:<id>"; "cue:<id>" spells a cue the same way as its bare id): Kafli 1's window is the same from its question's
+    shot (shot 21, row 20) as from its cool-hover cue, and a shot that is not there fails naming it"""
+    voice = mk.load(k1.CH.voice_path)
+    want = mk.pause_window(k1.CH, meta, voice)
+    assert mk.pause_window(dataclasses.replace(k1.CH, pause=("shot:21", "cue:cool-snap")), meta, voice) == want
+    with pytest.raises(KeyError, match="shot:99"):
+        mk.pause_window(dataclasses.replace(k1.CH, pause=("shot:99", "cool-snap")), meta, voice)
+
+
 def test_the_music_sections_are_the_chosen_takes(tmp_path):
     """a chapter's music_sections are those of the take music.json says is chosen, never a pending one (a call that
     may not have finished): each take keeps the sections and frames it was generated on"""

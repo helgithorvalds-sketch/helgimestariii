@@ -39,7 +39,8 @@ class Chapter:
     effects: list  # the hits, fx(...) rows: each keeps its attack, then tucks under the voice
     music_sections: list  # [{"name", "at", "frame"}]: the boundaries the music was generated on (chosen_take(nn))
     beds: list  # the ambiences under the words, fx(...) rows: ducked under the voice
-    pause: tuple[str, str] | None  # (cue the question holds on, cue of the reveal): music and effects out between
+    pause: tuple[str, str] | None  # (cue the question holds on, cue of the reveal): music and effects out between;
+    # each a cue id, or a "cue:<id>" / "shot:<id>" anchor (a question with no cue of its own names its shot)
     loop: dict | None  # {"from_s", "length_s", "xfade_s"}: that slice of the music, looped to the end
     root: str = ROOT  # the project the paths are under (a test seam)
 
@@ -229,11 +230,12 @@ def frame_rms(x: np.ndarray, w: int = SR // 100) -> np.ndarray:
 
 def pause_window(ch: Chapter, meta: dict, voice: np.ndarray) -> tuple | None:
     """(s0, s1) samples: from where the voice falls silent after the question (the longest run of 10 ms frames under
-    -40 dBFS between the pause pair's first cue and its second) to the reveal (the second cue); None without a pause"""
+    -40 dBFS between the pause pair's first anchor and its second) to the reveal (the second); None without a pause"""
     if ch.pause is None:
         return None
     hover, snap = ch.pause
-    a, b = fr(anchor_frame(f"cue:{hover}", meta, [])), fr(anchor_frame(f"cue:{snap}", meta, []))
+    ref = lambda k: k if ":" in k else f"cue:{k}"
+    a, b = fr(anchor_frame(ref(hover), meta, [])), fr(anchor_frame(ref(snap), meta, []))
     w = SR // 100
     quiet = frame_rms(voice[a:b], w) < db(-40)
     best, run, i0 = (0, 0), 0, 0

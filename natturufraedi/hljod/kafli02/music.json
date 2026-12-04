@@ -1,0 +1,914 @@
+{
+ "seed": 1996,
+ "note": "Kafli 02's mood map (plan Task 2.3): a playful opening over the hook; hushed suspense under the ice (1996); low brass and rumble under the jökulhlaup from „Það brýst fram!“ (row 7); a hush for Kári's question in the car (row 12); bright and curious from the Skotlisti's „Tónlistin skiptir um gír“ row (row 13); after the prediction pause (music out from the end of „sér?“ to the MISSIR FARMINN burst) a bright new phrase on the reveal, wintry sparkle under the snowdrift; warm from the road today (row 26) to the end",
+ "positive_styles": [
+  "instrumental"
+ ],
+ "negative_styles": [
+  "vocals",
+  "singing",
+  "choir",
+  "humming",
+  "whistling",
+  "lyrics",
+  "spoken word",
+  "rap",
+  "EDM drop",
+  "dubstep",
+  "distorted electric guitar",
+  "heavy metal",
+  "horror",
+  "jump scare"
+ ],
+ "sections": [
+  {
+   "name": "Intro: a flood snatches a bridge",
+   "at": "shot:1",
+   "positive_styles": [
+    "playful orchestral cartoon score",
+    "Nordic folk colour",
+    "pizzicato strings",
+    "marimba",
+    "glockenspiel",
+    "light hand percussion",
+    "cheeky and bouncy",
+    "mischievous bassoon",
+    "documentary for kids",
+    "100 BPM",
+    "E minor"
+   ],
+   "context_adherence": "low"
+  },
+  {
+   "name": "1996: fire under the ice",
+   "at": "shot:3",
+   "positive_styles": [
+    "hushed suspense",
+    "cold and mysterious",
+    "low sustained strings",
+    "soft celesta",
+    "ticking pizzicato",
+    "quiet",
+    "steady crescendo",
+    "rising tension that peaks at the very end",
+    "100 BPM half-time feel",
+    "E minor",
+    "no percussion"
+   ],
+   "negative_styles": [
+    "drums",
+    "brass",
+    "loud",
+    "happy"
+   ],
+   "context_adherence": "low"
+  },
+  {
+   "name": "The glacier flood bursts out",
+   "at": "shot:7",
+   "positive_styles": [
+    "huge low brass and timpani hit exactly on the first beat",
+    "loud from the very first second",
+    "low brass",
+    "rumbling timpani",
+    "low taiko drums",
+    "tremolo strings",
+    "urgent driving pulse",
+    "dark and powerful",
+    "dramatic but kid-friendly",
+    "100 BPM",
+    "E minor"
+   ],
+   "negative_styles": [
+    "happy",
+    "major key",
+    "soft",
+    "gentle",
+    "piano",
+    "slow build",
+    "riser",
+    "quiet start"
+   ],
+   "context_adherence": "low"
+  },
+  {
+   "name": "Today: water is soft?",
+   "at": "shot:12",
+   "positive_styles": [
+    "sudden hush on the first beat",
+    "very quiet and sparse",
+    "a single quizzical pizzicato phrase",
+    "curious bassoon",
+    "playful question",
+    "100 BPM"
+   ],
+   "negative_styles": [
+    "drums",
+    "brass",
+    "loud",
+    "dark",
+    "epic",
+    "timpani",
+    "big hit"
+   ],
+   "context_adherence": "low"
+  },
+  {
+   "name": "Explanation: curious science",
+   "at": "shot:13",
+   "positive_styles": [
+    "curious and bright",
+    "high playful pizzicato strings",
+    "marimba",
+    "glockenspiel",
+    "flute",
+    "clarinet",
+    "light percussion",
+    "bubbly woodwinds",
+    "science show",
+    "wonder",
+    "light and bouncy",
+    "staccato",
+    "playful",
+    "100 BPM",
+    "G major"
+   ],
+   "negative_styles": [
+    "sad",
+    "dark",
+    "heavy drums",
+    "low drones",
+    "dark ostinato",
+    "low brass",
+    "bass-heavy"
+   ],
+   "context_adherence": "low"
+  },
+  {
+   "name": "The reveal: it drops its load",
+   "at": "cue:burst-farm",
+   "positive_styles": [
+    "bright playful sting on the first beat",
+    "light and bouncy",
+    "sparkling celesta",
+    "glockenspiel like falling snow",
+    "pizzicato strings",
+    "marimba",
+    "curious",
+    "wintry sparkle",
+    "100 BPM",
+    "G major"
+   ],
+   "negative_styles": [
+    "sad",
+    "dark",
+    "heavy drums",
+    "low drones",
+    "low brass"
+   ],
+   "context_adherence": "low"
+  },
+  {
+   "name": "Today: warm callback on the road",
+   "at": "shot:26",
+   "positive_styles": [
+    "warm",
+    "heartfelt",
+    "gentle",
+    "soft piano",
+    "warm strings",
+    "soft marimba",
+    "Nordic folk colour",
+    "hopeful",
+    "quiet and tender",
+    "solo piano with soft strings",
+    "steady level to the very last second",
+    "keeps playing through the end",
+    "100 BPM",
+    "G major"
+   ],
+   "negative_styles": [
+    "drums",
+    "dark",
+    "sad",
+    "brass",
+    "timpani",
+    "loud",
+    "epic",
+    "triumphant",
+    "fade out",
+    "ritardando",
+    "decrescendo",
+    "ending",
+    "silence"
+   ],
+   "context_adherence": "low"
+  },
+  {
+   "name": "end",
+   "at": "shot:29/b"
+  }
+ ],
+ "chosen": 1,
+ "chosen_note": "take 1: its gear change is the one the Skotlisti asks for: E minor under the flood, then G major from row 13 (Krumhansl 0.87 over the explanation), the reveal the brightest section (G major 0.93, centroid 433 Hz) and a warm D major callback (0.97); take 2's explanation stayed E minor and bass-heavy, and both takes hit the flood ~2.8 s after its boundary, so take 2 fixed nothing it was made for. Take 1's callback winds down from 78.8 s: callback_loop carries it to the end",
+ "callback_loop": {
+  "take": 1,
+  "from_s": 75.761,
+  "length_s": 2.396,
+  "xfade_s": 0.5995,
+  "tempo_bpm": 100.08,
+  "note": "take 1 winds down from ~78.8 s (a held G chord fading to silence by 84 s); its callback runs at 100 BPM (beat grid 59.575 + k*0.5995 s). One bar, 75.761-78.157 s (the second beat after the chunk boundary at 75.1 s, so none of the reveal's last chord; chroma D-F#-A throughout), loops from 78.157 s with a one-beat linear crossfade at each seam (78.16, 80.55, 82.95, 85.35 s). Its length is tuned by the envelope correlation around the seam (0.58); the waveform correlation there is low (0.13): the piano is not sample-repetitive, so each seam is a one-beat blend of two D major moments under the voice"
+ },
+ "takes": [
+  {
+   "take": 1,
+   "file": "public/audio/music/kafli02.mp3",
+   "sha256": "d59f6fa323d648f3dd577e2a74cc74af224a1b6ef88c3ab81da841eb8042ed72",
+   "song_id": "r1Rg2sfuJcsd07fBQ1qH",
+   "generated_at": "2026-12-04T19:32:23Z",
+   "credits_before": 24660,
+   "credits_after": 25730,
+   "duration_seconds": 85.68,
+   "sections": [
+    {
+     "name": "Intro: a flood snatches a bridge",
+     "at": "shot:1",
+     "frame": 0
+    },
+    {
+     "name": "1996: fire under the ice",
+     "at": "shot:3",
+     "frame": 134
+    },
+    {
+     "name": "The glacier flood bursts out",
+     "at": "shot:7",
+     "frame": 484
+    },
+    {
+     "name": "Today: water is soft?",
+     "at": "shot:12",
+     "frame": 856
+    },
+    {
+     "name": "Explanation: curious science",
+     "at": "shot:13",
+     "frame": 976
+    },
+    {
+     "name": "The reveal: it drops its load",
+     "at": "cue:burst-farm",
+     "frame": 1754
+    },
+    {
+     "name": "Today: warm callback on the road",
+     "at": "shot:26",
+     "frame": 2253
+    },
+    {
+     "name": "end",
+     "at": "shot:29/b",
+     "frame": 2569
+    }
+   ],
+   "request": {
+    "model_id": "music_v2_5",
+    "composition_plan": {
+     "chunks": [
+      {
+       "text": "[Intro: a flood snatches a bridge]",
+       "duration_ms": 4467,
+       "positive_styles": [
+        "instrumental",
+        "playful orchestral cartoon score",
+        "Nordic folk colour",
+        "pizzicato strings",
+        "marimba",
+        "glockenspiel",
+        "light hand percussion",
+        "cheeky and bouncy",
+        "mischievous bassoon",
+        "documentary for kids",
+        "100 BPM",
+        "E minor"
+       ],
+       "negative_styles": [
+        "vocals",
+        "singing",
+        "choir",
+        "humming",
+        "whistling",
+        "lyrics",
+        "spoken word",
+        "rap",
+        "EDM drop",
+        "dubstep",
+        "distorted electric guitar",
+        "heavy metal",
+        "horror",
+        "jump scare"
+       ],
+       "context_adherence": "low"
+      },
+      {
+       "text": "[1996: fire under the ice]",
+       "duration_ms": 11667,
+       "positive_styles": [
+        "instrumental",
+        "hushed suspense",
+        "cold and mysterious",
+        "low sustained strings",
+        "soft celesta",
+        "ticking pizzicato",
+        "very quiet at first",
+        "slow steady build",
+        "rising tension",
+        "100 BPM half-time feel",
+        "E minor",
+        "no percussion"
+       ],
+       "negative_styles": [
+        "vocals",
+        "singing",
+        "choir",
+        "humming",
+        "whistling",
+        "lyrics",
+        "spoken word",
+        "rap",
+        "EDM drop",
+        "dubstep",
+        "distorted electric guitar",
+        "heavy metal",
+        "horror",
+        "jump scare",
+        "drums",
+        "brass",
+        "loud",
+        "happy"
+       ],
+       "context_adherence": "low"
+      },
+      {
+       "text": "[The glacier flood bursts out]",
+       "duration_ms": 12400,
+       "positive_styles": [
+        "instrumental",
+        "sudden loud low hit on the downbeat",
+        "low brass",
+        "rumbling timpani",
+        "low taiko drums",
+        "tremolo strings",
+        "urgent driving pulse",
+        "dark and powerful",
+        "dramatic but kid-friendly",
+        "100 BPM",
+        "E minor"
+       ],
+       "negative_styles": [
+        "vocals",
+        "singing",
+        "choir",
+        "humming",
+        "whistling",
+        "lyrics",
+        "spoken word",
+        "rap",
+        "EDM drop",
+        "dubstep",
+        "distorted electric guitar",
+        "heavy metal",
+        "horror",
+        "jump scare",
+        "happy",
+        "major key",
+        "soft",
+        "gentle",
+        "piano"
+       ],
+       "context_adherence": "low"
+      },
+      {
+       "text": "[Today: water is soft?]",
+       "duration_ms": 4000,
+       "positive_styles": [
+        "instrumental",
+        "sudden hush",
+        "very quiet and sparse",
+        "a single quizzical pizzicato phrase",
+        "curious bassoon",
+        "playful question",
+        "100 BPM"
+       ],
+       "negative_styles": [
+        "vocals",
+        "singing",
+        "choir",
+        "humming",
+        "whistling",
+        "lyrics",
+        "spoken word",
+        "rap",
+        "EDM drop",
+        "dubstep",
+        "distorted electric guitar",
+        "heavy metal",
+        "horror",
+        "jump scare",
+        "drums",
+        "brass",
+        "loud",
+        "dark",
+        "epic",
+        "timpani"
+       ],
+       "context_adherence": "low"
+      },
+      {
+       "text": "[Explanation: curious science]",
+       "duration_ms": 25933,
+       "positive_styles": [
+        "instrumental",
+        "curious and bright",
+        "playful pizzicato strings",
+        "marimba",
+        "glockenspiel",
+        "light percussion",
+        "bubbly woodwinds",
+        "science show",
+        "wonder",
+        "light and bouncy",
+        "staccato",
+        "playful",
+        "100 BPM",
+        "G major"
+       ],
+       "negative_styles": [
+        "vocals",
+        "singing",
+        "choir",
+        "humming",
+        "whistling",
+        "lyrics",
+        "spoken word",
+        "rap",
+        "EDM drop",
+        "dubstep",
+        "distorted electric guitar",
+        "heavy metal",
+        "horror",
+        "jump scare",
+        "sad",
+        "dark",
+        "heavy drums",
+        "low drones",
+        "dark ostinato",
+        "low brass"
+       ],
+       "context_adherence": "low"
+      },
+      {
+       "text": "[The reveal: it drops its load]",
+       "duration_ms": 16633,
+       "positive_styles": [
+        "instrumental",
+        "bright playful sting on the first beat",
+        "light and bouncy",
+        "sparkling celesta",
+        "glockenspiel like falling snow",
+        "pizzicato strings",
+        "marimba",
+        "curious",
+        "wintry sparkle",
+        "100 BPM",
+        "G major"
+       ],
+       "negative_styles": [
+        "vocals",
+        "singing",
+        "choir",
+        "humming",
+        "whistling",
+        "lyrics",
+        "spoken word",
+        "rap",
+        "EDM drop",
+        "dubstep",
+        "distorted electric guitar",
+        "heavy metal",
+        "horror",
+        "jump scare",
+        "sad",
+        "dark",
+        "heavy drums",
+        "low drones",
+        "low brass"
+       ],
+       "context_adherence": "low"
+      },
+      {
+       "text": "[Today: warm callback on the road]",
+       "duration_ms": 10533,
+       "positive_styles": [
+        "instrumental",
+        "warm",
+        "heartfelt",
+        "gentle",
+        "soft piano",
+        "warm strings",
+        "soft marimba",
+        "Nordic folk colour",
+        "hopeful",
+        "quiet and tender",
+        "solo piano with soft strings",
+        "continues to the very last second",
+        "100 BPM",
+        "G major"
+       ],
+       "negative_styles": [
+        "vocals",
+        "singing",
+        "choir",
+        "humming",
+        "whistling",
+        "lyrics",
+        "spoken word",
+        "rap",
+        "EDM drop",
+        "dubstep",
+        "distorted electric guitar",
+        "heavy metal",
+        "horror",
+        "jump scare",
+        "drums",
+        "dark",
+        "sad",
+        "brass",
+        "timpani",
+        "loud",
+        "epic",
+        "triumphant",
+        "fade out",
+        "early ending"
+       ],
+       "context_adherence": "low"
+      }
+     ]
+    },
+    "seed": 1996
+   },
+   "note": "measured per 0.25 s: the intro ends on 4.5 s, the hush under the ice is quiet (-27 to -36 dB), the gear change lands on 32.5 s (planned 32.53) and the reveal's sting on 59.0 s (planned 58.47); but the jökulhlaup's low brass hit comes 2.9 s late (19.1 s, planned 16.13: a 3 s riser first) and the callback winds down from 79 s to silence by 84 s"
+  },
+  {
+   "take": 2,
+   "file": "hljod/kafli02/music-take-2.mp3",
+   "sha256": "f578a781ba1215756495bb8d2b8f8f1a84f9295429340df293547e4353ec37f1",
+   "song_id": "3hzLsSP5nmuxIod4Mvtn",
+   "generated_at": "2026-12-04T19:33:56Z",
+   "credits_before": 25730,
+   "credits_after": 26800,
+   "duration_seconds": 85.68,
+   "sections": [
+    {
+     "name": "Intro: a flood snatches a bridge",
+     "at": "shot:1",
+     "frame": 0
+    },
+    {
+     "name": "1996: fire under the ice",
+     "at": "shot:3",
+     "frame": 134
+    },
+    {
+     "name": "The glacier flood bursts out",
+     "at": "shot:7",
+     "frame": 484
+    },
+    {
+     "name": "Today: water is soft?",
+     "at": "shot:12",
+     "frame": 856
+    },
+    {
+     "name": "Explanation: curious science",
+     "at": "shot:13",
+     "frame": 976
+    },
+    {
+     "name": "The reveal: it drops its load",
+     "at": "cue:burst-farm",
+     "frame": 1754
+    },
+    {
+     "name": "Today: warm callback on the road",
+     "at": "shot:26",
+     "frame": 2253
+    },
+    {
+     "name": "end",
+     "at": "shot:29/b",
+     "frame": 2569
+    }
+   ],
+   "request": {
+    "model_id": "music_v2_5",
+    "composition_plan": {
+     "chunks": [
+      {
+       "text": "[Intro: a flood snatches a bridge]",
+       "duration_ms": 4467,
+       "positive_styles": [
+        "instrumental",
+        "playful orchestral cartoon score",
+        "Nordic folk colour",
+        "pizzicato strings",
+        "marimba",
+        "glockenspiel",
+        "light hand percussion",
+        "cheeky and bouncy",
+        "mischievous bassoon",
+        "documentary for kids",
+        "100 BPM",
+        "E minor"
+       ],
+       "negative_styles": [
+        "vocals",
+        "singing",
+        "choir",
+        "humming",
+        "whistling",
+        "lyrics",
+        "spoken word",
+        "rap",
+        "EDM drop",
+        "dubstep",
+        "distorted electric guitar",
+        "heavy metal",
+        "horror",
+        "jump scare"
+       ],
+       "context_adherence": "low"
+      },
+      {
+       "text": "[1996: fire under the ice]",
+       "duration_ms": 11667,
+       "positive_styles": [
+        "instrumental",
+        "hushed suspense",
+        "cold and mysterious",
+        "low sustained strings",
+        "soft celesta",
+        "ticking pizzicato",
+        "quiet",
+        "steady crescendo",
+        "rising tension that peaks at the very end",
+        "100 BPM half-time feel",
+        "E minor",
+        "no percussion"
+       ],
+       "negative_styles": [
+        "vocals",
+        "singing",
+        "choir",
+        "humming",
+        "whistling",
+        "lyrics",
+        "spoken word",
+        "rap",
+        "EDM drop",
+        "dubstep",
+        "distorted electric guitar",
+        "heavy metal",
+        "horror",
+        "jump scare",
+        "drums",
+        "brass",
+        "loud",
+        "happy"
+       ],
+       "context_adherence": "low"
+      },
+      {
+       "text": "[The glacier flood bursts out]",
+       "duration_ms": 12400,
+       "positive_styles": [
+        "instrumental",
+        "huge low brass and timpani hit exactly on the first beat",
+        "loud from the very first second",
+        "low brass",
+        "rumbling timpani",
+        "low taiko drums",
+        "tremolo strings",
+        "urgent driving pulse",
+        "dark and powerful",
+        "dramatic but kid-friendly",
+        "100 BPM",
+        "E minor"
+       ],
+       "negative_styles": [
+        "vocals",
+        "singing",
+        "choir",
+        "humming",
+        "whistling",
+        "lyrics",
+        "spoken word",
+        "rap",
+        "EDM drop",
+        "dubstep",
+        "distorted electric guitar",
+        "heavy metal",
+        "horror",
+        "jump scare",
+        "happy",
+        "major key",
+        "soft",
+        "gentle",
+        "piano",
+        "slow build",
+        "riser",
+        "quiet start"
+       ],
+       "context_adherence": "low"
+      },
+      {
+       "text": "[Today: water is soft?]",
+       "duration_ms": 4000,
+       "positive_styles": [
+        "instrumental",
+        "sudden hush on the first beat",
+        "very quiet and sparse",
+        "a single quizzical pizzicato phrase",
+        "curious bassoon",
+        "playful question",
+        "100 BPM"
+       ],
+       "negative_styles": [
+        "vocals",
+        "singing",
+        "choir",
+        "humming",
+        "whistling",
+        "lyrics",
+        "spoken word",
+        "rap",
+        "EDM drop",
+        "dubstep",
+        "distorted electric guitar",
+        "heavy metal",
+        "horror",
+        "jump scare",
+        "drums",
+        "brass",
+        "loud",
+        "dark",
+        "epic",
+        "timpani",
+        "big hit"
+       ],
+       "context_adherence": "low"
+      },
+      {
+       "text": "[Explanation: curious science]",
+       "duration_ms": 25933,
+       "positive_styles": [
+        "instrumental",
+        "curious and bright",
+        "high playful pizzicato strings",
+        "marimba",
+        "glockenspiel",
+        "flute",
+        "clarinet",
+        "light percussion",
+        "bubbly woodwinds",
+        "science show",
+        "wonder",
+        "light and bouncy",
+        "staccato",
+        "playful",
+        "100 BPM",
+        "G major"
+       ],
+       "negative_styles": [
+        "vocals",
+        "singing",
+        "choir",
+        "humming",
+        "whistling",
+        "lyrics",
+        "spoken word",
+        "rap",
+        "EDM drop",
+        "dubstep",
+        "distorted electric guitar",
+        "heavy metal",
+        "horror",
+        "jump scare",
+        "sad",
+        "dark",
+        "heavy drums",
+        "low drones",
+        "dark ostinato",
+        "low brass",
+        "bass-heavy"
+       ],
+       "context_adherence": "low"
+      },
+      {
+       "text": "[The reveal: it drops its load]",
+       "duration_ms": 16633,
+       "positive_styles": [
+        "instrumental",
+        "bright playful sting on the first beat",
+        "light and bouncy",
+        "sparkling celesta",
+        "glockenspiel like falling snow",
+        "pizzicato strings",
+        "marimba",
+        "curious",
+        "wintry sparkle",
+        "100 BPM",
+        "G major"
+       ],
+       "negative_styles": [
+        "vocals",
+        "singing",
+        "choir",
+        "humming",
+        "whistling",
+        "lyrics",
+        "spoken word",
+        "rap",
+        "EDM drop",
+        "dubstep",
+        "distorted electric guitar",
+        "heavy metal",
+        "horror",
+        "jump scare",
+        "sad",
+        "dark",
+        "heavy drums",
+        "low drones",
+        "low brass"
+       ],
+       "context_adherence": "low"
+      },
+      {
+       "text": "[Today: warm callback on the road]",
+       "duration_ms": 10533,
+       "positive_styles": [
+        "instrumental",
+        "warm",
+        "heartfelt",
+        "gentle",
+        "soft piano",
+        "warm strings",
+        "soft marimba",
+        "Nordic folk colour",
+        "hopeful",
+        "quiet and tender",
+        "solo piano with soft strings",
+        "steady level to the very last second",
+        "keeps playing through the end",
+        "100 BPM",
+        "G major"
+       ],
+       "negative_styles": [
+        "vocals",
+        "singing",
+        "choir",
+        "humming",
+        "whistling",
+        "lyrics",
+        "spoken word",
+        "rap",
+        "EDM drop",
+        "dubstep",
+        "distorted electric guitar",
+        "heavy metal",
+        "horror",
+        "jump scare",
+        "drums",
+        "dark",
+        "sad",
+        "brass",
+        "timpani",
+        "loud",
+        "epic",
+        "triumphant",
+        "fade out",
+        "ritardando",
+        "decrescendo",
+        "ending",
+        "silence"
+       ],
+       "context_adherence": "low"
+      }
+     ]
+    },
+    "seed": 1996
+   },
+   "note": "measured per section: the jökulhlaup's hit still 2.7 s late (18.8 s, planned 16.13) and the reveal's on 58.5 s (planned 58.47); the explanation came out E minor (Krumhansl 0.81) and bass-heavy (centroid 196 Hz, 74 % under 200 Hz), the reveal bass-heavy too (176 Hz, 78 %); the callback is bright G major and steady to 81 s, then winds down to silence by 84 s"
+  }
+ ]
+}

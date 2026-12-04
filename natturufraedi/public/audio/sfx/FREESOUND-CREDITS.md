@@ -152,3 +152,66 @@ https://freesound.org/people/jayfrosting/sounds/333404/
 CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
 Edits: None recorded; update if edited.
 ~~~
+
+~~~
+fs-675579.mp3 — S35-20 Flood waters; big.wav by craigsmith
+https://freesound.org/people/craigsmith/sounds/675579/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~
+fs-380493.mp3 — SFX_Destruction_Ice_x04.wav by Euphrosyyn
+https://freesound.org/people/Euphrosyyn/sounds/380493/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~
+fs-342546.mp3 — Ice cracking by timbreknight
+https://freesound.org/people/timbreknight/sounds/342546/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~
+fs-675486.mp3 — S35-22 Steel girders wrench and tear; creaking metal.wav by craigsmith
+https://freesound.org/people/craigsmith/sounds/675486/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~
+fs-237374.mp3 — Car Driving Interior by squareal
+https://freesound.org/people/squareal/sounds/237374/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~
+fs-452645.mp3 — ice grinding cracking freezing designed.wav by kyles
+https://freesound.org/people/kyles/sounds/452645/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~
+fs-524312.mp3 — Rock destroy by Bertsz
+https://freesound.org/people/Bertsz/sounds/524312/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~
+fs-567249.mp3 — Bricks/Stones/Rocks/Gravel Falling by iwanPlays
+https://freesound.org/people/iwanPlays/sounds/567249/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
+
+~~~
+fs-679941.mp3 — blizzard looped.aif by m0ments
+https://freesound.org/people/m0ments/sounds/679941/
+CC0-1.0: http://creativecommons.org/publicdomain/zero/1.0/
+Edits: None recorded; update if edited.
+~~~
