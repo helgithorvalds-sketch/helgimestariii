@@ -5,10 +5,10 @@ Fylgir skillinu `natturufraedi-kafli` (A Efni → B Handrit → C Rödd → D He
 
 | Kafli | Titill | A | B | C | D | E | F | G |
 |---|---|---|---|---|---|---|---|---|
-| 01 | Við borgum skatta | ✔ | bíður yfirlestrar (b) | – | – | – | – | – |
-| 02 | Hvað færðu útborgað? | ✔ | bíður yfirlestrar (b) | – | – | – | – | – |
-| 03 | Uppsafnaður persónuafsláttur | ✔ | bíður yfirlestrar (b) | – | – | – | – | – |
-| 04 | Af hverju borgum við í lífeyrissjóð? | ✔ | bíður yfirlestrar (b) | – | – | – | – | – |
+| 01 | Við borgum skatta | ✔ | ✔ (b) | – | – | – | – | – |
+| 02 | Hvað færðu útborgað? | ✔ | ✔ (b) | – | – | – | – | – |
+| 03 | Uppsafnaður persónuafsláttur | ✔ | ✔ (b) | – | – | – | – | – |
+| 04 | Af hverju borgum við í lífeyrissjóð? | ✔ | ✔ (b) | – | – | – | – | – |
 
 ## Athugasemdir
 - 2026-12-04: Handritin endurskrifuð að ósk notanda: skýr og kennandi, góð íslenska, minni áhersla á „krók“. Hver
@@ -23,3 +23,4 @@ Fylgir skillinu `natturufraedi-kafli` (A Efni → B Handrit → C Rödd → D He
   litaflokkunin, linsan, yfirlagið og öll tólin. Kaflar náttúrufræðinnar eru ekki með, nema Geysir (fast viðmið sem
   prófin nota). Eldri flata 2D-útgáfan er horfin. Prófin sem voru bundin við kafla náttúrufræðinnar (hljóð, rödd,
   tónlist) eru fjarlægð; ný verða skrifuð fyrir hvern Auraráð-kafla í skrefum C og F.
+- 2026-12-04: Hlið (b) staðist: notandinn svaraði „Já klára“ við löngu textunum. Upptaka 2 fyrir alla kafla.
