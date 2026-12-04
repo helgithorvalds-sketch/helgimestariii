@@ -12,7 +12,7 @@ import { cue } from "../cues";
 import { Shield, GREEN, TAX, PAPER, RED, BLUE } from "./icons";
 
 /** the strings these boards write (the glyph check) */
-export const LABELS = ["BÖRN", "FRÍTEKJUMARK", "15 ÁRA"];
+export const LABELS = ["BÖRN", "FRÍTEKJUMARK", "6 %"];
 const io = (f: number, a: number, b: number) => interpolate(f, [a, b], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
 
 /** the children's card (local 440 x 260): two small figures and BÖRN */
@@ -42,7 +42,6 @@ export const BoardBorn: React.FC<{ f: number; row: number }> = ({ f, row }) => {
           </g>}
           {slide > 0 && <g transform={`translate(${1400 - 740 * slide} 1200) rotate(${-4 * slide}) scale(1.25)`}><Card /></g>}
         </svg>
-        <Tag f={f} a={a + 4} x={760} y={520} text="15 ÁRA" size={56} rot={3} />
       </AbsoluteFill>
     );
   }
@@ -62,6 +61,7 @@ export const BoardBorn: React.FC<{ f: number; row: number }> = ({ f, row }) => {
         <path d={`M ${X - W / 2 - 60} ${LINE} L ${X + W / 2 + 60} ${LINE}`} stroke={YEL} strokeWidth={9} strokeDasharray="22 14" />
       </svg>
       <Tag f={f} a={row === 32 ? mk : 0} x={235} y={LINE - 70} text="FRÍTEKJUMARK" size={40} bg={YEL} rot={-2} />
+      {row === 33 && <Tag f={f} a={yf + 14} x={870} y={LINE - 55} text="6 %" size={52} rot={3} />}
     </AbsoluteFill>
   );
 };

@@ -18,7 +18,7 @@ import { cue } from "../cues";
 import { Shield, Payslip, Column, Year, Meter, Cake, ShieldMini, MON, RED, GREEN, NAVY } from "./icons";
 
 /** the strings these boards write (the glyph check) */
-export const LABELS = ["TEKJUSKATTUR", "PERSÓNUAFSLÁTTUR", "72.492 kr. / mán.", "2026", "16 ÁRA", "Í VINNU", "EKKI Í VINNU", "0 kr.", "LAUN", ...MON];
+export const LABELS = ["UPPSAFNAÐUR", "TEKJUSKATTUR", "PERSÓNUAFSLÁTTUR", "72.492 kr. / mán.", "2026", "16 ÁRA", "Í VINNU", "EKKI Í VINNU", "0 kr.", "LAUN", ...MON];
 const io = (f: number, a: number, b: number) => interpolate(f, [a, b], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
 const WORK = new Set([5, 6, 7]); // the summer job: June, July, August
 
@@ -29,20 +29,20 @@ export const BoardUpprifjun: React.FC<{ f: number }> = ({ f }) => {
   const CX = 720, BASE = 1450, H = 820, CUT = H * 0.4;
   // on "lækkar" the shield rides up onto the column's top and the top slides off to the right
   const ride = io(f, lk - 4, lk + 14), cut = io(f, lk + 10, lk + 30);
-  const shX = 290 + (CX - 150 - 290) * ride, shY = 1040 + (BASE - H + CUT - 60 - 1040) * ride;
+  const shX = 330 + (CX - 150 - 330) * ride, shY = 1040 + (BASE - H + CUT - 60 - 1040) * ride;
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
         <path d={`M 80 ${BASE} L 1000 ${BASE}`} stroke={NAVY} strokeWidth={12} strokeLinecap="round" />
         <g transform={`translate(0 ${40 * (1 - k)})`}>
           <Column x={CX} base={BASE} w={340} h={cut > 0 ? H - CUT : H} />
-          {cut > 0 && <g opacity={1 - 0.85 * cut} transform={`translate(${110 * cut} ${-130 * cut}) rotate(${10 * cut} ${CX} ${BASE - H})`}><Column x={CX} base={BASE - H + CUT} w={340} h={CUT} col="#8b8f9c" line="#6b6f7c" /></g>}
+          {cut > 0 && cut < 1 && <g opacity={1 - cut} transform={`translate(${110 * cut} ${-130 * cut}) rotate(${10 * cut} ${CX} ${BASE - H})`}><Column x={CX} base={BASE - H + CUT} w={340} h={CUT} col="#8b8f9c" line="#6b6f7c" /></g>}
           {f >= lk - 4 && cut <= 0 && <path d={`M ${CX - 200} ${BASE - H + CUT} L ${CX + 200} ${BASE - H + CUT}`} stroke={YEL} strokeWidth={10} strokeDasharray="22 14" />}
         </g>
         {ks > 0 && <g transform={`translate(${shX} ${shY}) rotate(${-6 * (1 - ride)}) scale(${(1.9 - 0.7 * ride) * ks})`}><Shield /></g>}
       </svg>
       <Tag f={f} a={a + 6} x={CX} y={BASE - H - 60} text="TEKJUSKATTUR" size={44} />
-      {ride < 0.5 && <Tag f={f} a={sk + 8} x={290} y={1300} text="PERSÓNUAFSLÁTTUR" size={42} bg={YEL} rot={-2} />}
+      <Tag f={f} a={sk + 8} x={340} y={1300} text="PERSÓNUAFSLÁTTUR" size={42} bg={YEL} rot={-2} />
       <Tag f={f} a={kr} x={720} y={560} text="72.492 kr. / mán." size={56} bg={YEL} rot={-3} />
     </AbsoluteFill>
   );
@@ -80,11 +80,11 @@ export const BoardSextan: React.FC<{ f: number }> = ({ f }) => {
           <Year shield={(i) => pop(f, mn + 4 * i, 8)} />
         </g>
         <Tick x={400} y={1490} k={pop(f, vi + 8, 9)} />
-        <Tick x={990} y={1490} k={pop(f, vi + 16, 9)} />
+        <Tick x={950} y={1490} k={pop(f, vi + 16, 9)} />
       </svg>
       <Tag f={f} a={s16 + 4} x={760} y={560} text="16 ÁRA" size={80} bg={YEL} rot={-3} />
       <Tag f={f} a={vi} x={220} y={1490} text="Í VINNU" size={46} />
-      <Tag f={f} a={vi + 8} x={730} y={1490} text="EKKI Í VINNU" size={46} />
+      <Tag f={f} a={vi + 8} x={700} y={1490} text="EKKI Í VINNU" size={46} />
     </AbsoluteFill>
   );
 };
@@ -129,15 +129,15 @@ export const BoardOnotad: React.FC<{ f: number; row: number }> = ({ f, row }) =>
     );
   }
   // row 12: the shield stays (a tick on "hverfur ekki"), then five months' shields drop into the meter one by one
-  const drop = (i: number) => io(f, sa + 8 + 9 * i, sa + 20 + 9 * i);
+  const drop = (i: number) => io(f, sa + 2 + 5 * i, sa + 14 + 5 * i);
   const fill = [0, 1, 2, 3, 4].reduce((n, i) => n + (drop(i) >= 1 ? 1 : 0), 0);
   const MX = 640, MY = 520, MW = 230, MH = 900, ch = (MH - 24) / 6;
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        <g transform={`translate(0 ${30 * (1 - pop(f, hv - 6, 9))})`} opacity={Math.min(1, pop(f, hv - 6, 9) * 1.5)}><Meter x={MX} y={MY} w={MW} h={MH} n={6} fill={fill} /></g>
+        <g transform={`translate(0 ${30 * (1 - pop(f, hv - 6, 9))})`} opacity={Math.min(1, pop(f, hv - 6, 9) * 1.5)}><Meter x={MX} y={MY} w={MW} h={MH} n={6} fill={fill} name="UPPSAFNAÐUR" /></g>
         {[0, 1, 2, 3, 4].map((i) => {
-          const d = drop(i), x0 = 230, y0 = 600 + i * 190, x1 = MX + MW / 2, y1 = MY + MH - 12 - ch * (i + 0.5);
+          const d = drop(i), x0 = 330, y0 = 600 + i * 190, x1 = MX + MW / 2, y1 = MY + MH - 12 - ch * (i + 0.5);
           if (d >= 1) return null;
           return <g key={i}>
             <g transform={`translate(${x0 + (x1 - x0) * d} ${y0 + (y1 - y0) * d - 160 * Math.sin(Math.PI * d)}) scale(${0.55 * (1 - 0.4 * d)})`}><ShieldMini /></g>

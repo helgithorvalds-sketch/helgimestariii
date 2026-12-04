@@ -16,7 +16,7 @@ import { Phone, Meter, Person, ShieldMini, GREEN, GREEN_D, BLUE, RED } from "./i
 
 /** the strings these boards write (the glyph check) */
 export const LABELS = ["INNEIGN", "+72.492 kr.", "31. DES.", "23:59", "00:00", "JANÚAR", "FEBRÚAR", "MARS", "APRÍL", "MAÍ", "JÚNÍ", "JÚLÍ", "ÁGÚST",
-  "SEPTEMBER", "OKTÓBER", "NÓVEMBER", "DESEMBER", "0 kr.", "869.904 kr.", "ÞJÓNUSTUVEFUR", "UPPSAFNAÐUR PERSÓNUAFSLÁTTUR", "434.952 kr.",
+  "SEPTEMBER", "OKTÓBER", "NÓVEMBER", "DESEMBER", "ÞJÓNUSTUVEFUR", "UPPSAFNAÐUR PERSÓNUAFSLÁTTUR", "434.952 kr.",
   "SÆKJA YFIRLIT", "TIL LAUNAGREIÐANDA", "YFIRLIT", "ÁMINNING", "NÆSTA SUMAR", "Muna eftir", "uppsafnaða", "persónuafslættinum!", "VISTA"];
 const MONTHS = ["JANÚAR", "FEBRÚAR", "MARS", "APRÍL", "MAÍ", "JÚNÍ", "JÚLÍ", "ÁGÚST", "SEPTEMBER", "OKTÓBER", "NÓVEMBER", "DESEMBER"];
 /** n months of 72.492 kr., written the Icelandic way */
@@ -30,9 +30,9 @@ export const BoardInneign: React.FC<{ f: number; row: number }> = ({ f, row }) =
   const a = cue("simi").a, inn = cue("simi-inneign").a, mn = cue("simi-manudur").a, ge = cue("simi-geymist").a, se = cue("simi-seinna").a;
   const re = cue("simi-regla").a, ar = cue("simi-arid").a, am = cue("simi-aramot").a;
   const k = pop(f, a, 9);
-  // the months filled: 1 on "inneign", 2 on "hverjum mánuði", then one a beat through row 14 up to 7, all 12 on
-  // "gildir bara út árið", and at New Year (on "áramót") it drains to nothing
-  const months = f < inn ? 0 : f < mn ? 1 : f < ge ? 2 : f < re ? Math.min(7, 2 + Math.floor((f - ge) / 16)) : f < ar ? 7 : 7 + Math.round(5 * io(f, ar, ar + 24));
+  // the months filled: 1 on "inneign", 2 on "hverjum mánuði", then one a beat through row 14 up to 7, all 12 from
+  // "reglu" (the year's end), and at New Year (on "áramót") it drains to nothing; no running totals (never said)
+  const months = f < inn ? 0 : f < mn ? 1 : f < ge ? 2 : f < re ? Math.min(7, 2 + Math.floor((f - ge) / 16)) : 12;
   const drain = io(f, am + 6, am + 30), fill = months * (1 - drain);
   const midnight = f >= am, clock = row === 15 && f >= re;
   const W = 520, H = 1060, X = 540 - W / 2, Y = 470, sw = W - 56;
@@ -48,8 +48,7 @@ export const BoardInneign: React.FC<{ f: number; row: number }> = ({ f, row }) =
             {clock ? <g><T x={sw / 2} y={200} s={40}>31. DES.</T><T x={sw / 2} y={280} s={86} col={midnight ? RED : INK}>{midnight ? "00:00" : "23:59"}</T></g>
               : months > 0 && <T x={sw / 2} y={230} s={58}>{MONTHS[Math.max(0, Math.min(11, months - 1))]}</T>}
             {/* the bar: twelve cells */}
-            <g transform={`translate(${sw / 2 - 90} 330)`}><Meter x={0} y={0} w={180} h={480} n={12} fill={fill} /></g>
-            <T x={sw / 2} y={880} s={50}>{fill > 0.5 || !midnight ? kr(Math.round(fill)) : "0 kr."}</T>
+            <g transform={`translate(${sw / 2 - 100} 330)`}><Meter x={0} y={0} w={200} h={540} n={12} fill={fill} /></g>
           </Phone>
         </g>
         {/* New Year: fireworks over the phone */}
@@ -63,7 +62,6 @@ export const BoardInneign: React.FC<{ f: number; row: number }> = ({ f, row }) =
       </svg>
       {bump > 0 && <Tag f={f} a={mn} x={850} y={900 - 40 * bump} text="+72.492 kr." size={46} bg={YEL} rot={-4} />}
       {row === 14 && <Tag f={f} a={se} x={840} y={1260} text="+72.492 kr." size={40} bg={YEL} rot={-4} />}
-      {row === 15 && <Tag f={f} a={re + 6} x={210} y={560} text="31. DES." size={50} rot={-4} />}
     </AbsoluteFill>
   );
 };
@@ -74,8 +72,8 @@ export const BoardVefur: React.FC<{ f: number }> = ({ f }) => {
   const k = pop(f, a, 9), ks = pop(f, th, 9);
   const W = 500, H = 1000, X = 90, Y = 500, sw = W - 56;
   // the finger comes to the button and presses it on "sótti"; the statement flies out on "sendi" to the meter's lock
-  const reach = io(f, sa - 16, sa), press = f >= sa && f < sa + 8 ? 1 : 0, fly = io(f, se, se + 20), open = io(f, op, op + 12);
-  const bx = X + 28 + sw / 2, by = Y + 70 + 700;
+  const reach = io(f, sa - 16, sa), press = f >= sa && f < sa + 8 ? 1 : 0, fly = io(f, se, se + 28), open = io(f, op + 10, op + 22);
+  const bx = X + 28 + sw / 2, by = Y + 70 + 630;
   const MX = 760, MY = 560, LOCK: [number, number] = [MX + 90 + 50, MY + 620 + 60];
   const docX = bx + (LOCK[0] - bx) * fly, docY = by - 120 + (LOCK[1] - 80 - by + 120) * fly - 220 * Math.sin(Math.PI * fly);
   return (
@@ -87,25 +85,25 @@ export const BoardVefur: React.FC<{ f: number }> = ({ f }) => {
             <T x={sw / 2} y={78} s={38} col="#fff">ÞJÓNUSTUVEFUR</T>
             <g opacity={ks}>
               <rect x={24} y={170} width={sw - 48} height={300} rx={22} fill="#e6ecf6" stroke={INK} strokeWidth={6} />
-              <T x={sw / 2} y={232} s={26}>UPPSAFNAÐUR</T>
-              <T x={sw / 2} y={270} s={26}>PERSÓNUAFSLÁTTUR</T>
+              <T x={sw / 2} y={236} s={32}>UPPSAFNAÐUR</T>
+              <T x={sw / 2} y={280} s={32}>PERSÓNUAFSLÁTTUR</T>
               <T x={sw / 2} y={380} s={56} col={GREEN_D}>434.952 kr.</T>
               {/* the button */}
               <g transform={`translate(${sw / 2} 630) scale(${press ? 0.94 : 1})`}>
-                <rect x={-190} y={-80} width={380} height={160} rx={30} fill={f >= sa ? GREEN : YEL} stroke={INK} strokeWidth={8} />
+                <rect x={-200} y={-80} width={400} height={160} rx={30} fill={f >= sa ? GREEN : YEL} stroke={INK} strokeWidth={8} />
                 <T x={0} y={-12} s={36}>SÆKJA YFIRLIT</T>
-                <T x={0} y={36} s={28}>TIL LAUNAGREIÐANDA</T>
+                <T x={0} y={40} s={32}>TIL LAUNAGREIÐANDA</T>
               </g>
             </g>
           </Phone>
         </g>
         {/* the meter with its locked tap, beside the phone */}
-        <g opacity={Math.min(1, ks * 1.5)}><Meter x={MX} y={MY} w={180} h={620} n={6} fill={6} tap lock={1 - open} flow={io(f, op + 10, op + 30)} /></g>
+        <g opacity={Math.min(1, ks * 1.5)}><Meter x={MX} y={MY} w={180} h={620} n={6} fill={6} tap lock={open > 0.5 ? undefined : 1 - open} flow={io(f, op + 20, op + 40)} name="UPPSAFNAÐUR" /></g>
         {/* the statement flying */}
-        {fly > 0 && fly < 1 && <g transform={`translate(${docX} ${docY}) rotate(${-10 + 30 * fly}) scale(${1 - 0.3 * fly})`}>
+        {fly > 0 && fly < 1 && <g transform={`translate(${docX} ${docY}) rotate(${-10 + 30 * fly}) scale(${1.45 - 0.45 * fly})`}>
           <rect x={-70} y={-90} width={140} height={180} rx={8} fill="#f7f3ea" stroke={INK} strokeWidth={8} />
           <rect x={-70} y={-90} width={140} height={40} fill={BLUE} stroke={INK} strokeWidth={8} />
-          <T x={0} y={-58} s={24} col="#fff">YFIRLIT</T>
+          <T x={0} y={-59} s={30} col="#fff">YFIRLIT</T>
           {[0, 1, 2].map((i) => <rect key={i} x={-48} y={-24 + i * 32} width={96} height={12} rx={6} fill="#c3c6cf" />)}
         </g>}
         {/* the finger */}
@@ -122,7 +120,7 @@ export const BoardVefur: React.FC<{ f: number }> = ({ f }) => {
 export const BoardAminning: React.FC<{ f: number }> = ({ f }) => {
   const a = cue("aminning").a, st = cue("aminning-stillir").a, mu = cue("aminning-muna").a, vi = cue("aminning-vista").a;
   const k = pop(f, a, 9), kc = pop(f, st, 10), saved = f >= vi + 4;
-  const W = 560, H = 1080, X = 470, Y = 460, sw = W - 56;
+  const W = 560, H = 1080, X = 440, Y = 460, sw = W - 56;
   const lines = ["Muna eftir", "uppsafnaða", "persónuafslættinum!"];
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>

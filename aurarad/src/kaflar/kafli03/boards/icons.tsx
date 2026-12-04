@@ -38,8 +38,8 @@ export const Lock: React.FC<{ open?: number }> = ({ open = 0 }) => (
 /** the allowance meter: a tube (its top-left at (x, y), w x h) of n month cells from the bottom up, `fill` of them
  *  filled (fractional: the top one rising), each filled cell's label written in it; a tap out of its foot (`tap`), its
  *  padlock (`lock`: 1 shut, 0 open, undefined none) and what runs out of it (`flow` 0..1) */
-export const Meter: React.FC<{ x: number; y: number; w: number; h: number; n: number; fill: number; labels?: string[]; label?: number; tap?: boolean; lock?: number; flow?: number; col?: string }> =
-  ({ x, y, w, h, n, fill, labels, label = 30, tap, lock, flow = 0, col = GREEN }) => {
+export const Meter: React.FC<{ x: number; y: number; w: number; h: number; n: number; fill: number; labels?: string[]; label?: number; tap?: boolean; lock?: number; flow?: number; col?: string; name?: string }> =
+  ({ x, y, w, h, n, fill, labels, label = 30, tap, lock, flow = 0, col = GREEN, name }) => {
     const ch = (h - 24) / n, bot = y + h - 12;
     return (
       <g>
@@ -63,6 +63,10 @@ export const Meter: React.FC<{ x: number; y: number; w: number; h: number; n: nu
         })}
         {Array.from({ length: n - 1 }, (_, i) => <path key={i} d={`M ${x + 12} ${bot - ch * (i + 1)} L ${x + w - 12} ${bot - ch * (i + 1)}`} stroke={INK} strokeWidth={5} opacity={0.55} />)}
         <rect x={x} y={y} width={w} height={h} rx={30} fill="none" stroke={INK} strokeWidth={12} />
+        {name && <g transform={`translate(${x + w / 2} ${y - 46})`}>
+          <rect x={-(name.length * 21 + 36) / 2} y={-28} width={name.length * 21 + 36} height={56} rx={14} fill={PAPER} stroke={INK} strokeWidth={6} />
+          <text x={0} y={12} fontFamily={DISPLAY} fontWeight={800} fontSize={32} textAnchor="middle" fill={INK}>{name}</text>
+        </g>}
       </g>
     );
   };

@@ -1,5 +1,5 @@
 // Kafli 3's payslips board (row 6), in the pilot's board style: Sóley's and Kári's first payslips side by side, the
-// same pay on both; Sóley's tax line fills red to 49.888 kr. ("um fimmtíu þúsund"), Kári's stays at 0 kr. Content
+// same pay on both; Sóley's tax line fills red (the slam says it: "um fimmtíu þúsund"), Kári's stays at 0 kr. Content
 // inside y 420-1560 (the slams own the top, the captions sit at 1610).
 //   BoardSedlar (row 6)
 import React from "react";
@@ -11,7 +11,7 @@ import { cue } from "../cues";
 import { TAX, BLUE, GREEN, PAPER } from "./icons";
 
 /** the strings these boards write (the glyph check) */
-export const LABELS = ["SÓLEY", "KÁRI", "LAUN", "404.823 kr.", "SKATTUR", "49.888 kr.", "0 kr."];
+export const LABELS = ["SÓLEY", "KÁRI", "LAUN", "404.823 kr.", "SKATTUR", "0 kr."];
 
 /** one payslip (local 400 x 660, its middle at 0, 0): the name in its head, the pay, the tax bar filled to `tax` 0..1
  *  with `amount` written once it shows, `zero` stamps 0 kr. on the tax line */
@@ -40,10 +40,10 @@ export const BoardSedlar: React.FC<{ f: number }> = ({ f }) => {
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        <g transform={`translate(285 ${1040 + 40 * (1 - ks)}) rotate(-3) scale(${1.12 * ks * (1 - 0.06 * focusK)})`} opacity={Math.min(1, ks * 1.5)}>
-          <Slip name="SÓLEY" tax={tax} amount={tax > 0.4 ? "49.888 kr." : undefined} zero={0} hl={1 - focusK} />
+        <g transform={`translate(300 ${1040 + 40 * (1 - ks)}) rotate(-3) scale(${ks})`} opacity={Math.min(1, ks * 1.5)}>
+          <Slip name="SÓLEY" tax={tax} zero={0} hl={1 - focusK} />
         </g>
-        <g transform={`translate(800 ${1060 + 40 * (1 - kk)}) rotate(3) scale(${1.12 * kk * (1 + 0.06 * focusK)})`} opacity={Math.min(1, kk * 1.5)}>
+        <g transform={`translate(780 ${1060 + 40 * (1 - kk)}) rotate(3) scale(${kk})`} opacity={Math.min(1, kk * 1.5)}>
           <Slip name="KÁRI" tax={0} zero={pop(f, z + 4, 8)} hl={focusK} />
         </g>
       </svg>

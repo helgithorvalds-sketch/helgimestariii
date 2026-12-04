@@ -24,10 +24,10 @@ export const BoardSafn: React.FC<{ f: number }> = ({ f }) => {
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
-        <g transform={`translate(330 ${960 + 40 * (1 - k)}) scale(0.92)`}>
+        <g transform={`translate(360 ${960 + 40 * (1 - k)}) scale(0.88)`}>
           <Year state={(i) => (UNUSED.includes(i) ? "grey" : "plain")} shield={(i) => (UNUSED.includes(i) ? Math.max(0, 1 - Math.max(0, fill - i)) : 0)} />
         </g>
-        <g transform={`translate(0 ${40 * (1 - k)})`}><Meter x={770} y={560} w={220} h={820} n={6} fill={fill} /></g>
+        <g transform={`translate(0 ${40 * (1 - k)})`}><Meter x={770} y={560} w={220} h={820} n={6} fill={fill} name="UPPSAFNAÐUR" /></g>
         <Arrow f={f} a={sa} x0={640} y0={960} x1={750} y1={960} w={26} />
       </svg>
     </AbsoluteFill>
@@ -44,14 +44,14 @@ export const BoardLeidir: React.FC<{ f: number }> = ({ f }) => {
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
         {/* the quick way: the statement handed over, the tap opens */}
         <g opacity={1 - dimTop}>
-          <g transform={`translate(${210 + 200 * hand} 720) rotate(${-8 + 8 * hand}) scale(1.55)`} opacity={Math.min(1, pop(f, a, 9) * 1.5)}>
+          <g transform={`translate(${310 + 160 * hand} 740) rotate(${-8 + 8 * hand}) scale(1.55)`} opacity={Math.min(1, pop(f, a, 9) * 1.5)}>
             <rect x={-80} y={-100} width={160} height={200} rx={10} fill="#f7f3ea" stroke={INK} strokeWidth={9} />
             <rect x={-80} y={-100} width={160} height={46} fill={BLUE} stroke={INK} strokeWidth={9} />
             <text x={0} y={-66} fontFamily={DISPLAY} fontWeight={800} fontSize={28} textAnchor="middle" fill="#fff">YFIRLIT</text>
             {[-20, 14, 48].map((y) => <rect key={y} x={-54} y={y} width={108} height={14} rx={7} fill="#c3c6cf" />)}
             <path d="M -150 110 Q -110 60 -70 92 L -40 110 Q -60 150 -110 150 Z" fill="#f5c9a0" stroke={INK} strokeWidth={8} strokeLinejoin="round" />
           </g>
-          <Meter x={760} y={440} w={200} h={500} n={6} fill={6} tap lock={1 - open} flow={io(f, bi + 22, bi + 40)} />
+          <Meter x={760} y={480} w={200} h={500} n={6} fill={6} tap lock={open > 0.5 ? undefined : 1 - open} flow={io(f, bi + 22, bi + 40)} name="UPPSAFNAÐUR" />
         </g>
         {/* the long way: a line across the year to the settlement */}
         {f >= an && <g>
@@ -60,7 +60,7 @@ export const BoardLeidir: React.FC<{ f: number }> = ({ f }) => {
           {line >= 1 && <circle cx={960} cy={1320} r={30 * pop(f, an + 40, 8)} fill={YEL} stroke={INK} strokeWidth={8} />}
         </g>}
       </svg>
-      <Tag f={f} a={bi + 14} x={330} y={1010} text="SAMA ÁR" size={64} bg={YEL} rot={-3} />
+      <Tag f={f} a={bi + 14} x={330} y={1070} text="SAMA ÁR" size={64} bg={YEL} rot={-3} />
       <Tag f={f} a={ef} x={700} y={1470} text="ÁRIÐ EFTIR" size={64} rot={2} />
     </AbsoluteFill>
   );

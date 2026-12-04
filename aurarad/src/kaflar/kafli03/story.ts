@@ -83,25 +83,25 @@ export function build(W: Word[]): Timeline {
   // ---- cameras: every 3D shot its own, every hold creeping in ----
   const P = SHOP_SPOTS, R = ROOM_SPOTS;
   // 3: by the produce stand: Kári and Sóley walk in side by side in their matching vests
-  const C3 = (f: number) => dolly(inShop([-0.75, 1.42, 5.6]), mid(P.kariIn, P.soleyIn, [0, 0.95, 0]), pushK(f, sh(3).a, 0.0012), { fov: 50 });
+  const C3 = (f: number) => dolly(inShop([-0.75, 1.42, 5.6]), mid(P.kariIn, P.soleyIn, [0, 0.95, 0]), pushK(f, sh(3).a, 0.0006), { fov: 50 });
   // 4: down the first aisle: side by side at the shelves, a carton each
-  const C4 = (f: number) => dolly(inShop([-3.95, 1.45, 1.6]), mid(P.kariAisle, P.soleyAisle, [0, 0.98, 0]), pushK(f, sh(4).a, 0.0010), { fov: 46 });
+  const C4 = (f: number) => dolly(inShop([-3.95, 1.45, 1.6]), mid(P.kariAisle, P.soleyAisle, [0, 0.98, 0]), pushK(f, sh(4).a, 0.0004), { fov: 54 });
   // 5: the stockroom: the two on their cartons with their payslips, the LAGER sign over them
-  const C5 = (f: number) => dolly(inShop([4.05, 1.15, -8.4]), mid(P.kariBox, P.soleyBox, [0, 0.62, 0]), pushK(f, sh(5).a, 0.002), { fov: 52 });
+  const C5 = (f: number) => dolly(inShop([4.05, 1.15, -8.4]), mid(P.kariBox, P.soleyBox, [0, 0.62, 0]), pushK(f, sh(5).a, 0.0008), { fov: 60 });
   // 7: a little lower and wider: Sóley up off her carton, waving her payslip
-  const C7 = (f: number) => dolly(inShop([3.82, 1.1, -8.2]), mid(P.kariBox, P.soleyUp, [-0.12, 0.9, 0]), pushK(f, sh(7).a, 0.0015), { fov: 56 });
+  const C7 = (f: number) => dolly(inShop([3.82, 1.1, -8.2]), mid(P.kariBox, P.soleyUp, [-0.12, 0.9, 0]), pushK(f, sh(7).a, 0.0006), { fov: 60 });
   // 8: close on Kári on his carton: hands up, then the stamped statement
-  const C8 = (f: number) => zoom(at(P.kariBox, [-0.35, 0.95, 2.35]), at(P.kariBox, [0.02, 0.72, 0]), 44, pushK(f, sh(8).a, 0.0011));
+  const C8 = (f: number) => zoom(at(P.kariBox, [-0.35, 0.95, 2.35]), at(P.kariBox, [0.02, 0.72, 0]), 44, pushK(f, sh(8).a, 0.0006));
   // 20: Kári at the second shelf run, holding a can up to it, whistling
-  const C20 = (f: number) => dolly(inShop([-0.5, 1.5, 0.3]), at(P.kariShelf, [-0.2, 1.16, 0]), pushK(f, sh(20).a, 0.0022), { fov: 44 });
+  const C20 = (f: number) => dolly(inShop([-0.5, 1.5, 0.3]), at(P.kariShelf, [-0.2, 1.16, 0]), pushK(f, sh(20).a, 0.0011), { fov: 44 });
   // 21: along the aisle between them: Sóley, hands on hips, Kári sheepish at the shelf
-  const C21 = (f: number) => dolly(inShop([-0.98, 1.4, 1.15]), mid(P.kariBack, P.soleyHips, [0, 0.92, 0]), pushK(f, sh(21).a, 0.0016), { fov: 46 });
+  const C21 = (f: number) => dolly(inShop([-0.98, 1.4, 1.15]), mid(P.kariBack, P.soleyHips, [0, 0.92, 0]), pushK(f, sh(21).a, 0.0006), { fov: 52 });
   // 26: the sofa from the front left: Amma's hand on Sóley's shoulder
-  const C26 = (f: number) => dolly(inRoom([-0.95, 1.22, 1.15]), mid(R.soley, R.amma, [0, 0.72, -0.1]), pushK(f, sh(26).a, 0.003), { fov: 42 });
+  const C26 = (f: number) => dolly(inRoom([-0.95, 1.22, 1.15]), mid(R.soley, R.amma, [0, 0.72, -0.1]), pushK(f, sh(26).a, 0.001), { fov: 56 });
   // 29: from the front right, up at the wall: Sóley alone on the sofa, the calendar flipping over her head
-  const C29 = (f: number) => dolly(inRoom([-0.45, 1.2, 0.75]), at(R.soley, [-0.15, 0.95, -0.45]), pushK(f, sh(29).a, 0.0012), { fov: 44 });
+  const C29 = (f: number) => dolly(inRoom([-0.45, 1.2, 0.75]), at(R.soley, [-0.15, 0.82, -0.45]), pushK(f, sh(29).a, 0.0005), { fov: 44 });
   // 30: the open floor by the window: Bjarki rolls in on his board
-  const C30 = (f: number) => dolly(inRoom([1.15, 1.18, 2.2]), at(R.bjarki, [0.25, 0.9, 0]), pushK(f, sh(30).a, 0.0015), { fov: 44 });
+  const C30 = (f: number) => dolly(inRoom([1.15, 1.18, 2.2]), at(R.bjarki, [0.25, 0.9, 0]), pushK(f, sh(30).a, 0.0008), { fov: 50 });
 
   const one = (row: number, s: (f: number) => Shot): [number, Key[]] => [sh(row).id, [{ f: sh(row).a, s }]];
   const CAMS: Record<number, Key[]> = Object.fromEntries([

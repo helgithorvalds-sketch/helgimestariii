@@ -42,7 +42,7 @@ export const BoardKari: React.FC<{ f: number }> = ({ f }) => {
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
-        <g transform={`translate(540 ${1330 + 40 * (1 - k)}) scale(1.75)`}><Sofa /></g>
+        <g transform={`translate(540 ${1330 + 40 * (1 - k)}) scale(1.5)`}><Sofa /></g>
         {[0, 1, 2, 3, 4].map((i) => {
           const c = chip(i);
           return c > 0 && <g key={i} transform={`translate(${150 + i * 195} 600) scale(${c})`}>
@@ -71,7 +71,7 @@ export const BoardMaelir: React.FC<{ f: number; row: number }> = ({ f, row }) =>
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
         <g transform={`translate(0 ${40 * (1 - k)})`}>
-          <Meter x={MX} y={MY} w={MW} h={MH} n={6} fill={fill} labels={labels} label={42} />
+          <Meter x={MX} y={MY} w={MW} h={MH} n={6} fill={fill} labels={labels} label={42} name="UPPSAFNAÐUR" />
           {MON.slice(0, 6).map((m, i) => <text key={m} x={MX - 26} y={MY + MH - 12 - CH * (i + 0.5) + 14} fontFamily={DISPLAY} fontWeight={800} fontSize={40} textAnchor="end" fill={done(i) ? "#fff" : "#7b84a3"}>{m}</text>)}
         </g>
       </svg>
@@ -97,7 +97,7 @@ export const BoardSamanburdur: React.FC<{ f: number }> = ({ f }) => {
         {f >= me && <text x={540} y={1000} fontFamily={DISPLAY} fontWeight={800} fontSize={190 * pop(f, me + 4, 8)} textAnchor="middle" fill={YEL} stroke={INK} strokeWidth={14} paintOrder="stroke">{"<"}</text>}
       </svg>
       <Tag f={f} a={a + 4} x={770} y={BASE - HM - 60} text="434.952 kr." size={48} bg={YEL} />
-      <Tag f={f} a={sk + 8} x={330} y={BASE - HT - 130} text="TEKJUSKATTUR" size={38} />
+      <Tag f={f} a={sk + 8} x={330} y={BASE - HT - 150} text="TEKJUSKATTUR" size={38} />
       <Tag f={f} a={su} x={330} y={BASE - HT - 50} text="367.140 kr." size={48} />
     </AbsoluteFill>
   );

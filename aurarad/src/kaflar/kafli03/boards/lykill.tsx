@@ -24,18 +24,23 @@ const Cross: React.FC<{ x: number; y: number; k: number; s?: number }> = ({ x, y
 );
 
 // ---------------- row 22: full, but locked ----------------
+// the meter drawn at 1.25x (its tap and drip big enough to read): the padlock hangs on the valve, left of the spout; the
+// drip that does not come is crossed out under the spout
 export const BoardLas: React.FC<{ f: number }> = ({ f }) => {
   const a = cue("las").a, sj = cue("las-sjalfkrafa").a;
   const k = pop(f, a, 9), shake = f >= sj && f < sj + 14 ? Math.sin((f - sj) * 1.6) * 8 : 0;
-  const MX = 380, MY = 470, MW = 280, MH = 860;
+  const S = 1.25, GX = 460, GY = 520, MW = 240, MH = 560, mx = -MW / 2;
+  const dripX = GX + S * 120, dripY = GY + S * (MH + 110);
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
-        <g transform={`translate(${shake} ${40 * (1 - k)})`}><Meter x={MX} y={MY} w={MW} h={MH} n={6} fill={6} tap lock={1} /></g>
+        <g transform={`translate(${GX + shake} ${GY + 40 * (1 - k)}) scale(${S})`}>
+          <Meter x={mx} y={0} w={MW} h={MH} n={6} fill={6} tap name="UPPSAFNAÐUR" />
+          <g transform={`translate(-92 ${MH + 74}) scale(${1.05 * pop(f, a + 8, 9)})`}><Lock /></g>
+        </g>
         {/* the drop that does not come: a dashed path from the spout, crossed */}
-        <path d={`M ${MX + MW / 2 + 120} ${MY + MH + 110} L ${MX + MW / 2 + 120} ${MY + MH + 220}`} stroke="#c9d1e6" strokeWidth={14} strokeDasharray="16 14" strokeLinecap="round" opacity={lin(f, a + 10, a + 20)} />
-        <Cross x={MX + MW / 2 + 280} y={MY + MH + 150} k={pop(f, sj + 2, 8)} s={56} />
-        <g transform={`translate(${MX + MW / 2 + 50 + shake} ${MY + MH + 60}) scale(${1.7 * pop(f, a + 8, 9)})`}><Lock /></g>
+        <path d={`M ${dripX} ${dripY} L ${dripX} ${dripY + 150}`} stroke="#c9d1e6" strokeWidth={18} strokeDasharray="20 16" strokeLinecap="round" opacity={lin(f, a + 10, a + 20)} />
+        <Cross x={dripX} y={dripY + 75} k={pop(f, sj + 2, 8)} s={62} />
       </svg>
     </AbsoluteFill>
   );
@@ -60,7 +65,7 @@ export const BoardLaunagr: React.FC<{ f: number }> = ({ f }) => {
           <text x={0} y={50} fontFamily={DISPLAY} fontWeight={800} fontSize={36} textAnchor="middle" fill={INK}>LAUN</text>
         </g>
       </svg>}
-      <Tag f={f} a={lg + 4} x={760} y={520} text="LAUNAGREIÐANDI" size={52} bg={YEL} rot={-2} />
+      <Tag f={f} a={lg + 4} x={740} y={470} text="LAUNAGREIÐANDI" size={52} bg={YEL} rot={-2} />
       <Tag f={f} a={a + 6} x={250} y={1510} text="KÁRI" size={40} />
     </AbsoluteFill>
   );
@@ -70,7 +75,7 @@ export const BoardLaunagr: React.FC<{ f: number }> = ({ f }) => {
 export const BoardSoley: React.FC<{ f: number }> = ({ f }) => {
   const a = cue("soley").a, hm = cue("soley-manadar").a, of = cue("soley-of").a;
   const k = pop(f, a, 9);
-  const MX = 380, MY = 480, MW = 220, MH = 720, CX = 830, BASE = 1440, H = 760;
+  const MX = 410, MY = 500, MW = 200, MH = 700, CX = 810, BASE = 1440, H = 760;
   // three months, three shields: each drops onto the column and bites a thin slice off its top
   const bite = (i: number) => io(f, hm + 14 * i, hm + 14 * i + 12);
   const bitten = [0, 1, 2].reduce((n, i) => n + bite(i), 0), colH = H - 60 * bitten;
@@ -79,7 +84,7 @@ export const BoardSoley: React.FC<{ f: number }> = ({ f }) => {
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
         <path d={`M 640 ${BASE} L 1020 ${BASE}`} stroke={NAVY} strokeWidth={12} strokeLinecap="round" />
-        <g transform={`translate(0 ${40 * (1 - k)})`}><Meter x={MX} y={MY} w={MW} h={MH} n={6} fill={6} tap lock={1} /></g>
+        <g transform={`translate(0 ${40 * (1 - k)})`}><Meter x={MX} y={MY} w={MW} h={MH} n={6} fill={6} tap lock={1} name="UPPSAFNAÐUR" /></g>
         <Column x={CX} base={BASE} w={260} h={colH} />
         {[0, 1, 2].map((i) => {
           const b = bite(i);
@@ -92,9 +97,9 @@ export const BoardSoley: React.FC<{ f: number }> = ({ f }) => {
           <path d={`M ${CX + 160} ${BASE - colH} L ${CX + 190} ${BASE - colH} L ${CX + 190} ${BASE - colH * 0.45} L ${CX + 160} ${BASE - colH * 0.45}`} fill="none" stroke={YEL} strokeWidth={12} strokeLinejoin="round" />
         </g>}
       </svg>
-      <Tag f={f} a={a + 4} x={MX + MW / 2} y={MY - 40} text="SÓLEY" size={44} />
+      <Tag f={f} a={a + 12} x={240} y={740} text="SÓLEY" size={44} />
       <Tag f={f} a={of + 4} x={CX} y={BASE - colH - 70} text="OF MIKIÐ" size={54} bg={YEL} rot={-3} />
-      <Person who="soleyVest" expr="pained" x={175} y={1570} k={1.1 * pop(f, a + 10, 9)} dep={`${pop(f, a + 10, 9) > 0.99}`} opts={{ look: 0.5, headTilt: 6 }} />
+      <Person who="soleyVest" expr="pained" x={240} y={1570} k={1.1 * pop(f, a + 10, 9)} dep={`${pop(f, a + 10, 9) > 0.99}`} opts={{ look: 0.5, headTilt: 6 }} />
     </AbsoluteFill>
   );
 };

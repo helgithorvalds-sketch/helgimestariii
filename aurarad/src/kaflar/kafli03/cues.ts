@@ -99,7 +99,7 @@ const SPECS: CueSpec[] = [
   ["board", "uppgjor-endur", "endurgreitt", 0, L, ["gallinn", 0, L]],
   // rows 29, 30: the chips over the room
   ["badge", "chip-juni-eftir", "júní", 3, L, ["en", 7, L]],
-  ["badge", "chip-15", "fimmtán", 0, L, ["hann", 13, L]],
+  ["badge", "chip-15", "fimmtán", 0, L, ["þau", 3, L]], // held on into row 31's board
   // rows 31-33: under 16: no shield; the children's rule: 300.000 kr. a year tax-free, 6 % above it
   ["board", "born", "hann", 13, L, ["svo", 0, L]],
   ["board", "born-ekki", "ekki", 15, L, ["svo", 0, L]],

@@ -65,7 +65,7 @@ export const BoardUppgjor: React.FC<{ f: number; row: number }> = ({ f, row }) =
       {f >= ar && back < 0.3 && <Tag f={f} a={ar + 8} x={540} y={LY + 170} text="ALLT ÁRIÐ" size={46} bg={YEL} />}
       {row === 28 && f < en + 10 && <Tag f={f} a={of + 2} x={540} y={1030} text="OF MIKIÐ" size={56} bg={YEL} rot={-3} />}
       <Tag f={f} a={a + 12} x={blockX} y={1420} text="SKATTUR" size={34} />
-      {row === 28 && <Person who="soley" expr={f >= en + 10 ? "grin" : "curious"} x={150} y={1560} k={0.5 * pop(f, en - 6, 9)} dep={`${f >= en + 10}${pop(f, en - 6, 9) > 0.99}`} opts={{ look: 0.5 }} />}
+      {row === 28 && <Person who="soley" expr={f >= en + 10 ? "grin" : "curious"} x={190} y={1560} k={0.75 * pop(f, en - 6, 9)} dep={`${f >= en + 10}${pop(f, en - 6, 9) > 0.99}`} opts={{ look: 0.5 }} />}
     </AbsoluteFill>
   );
 };

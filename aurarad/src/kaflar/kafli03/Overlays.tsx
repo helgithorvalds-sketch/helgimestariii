@@ -80,9 +80,9 @@ export const Overlays: React.FC = () => {
   return (
     <AbsoluteFill style={{ pointerEvents: "none" }}>
       {flat(s.scene) && <Board f={f} row={row} />}
-      {!flat(s.scene) && <Chips f={f} />}
+      <Chips f={f} />
       {(Object.keys(SLAMS) as SlamId[]).map((id) => <SlamAt key={id} f={f} id={id} />)}
-      {field ? <FieldCaption f={f} c={field} top={top} /> : <Captions f={f} chunks={CAPTIONS} top={top} />}
+      {field ? <FieldCaption f={f} c={field} top={top} fit={960} /> : <Captions f={f} chunks={CAPTIONS} top={top} fit={960} />}
     </AbsoluteFill>
   );
 };
