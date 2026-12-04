@@ -21,7 +21,7 @@ The stages are: B handrit · C rödd · D heimur (N.1) · E tímalína (N.2) · 
 | # | Topic | B | C | D | E | F | G |
 |---|---|---|---|---|---|---|---|
 | 01 | Ísland verður til (Heimaey 1973) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ `final/kafli-01.mp4` (a4fc25e) |
-| 02 | Jöklar og ytri öfl (Skeiðarárhlaup 1996) | ✅ | ✅ take 3, pause `sér#1` +0.61 s | ✅ 4114c0e, 1f265c8 | 🔧 look round 2 of 3 after 55cb6e2 (mean 6.95; rows 1, 10, 17, 19, 24 below 7; see `task-2.2-review-2.md`) | — | — |
+| 02 | Jöklar og ytri öfl (Skeiðarárhlaup 1996) | ✅ | ✅ take 3, pause `sér#1` +0.61 s | ✅ 4114c0e, 1f265c8 | ✅ ff2aad6 (3 look rounds; every shot ≥ 7) | 🔍 5cc7d4b | ▶ frozen render of ff2aad6 running |
 | 03 | Gróðurhúsaáhrif (Okjökull 2019) | ✅ | ✅ take 2, pause `sæng#1` +0.42 s | ✅ 54a849f | ▶ | — | — |
 | 04 | Orka: jarðhiti og vatnsafl | ✅ | ✅ | ✅ 34ffe90 | ▶ | — | — |
 | 05 | Rafmagn, segulmagn, norðurljós | ✅ | ✅ take 1, pause `sjái#0`, TOTAL 2958 (cap 3000) | ✅ 43ef3bb | ▶ | — | — |
@@ -31,9 +31,9 @@ The stages are: B handrit · C rödd · D heimur (N.1) · E tímalína (N.2) · 
 | 09 | Líkaminn, kynþroski, erfðir | ✅ | ✅ take 4, pause `spil#1`, TOTAL 2778 (cap 3000); 31 shots | — | — | — | — |
 | 10 | Sólkerfið, tunglið, árstíðir | ✅ | ✅ | — | — | — | — |
 
-**Order of work** (the single implementer seat): the 02 look round; the 05/07/09 voices (Ruling 29); timelines
-03, 04, 06, 05 and 07; worlds 08, 09 and 10; then their timelines. Fix rounds slot in as reviews return. Each
-chapter goes on to sound, render and delivery as soon as its timeline passes.
+**Order of work** (the single implementer seat): timelines 03 (running), 04, 06, 05 and 07; worlds 08, 09 and
+10; then their timelines. Fix rounds slot in as reviews return. Each chapter goes on to sound (a parallel lane,
+Ruling 33), render and delivery as soon as its timeline passes.
 
 ## Open questions to the user
 
@@ -97,10 +97,6 @@ None right now.
   - The cut: its pits read as smudges, and the pore-water saturation needs tuning. Fix both before the cut renders.
   - The plume needs a fade-in and a fixed wind direction, set in Kafli 06.
   - One palette pass for the cool darks that render violet-navy.
-- **02** (look round 2, from `task-2.2-review-2.md`):
-  - Rows 1, 10, 17, 19 and 24 below 7; review 2 gives each fix, tested on renders.
-  - `kmat`'s cache key must include `lift`.
-  - Re-render every still with the pinned render env.
 - **07:**
   - Row 9's far car is hidden behind the parked car: move the lens about 1.5 m north, or move the lane.
   - Every YES WITH framing note in `task-7.1-review-1.md`, as amended in `task-7.1-review-2.md` (s_90, s_350,
