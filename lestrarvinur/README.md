@@ -5,7 +5,7 @@ Tvær leiðir til að vinna með lesbók á íslensku:
 - **Saga** (`#saga`): bókin spilast hægt sem teiknimynd. Upplesturinn fylgir textanum og hvert orð lýsist upp um leið og það er lesið.
 - **Æfing** (`#aefing`): ein setning í einu. Barnið les sjálft, ýtir á *Hlusta* til að heyra hvernig setningin hljómar og getur smellt á hvert orð eins oft og það vill. Orð sem smellt er á safnast í *Orðin mín* til upprifjunar. *Hægar* hægir á lestrinum.
 
-Senurnar eru teiknaðar í kóða (`web/senur.js`). Engar myndir úr bókinni eru notaðar.
+Senurnar í vefforritinu eru teiknaðar í kóða (`web/senur.js`). Myndbandið notar myndir bókarinnar sjálfrar (sjá neðar).
 
 ## Ný bók
 
@@ -31,10 +31,21 @@ Senurnar eru teiknaðar í kóða (`web/senur.js`). Engar myndir úr bókinni er
    ```bash
    python3 tools/smida_bok.py books/<nafn> --pakka utkoma/pakki
    ```
-6. MP4 af sögunni (þarf Playwright og ffmpeg):
+6. Upplestrarmyndband (MP4) í stíl bókarinnar, sjá næsta kafla.
+
+## Myndband úr myndum bókarinnar
+
+`tools/samsetja_myndband.py` setur saman 1920×1080 myndband: hreyfðar myndir bókarinnar vinstra megin, textinn hægra megin og gulur merkipenni sem fylgir hverju orði í upplestrinum (hægt, 0,85×). Talnahús birtast dálk fyrir dálk á orðinu sem nefnir þau („ruslapokar“, „bréfpokar“, „búnt“, „bréf“). Á skýringarsíðunni fer myndavélin á þann hluta síðunnar sem lesið er um.
+
+1. Hreyfiklipp: hver mynd úr bókinni var hreyfð með gervigreind (Higgsfield, Grok Video Lite, 10 sek., um 10 inneignir á mynd). Klippin heita `k03.mp4`, `k04.mp4` … eftir blaðsíðum.
+2. Settu klippin, myndirnar (`bls-6b.png`, `bls-16b.png` …), kápuna (`forsida.png`) og skýringarsíðuna (`bls-32.png`) í `utkoma/myndband/efni/`.
+3. Keyrðu (aðeins ffmpeg, kostar ekkert):
    ```bash
-   node tools/taka_upp.cjs http://localhost:8765/ web/bok utkoma/<nafn>.mp4
+   python3 tools/samsetja_myndband.py --bok books/<nafn> --efni utkoma/myndband/efni --ut utkoma/myndband
    ```
+   `--sidur 16,25` teiknar bara þær síður til prófunar. Hver síða er geymd og aðeins teiknuð aftur ef forritið breytist.
+
+Stillingar fyrir hverja bók (hvaða orð kveikja á hvaða dálki, hvar myndavélin staldrar við) eru efst í forritinu.
 
 ## Kostnaður
 
