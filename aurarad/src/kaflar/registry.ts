@@ -1,5 +1,7 @@
 // Every chapter's timeline by composition id, for tools/export_shots.ts (shots.json for the mix, the QA and the
 // final render). A new chapter adds one line here when its story.ts and cues.ts exist.
+import * as K01 from "./kafli01/story";
+
 /** a shot as shots.json lists it */
 export type RegistryShot = {
   id: number; a: number; b: number; row?: number; scene: string; light: string; set?: string;
@@ -13,4 +15,6 @@ export type ChapterTimeline = {
 };
 
 export const REGISTRY: Record<string, ChapterTimeline> = {
+  // the world sampler until the chapter's timeline and cues.ts
+  Kafli01: { SHOTS: K01.SHOTS, TOTAL: K01.TOTAL, XFADE: K01.XFADE, FLASHES: K01.FLASHES, FPS: K01.FPS, CUES: [] },
 };
