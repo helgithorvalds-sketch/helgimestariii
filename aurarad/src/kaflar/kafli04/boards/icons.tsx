@@ -54,13 +54,13 @@ export const Umbrella: React.FC<{ r?: number; open?: number; h?: number }> = ({ 
  *  grey hair in a bun and a cane, a child is smaller, a hurt one has a crutch and an arm in a sling; `up` raises both
  *  arms (holding something up), `sag` bends the knees under a load (0..1) */
 export const Fig: React.FC<{ col: string; hair?: string; elder?: boolean; kid?: boolean; crutch?: boolean; up?: boolean; sag?: number; smile?: boolean }> = ({ col, hair = "#5a3b2a", elder, kid, crutch, up, sag = 0, smile = true }) => {
-  const sc = kid ? 0.72 : 1, leg = 58 - 18 * sag, by = -leg - 60, hy = by - 62;
+  const sc = kid ? 0.72 : 1, leg = 58 - 26 * sag, by = -leg - 60, hy = by - 62;
   return (
     <g transform={`scale(${sc})`}>
       {/* legs */}
       <path d={`M -14 ${-leg - 4} L ${-16 - 10 * sag} ${-leg / 2} L -16 0 M 14 ${-leg - 4} L ${16 + 10 * sag} ${-leg / 2} L 16 0`} fill="none" stroke={INK} strokeWidth={11} strokeLinecap="round" strokeLinejoin="round" />
       {/* arms */}
-      {up ? <path d={`M -28 ${by - 22} L -40 ${by - 74} M 28 ${by - 22} L 40 ${by - 74}`} stroke={INK} strokeWidth={11} strokeLinecap="round" />
+      {up ? <path d={`M -28 ${by - 22} L -40 ${by - 112} M 28 ${by - 22} L 40 ${by - 112}`} stroke={INK} strokeWidth={11} strokeLinecap="round" />
         : <path d={`M -30 ${by - 12} L -40 ${by + 30} M 30 ${by - 12} L 40 ${by + 30}`} stroke={INK} strokeWidth={11} strokeLinecap="round" />}
       {elder && !crutch && <path d={`M 44 ${by + 26} L 52 0 M 44 ${by + 26} Q 44 ${by + 10} 30 ${by + 14}`} fill="none" stroke="#7a4a2f" strokeWidth={8} strokeLinecap="round" />}
       {crutch && <path d={`M -48 ${by - 14} L -58 0 M -60 ${by - 14} L -36 ${by - 14}`} fill="none" stroke="#9aa0ad" strokeWidth={9} strokeLinecap="round" />}

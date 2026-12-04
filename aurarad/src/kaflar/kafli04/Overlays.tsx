@@ -1,8 +1,9 @@
 // Kafli 4's flat overlay layer, composed as the pilot's (kafli01/Overlays.tsx): word-by-word captions (Plus Jakarta
 // Sans, uppercase, white with a plum stroke, the Skotlisti's words in #ffd23f; top 1390 on 3D shots, 1610 on the
 // boards), the questions on their coloured fields (Kári's "Mestu máli?" held through the spliced pause until
-// "Einmitt"), the number slams, the badges (40+ ár, the 1st of the month, the ball's sum on the hill, til æviloka), the
-// footnote under the 5.600 kr., and the explainer boards (boards/*.tsx), one family per file. Everything is a pure
+// "Einmitt"), the number slams, the badges (40+ ár, the 1st of the month, the ball's sum at 27 and 47 on the hill), the
+// footnote under the 5.600 kr., the age signs drawn flat over row 18's slope, and the explainer boards (boards/*.tsx),
+// one family per file. Everything is a pure
 // function of the frame and is timed from cues.ts, so each reaction lands 0-3 frames before its word; the boards build
 // step by step on the words that explain them.
 import React from "react";
@@ -13,7 +14,7 @@ import { Badge } from "../../shared/overlays/Badge";
 import { Captions } from "../../shared/overlays/Captions";
 import { FieldCaption } from "../../shared/overlays/FieldCaption";
 import { INK, ease, lin } from "../../shared/overlays/util";
-import { shotAt } from "./story";
+import { shotAt, stateAt } from "./story";
 import { CAPTIONS, FIELDS, cue } from "./cues";
 import { BoardLaun, BoardSpurning, BoardElli, LABELS as SJODUR } from "./boards/sjodur";
 import { BoardTurn, BoardMann, BoardSulur, LABELS as TOLUR } from "./boards/tolur";
@@ -22,10 +23,11 @@ import { BoardFjarfest, BoardDaemi, BoardVerdb, LABELS as AVOXTUN } from "./boar
 import { BoardTrygging, BoardSamtrygging, LABELS as TRYGGING } from "./boards/trygging";
 import { BoardThjodin, LABELS as THJODIN } from "./boards/thjodin";
 import { BoardSaman, BoardThrju, LABELS as SAMANTEKT } from "./boards/samantekt";
+import { SignsOverlay, LABELS as SKILTI } from "./boards/skilti";
 
 /** the slams by cue id (tests/kafli04.story.test.ts checks each text, and that it and its sub fit 1000 px) */
 export const SLAMS = {
-  "slam-8878": { text: "8.878 ma. kr.", top: 210, size: 120, rot: -4, sub: "MILLJARÐAR KRÓNA", subSize: 52 },
+  "slam-8878": { text: "8.878 ma. kr.", top: 210, size: 120, rot: -4, sub: "≈ 9.000 MILLJARÐAR", subSize: 52 },
   "slam-225": { text: "≈ 22,5 milljónir", top: 200, size: 98, rot: -3, sub: "KRÓNA Á HVERN ÍSLENDING", subSize: 48 },
   "slam-155": { text: "15,5 %", top: 190, size: 180, rot: -4, sub: "AF LAUNUNUM", subSize: 56 },
   "slam-1000": { text: "1.000 kr.", top: 220, size: 150, rot: -4 },
@@ -35,25 +37,32 @@ type SlamId = keyof typeof SLAMS;
 /** the badges by cue id: a pill with a calendar (its digit) or a clock */
 export const BADGES = {
   "badge-40": { text: "40+ ÁR", icon: "calendar", digit: "40" },
-  "badge-1": { text: "MÁNAÐAMÓT", icon: "calendar", digit: "1" },
-  "badge-1400": { text: "≈ 1.400 kr.", icon: "clock" },
-  "badge-2800": { text: "≈ 2.800 kr.", icon: "clock" },
-  "badge-aeviloka": { text: "TIL ÆVILOKA", icon: "calendar", digit: "1" },
+  "badge-1": { text: "1. HVERS MÁNAÐAR", icon: "calendar", digit: "1" },
+  "badge-1400": { text: "27 ÁRA: ≈ 1.400 kr.", icon: "clock" },
+  "badge-2800": { text: "47 ÁRA: ≈ 2.800 kr.", icon: "clock" },
 } as const;
 type BadgeId = keyof typeof BADGES;
 /** the footnote under the 5.600 kr. (row 24), in Inter */
-export const FOOTNOTE = "3,5 % raunávöxtun á föstu verðlagi; ekki trygging";
+export const FOOTNOTE = "3,5 % raunávöxtun á föstu verðlagi; ávöxtun er ekki tryggð";
 /** every string the overlay layer writes (tests/kafli04.story.test.ts checks each glyph is in the embedded faces):
  *  `display` in Plus Jakarta Sans (captions, slams, badges, the fields, the boards' tags), `sub` in Inter */
 export const OVERLAY_TEXTS = {
   display: [...Object.values(SLAMS).map((s) => s.text), ...Object.values(BADGES).map((b) => b.text), ...FIELDS.map((x) => x.text),
-    ...SJODUR, ...TOLUR, ...SNJOR, ...AVOXTUN, ...TRYGGING, ...THJODIN, ...SAMANTEKT],
+    ...SJODUR, ...TOLUR, ...SNJOR, ...AVOXTUN, ...TRYGGING, ...THJODIN, ...SAMANTEKT, ...SKILTI],
   sub: [...Object.values(SLAMS).flatMap((s) => ("sub" in s ? [s.sub] : [])), FOOTNOTE],
 };
-const SlamAt: React.FC<{ f: number; id: SlamId }> = ({ f, id }) => <Slam f={f} a={cue(id).a} b={cue(id).b} {...SLAMS[id]} />;
+const SlamAt: React.FC<{ f: number; id: SlamId }> = ({ f, id }) => <Slam f={f} a={cue(id).a} b={cue(id).b} {...SLAMS[id]} fit />;
+/** a badge's set width (px): its text (Badge sets it at 86 px, ~0.62 em a glyph), the icon, the gap, the padding and
+ *  the border; and the scale that keeps it 60 px from both edges (the shared Badge has no size of its own) */
+export const badgeWidth = (text: string) => 0.62 * 86 * text.length + 92 + 26 + 88 + 20;
+export const badgeScale = (text: string) => Math.min(1, 960 / badgeWidth(text));
 const BadgeAt: React.FC<{ f: number; id: BadgeId }> = ({ f, id }) => {
   const b = BADGES[id];
-  return <Badge f={f} a={cue(id).a} b={cue(id).b} text={b.text} icon={b.icon} {...("digit" in b ? { digit: b.digit } : {})} />;
+  return (
+    <AbsoluteFill style={{ transform: `scale(${badgeScale(b.text)})`, transformOrigin: "540px 270px" }}>
+      <Badge f={f} a={cue(id).a} b={cue(id).b} text={b.text} icon={b.icon} {...("digit" in b ? { digit: b.digit } : {})} />
+    </AbsoluteFill>
+  );
 };
 /** the footnote: small, on a dark pill under the captions */
 const Footnote: React.FC<{ f: number }> = ({ f }) => {
@@ -66,6 +75,11 @@ const Footnote: React.FC<{ f: number }> = ({ f }) => {
     </div>
   );
 };
+
+/** on the hill, a soft dark ellipse behind the caption band, so white words keep their edge on white snow */
+const SnowShade: React.FC<{ top: number }> = ({ top }) => (
+  <div style={{ position: "absolute", left: 0, right: 0, top: top - 60, height: 280, background: "radial-gradient(ellipse 62% 46% at 50% 50%, rgba(20,26,56,0.42), rgba(20,26,56,0) 100%)" }} />
+);
 
 /** caption top (px): lower on the boards, so the diagrams keep the middle of the frame */
 export const captionTop = (f: number) => (shotAt(f).scene === "bord" ? 1610 : 1390);
@@ -104,7 +118,9 @@ export const Overlays: React.FC = () => {
       {(Object.keys(BADGES) as BadgeId[]).map((id) => <BadgeAt key={id} f={f} id={id} />)}
       {(Object.keys(SLAMS) as SlamId[]).map((id) => <SlamAt key={id} f={f} id={id} />)}
       <Footnote f={f} />
-      {field ? <FieldCaption f={f} c={field} top={top} /> : <Captions f={f} chunks={CAPTIONS} top={top} />}
+      {s.scene === "brekka" && <SnowShade top={top} />}
+      {row === 18 && <SignsOverlay signs={stateAt(s.id, f).signs} />}
+      {field ? <FieldCaption f={f} c={field} top={top} fit={960} /> : <Captions f={f} chunks={CAPTIONS} top={top} fit={960} />}
     </AbsoluteFill>
   );
 };

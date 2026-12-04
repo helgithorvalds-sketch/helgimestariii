@@ -61,9 +61,10 @@ export const AGE_SIGNS = [
   { text: "47 ÁRA", s: 0.62, side: 1.5 }, { text: "67 ÁRA", s: 1.0, side: 1.4 },
 ] as const;
 export const signAt = (i: number): V3 => { const S = AGE_SIGNS[i], z = RUN.z0 + (RUN.z1 - RUN.z0) * S.s, x = S.side + ballR(S.s); return [x, brekkaH(x, z), z]; };
-/** the generations' balls in the wide shot (row 7): their run offsets across the slope and how far down they are */
+/** the generations' balls in the wide shot (row 36): their run offsets across the slope and how far down they are;
+ *  close enough down the slope that they read side by side from one raised lens */
 export const GENERATIONS = [
-  { x: -4.2, s: 0.93 }, { x: 4.0, s: 0.74 }, { x: -2.8, s: 0.5 }, { x: 2.7, s: 0.3 },
+  { x: -4.6, s: 0.93 }, { x: 4.4, s: 0.78 }, { x: -8.0, s: 0.66 }, { x: 7.6, s: 0.55 },
 ] as const;
 
 // ---------------- Amma's living room (stofa) ----------------
@@ -144,6 +145,8 @@ export const keyOf = (s: ShotDef) => {
   const k = KEYS[whereOf(s)];
   return s.sunAz === undefined && s.sunEl === undefined ? k : { az: s.sunAz ?? k.az, el: s.sunEl ?? k.el };
 };
+/** the Skotlisti row the age signs spring up in ("Brekkan er tíminn"); the hill has none in the shots before it */
+export const SIGNS_ROW = 18;
 /** how far up an age sign is (0..~1.1..1) when it springs up at frame a0: out-back over 10 frames */
 const spring = (f: number, a0: number) => { const x = clamp01((f - a0) / 10), c = 1.7; return x <= 0 ? 0 : 1 + (c + 1) * (x - 1) ** 3 + c * (x - 1) ** 2; };
 /** story state of shot s at frame f: k through the shot; r through its ramp; the snowball's run share; how far up
@@ -160,6 +163,8 @@ export const stateOf = (s: ShotDef, f: number) => {
     const t = s.ball === undefined ? 0 : s.ball >= 1 || s.ball <= 0 ? s.ball : clamp01(s.ball + 0.02 * (k - 0.5));
     run = runK(t);
   }
-  const signs = AGE_SIGNS.map((_, i) => (s.signs && s.ramp ? spring(f, s.ramp[0] + (i * (s.ramp[1] - s.ramp[0])) / AGE_SIGNS.length) : 1));
+  // the signs spring up in row 18 ("Brekkan er tíminn"): before it the hill has none
+  const before = s.row !== undefined && s.row < SIGNS_ROW;
+  const signs = AGE_SIGNS.map((_, i) => (before ? 0 : s.signs && s.ramp ? spring(f, s.ramp[0] + (i * (s.ramp[1] - s.ramp[0])) / AGE_SIGNS.length) : 1));
   return { k, r, run, signs, late: s.swap !== undefined && f >= s.swap };
 };

@@ -43,7 +43,7 @@ export const BoardTrygging: React.FC<{ f: number }> = ({ f }) => {
 };
 
 // ---------------- rows 28-30: insured together ----------------
-const UX = 540, UY = 700, UR = 400, BASE = 1430;
+const UX = 540, UY = 700, UR = 400, BASE = 1350;
 const PEOPLE = Array.from({ length: 7 }, (_, i) => ({ x: 120 + i * 140, col: FIG_COLS[i], hair: ["#5a3b2a", "#e0b25a", "#2a1f1a", "#a8552a", "#5a3b2a", "#2a1f1a", "#e0b25a"][i] }));
 export const BoardSamtrygging: React.FC<{ f: number; row: number }> = ({ f, row }) => {
   const a = cue("samtr").a, ur = cue("samtr-regnhlif").a, fo = cue("samtr-folk").a, hv = cue("samtr-hver").a;
@@ -73,7 +73,7 @@ export const BoardSamtrygging: React.FC<{ f: number; row: number }> = ({ f, row 
           </g>;
         })}
         {row === 30 && [-1, 1].map((s) => { const kb = pop(f, bo + (s > 0 ? 4 : 0), 9); return kb > 0 && <g key={s} transform={`translate(${UX + s * 55} ${BASE + 40 * (1 - kb)}) scale(${1.35 * kb})`}><Fig kid col={s < 0 ? "#e9a23a" : "#3f8a6a"} hair={s < 0 ? "#e0b25a" : "#5a3b2a"} /></g>; })}
-        {env > 0 && <g transform={`translate(${UX + 20 * Math.sin(env * 6)} ${UY + 100 + (BASE - 300 - UY - 100) * env}) rotate(${-8 + 16 * env}) scale(${0.7 + 0.3 * env})`}><Envelope w={220} h={150} /></g>}
+        {env > 0 && <g transform={`translate(${UX + 20 * Math.sin(env * 6)} ${UY + 100 + (BASE - 390 - UY - 100) * env}) rotate(${-8 + 16 * env}) scale(${0.7 + 0.3 * env})`}><Envelope w={220} h={150} /></g>}
       </svg>
       {row === 28 && <Tag f={f} a={ur} x={540} y={1520} text="SAMTRYGGING" size={64} bg={YEL} rot={-2} />}
       {row === 29 && <Tag f={f} a={cue("orka-nafn").a} x={540} y={1520} text="ÖRORKULÍFEYRIR" size={60} bg={YEL} rot={-2} />}

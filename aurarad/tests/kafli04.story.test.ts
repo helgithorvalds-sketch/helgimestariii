@@ -13,7 +13,7 @@ import * as THREE from "three";
 import words from "../src/kaflar/kafli04/words.json";
 import { build as buildStory, SHOTS, TOTAL, TAIL, is3D, FPS, TL, camAt, stateAt, XFADE, AGE_SIGNS, ballR } from "../src/kaflar/kafli04/story";
 import { build as buildCues, CUES, CAPTIONS, CAPTION_ANCHORS, captions, FIELDS } from "../src/kaflar/kafli04/cues";
-import { captionTop, SLAMS, BADGES, FOOTNOTE, OVERLAY_TEXTS } from "../src/kaflar/kafli04/Overlays";
+import { captionTop, SLAMS, BADGES, FOOTNOTE, OVERLAY_TEXTS, badgeWidth, badgeScale } from "../src/kaflar/kafli04/Overlays";
 import { FONT_FACES } from "../src/fonts-data";
 import { frameOf, wordAt, type Word } from "../src/shared/timing";
 import { anchorsMatchSnapshot, captionsFit, captionsNeverOverlap, shiftedFixture } from "./helpers/chapter";
@@ -122,6 +122,8 @@ describe("kafli04 timeline", () => {
     const midR = Math.round((B.brekkan.f + B.timinn.f) / 2);
     expect(stateAt(s18.id, midR).signs[0]).toBeGreaterThan(0.5); expect(stateAt(s18.id, midR).signs[3]).toBe(0);
     expect(stateAt(rowShot(23).id, s23.a).signs).toEqual(AGE_SIGNS.map(() => 1));
+    // before row 18 the hill has no signs yet (13, 14)
+    expect(stateAt(rowShot(13).id, rowShot(13).a).signs).toEqual(AGE_SIGNS.map(() => 0)); expect(stateAt(rowShot(14).id, rowShot(14).b - 1).signs).toEqual(AGE_SIGNS.map(() => 0));
   });
   it("the faces change on their words: Amma's phone on 'peningar' (4), Kári leans in on 'hvernig' (12), grins on 'lengur' (26), smiles on 'brosir' (39)", () => {
     const B = TL.BEATS;
@@ -166,13 +168,17 @@ describe("kafli04 cues and captions", () => {
       expect(SLAMS[id as keyof typeof SLAMS].text, id).toBe(text);
     }
     expect(SLAMS["slam-225"].sub).toBe("KRÓNA Á HVERN ÍSLENDING");
-    expect(FOOTNOTE).toBe("3,5 % raunávöxtun á föstu verðlagi; ekki trygging");
+    expect(SLAMS["slam-8878"].sub).toBe("≈ 9.000 MILLJARÐAR");
+    expect(FOOTNOTE).toBe("3,5 % raunávöxtun á föstu verðlagi; ávöxtun er ekki tryggð");
   });
-  it("the badges: 40+ ÁR (3), MÁNAÐAMÓT (4), ≈ 1.400 kr. then ≈ 2.800 kr. on the hill (23), TIL ÆVILOKA (31)", () => {
-    const rows: Record<string, number> = { "badge-40": 3, "badge-1": 4, "badge-1400": 23, "badge-2800": 23, "badge-aeviloka": 31 };
+  it("the badges: 40+ ÁR (3), 1. HVERS MÁNAÐAR (4), the ball's sum at 27 then 47 on the hill (23); none repeats a caption", () => {
+    const rows: Record<string, number> = { "badge-40": 3, "badge-1": 4, "badge-1400": 23, "badge-2800": 23 };
     expect(Object.keys(BADGES).sort()).toEqual(Object.keys(rows).sort());
     for (const [id, row] of Object.entries(rows)) { const c = CUES.find((x) => x.id === id)!; expect(SHOTS.find((s) => c.a >= s.a && c.a < s.b)!.row, id).toBe(row); }
-    expect(BADGES["badge-1400"].text).toBe("≈ 1.400 kr."); expect(BADGES["badge-2800"].text).toBe("≈ 2.800 kr.");
+    expect(BADGES["badge-1"].text).toBe("1. HVERS MÁNAÐAR");
+    expect(BADGES["badge-1400"].text).toBe("27 ÁRA: ≈ 1.400 kr."); expect(BADGES["badge-2800"].text).toBe("47 ÁRA: ≈ 2.800 kr.");
+    // every badge, scaled to fit, keeps 60 px from both edges
+    for (const id of Object.keys(BADGES) as (keyof typeof BADGES)[]) expect(badgeWidth(BADGES[id].text) * badgeScale(BADGES[id].text), id).toBeLessThanOrEqual(960);
   });
   it("board shots put captions at top 1610, 3D shots at 1390", () => {
     for (const s of SHOTS) {

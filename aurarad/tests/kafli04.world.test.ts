@@ -98,14 +98,15 @@ describe("kafli04 world contract", () => {
     expect(digest(a)).toEqual(digest(b));
     for (const n of ["ball", "ballTrack", "balls", "esja", "ground"]) expect(a.getObjectByName(n), n).toBeTruthy();
   });
-  it("the World rolls the ball per shot: small at the top (row 13), huge at the bottom (row 24), the generations only in row 36; the signs spring up in row 18", async () => {
+  it("the World rolls the ball per shot: small at the top (row 13), huge at the bottom (row 24), the generations only in row 36; the hill's signs stay down in row 18 (drawn flat there)", async () => {
     fakeCanvas();
     const { World } = await import("../src/kaflar/kafli04/world");
     const W = new World(), cam = new THREE.PerspectiveCamera(), sc = new THREE.Scene(), at = (row: number) => SHOTS.find((s) => s.row === row)!;
     const pose = (row: number, f = at(row).b - 1) => { const s = at(row); W.update(s.id, f, cam, sc); const g = W.set("brekka"); return { r: g.getObjectByName("ball")!.scale.x, many: g.getObjectByName("balls")!.visible, sign: g.getObjectByName("sign3")!.scale.y }; };
     const p13 = pose(13), p24 = pose(24), p36 = pose(36);
     expect(p13.r).toBeLessThan(0.15); expect(p24.r).toBeGreaterThan(2); expect(p13.many).toBe(false); expect(p24.many).toBe(false); expect(p36.many).toBe(true);
-    expect(pose(18, at(18).a).sign).toBeLessThan(0.05); expect(pose(18).sign).toBe(1); expect(p24.sign).toBe(1);
+    // row 18 draws its signs flat over the slope (boards/skilti.tsx), so the hill's own stay down there
+    expect(pose(18, at(18).a).sign).toBeLessThan(0.05); expect(pose(18).sign).toBeLessThan(0.05); expect(p24.sign).toBe(1);
   }, 120000);
   it("in the room: Amma and a grandchild side by side on the sofa's seat; Kári in the armchair", () => {
     for (const p of [ROOM_SPOTS.amma, ROOM_SPOTS.soley, ROOM_SPOTS.kariSofa]) { const q = local(p, STOFA_AT); expect(q[0]).toBeGreaterThan(-1.6); expect(q[0]).toBeLessThan(0.9); expect(q[1]).toBeCloseTo(SOFA_SEAT - SIT, 6); }
@@ -126,7 +127,7 @@ describe("kafli04 world contract", () => {
     expect(FACES(39)).toMatchObject({ amma: "smile_closed", kari: "curious", photo: true }); expect(FACES(39, true)).toMatchObject({ kari: "smile" });
     for (const r of [3, 4, 5, 7, 12, 25, 31, 32, 39]) expect(FACES(r).soley, `row ${r}`).toBeUndefined();
   });
-  it("the generations' slope (row 36): the nearest ball fills >= 30 % of the frame's height, and every ball is wholly in frame", async () => {
+  it("the generations' slope (row 36): from a raised lens every generation's ball reads side by side, the nearest >= 12 % of the frame's height, every one 60 px clear of the edges and above the captions", async () => {
     const { camAt } = await import("../src/kaflar/kafli04/story");
     const s = SHOTS.find((x) => x.many)!, cam = new THREE.PerspectiveCamera(), c = camAt(s.id, (s.a + s.b) >> 1);
     cam.fov = c.fov; cam.aspect = 1080 / 1920; cam.position.set(...c.pos); cam.lookAt(...c.look); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
@@ -134,10 +135,11 @@ describe("kafli04 world contract", () => {
     const share = runs.map(({ p, r }) => {
       const t = new THREE.Vector3(p[0], p[1] + r, p[2]).project(cam), b = new THREE.Vector3(p[0], p[1] - r, p[2]).project(cam), m = new THREE.Vector3(...p).project(cam);
       const h = (t.y - b.y) / 2;
-      expect(Math.abs(m.x) + h * (1920 / 1080)).toBeLessThan(1); expect(Math.abs(m.y) + h).toBeLessThan(1);
+      const px = (m.x + 1) / 2 * 1080, py = (1 - m.y) / 2 * 1920, rp = h * 960;
+      expect(px - rp).toBeGreaterThan(60); expect(px + rp).toBeLessThan(1020); expect(py - rp).toBeGreaterThan(60); expect(py + rp).toBeLessThan(1390);
       return h;
     });
-    expect(Math.max(...share)).toBeGreaterThanOrEqual(0.3);
+    expect(Math.max(...share)).toBeGreaterThanOrEqual(0.12);
   });
   it("story state: the ball rolls on through a shot on the slope, made and stopped shots hold still", () => {
     const s23 = SHOTS.find((x) => x.row === 23) as ShotDef, s13 = SHOTS.find((x) => x.row === 13) as ShotDef, s24 = SHOTS.find((x) => x.row === 24) as ShotDef;

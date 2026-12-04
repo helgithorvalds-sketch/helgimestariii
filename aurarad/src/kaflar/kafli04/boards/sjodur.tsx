@@ -80,7 +80,7 @@ export const BoardElli: React.FC<{ f: number }> = ({ f }) => {
   const k = pop(f, a, 9), kb = pop(f, hl, 10);
   // the envelope slides in from the right and lands top right; the box below left; coins run down the arrow
   const slide = interpolate(f, [a, a + 16], [1, 0], { ...cl, easing: Easing.out(Easing.cubic) });
-  const EX = 690, EY = 720, BX = 320, BY = 1300;
+  const EX = 690, EY = 720, BX = 360, BY = 1300;
   const coins = f >= sj + 8 ? [0, 1, 2].map((i) => ((f - sj - 8) / 22 + i / 3) % 1) : [];
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>

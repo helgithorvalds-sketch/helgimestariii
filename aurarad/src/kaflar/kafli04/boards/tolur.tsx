@@ -83,7 +83,7 @@ const BARS = [
   { h: 720, col: BLUE, label: "ÍSLAND" },
   { h: 470, col: NAVY_L }, { h: 360, col: NAVY_L }, { h: 250, col: NAVY_L }, { h: 170, col: NAVY_L },
 ];
-const BX0 = 120, BW = 120, BG = 22, BBASE = 1420;
+const BX0 = 150, BW = 120, BG = 22, BBASE = 1420;
 export const BoardSulur: React.FC<{ f: number }> = ({ f }) => {
   const a = cue("sulur").a, ad = cue("sulur-adrir").a, is = cue("sulur-island").a, he = cue("sulur-heimi").a;
   const k = pop(f, a, 9);
@@ -93,8 +93,8 @@ export const BoardSulur: React.FC<{ f: number }> = ({ f }) => {
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
-        <path d={`M 80 ${BBASE} L 1000 ${BBASE}`} stroke={INK} strokeWidth={14} strokeLinecap="round" />
-        <path d={`M 80 ${BBASE} L 1000 ${BBASE}`} stroke={NAVY_L} strokeWidth={8} strokeLinecap="round" />
+        <path d={`M 100 ${BBASE} L 1000 ${BBASE}`} stroke={INK} strokeWidth={14} strokeLinecap="round" />
+        <path d={`M 100 ${BBASE} L 1000 ${BBASE}`} stroke={NAVY_L} strokeWidth={8} strokeLinecap="round" />
         {BARS.map((b, i) => { const h = b.h * grow(i); return h > 1 && <g key={i}>
           <rect x={xOf(i) - BW / 2} y={BBASE - h} width={BW} height={h} rx={10} fill={b.col} stroke={INK} strokeWidth={9} />
         </g>; })}
@@ -102,8 +102,9 @@ export const BoardSulur: React.FC<{ f: number }> = ({ f }) => {
         {star > 0 && <rect x={xOf(1) - BW / 2 - 14} y={BBASE - BARS[1].h - 14} width={BW + 28} height={BARS[1].h + 14} rx={16} fill="none" stroke={YEL} strokeWidth={10} opacity={star * (0.6 + 0.4 * Math.sin(f / 5))} />}
       </svg>
       <Tag f={f} a={a + 4} x={540} y={470} text="MIÐAÐ VIÐ STÆRÐ ÞJÓÐARINNAR" size={42} />
-      <Tag f={f} a={ad + 6} x={xOf(0) + 10} y={BBASE + 64} text="DANMÖRK" size={40} />
-      <Tag f={f} a={is + 6} x={xOf(1) + 60} y={BBASE + 130} text="ÍSLAND" size={52} bg={YEL} />
+      {/* the two named bars carry their names, upright along them */}
+      <Tag f={f} a={ad + 10} x={xOf(0)} y={BBASE - BARS[0].h / 2} text="DANMÖRK" size={42} rot={-90} />
+      <Tag f={f} a={is + 14} x={xOf(1)} y={BBASE - BARS[1].h / 2} text="ÍSLAND" size={46} bg={YEL} rot={-90} />
       <Tag f={f} a={he + 2} x={680} y={760} text="EITT STÆRSTA Í HEIMI" size={46} bg={YEL} rot={-3} />
     </AbsoluteFill>
   );

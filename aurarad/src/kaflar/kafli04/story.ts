@@ -96,39 +96,43 @@ export function build(W: Word[]): Timeline {
   const R = ROOM_SPOTS, run = (row: number, f: number) => stateOf(sh(row), f).run;
   const C: Record<number, (f: number) => Shot> = {
     // 3: Amma on the sofa, just retired, her colleagues' bouquet and card on the coffee table in front of her
-    3: (f) => dolly(inRoom([-0.72, 1.28, 2.3]), mid(R.amma, inRoom(VASE), [0, 0.72, -0.2]), pushK(f, sh(3).a, 0.0012), { fov: 44 }),
+    3: (f) => dolly(inRoom([-0.72, 1.28, 2.9]), inRoom([-0.55, 0.97, -1.456]), pushK(f, sh(3).a, 0.0006), { fov: 46 }),
     // 4: from the front left, Amma knitting under the wall calendar (on the 1st); her phone up on "peningar"
-    4: (f) => dolly(inRoom([-0.55, 1.32, 1.25]), inRoom([-1.15, 1.5, -2.0]), pushK(f, sh(4).a, 0.0012), { fov: 44 }),
+    4: (f) => dolly(inRoom([-0.37, 1.32, 2.225]), inRoom([-0.904, 1.35, -2.045]), pushK(f, sh(4).a, 0.0006), { fov: 44 }),
     // 5: up on the calendar flipping month after month, Amma's smile under it
-    5: (f) => dolly(inRoom([-0.75, 1.42, 0.9]), inRoom([-1.22, 1.3, -2.3]), pushK(f, sh(5).a, 0.0016), { fov: 44 }),
+    5: (f) => dolly(inRoom([-0.75, 1.42, 0.9]), inRoom([-1.121, 1.15, -2.315]), pushK(f, sh(5).a, 0.0008), { fov: 48 }),
     // 7: Kári leaning back in the armchair, arms crossed: from the front, the sofa behind him
-    7: (f) => dolly(inRoom([0.4, 1.22, 3.85]), inRoom([0.12, 0.85, 1.1]), pushK(f, sh(7).a, 0.0012), { fov: 42 }),
+    7: (f) => dolly(inRoom([0.4, 1.22, 3.85]), inRoom([-0.029, 0.8, 1.115]), pushK(f, sh(7).a, 0.0006), { fov: 46 }),
     // 8: Amma putting on her glasses, Sóley grinning beside her on the sofa
-    8: (f) => dolly(inRoom([-0.55, 1.22, 1.15]), mid(R.amma, R.soley, [0, 0.72, -0.1]), pushK(f, sh(8).a, 0.0012), { fov: 42 }),
+    8: (f) => dolly(inRoom([-0.525, 1.22, 2.047]), inRoom([-0.635, 0.875, -1.84]), pushK(f, sh(8).a, 0.0006), { fov: 48 }),
     // 12: Kári in the armchair from the front left, closer: he uncrosses his arms and leans in on "hvernig"
-    12: (f) => dolly(inRoom([-0.4, 1.12, 3.25]), at(R.kariEdge, [0.02, 0.66, 0]), pushK(f, sh(12).a, 0.0016), { fov: 40 }),
-    // 13: low over the hilltop, the little snowball in the mittens
-    13: (f) => dolly(at(ballAt(0), [0.3, 0.05, 1.1]), at(ballAt(0), [0, 0.22, 0]), pushK(f, sh(13).a, 0.002), { fov: 40 }),
-    // 14: ahead of the ball as it sets off down the slope toward the lens, backing away with it as it grows
-    14: (f) => { const s = run(14, f), p = ballAt(s), r = ballR(s), d = 1.0 + 3.4 * r; return { pos: at(p, [0.4 * d, 0.32 * d + 0.12, d]), look: at(p, [0.05 * d, 0.2 * r + 0.05 * d, 0]), fov: 42 }; },
-    // 18: low beside the run-out, up the slope: the age signs spring up one by one, 67 near the lens, 17 at the top
+    12: (f) => dolly(inRoom([-0.463, 1.12, 3.523]), inRoom([0.02, 0.755, 1.43]), pushK(f, sh(12).a, 0.0008), { fov: 48 }),
+    // 13: low on the slope just under the hilltop, looking up: the little snowball in the mittens, small against the
+    //     sky and Esja, above the captions
+    13: (f) => dolly(at(ballAt(0), [0.5, 0.25, 3.2]), at(ballAt(0), [0.05, 0.05, 0]), pushK(f, sh(13).a, 0.0008), { fov: 46 }),
+    // 14: low ahead of the ball, looking up the slope at it as it sets off toward the lens (sky and trees behind),
+    //     backing away with it as it grows
+    14: (f) => { const s = run(14, f), p = ballAt(s), r = ballR(s), d = 1.0 + 3.4 * r; return { pos: at(p, [0.06 * d, -0.5 * r - 0.05 * d + 0.2, 1.2 * d]), look: at(p, [-0.1 * d, -0.1 * r + 0.08 * d, -d]), fov: 46 }; },
+    // 18: low beside the run-out, up the slope to the little ball at the top; the age signs spring up one by one,
+    //     drawn flat over it (boards/skilti.tsx: from here the crest hides the 17 and 27 signs)
     18: (f) => dolly([5.6, 2.0, 5], [2.4, 2.6, -30], pushK(f, sh(18).a, 0.0012), { fov: 40 }),
-    // 23: beside the ball as it rolls down past the 27 and 47 signs (on its right), the lens keeping pace
-    23: (f) => { const s = run(23, f), p = ballAt(s), r = ballR(s), d = 1.6 + 3.4 * r; return { pos: at(p, [-0.5 * d, 0.32 * d + 0.2, d]), look: at(p, [0.35 * d, 0.3 * r + 0.1, -0.6 * d]), fov: 44 }; },
+    // 23: ahead of the ball and above it as it rolls on down past the 27 and 47 signs, the lens keeping pace, the ball
+    //     above the captions (the badges carry the two signs' sums)
+    23: (f) => { const s = run(23, f), p = ballAt(s), r = ballR(s), d = 2.2 + 4.2 * r; return { pos: at(p, [-0.45 * d, 0.3 * d + 0.3, d]), look: at(p, [0.3 * d, -0.4 * r - 0.15, -0.6 * d]), fov: 50 }; },
     // 24: the run-out: the huge ball rolls in and stops by the 67 sign
     24: (f) => dolly(at(ballAt(1), [5.0, -0.2, 23]), at(ballAt(1), [1.5, 0.7, 0]), pushK(f, sh(24).a, 0.0012), { fov: 46 }),
     // 25: close on Kári on the armchair's edge, leaning in with his question (held through the pause)
-    25: (f) => dolly(inRoom([0.5, 1.05, 2.9]), at(R.kariEdge, [0, 0.64, 0]), pushK(f, sh(25).a, 0.0012), { fov: 38 }),
+    25: (f) => dolly(inRoom([0.75, 1.05, 3.635]), inRoom([0, 0.785, 1.43]), pushK(f, sh(25).a, 0.0006), { fov: 46 }),
     // 26: the two of them: Kári in the armchair in front on the right, Amma on the sofa behind him nodding
-    26: (f) => dolly(inRoom([1.7, 1.25, 3.7]), mid(R.kariEdge, mid(R.kariEdge, R.amma), [0, 0.62, 0]), pushK(f, sh(26).a, 0.0012), { fov: 44 }),
+    26: (f) => dolly(inRoom([1.99, 1.25, 4.159]), inRoom([-0.322, 0.768, 0.696]), pushK(f, sh(26).a, 0.0006), { fov: 48 }),
     // 31: Amma from the front left, laughing, her coffee cup raised
-    31: (f) => dolly(inRoom([-1.3, 1.22, 0.55]), at(R.amma, [0.05, 0.72, 0]), pushK(f, sh(31).a, 0.0016), { fov: 40 }),
+    31: (f) => dolly(inRoom([-1.3, 1.22, 0.55]), inRoom([-0.949, 0.805, -1.729]), pushK(f, sh(31).a, 0.0008), { fov: 46 }),
     // 32: Kári shrugging in the armchair, looking round at Amma behind him
-    32: (f) => dolly(inRoom([0.75, 1.2, 3.55]), inRoom([-0.2, 0.9, 0.6]), pushK(f, sh(32).a, 0.0012), { fov: 42 }),
-    // 36: the broad slope from above the nearest generation's run: every generation rolling its own ball
-    36: (f) => dolly([-4, 6, 0], [-2, 3, -60], pushK(f, sh(36).a, 0.0012), { fov: 50 }),
+    32: (f) => dolly(inRoom([0.75, 1.2, 3.55]), inRoom([-0.2, 0.7, 0.6]), pushK(f, sh(32).a, 0.0006), { fov: 50 }),
+    // 36: the broad slope from a raised lens far down the run-out: every generation rolling its own ball, side by side
+    36: (f) => dolly([4, 10, 26], [0, 7.3, -20], pushK(f, sh(36).a, 0.0006), { fov: 42 }),
     // 39: Amma with the old photo of herself young, Kári beside her on the sofa
-    39: (f) => dolly(inRoom([-0.75, 1.15, 1.0]), mid(R.amma, R.kariSofa, [0, 0.62, -0.1]), pushK(f, sh(39).a, 0.0012), { fov: 40 }),
+    39: (f) => dolly(inRoom([-0.785, 1.15, 1.852]), inRoom([-0.635, 0.675, -1.84]), pushK(f, sh(39).a, 0.0005), { fov: 52 }),
   };
   const CAMS: Record<number, Key[]> = Object.fromEntries(Object.entries(C).map(([row, s]) => [sh(+row).id, [{ f: sh(+row).a, s }]]));
 

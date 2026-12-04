@@ -20,17 +20,18 @@ export const BoardFjarfest: React.FC<{ f: number }> = ({ f }) => {
   const sites = [{ at: fy, x: 270, y: 1260, Icon: Factory, label: "FYRIRTÆKI", sc: 1.5 }, { at: hu, x: 810, y: 1240, Icon: Flats, label: "HÚSNÆÐI", sc: 1.25 }];
   // each site: a coin flies out of the box to it, and comes back bigger, again and again (a 36-frame loop)
   const trip = (s: typeof sites[0], i: number) => {
-    const t0 = Math.max(s.at, av) + 4 + i * 18, u = (f - t0) / 36;
+    const t0 = av + 4 + i * 18 + (s.x > PX ? 9 : 0), u = (f - t0) / 36;
     if (u < 0) return null;
     const p = u % 1, out = p < 0.5, q = out ? p * 2 : (p - 0.5) * 2, round = Math.floor(u);
     const x = out ? PX + (s.x - PX) * q : s.x + (PX - s.x) * q, y = out ? PY + 60 + (s.y - 200 - PY - 60) * q : s.y - 200 + (PY + 60 - s.y + 200) * q;
     return <g key={`${s.label}${i}`} transform={`translate(${x} ${y - 160 * Math.sin(Math.PI * q)})`}><Coin r={out ? 26 : 26 + 6 + 2 * Math.min(round, 3)} /></g>;
   };
-  const grow = 1 + 0.12 * lin(f, fy + 40, hu + 60);
+  const grow = 1 + 0.12 * lin(f, av + 40, hu + 60);
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
-        {sites.map((s) => { const ks = pop(f, s.at, 9); return ks > 0 && <g key={s.label} transform={`translate(${s.x} ${s.y + 40 * (1 - ks)}) scale(${s.sc * ks})`}><s.Icon /></g>; })}
+        {/* both sites stand dimmed from the board's start; each lights on its word */}
+        {sites.map((s) => { const lit = lin(f, s.at, s.at + 8); return <g key={s.label} opacity={0.35 + 0.65 * lit} transform={`translate(${s.x} ${s.y}) scale(${s.sc * (0.9 + 0.1 * pop(f, s.at, 9))})`}><s.Icon /></g>; })}
         <g transform={`translate(${PX} ${PY + 40 * (1 - k)}) scale(${1.6 * k * grow})`}><Piggy /></g>
         {sites.flatMap((s) => [0, 1].map((i) => trip(s, i)))}
       </svg>
@@ -63,12 +64,13 @@ export const BoardDaemi: React.FC<{ f: number }> = ({ f }) => {
 
 // ---------------- row 22: real return, above inflation ----------------
 export const BoardVerdb: React.FC<{ f: number }> = ({ f }) => {
-  const a = cue("verdb").a, p35 = cue("verdb-35").a, ra = cue("verdb-raun").a, av = cue("verdb-avoxtun").a, vb = cue("verdb-verdbolga").a;
+  const a = cue("verdb").a, p35 = cue("verdb-35").a, ra = cue("verdb-raun").a, av = cue("verdb-avoxtun").a, um = cue("verdb-umfram").a, vb = cue("verdb-verdbolga").a;
   const k = pop(f, a, 9), BASE = 1400;
-  // the return's column rises on "ávöxtun"; the thermometer on "verðbólgu" to below it; the gap between is the 3,5 %
-  const colH = 620 * interpolate(f, [av - 4, av + 16], [0, 1], { ...cl, easing: Easing.out(Easing.cubic) });
-  const th = interpolate(f, [vb - 2, vb + 18], [0, 1], { ...cl, easing: Easing.out(Easing.cubic) }), kt = pop(f, vb - 8, 9);
-  const TOPC = BASE - 620, TOPT = BASE - 330, gap = lin(f, vb + 14, vb + 22);
+  // the return's column rises on "raunávöxtun"; the thermometer on "umfram" to below it; on "verðbólgu" the gap between
+  // them lights: the 3,5 %
+  const colH = 620 * interpolate(f, [ra - 2, ra + 18], [0, 1], { ...cl, easing: Easing.out(Easing.cubic) });
+  const th = interpolate(f, [um, um + 18], [0, 1], { ...cl, easing: Easing.out(Easing.cubic) }), kt = pop(f, um - 6, 9);
+  const TOPC = BASE - 620, TOPT = BASE - 330, gap = lin(f, vb, vb + 8);
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
@@ -82,14 +84,13 @@ export const BoardVerdb: React.FC<{ f: number }> = ({ f }) => {
         {gap > 0 && <g opacity={gap}>
           <path d={`M 380 ${TOPT} L 810 ${TOPT}`} stroke="#e8473f" strokeWidth={8} strokeDasharray="22 14" />
           <rect x={620} y={TOPC} width={170} height={TOPT - TOPC} fill={YEL} stroke={INK} strokeWidth={10} />
-          <path d={`M 840 ${TOPC} L 870 ${TOPC} L 870 ${TOPT} L 840 ${TOPT}`} fill="none" stroke={YEL} strokeWidth={10} strokeLinejoin="round" />
         </g>}
       </svg>
       <Tag f={f} a={p35} x={540} y={470} text="3,5 % Á ÁRI" size={64} />
       <Tag f={f} a={ra} x={540} y={580} text="RAUNÁVÖXTUN" size={58} bg={YEL} rot={-2} />
-      <Tag f={f} a={av + 6} x={705} y={BASE + 90} text="ÁVÖXTUN" size={46} />
-      <Tag f={f} a={vb + 4} x={330} y={BASE + 90} text="VERÐBÓLGA" size={46} />
-      <Tag f={f} a={vb + 16} x={940} y={(TOPC + TOPT) / 2} text="3,5 %" size={44} bg={YEL} />
+      <Tag f={f} a={av} x={705} y={BASE + 90} text="ÁVÖXTUN" size={46} />
+      <Tag f={f} a={vb} x={330} y={BASE + 90} text="VERÐBÓLGA" size={46} />
+      <Tag f={f} a={vb + 6} x={900} y={(TOPC + TOPT) / 2} text="3,5 %" size={44} bg={YEL} />
     </AbsoluteFill>
   );
 };

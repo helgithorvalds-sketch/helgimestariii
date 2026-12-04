@@ -84,6 +84,9 @@ export const BoardFotur: React.FC<{ f: number; row: number }> = ({ f, row }) => 
       </svg>
       {row === 16 && <Tag f={f} a={thu} x={260} y={470} text="ÞÚ" size={58} />}
       {row === 16 && <Tag f={f} a={vi + 2} x={760} y={470} text="VINNUVEITANDINN" size={46} />}
+      {/* the two shares, each on its number, under its owner */}
+      {row === 16 && <Tag f={f} a={thu} x={260} y={570} text="4 %" size={54} bg={YEL} />}
+      {row === 16 && <Tag f={f} a={el} x={760} y={570} text="11,5 %" size={54} bg={YEL} />}
       {row >= 17 && <Tag f={f} a={sa} x={540} y={1500} text="SAMTALS" size={56} bg={YEL} />}
     </AbsoluteFill>
   );

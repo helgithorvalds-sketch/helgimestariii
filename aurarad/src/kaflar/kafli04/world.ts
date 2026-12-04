@@ -91,7 +91,7 @@ export class World {
     const want = new Set(SETS[w]);
     for (const n of want) this.set(n);
     for (const [n, g] of this.sets) g.visible = want.has(n);
-    if (want.has("brekka")) setBrekka(this.set("brekka"), st.run, !!s.many, st.signs);
+    if (want.has("brekka")) setBrekka(this.set("brekka"), st.run, !!s.many, s.signs ? st.signs.map(() => 0) : st.signs); // row 18 draws its signs flat (boards/skilti.tsx)
     // ---- light rig ----
     const sunDir = this.shotSun(id, s);
     lightRig(L, this.hemi, this.sun);

@@ -71,6 +71,7 @@ const SPECS: CueSpec[] = [
   ["board", "verdb-35", "þrjú", 0, L, ["eftir", 1, L]],
   ["board", "verdb-raun", "raunávöxtun", 0, L, ["eftir", 1, L]],
   ["board", "verdb-avoxtun", "ávöxtun", 0, L, ["eftir", 1, L]],
+  ["board", "verdb-umfram", "umfram", 0, L, ["eftir", 1, L]],
   ["board", "verdb-verdbolga", "verðbólgu", 0, L, ["eftir", 1, L]],
   // rows 23-24: the ball's sum as it rolls past the signs; 5.600 kr. at the bottom, and the footnote
   ["badge", "badge-1400", "fjórtán", 0, L, ["eftir", 2, L]],
@@ -93,8 +94,6 @@ const SPECS: CueSpec[] = [
   ["board", "born-born", "börnin", 0, L, ["og", 18, L]],
   ["board", "born-umslag", "barnalífeyri", 0, L, ["og", 18, L]],
   ["board", "born-18", "átján", 0, L, ["og", 18, L]],
-  // row 31: for life
-  ["badge", "badge-aeviloka", "æviloka", 0, L, ["en", 8, L]],
   // rows 33-35: the nation ages: five holding up one, then two, buckling
   ["board", "eldast", "ástæðan", 0, L, ["eftir", 3, L]],
   ["board", "eldast-eldri", "eldast", 0, L, ["eftir", 3, L]],
@@ -108,6 +107,7 @@ const SPECS: CueSpec[] = [
   ["board", "thungt-sag", "þungt", 0, L, ["þess", 0, L]],
   // rows 37-38: the summary: savings and insurance; pay in, it grows, it comes back
   ["board", "saman", "svo", 0, L, ["þú", 8, L]],
+  ["board", "saman-baedi", "lífeyrissjóður", 2, L, ["þú", 8, L]],
   ["board", "saman-sparn", "sparnaður", 1, L, ["þú", 8, L]],
   ["board", "saman-trygg", "trygging", 1, L, ["þú", 8, L]],
   ["board", "thrju", "þú", 8, L, ["og", 23, L]],
