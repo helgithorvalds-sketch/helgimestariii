@@ -1,7 +1,8 @@
 // Kafli 2's boards on how much water (rows 8-9), in the pilot's board style (kafli01/boards.tsx: night-blue BOARD_BG,
 // plum ink, flat fills, Tag / Arrow, every part popped in on its cue). Content stays inside y 300-1560: the slams own
 // the top, the captions sit at 1610. Labels are only what the narrator says.
-//   BoardTonn   (row 8)  a counter rolls up to 50.000 TONN while a stopwatch counts one second; water pours past
+//   BoardTonn   (row 8)  from "fimmtíu" a stopwatch counts one second while the counter rolls up to 50.000 with it,
+//                        landing as TONN is said; the watch pulses on "sekúndu"; water pours past
 //   BoardLaugar (row 9)  twenty Olympic pools drain on every tick of the clock, again and again
 import React from "react";
 import { AbsoluteFill, Easing, interpolate } from "remotion";
@@ -14,9 +15,10 @@ const RED = "#e8473f", WATER = "#2f86c8", WATER_L = "#7cc4ef", TILE = "#e9f3f8";
 /** the strings these boards write (the glyph check) */
 export const LABELS = ["TONN", "0123456789.", "20"];
 
-/** a stopwatch at (x, y), radius r: its red hand makes one full turn per second from frame a */
-const Stopwatch: React.FC<{ f: number; a: number; x: number; y: number; r: number }> = ({ f, a, x, y, r }) => {
-  const turn = Math.max(0, f - a) / 30, ang = (turn % 1) * 360;
+/** a stopwatch at (x, y), radius r: its red hand makes one full turn per second from frame a (once: one turn, then
+ *  it rests on 12 with the whole second swept) */
+const Stopwatch: React.FC<{ f: number; a: number; x: number; y: number; r: number; once?: boolean }> = ({ f, a, x, y, r, once }) => {
+  const t = Math.max(0, f - a) / 30, done = !!once && t >= 1, turn = once ? Math.min(1, t) : t, ang = (turn % 1) * 360;
   return (
     <g transform={`translate(${x} ${y})`}>
       <rect x={-r * 0.16} y={-r * 1.32} width={r * 0.32} height={r * 0.24} rx={6} fill="#c9ccd2" stroke={INK} strokeWidth={8} />
@@ -24,7 +26,8 @@ const Stopwatch: React.FC<{ f: number; a: number; x: number; y: number; r: numbe
       <circle r={r} fill="#fff" stroke={INK} strokeWidth={14} />
       {Array.from({ length: 12 }, (_, i) => { const t = (i / 12) * Math.PI * 2; return <line key={i} x1={Math.sin(t) * r * 0.78} y1={-Math.cos(t) * r * 0.78} x2={Math.sin(t) * r * 0.9} y2={-Math.cos(t) * r * 0.9} stroke={INK} strokeWidth={i % 3 ? 5 : 9} />; })}
       {/* the second just swept, a pale wedge behind the hand */}
-      {turn > 0 && <path d={`M 0 0 L 0 ${-r * 0.74} A ${r * 0.74} ${r * 0.74} 0 ${(turn % 1) > 0.5 ? 1 : 0} 1 ${Math.sin((ang * Math.PI) / 180) * r * 0.74} ${-Math.cos((ang * Math.PI) / 180) * r * 0.74} Z`} fill={RED} opacity={0.22} />}
+      {done && <circle r={r * 0.74} fill={RED} opacity={0.22} />}
+      {turn > 0 && !done && <path d={`M 0 0 L 0 ${-r * 0.74} A ${r * 0.74} ${r * 0.74} 0 ${(turn % 1) > 0.5 ? 1 : 0} 1 ${Math.sin((ang * Math.PI) / 180) * r * 0.74} ${-Math.cos((ang * Math.PI) / 180) * r * 0.74} Z`} fill={RED} opacity={0.22} />}
       <line x1={0} y1={0} x2={Math.sin((ang * Math.PI) / 180) * r * 0.82} y2={-Math.cos((ang * Math.PI) / 180) * r * 0.82} stroke={RED} strokeWidth={12} strokeLinecap="round" />
       <circle r={r * 0.09} fill={INK} />
     </g>
@@ -32,9 +35,8 @@ const Stopwatch: React.FC<{ f: number; a: number; x: number; y: number; r: numbe
 };
 
 // ---------------- row 8: fifty thousand tonnes a second ----------------
-/** one rolling digit of the counter (value v: its digit and the next roll by its fraction) */
-const Digit: React.FC<{ x: number; y: number; v: number; w: number; h: number }> = ({ x, y, v, w, h }) => {
-  const d = Math.floor(v) % 10, fr = v - Math.floor(v);
+/** one rolling digit of the counter: its digit d, rolling toward the next by fr (0 at rest) */
+const Digit: React.FC<{ x: number; y: number; d: number; fr: number; w: number; h: number }> = ({ x, y, d, fr, w, h }) => {
   return (
     <g transform={`translate(${x} ${y})`}>
       <rect x={-w / 2} y={-h / 2} width={w} height={h} rx={14} fill="#fff" stroke={INK} strokeWidth={9} />
@@ -46,19 +48,24 @@ const Digit: React.FC<{ x: number; y: number; v: number; w: number; h: number }>
 };
 export const BoardTonn: React.FC<{ f: number }> = ({ f }) => {
   const a = cue("tonn").a, cnt = cue("tonn-count").a, tick = cue("tonn-tick").a, end = cue("slam-tonn").a;
-  const k = pop(f, a, 8), v = 50000 * interpolate(f, [cnt, end], [0, 1], { ...cl, easing: Easing.out(Easing.cubic) });
-  // the counter's five digits (the ten-thousands roll the slowest); a point after the second
+  // the count runs with the watch: 50.000 in exactly one second from "fimmtíu" (it lands as TONN is said)
+  const k = pop(f, a, 8), u = interpolate(f, [cnt, cnt + 30], [0, 1], cl), v = 50000 * u;
+  // the counter's five digits, an odometer: a place rolls only while every place below it passes 9 -> 0, so no digit
+  // rests half-scrolled; a point after the second
   const places = [10000, 1000, 100, 10, 1], W = 168, H = 230, x0 = 540 - 2.5 * W - 20;
+  const roll = (p: number): number => (p === 1 ? v - Math.floor(v) : Math.floor(v / (p / 10)) % 10 === 9 ? roll(p / 10) : 0);
+  // the watch pulses on "sekúndu"
+  const pulse = 1 + 0.08 * Math.sin(Math.PI * Math.min(1, Math.max(0, (f - tick) / 9)));
   // water pouring past under it: blue blocks (a tonne each) streaming right, faster once the count runs
-  const run = Math.max(0, f - a) * 9 + 40 * interpolate(f, [cnt, end], [0, 1], cl) ** 2 * 30;
+  const run = Math.max(0, f - a) * 9 + 40 * u ** 2 * 30;
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
         <g transform={`translate(0 ${60 * (1 - k)})`}>
-          <Stopwatch f={f} a={tick} x={540} y={640} r={165} />
+          <g transform={`translate(540 640) scale(${pulse})`}><Stopwatch f={f} a={cnt} x={0} y={0} r={165} once /></g>
           {/* the counter */}
           <rect x={x0 - 40} y={880} width={5 * W + 40 + 80} height={H + 60} rx={30} fill="#253b74" stroke={INK} strokeWidth={12} />
-          {places.map((p, i) => <Digit key={p} x={x0 + 20 + i * W + (i >= 2 ? 40 : 0) + W / 2 - 10} y={880 + 30 + H / 2} v={v / p} w={W - 20} h={H} />)}
+          {places.map((p, i) => <Digit key={p} x={x0 + 20 + i * W + (i >= 2 ? 40 : 0) + W / 2 - 10} y={880 + 30 + H / 2} d={Math.floor(v / p) % 10} fr={roll(p)} w={W - 20} h={H} />)}
           <circle cx={x0 + 20 + 2 * W + 10} cy={880 + 30 + H - 16} r={12} fill={YEL} stroke={INK} strokeWidth={5} />
           {/* the water: a channel of blocks */}
           <rect x={-20} y={1262} width={1120} height={290} fill="#163a6a" stroke={INK} strokeWidth={10} />
@@ -110,7 +117,7 @@ export const BoardLaugar: React.FC<{ f: number }> = ({ f }) => {
           if (kk <= 0) return null;
           return <g key={i} transform={`translate(${x0 + c * gx} ${y0 + r * gy}) scale(${kk})`}><Pool w={W} h={H} lv={lv} swirl={swirl} /></g>;
         })}
-        {/* the clock that drains them, top right */}
+        {/* the clock that drains them, bottom right */}
         <g transform="translate(900 1495) scale(0.42)"><Stopwatch f={f} a={n20 + 8} x={0} y={0} r={150} /></g>
       </svg>
       {/* the count, in the corner: 20 */}

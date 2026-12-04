@@ -26,7 +26,7 @@ export function build(W: Word[]): Timeline {
   const BEATS: Record<string, Beat> = {
     tear: beat("hrifsaði"), melt: beat("brætt"), holds: beat("heldur"), burst: beat("brýst"), hverfur: beat("hverfur"),
     frost: beat("vatn", 3), swell: beat("út"), krakk: beat("brýtur", 1), grjotid: beat("grjótið"), missir: beat("missir"),
-    lee: beat("hægir", 1), skafl: beat("skafl"), bruna: beat("brúna"),
+    lee: beat("hægir", 1), skafl: beat("skafl"), bruna: beat("brúna"), berast: beat("berast"),
   };
   const B = (k: string) => BEATS[k].f;
 
@@ -42,14 +42,14 @@ export function build(W: Word[]): Timeline {
     { row: 7, at: ["það", 0], scene: "hlaup", light: "clearday", flood: [1, 1], wall: [0, 0.9], ramp: [B("burst"), A("þegar", 0, 2)] },
     { row: 8, at: ["þegar", 0], scene: "bord", light: "day" },
     { row: 9, at: ["það", 1], scene: "bord", light: "day" },
-    { row: 10, at: ["ísjakar", 0], scene: "hlaup", light: "clearday", flood: [1, 1] },
+    { row: 10, at: ["ísjakar", 0], scene: "hlaup", light: "clearday", flood: [1, 1], bump: B("berast") },
     { row: 11, at: ["brúin", 0], scene: "hlaup", set: "bru", light: "clearday", flood: [1, 1], bridge: [0.18, 1], ramp: [A("brúin", 0, 2), B("hverfur") + 8] },
     { row: 12, at: ["bíddu", 0], scene: "bill", inside: true, light: "cabin" },
     { row: 13, at: ["málið", 0], scene: "bord", light: "day" },
     { row: 14, at: ["ef", 0], scene: "bord", light: "day" },
     { row: 15, at: ["getur", 0], scene: "bord", light: "day" },
     { row: 16, at: ["þegar", 1], scene: "bord", light: "day" },
-    { row: 17, at: ["en", 1], scene: "bill", inside: true, light: "cabin", carX: 200, swap: B("grjotid") },
+    { row: 17, at: ["en", 1], scene: "bill", inside: true, light: "cabin", carX: -3600, swap: B("grjotid") },
     { row: 18, at: ["úr", 0], scene: "berg", light: "clearday", sunAz: 120, frost: [0.05, 1], ice: [0, 1], ramp: [B("frost"), B("swell") + 8] },
     { row: 19, at: ["og", 4], scene: "berg", light: "clearday", sunAz: 120, frost: [1, 1], ice: [1, 1], spall: B("krakk") },
     { row: 20, at: ["hvað", 0], scene: "hlaup", light: "clearday", flood: [1, 1], slow: [0, 0.85], sunEl: 16 },
@@ -71,13 +71,14 @@ export function build(W: Word[]): Timeline {
   /** white flashes: the hook's payoff (the bridge torn away) and the water bursting out */
   const FLASHES = [B("tear"), B("burst")];
   /** impact kicks (frame, gain) */
-  const KICKS: [number, number][] = [[B("tear"), 1.4], [B("burst"), 1.8], [B("hverfur"), 0.6], [B("krakk"), 1.0], [B("missir"), 0.7]];
+  const KICKS: [number, number][] = [[B("tear"), 1.4], [B("holds"), 0.8], [B("burst"), 1.8], [B("berast"), 0.5], [B("hverfur"), 0.6], [B("krakk"), 1.0], [B("missir"), 0.7]];
 
   // ---- cameras ----
   const car = (row: number) => (f: number): V3 => carOf(sh(row), f);
-  // 1: the hook, wide: high over the flood's east bank 400 m below the snout: the arch and its breakers in the upper
-  // middle under the white ice, the brown torrent with its bergs widening toward the lens over the black sand
-  const C1 = (f: number) => zoom([OUTLET.x + 150, 58, SNOUT.z + 420], [OUTLET.x - 6, 6, SNOUT.z + 70], 40, pushK(f, 0, 0.0016));
+  // 1: the hook: low and close on the arch, 115 m out from the snout and 10 m over the flood: the arch's dark mouth and
+  // its breakers across the upper middle under the ice lip, a strip of sky over it, the torrent and its first bergs
+  // pouring at the lens below
+  const C1 = (f: number) => zoom([OUTLET.x + 26, 15, SNOUT.z + 115], [OUTLET.x - 3, 3, SNOUT.z], 27, pushK(f, 0, 0.0016));
   // 2: the steel bridge from the downstream bank, 3-4 m over the water: the truss runs from the right foreground into
   // the frame, the flood fills the lower half, the glacier behind it (not Lómagnúpur); on "hrifsaði" a roll and a push
   const s2 = sh(2);
@@ -88,33 +89,37 @@ export function build(W: Word[]): Timeline {
   // 4-6: the cut under the ice: the whole column (chamber, vent, ice, the cauldron's steam), then the lake under the
   // shelf, then the shelf lifting and cracking (the bed never more than a third of the frame)
   const C4 = (f: number) => zoom(at(SNEID, [-30, 62, 300]), at(SNEID, [-30, 32, 0]), 44, pushK(f, sh(4).a, 0.0018));
-  const C5 = (f: number) => zoom(at(SNEID, [150, 40, 150]), at(SNEID, [-5, 10, -10]), 40, pushK(f, sh(5).a, 0.0022));
-  const C6 = (f: number) => zoom(at(SNEID, [125, 50, 115]), at(SNEID, [30, 18, -15]), 46, pushK(f, sh(6).a, 0.0025, 0.007, 26), { roll: 0.05 });
+  const C5 = (f: number) => zoom(at(SNEID, [26, 14, 165]), at(SNEID, [26, 10, 0]), 40, pushK(f, sh(5).a, 0.0022));
+  const C6 = (f: number) => zoom(at(SNEID, [180, 70, 330]), at(SNEID, [45, 38, -10]), 44, pushK(f, sh(6).a, 0.0025, 0.007, 26), { roll: 0.04 });
   // 7: the burst: low and close on the arch, the lip's blocks breaking and falling in the upper half
   const C7 = (f: number) => zoom([OUTLET.x + 62, 26, SNOUT.z + 175], [OUTLET.x, 13, SNOUT.z], 36, pushK(f, sh(7).a, 0.002, 0.008, 20), { roll: -0.05 });
-  // 10: low on the east bank among the bergs: ice rolling and grinding in the brown water
-  const C10 = (f: number) => zoom([82, 26, SNOUT.z + 335], [-6, 2, SNOUT.z + 205], 30, pushK(f, sh(10).a, 0.0022));
+  // 10: at the water, 4.5 m up, 290 m below the outlet, among the lodged bergs (the near one 22 m off filling the left,
+  // one 45 m off on the right, one between them 110 m up), tilted down so the snout is a band along the top, no sky,
+  // and the brown torrent runs at the lens; they roll and lurch in the surge on "berast"
+  const C10 = (f: number) => zoom([34, 7.8, SNOUT.z + 287], [37, -18.5, SNOUT.z + 187], 40, pushK(f, sh(10).a, 0.0022));
   // 11: down the bridge from the west bank, long lens: its standing spans either side, the middle ones torn off and gone
   const s11 = sh(11);
   const C11 = (f: number) => zoom([-125, 12, 22], [-10, 3.5, 0], 24, pushK(f, s11.a, 0.0018));
   const C11b = rolled((f: number) => zoom([-125, 12, 22], [-6, 2.5, 3], 24, pushK(f, B("hverfur"), 0.002)), 0.05);
   // 12: today, in the cabin: Kári (screen left) pours from his bottle into his palm, doubting; Sóley beside him
   const C12 = (f: number) => { const c = car(12)(f); return dolly([c[0] + 1.3, c[1] + 1.24, c[2] + 0.18], [c[0] - 1.24, c[1] + 0.98, c[2] + 0.16], pushK(f, sh(12).a, 0.0025), { fov: 44 }); };
-  // 17: from the front seats, on Sóley at her window (Kári's shoulder at the left edge), she wonders
-  const C17 = (f: number) => { const c = car(17)(f); return dolly([c[0] + 1.25, c[1] + 1.3, c[2] - 0.62], [c[0] - 1.24, c[1] + 1.02, c[2] - 0.3], pushK(f, sh(17).a, 0.0022), { fov: 40 }); };
+  // 17: from the front passenger seat at her eye level, three-quarter on Sóley at her window: Lómagnúpur's cliffs and
+  // green talus fill the window behind her (the car staged under the mesa, at carX -3600), she wonders
+  const C17 = (f: number) => { const c = car(17)(f); return dolly([c[0], c[1] + 1.12, c[2] + 0.5], [c[0] - 1.35, c[1] + 1.12, c[2] - 0.85], pushK(f, sh(17).a, 0.0022), { fov: 40 }); };
   // 18-19: the cliff three-quarter from the left, the key from behind the lens's right shoulder: the crack, its water
   // freezing and the rime; then wider, the flake breaking off and its pieces hopping down the talus
   const C18 = (f: number) => dolly(at(FLAKE.c, [-6.2, 0.3, 9.6]), at(FLAKE.c, [0.6, 0.9, 0]), pushK(f, sh(18).a, 0.0028), { fov: 40 });
-  const C19 = (f: number) => dolly(at(FLAKE.c, [-4.8, 1.0, 10.5]), at(FLAKE.c, [0.6, -1.5, 2.4]), pushK(f, sh(19).a, 0.002), { fov: 42 });
-  const C19b = (f: number) => dolly(at(FLAKE.c, [-4.8, 1.0, 10.5]), at(FLAKE.c, [0.8, -1.9, 2.8]), pushK(f, B("krakk"), 0.003, 0.008, 20), { fov: 42, roll: 0.05 });
+  const C19 = (f: number) => dolly(at(FLAKE.c, [-5, -8.5, 15]), at(FLAKE.c, [0.3, -2.7, 2.3]), pushK(f, sh(19).a, 0.002), { fov: 42 });
+  const C19b = (f: number) => dolly(at(FLAKE.c, [-5, -8.5, 15]), at(FLAKE.c, [0.5, -3.3, 2.6]), pushK(f, B("krakk"), 0.003, 0.008, 20), { fov: 47, roll: 0.04 });
   // 20: a low oblique over the flood's fan as it spreads and slows on the flat sand, its lobed edge in the lower middle
   const C20 = (f: number) => zoom([560, 58, 1180], [270, 0, 800], 40, pushK(f, sh(20).a, 0.0016));
   // 21: close on the cut through the slow channel: the load sinking onto the bed, the channel and the arch beyond
   const C21 = (f: number) => zoom(at(BOTN.at, [5, 4.4, 11.5]), at(BOTN.at, [0, 1.7, -1.5]), 38, pushK(f, sh(21).a, 0.003, 0.008, 18));
   // 23: winter, low on the windward side: the kóf streaming across the yard to the red house
   const C23 = (f: number) => zoom(at(SKAFL, [-15, 0.9, 19]), at(SKAFL, [1.5, 2.6, 0]), 40, pushK(f, sh(23).a, 0.002));
-  // 24: the lee from the east, low: the drift banked against the wall, its crest against the red boards, the wind calmer
-  const C24 = (f: number) => zoom(at(SKAFL, [24, 1.0, 6]), at(SKAFL, [9, 1.5, -0.5]), 40, pushK(f, sh(24).a, 0.002));
+  // 24: the lee from the south-east, a little up, along the east gable: the drift banked against the red boards, its
+  // inked crest wandering across the yard and the blue-grey lee face falling away under it; the wind calmer
+  const C24 = (f: number) => zoom(at(SKAFL, [20, 5.5, 14]), at(SKAFL, [9, 0.8, -1]), 44, pushK(f, sh(24).a, 0.002));
   // 26: today: a low three-quarter chase close on the car crossing the wide black sand, the glacier white far off
   const C26 = (f: number) => { const c = car(26)(f); return zoom(at(c, [-13, 4.5, 9.5]), at(c, [7, 1.2, -6]), 36, pushK(f, sh(26).a, 0.0015)); };
   // 27: down through the road: from over the pit's rim, sinking into it, three-quarter onto the cut face under the road
@@ -144,17 +149,17 @@ export function build(W: Word[]): Timeline {
   const look = (s: (f: number) => Shot) => (f: number) => s(f).look as V3;
   const head = (row: number, dz: number) => (f: number): V3 => at(car(row)(f), [-1.24, 1.12, dz]);
   const DOF: Dof[] = [
-    daylightDof(sh(1).a, () => [OUTLET.x, 10, SNOUT.z + 120], "ground", 6),   // the arch and the torrent bursting out
+    daylightDof(sh(1).a, () => [OUTLET.x, 8, SNOUT.z + 20], "ground", 6),     // the breakers at the arch's mouth (the arch within 1 px)
     daylightDof(s2.a, () => [0, 5.5, 0], "ground", 6),                         // the truss's breaking middle
     daylightDof(sh(3).a, look(C3), "aerial"),
     daylightDof(sh(4).a, look(C4), "ground", 6),                               // the cut under the ice (a section: sharp)
     daylightDof(sh(5).a, look(C5), "ground", 6),
     daylightDof(sh(6).a, look(C6), "ground", 6),
     daylightDof(sh(7).a, look(C7), "ground", 7),                               // the arch and the lip over it
-    daylightDof(sh(10).a, () => [-6, 4, SNOUT.z + 210], "ground", 6),          // the bergs in mid-flood
-    daylightDof(s11.a, () => [-30, 5, 0], "ground", 8),                          // the bridge
+    daylightDof(sh(10).a, () => [34, 5, SNOUT.z + 265], "ground", 6),          // the near berg's edge in mid-flood
+    daylightDof(s11.a, () => [-30, 5, 0], "ground", 6),                          // the bridge (the massif behind it kept firmer)
     { f: sh(12).a, cInf: 9, focus: head(12, 0.37) },                           // Kári
-    { f: sh(17).a, cInf: 8, focus: head(17, -0.37) },                          // Sóley
+    { f: sh(17).a, cInf: 5, focus: head(17, -0.37) },                          // Sóley (the mesa in her window legible)
     daylightDof(sh(18).a, () => FLAKE.c, "ground", 8),                         // the crack round the flake
     daylightDof(sh(19).a, () => at(FLAKE.c, [0.5, -1.6, 1.8]), "ground", 7),   // the flake and the talus it hops down
     daylightDof(sh(20).a, look(C20), "aerial"),

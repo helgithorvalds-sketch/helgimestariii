@@ -230,14 +230,18 @@ export class FloodIce {
     JAM.forEach(([, r], i) => big(500 + i, r, i % 2 === 0, this.jam));
     wallBlocks(0).forEach((b) => big(b.seed, b.r, true, this.wall));
   }
-  /** the big bergs and the outlet's wall: k flood size, t flow time, slow, wall = the wall's break (null: no wall) */
-  setBig(k: number, t: number, slow: number, wall: number | null) {
+  /** the big bergs and the outlet's wall: k flood size, t flow time, slow, wall = the wall's break (null: no wall),
+   *  bump = s since a surge jolted them (row 10's "berast"; -1 none) */
+  setBig(k: number, t: number, slow: number, wall: number | null, bump = -1) {
     const on = k > 0.6;
-    this.hero.forEach((m, i) => { // lodged, rocking and rolling a little in the boiling water
-      const [s, q, r] = HERO[i], z = SNOUT.z + s, x = floodX(z) + q * floodHalf(z, k, slow) * 0.8, y = floodWave(x, z, Math.abs(q), k, t, slow).y;
+    this.hero.forEach((m, i) => { // lodged, each rocking and turning at its own rate in the boiling water
+      const [s, q, r] = HERO[i], z = SNOUT.z + s, x0 = floodX(z) + q * floodHalf(z, k, slow) * 0.8, y = floodWave(x0, z, Math.abs(q), k, t, slow).y;
       m.visible = on; if (!on) return;
-      m.position.set(x, y - HERO_SINK * r + 0.3 * Math.sin(t * 1.3 + i), z);
-      m.rotation.set(0.08 * Math.sin(t * 0.9 + i * 2), hh(i, 7) * 6.28, 0.06 * Math.sin(t * 0.7 + i), "YXZ");
+      // the surge: a lurch that stays (each its own way), a lift and a roll that ring down
+      const side = hh(i, 12) > 0.5 ? 1 : -1, ring = bump < 0 ? 0 : Math.exp(-2.2 * bump) * Math.sin(bump * (6.5 + 2 * hh(i, 13)));
+      const shove = bump < 0 ? 0 : 1.4 * (1 - Math.exp(-4 * bump)) * side, w = 0.6 + 0.8 * hh(i, 14);
+      m.position.set(x0 + shove, y - HERO_SINK * r + 0.3 * Math.sin(t * 1.3 + i) + 0.7 * Math.abs(ring), z);
+      m.rotation.set(0.08 * Math.sin(t * 0.9 * w + i * 2) + 0.2 * side * ring, hh(i, 7) * 6.28 + 0.03 * (hh(i, 15) - 0.5) * t, 0.06 * Math.sin(t * 0.7 * w + i) + 0.12 * ring, "YXZ");
     });
     this.jam.forEach((m, i) => { // pinned against the piers by the current, nodding in it
       const [j, r] = JAM[i], x = BRIDGE.x0 + j * BRIDGE.span + (hh(i, 3) - 0.5) * 6, z = ROAD_Z - 5 - 0.7 * r, y = floodWave(x, z, 0.3, k, t, slow).y;
@@ -250,10 +254,10 @@ export class FloodIce {
       const b = W[i]; m.position.set(...b.at); m.rotation.set(b.rot[0], b.rot[1], b.rot[2], "YXZ");
     });
   }
-  set(k: number, t: number, slow = 0) {
+  set(k: number, t: number, slow = 0, bump = -1) {
     this.stranded.visible = k > 0.6;
     this.chunks.forEach((m, i) => {
-      const a = iceAt(i, t), z = SNOUT.z + a.s, x = floodX(z) + a.q * floodHalf(z, k, slow) * 0.85;
+      const a = iceAt(i, t, bump), z = SNOUT.z + a.s, x = floodX(z) + a.q * floodHalf(z, k, slow) * 0.85;
       m.visible = k > 0.3 && Math.abs(a.q) * 0.85 < 0.8;
       if (!m.visible) return;
       const { y } = floodWave(x, z, Math.abs(a.q), k, t, slow);

@@ -102,13 +102,19 @@ const sneid = (c: Ctx, melt: number, crack: number) => {
       w: sz2, h: sz2 * 0.84, tint: T3(1.02, 1.03, 1.06), rot: (hh(i, 8) - 0.5) * 0.4 });
   }
   out.fx.push({ key: "steamFoot", cw: 256, ch: 256, draw: (p) => fxSteam(p, 0), x: sx + I.vent, y: cy + 6, z: sz - 18, w: 70, h: 28, mode: "soft", opacity: 0.8 });
-  // cracks: up the cut face of the shelf where it bends, and across its top
+  // cracks: each runs from the lake up through the shelf's cut face to its bulging top, then on back over the dome;
+  // they grow on "heldur" (crack 0..1) and widen as they go (the kick lands with them). The face's cards stand out
+  // from it by half their width, so a three-quarter lens sees them whole
   if (crack > 0.01) {
-    const kk = q(Math.min(1, crack), 8);
+    const kc = Math.min(1, crack), wide = 5 + 9 * kc;
     for (let i = 0; i < 5; i++) {
-      const x = sx + I.lake0 + 10 + 22 * i + 8 * hh(i, 9), y0 = sy + sneidLift(x - sx, 0, melt);
-      out.fx.push({ key: `crackF${kk}|${i % 3}`, cw: 512, ch: 96, draw: (p) => fxCrack(p, kk, i % 3), x, y: y0 + 26 + 8 * hh(i, 10), z: sz + 0.3, w: 56, h: 7, rot: Math.PI / 2 + (hh(i, 11) - 0.5) * 0.4 });
-      out.fx.push({ key: `crackT${kk}|${(i + 1) % 3}`, cw: 512, ch: 96, draw: (p) => fxCrack(p, kk, (i + 1) % 3), x, y: sy + sneidTop(x - sx, -30 - 25 * i, melt) + 0.3, z: sz - 30 - 25 * i, w: 70, h: 12, flat: true, rot: 0.2 * (hh(i, 12) - 0.5) });
+      const lx = I.lake0 + 8 + 20 * i + 6 * hh(i, 9), x = sx + lx, y0 = sy + sneidLift(lx, 0, melt), y1 = sy + sneidTop(lx, 0, melt), kf = q(Math.min(1, kc * 2), 8);
+      out.fx.push({ key: `crackF${kf}|${i % 3}`, cw: 512, ch: 96, draw: (p) => fxCrack(p, kf, i % 3), x, y: (y0 + y1) / 2, z: sz + 0.5 * wide + 0.5, w: y1 - y0, h: wide, rot: Math.PI / 2 + (hh(i, 11) - 0.5) * 0.25 });
+      for (let j = 0; j < 3; j++) { // over the top, in three 22 m runs (the dome curves under them)
+        const kt = q(Math.max(0, Math.min(1, Math.max(0, kc * 2 - 1) * 3 - j)), 8), lz = -11 - 22 * j;
+        if (kt <= 0) continue;
+        out.fx.push({ key: `crackT${kt}|${(i + j) % 3}`, cw: 512, ch: 96, draw: (p) => fxCrack(p, kt, (i + j) % 3), x: x + 2 * (hh(i + j, 12) - 0.5), y: sy + sneidTop(lx, lz, melt) + 0.6, z: sz + lz, w: 22, h: wide, flat: true, rot: Math.PI / 2 + 0.15 * (hh(i + j, 13) - 0.5) });
+      }
     }
   }
 };
@@ -144,8 +150,9 @@ const skafl = (c: Ctx, wind: number) => {
   // the kóf near the lens: big sheets of blowing snow 20-30 m wide and 3-4 m tall, 4-12 m off along the view, sweeping
   // past downwind (+x) over the house's lower half
   // (each sheet's wisps, the lower part of its card, sit on the line from the lens to the house's lower half)
+  // (none in the lee, where the wind has dropped under 0.6: row 24 sees the drift clear)
   const fwd = c.up.clone().cross(c.cam.right).setY(0).normalize(), D = Math.max(8, Math.hypot(sx - c.cam.pos.x, sz - c.cam.pos.z));
-  for (let i = 0; i < 4; i++) {
+  for (let i = 0; i < (wind < 0.6 ? 0 : 4); i++) {
     const d = 4 + 8 * hh(i, 51), v = (7 + 4 * hh(i, 52)) * wind, x = c.cam.pos.x + fwd.x * d - 30 + ((hh(i, 53) * 60 + v * t) % 60), z = c.cam.pos.z + fwd.z * d;
     const h = 3 + hh(i, 54), y = c.cam.pos.y + (sy + 0.3 + 1.2 * hh(i, 57) - c.cam.pos.y) * (d / D) + 0.2 * h;
     out.fx.push({ key: `kofN${i % 3}`, cw: 512, ch: 96, draw: (p) => fxSnowHaze(p, 7 + (i % 3)), x, y, z, w: 20 + 10 * hh(i, 55), h, mode: "soft", opacity: 0.5 * Math.min(1, wind), tint: T3(1.08, 1.1, 1.15) });
@@ -181,10 +188,11 @@ const skafl = (c: Ctx, wind: number) => {
     const z = -14 + 30 * hh(i, 21), x = -50 + ((hh(i, 22) * 100 + 8 * wind * t) % 100);
     out.fx.push({ key: `haze${i % 3}`, cw: 512, ch: 96, draw: (p) => fxSnowHaze(p, i % 3), x: sx + x, y: sy + 0.5, z: sz + z, w: 14, h: 1.6, mode: "soft", opacity: 0.55 * Math.min(1, wind) ** 2 });
   }
-  // plumes: snow smoking off the roof's ridge and its lee eave, and off the drift's crest, streaming downwind (+x)
+  // plumes: snow smoking off the roof's ridge and its lee eave, and off the drift's crest, streaming downwind (+x), thinning
+  // as the wind drops (row 24, in the lee, sees the gable through them)
   const plume = (x: number, y: number, z: number, w: number, seed: number) => {
     const ph = q((t * 0.9 + hh(seed, 61)) % 1, 6), k = 0.85 + 0.3 * Math.sin(ph * Math.PI * 2);
-    out.fx.push({ key: `plume${seed % 3}`, cw: 256, ch: 96, draw: (p) => fxSnowPlume(p, seed % 3), x: x + w * 0.45, y, z, w: w * k, h: w * 0.38 * k, rot, mode: "soft", opacity: 1, tint: T3(1.12, 1.14, 1.18) });
+    out.fx.push({ key: `plume${seed % 3}`, cw: 256, ch: 96, draw: (p) => fxSnowPlume(p, seed % 3), x: x + w * 0.45, y, z, w: w * k, h: w * 0.38 * k, rot, mode: "soft", opacity: Math.min(1, wind), tint: T3(1.12, 1.14, 1.18) });
   };
   for (let i = 0; i < 3; i++) plume(sx + hw - 0.3, sy + HOUSE.h + 1.9 - 0.6 * i, sz + (i - 1) * 2.4, 9 + 2.5 * i, 70 + i);
   const crest = DRIFT.h * 0.9 * c.st.drift;

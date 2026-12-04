@@ -112,8 +112,8 @@ export class World {
     // 1996: the flood and its ice (on the water's own clock, held back as it slows); the outlet's wall; the bridge
     const k = s.scene === "hlaup" && w !== "botn" ? st.flood : 0;
     const sunDir = this.shotSun(id, s);
-    this.flood.set(k, st.flowT, sunDir, cam.position, st.slow); this.ice.set(k, st.flowT, st.slow);
-    this.ice.setBig(k, st.flowT, st.slow, s.wall ? st.wall : null);
+    this.flood.set(k, st.flowT, sunDir, cam.position, st.slow); this.ice.set(k, st.flowT, st.slow, st.bump);
+    this.ice.setBig(k, st.flowT, st.slow, s.wall ? st.wall : null, st.bump);
     for (const r of this.rivers) r.visible = k < 0.3;
     if (w === "botn") setBotn(this.botn, 0.45 + ((f - s.a) / FPS) * 0.8);
     for (let i = 0; i < BRIDGE.spans; i++) {

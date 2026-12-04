@@ -19,6 +19,7 @@ import { CAPTIONS, FIELDS, PAUSE_Q, cue } from "./cues";
 import { BoardTonn, BoardLaugar, LABELS as MAGN } from "./boards/magn";
 import { BoardFarvegur, LABELS as FARVEGUR } from "./boards/farvegur";
 import { BoardRof, BoardSet, BoardLikning, LABELS as HUGTOK } from "./boards/hugtok";
+import { FlowArrows } from "./flowArrows";
 
 /** the slams by cue id (tests/kafli02.story.test.ts checks each text and sub fits 1000 px at its size) */
 export const SLAMS = {
@@ -29,10 +30,10 @@ export const SLAMS = {
   "slam-64x": { text: "64× ÞYNGRI", top: 190, size: 150, rot: 4, col: "#ffffff" },
 };
 /** the bursts by cue id: their words at their sizes (fitted like the slams) */
-export const BURSTS = {
+export const BURSTS: Record<string, { text: string; size: number; col?: string; cy?: number }> = {
   "burst-bumm": { text: "BÚMM!", size: 220 },
-  "burst-brystur": { text: "BÚMM!", size: 220 },
-  "burst-krakk": { text: "KRAKK!", size: 200, col: "#e4e0da" },
+  "burst-brystur": { text: "BÚMM!", size: 220, cy: 250 },
+  "burst-krakk": { text: "KRAKK!", size: 200, col: "#e4e0da", cy: 150 },
   "burst-farm": { text: "MISSIR FARMINN!", size: 100 },
 };
 const BADGES = { nov: "NÓVEMBER 1996", weeks: "5 VIKUR" }, STAMP = "HORFIN";
@@ -44,7 +45,9 @@ export const OVERLAY_TEXTS = {
   sub: Object.values(SLAMS).flatMap((s) => ("sub" in s ? [s.sub] : [])),
 };
 const SlamAt: React.FC<{ f: number; id: keyof typeof SLAMS }> = ({ f, id }) => <Slam f={f} a={cue(id).a} b={cue(id).b} {...SLAMS[id]} />;
-const BurstAt: React.FC<{ f: number; id: keyof typeof BURSTS }> = ({ f, id }) => <Burst f={f} a={cue(id).a} {...BURSTS[id]} />;
+/** a burst lives for its cue's run (cues.ts), at its own height (cy: up off row 7's falling lip, down onto row 19's
+ *  break) */
+const BurstAt: React.FC<{ f: number; id: keyof typeof BURSTS }> = ({ f, id }) => <Burst f={f} a={cue(id).a} dur={cue(id).b - cue(id).a} {...BURSTS[id]} />;
 
 /** caption top (px): lower on the boards, so the diagrams keep the middle of the frame */
 export const captionTop = (f: number) => (shotAt(f).scene === "bord" ? 1610 : 1390);
@@ -89,6 +92,7 @@ export const Overlays: React.FC = () => {
       <SlamAt f={f} id="slam-64x" />
       <BurstAt f={f} id="burst-krakk" />
       <BurstAt f={f} id="burst-farm" />
+      <FlowArrows f={f} row={20} />
       <SoleyNods f={f} />
       {field ? <FieldCaption f={f} c={field} top={top} /> : <Captions f={f} chunks={CAPTIONS} top={top} />}
     </AbsoluteFill>

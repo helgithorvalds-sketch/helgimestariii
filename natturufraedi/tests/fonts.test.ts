@@ -8,7 +8,7 @@ const covers = (range: string, cp: number) => range.split(",").some((r) => {
   const [a, b] = r.trim().replace(/^U\+/, "").split("-").map((h) => parseInt(h, 16));
   return cp >= a && cp <= (b ?? a);
 });
-const SIGNS = ["→", "≈", "²", "³", "°", "₂", "₄"];
+const SIGNS = ["→", "≈", "²", "³", "°", "₂", "₄", "×"];
 
 describe("embedded fonts", () => {
   for (const family of ["Plus Jakarta Sans", "Inter"]) {

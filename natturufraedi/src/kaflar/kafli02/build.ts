@@ -200,8 +200,23 @@ export function buildBridge(_o: { seed: number }): THREE.Group {
 }
 
 // ---------------- mountains ----------------
+/** the far mountains' material: its haze thinned (x0.55 of the scene's fog), so at 5-10 km a massif keeps its rock,
+ *  snow and talus tones and its form under the haze, not a flat grey wedge (rows 11, 26) */
+const massifMat = () => {
+  const m = mat("vcolMassif", () => ({ vertexColors: true }));
+  if (m.userData.thinFog) return m;
+  const base = m.onBeforeCompile, ck = m.customProgramCacheKey();
+  m.onBeforeCompile = (sh, r) => {
+    base.call(m, sh, r);
+    sh.fragmentShader = sh.fragmentShader.replace("#include <fog_fragment>",
+      "#ifdef USE_FOG\n  gl_FragColor.rgb = mix(gl_FragColor.rgb, fogColor, 0.55 * smoothstep(fogNear, fogFar, vFogDepth));\n#endif");
+  };
+  m.customProgramCacheKey = () => ck + "_fog055";
+  m.userData.thinFog = true;
+  return m;
+};
 const buildMountains = (root: THREE.Object3D, seed: number) => {
-  const b = new Batch(), vc = mat("vcolHill", () => ({ vertexColors: true }));
+  const b = new Batch(), vc = massifMat();
   // Lómagnúpur: a mesa at the plain's west edge, sheer brown cliffs over a green-grey talus, a dusting of snow on top
   const lg = polarHill(1700, 34, 72, (r, a) => {
     const u = r / 1700, top = 680 * (1 + 0.04 * Math.sin(a * 3 + seed));
@@ -210,9 +225,12 @@ const buildMountains = (root: THREE.Object3D, seed: number) => {
     : sl > 0.55 ? mixC("#5a4c44", "#4a3f3a", 0.5 + 0.5 * noise(z, x, 3)) : y > 120 ? mixC("#7d7462", "#6b6656", noise(x, z, 2)) : mixC("#72804f", "#5d6a44", 0.5 + 0.5 * noise(x, z, 1.5))));
   lg.translate(-6200, 0, -2300);
   b.add(lg, vc);
-  // Öræfajökull: the great ice-capped volcano to the east, white above ~900 m
+  // Öræfajökull: the great ice-capped volcano to the east, white above ~900 m; radial gullies (shaded ice and dark
+  // rock ribs down its flanks) give it form under the haze
+  const gully = (x: number, z: number) => { const a = Math.atan2(z, x); return (0.5 + 0.5 * Math.sin(a * 11 + 1.5 * Math.sin(a * 4 + seed))) ** 2; };
   const ok = polarHill(4200, 36, 72, (r, a) => 2000 * Math.max(0, 1 - r / 4200) ** 1.35 * (1 + 0.05 * Math.sin(a * 4 + seed)) - 5,
-    (x, z, y, sl) => (y > 900 + 120 * noise(x, z, 0.3) ? mixC("#f2f5f8", "#d8e2ea", sl) : sl > 0.5 ? C("#4e4644") : mixC("#6a6458", "#55603f", 0.5 + 0.5 * noise(x, z, 0.8))));
+    (x, z, y, sl) => (y > 900 + 120 * noise(x, z, 0.3) ? mixC("#f2f5f8", "#d8e2ea", sl).lerp(C("#9fb2c6"), 0.55 * gully(x, z))
+      : (sl > 0.5 ? C("#4e4644") : mixC("#6a6458", "#55603f", 0.5 + 0.5 * noise(x, z, 0.8))).lerp(C("#2c2726"), 0.5 * gully(x, z))));
   ok.translate(7800, 0, -4600);
   b.add(ok, vc);
   b.build(root);

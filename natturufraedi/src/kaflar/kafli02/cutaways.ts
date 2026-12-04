@@ -182,7 +182,7 @@ export function setSneid(g: THREE.Object3D, m: number) {
   const cave = g.getObjectByName("cave")!, R = I.cavR * (0.55 + 0.45 * m), H = I.cavH * (0.45 + 0.55 * m);
   cave.scale.set(R, H, 1);
   const end = I.lake0 + (I.lake1 - I.lake0) * m ** 0.7, lake = g.getObjectByName("lake")!, chan = g.getObjectByName("chan")!;
-  lake.position.set(I.lake0 + 4, 0, 0); lake.scale.set(Math.max(0.01, end - I.lake0 - 4), Math.max(0.01, I.lift * m * 0.64), 1); lake.visible = m > 0.02; // (a wider dark gap over it)
+  lake.position.set(I.lake0 + 4, 0, 0); lake.scale.set(Math.max(0.01, end - I.lake0 - 4), Math.max(0.01, I.lift * m * 0.7), 1); lake.visible = m > 0.02; // (a wider dark gap over it)
   const gap = g.getObjectByName("gap")!; // the dark under the shelf, between the water and the lifted ice
   gap.position.set(I.lake0 + 14, 0, 0); gap.scale.set(Math.max(0.01, end - I.lake0 - 24), Math.max(0.01, I.lift * m * 0.95), 1); gap.visible = m > 0.05;
   const c0 = I.vent + 0.45 * R; // the meltwater leaves the cavity past the vent

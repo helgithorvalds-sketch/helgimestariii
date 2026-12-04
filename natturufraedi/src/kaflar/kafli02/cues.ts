@@ -12,12 +12,12 @@ const L = 2; // the house lead: as the captions
 
 const SPECS: CueSpec[] = [
   // the hook: BÚMM as the flood snatches the bridge; a bridge?!
-  ["burst", "burst-bumm", "hrifsaði", 0, L, 35],
+  ["burst", "burst-bumm", "hrifsaði", 0, L, 18],
   ["slam", "slam-bru", "brú", 0, L, ["skeiðarársandur", 0, L]],
   // 1996: the month; five weeks under the ice (the calendar's pages turn); it bursts out
   ["badge", "badge-nov", "nóvember", 0, L, ["eldgos", 0, L]],
   ["badge", "badge-weeks", "fimm", 0, L, ["en", 0, L]],
-  ["burst", "burst-brystur", "brýst", 0, L, 35],
+  ["burst", "burst-brystur", "brýst", 0, L, 20],
   // rows 8-9: the counter rolls to 50,000 tonnes while a stopwatch counts one second; 20 Olympic pools a second
   ["board", "tonn", "þegar", 0, L, ["það", 1, L]],
   ["board", "tonn-count", "fimmtíu", 0, L, ["það", 1, L]],

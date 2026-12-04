@@ -84,17 +84,21 @@ export const N_ICE = 72;
 /** where the ice starts (just out of the outlet) and how far it rides before it starts again (past the bridge) */
 const ICE_S0 = 30, ICE_RANGE = 1950;
 /** ice chunk i at time t (s) in a full flood: s = metres from the snout, q = across (-1..1), r = its size (m), roll =
- *  its tumble about the across axis, yaw, bob (m); wrap = at either end of its ride (it re-enters at the outlet) */
-export const iceAt = (i: number, t: number) => {
+ *  its tumble about the across axis, yaw, bob (m); wrap = at either end of its ride (it re-enters at the outlet).
+ *  bump = s since a surge jolted the ice (row 10's "berast"; -1 none): each chunk tumbles a quarter turn more its own
+ *  way and bobs up, ringing down */
+export const iceAt = (i: number, t: number, bump = -1) => {
   const r = 1.8 + 9 * hh(i, 1) ** 1.7, q = (hh(i, 2) - 0.5) * 1.5 * (0.5 + 0.5 * hh(i, 3));
   const v = floodSpeed(q, 1) * (0.92 - 0.25 * (r / 9)), u = (hh(i, 4) * ICE_RANGE + v * t) % ICE_RANGE, s = ICE_S0 + u;
   const spin = (0.5 + 1.4 * hh(i, 5)) * (r < 3 ? 1.6 : 1) / Math.sqrt(r), roll = (hh(i, 6) * 6.283 + spin * t) % 6.283;
-  return { s, q, r, roll, yaw: hh(i, 7) * 6.283 + 0.12 * t * (hh(i, 8) - 0.5), bob: 0.25 * Math.sin(t * 1.7 + i), wrap: u < 0.02 * ICE_RANGE || u > 0.98 * ICE_RANGE, dirty: hh(i, 9) < 0.45, seed: i };
+  const jolt = bump < 0 ? 0 : 1, kick = jolt * (1 - Math.exp(-3 * bump)) * (hh(i, 10) > 0.5 ? 1.6 : -1.6) / Math.sqrt(r / 3);
+  return { s, q, r, roll: roll + kick, yaw: hh(i, 7) * 6.283 + 0.12 * t * (hh(i, 8) - 0.5), bob: 0.25 * Math.sin(t * 1.7 + i) + jolt * 0.7 * Math.exp(-2.5 * bump) * Math.sin(bump * 9 + i), wrap: u < 0.02 * ICE_RANGE || u > 0.98 * ICE_RANGE, dirty: hh(i, 9) < 0.45, seed: i };
 };
 
 /** the big bergs lodged in the torrent below the outlet (it boils round them): [metres from the snout, across (-1..1),
- *  size]; four of 10-15 m in the middle 120-300 m down, where the hook sees them over the crests */
-export const HERO: [number, number, number][] = [[130, -0.3, 12], [178, 0.32, 14], [232, -0.08, 11], [286, 0.45, 10], [85, 0.7, 8], [60, -0.55, 7]];
+ *  size]; four of 10-15 m in the middle 120-300 m down, where the hook sees them over the crests; three of them stand
+ *  in a staggered line (265 m left, 240 m right, 178 m between), the corridor row 10's water-level lens looks up */
+export const HERO: [number, number, number][] = [[130, -0.3, 12], [178, 0.32, 14], [265, -0.16, 12], [240, 0.34, 11], [85, 0.7, 8], [60, -0.55, 7]];
 
 // ---------------- the ice wall breaking at the outlet (row 7) ----------------
 export const N_WALL = 7;
@@ -228,7 +232,7 @@ export const SNEID: V3 = [0, 0, 9000];
 /** the cutaway's geometry in its own frame: the painted middle's half width (the cut runs on to `wide` either side),
  *  the ice's thickness, the bed's depth, how far back it all goes, the vent's x, the lake's x range, the melted cavity
  *  over the vent (radius, height) and how far the water lifts the shelf */
-export const ICE_CUT = { half: 150, wide: 700, ice: 62, bed: 220, depth: 1800, vent: -48, lake0: -8, lake1: 92, cavR: 30, cavH: 24, lift: 20, sag: 26, chamber: [-62, 40, 13] as V3 };
+export const ICE_CUT = { half: 150, wide: 700, ice: 62, bed: 220, depth: 1800, vent: -48, lake0: -8, lake1: 92, cavR: 30, cavH: 24, lift: 30, sag: 26, chamber: [-62, 40, 13] as V3 };
 /** under the road today (row 27): a pit dug north of the road's middle (z from -pit to ROAD_Z) and the block south of it
  *  (to +back), cut along the road's middle: the cut face (facing north, -z) shows the road and the sediment under it */
 export const LOG = { x: -520, half: 15, pit: 34, back: 30, depth: 14 };
@@ -265,6 +269,8 @@ export type ShotDef = {
   melt?: [number, number]; crack?: [number, number];
   /** the cliff: frost creeping (0..1), the water in the crack freezing and swelling (0..1), the frame it spalls */
   frost?: [number, number]; ice?: [number, number]; spall?: number;
+  /** the frame the flood jolts its bergs (row 10, on "berast"): a surge rolls and lifts them */
+  bump?: number;
   /** the yard: the drift's size (0..1) and the wind (1 = skafrenningur) */
   drift?: [number, number]; wind?: number;
   /** fog distances x this (the aerials see further) */
@@ -297,6 +303,7 @@ export const stateOf = (s: ShotDef, f: number) => {
     wall: lerp(s.wall), slow: s.slow ? s.slow[0] + (s.slow[1] - s.slow[0]) * k : 0, flowT, inside: s.inside ?? false, late: s.swap !== undefined && f >= s.swap,
     k, flood: lerp(s.flood), brk: lerp(s.bridge), melt: lerp(s.melt), crack: lerp(s.crack),
     frost: lerp(s.frost), ice: lerp(s.ice), spall: s.spall === undefined ? -1 : (f - s.spall) / FPS,
+    bump: s.bump === undefined ? -1 : (f - s.bump) / FPS,
     drift: lerp(s.drift), wind: s.wind ?? (s.scene === "skafl" ? 1 : 0),
     today: s.scene === "bill" || s.scene === "sandur",
   };

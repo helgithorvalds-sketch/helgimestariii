@@ -2,7 +2,8 @@
 // narrator says them. Content stays inside y 300-1560 (the slams own the top, the captions sit at 1610).
 //   BoardRof     (row 16)  water, ice and wind each carry bits of rock away to the right: ROF
 //   BoardSet     (row 22)  in still water the stones sink first, the sand after, layer on layer: SET
-//   BoardLikning (row 25)  the drift beside the flood's sand: VINDUR = FLÓÐ, SNJÓR = SANDUR, SKAFL = SET
+//   BoardLikning (row 25)  the drift beside the flood's sand: VINDUR → FLÓÐ, SNJÓR → SANDUR, SKAFL → SET (the
+//                          Skotlisti's arrows between the pairs)
 import React from "react";
 import { AbsoluteFill, Easing, interpolate } from "remotion";
 import { INK, YEL, cl, lin } from "../../../shared/overlays/util";
@@ -12,7 +13,7 @@ import { cue } from "../cues";
 
 const WATER = "#3d8fd0", ROCK = "#8d8a86", SAND = "#d9b77a", BED = "#6b5a4c", SNOW = "#f4f8fc", RED_HOUSE = "#c43c2e";
 /** the strings these boards write (the glyph check) */
-export const LABELS = ["VATN", "ÍS", "VINDUR", "ROF", "SET", "GRJÓT", "FLÓÐ", "SNJÓR", "SANDUR", "SKAFL", "="];
+export const LABELS = ["VATN", "ÍS", "VINDUR", "ROF", "SET", "GRJÓT", "FLÓÐ", "SNJÓR", "SANDUR", "SKAFL"];
 
 /** a little rock chip (r px) */
 const Chip: React.FC<{ r: number; rot: number; col?: string }> = ({ r, rot, col = ROCK }) => (
@@ -143,10 +144,12 @@ export const BoardLikning: React.FC<{ f: number }> = ({ f }) => {
       {rows.map(([ra, l, r, hl], i) => (
         <React.Fragment key={l}>
           <Tag f={f} a={ra} x={270} y={1030 + i * 180} text={l} size={76} />
-          <Tag f={f} a={ra + 3} x={540} y={1030 + i * 180} text="=" size={76} bg={YEL} />
           <Tag f={f} a={ra + 5} x={810} y={1030 + i * 180} text={r} size={76} bg={hl ? YEL : "#fff"} />
         </React.Fragment>
       ))}
+      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
+        {rows.map(([ra], i) => <Arrow key={i} f={f} a={ra + 3} x0={458} y0={1030 + i * 180} x1={608} y1={1030 + i * 180} w={26} />)}
+      </svg>
     </AbsoluteFill>
   );
 };

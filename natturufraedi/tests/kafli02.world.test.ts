@@ -158,6 +158,20 @@ describe("kafli02 world contract", () => {
     expect(stateOf(s, 300).flowT).toBeCloseTo(10, 9); // it starts at the shot's own film time
     expect(stateOf({ ...s, slow: undefined }, 350).flowT).toBeCloseTo(350 / 30, 9);
   });
+  it("a shot's slowing runs over the whole shot, never its ramp; flowT is its integral (ShotDef.slow)", () => {
+    const s: ShotDef = { id: 1, a: 300, b: 400, scene: "hlaup", light: "day", flood: [0, 1], slow: [0, 0.8], ramp: [320, 340] };
+    expect(stateOf(s, 340).flood).toBe(1); // the ramped flood is done by the ramp's end ...
+    expect(stateOf(s, 340).slow).toBeCloseTo((0.8 * 40) / 99, 9); // ... the slowing is not: it runs a..b-1
+    expect(stateOf(s, 300).slow).toBe(0);
+    expect(stateOf(s, 399).slow).toBeCloseTo(0.8, 9);
+    for (let f = 301; f < 400; f++) expect(stateOf(s, f).slow).toBeGreaterThan(stateOf(s, f - 1).slow);
+    // flowT: the film time held back by slowFactor, summed frame by frame (trapezoid) it matches the closed form
+    let sum = 300 / 30;
+    for (let f = 301; f < 400; f++) {
+      sum += ((1 - 0.85 * stateOf(s, f - 1).slow + 1 - 0.85 * stateOf(s, f).slow) / 2) / 30;
+      expect(stateOf(s, f).flowT).toBeCloseTo(sum, 9);
+    }
+  });
   it("stones and sand settle out of the slow water: they only sink, bigger ones first, and lie on the growing bed (row 21)", () => {
     expect(N_GRAIN).toBeGreaterThanOrEqual(40);
     for (let i = 0; i < N_GRAIN; i++) {

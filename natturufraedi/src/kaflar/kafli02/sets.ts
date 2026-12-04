@@ -56,29 +56,27 @@ const segDist = (px: number, py: number, [ax, ay]: [number, number], [bx, by]: [
   return Math.hypot(px - ax - dx * k, py - ay - dy * k);
 };
 /** when the frost gets where (512 x 256 over the face, grey: white = first): it creeps out of the crack, a band
- *  0.3-0.45 m wide round the flake and along the seams, a fringe beyond the rime's solid rim; the frost material's alphaTest = 1 - frost shows it spreading */
-const frostArrival = () => ctex(key("02", "frostArrival2"), 512, 256, (g) => {
+ *  0.3-0.45 m wide round the flake and along the seams, a fringe beyond the rime's solid rim; the frost material's alphaTest = 1 - frost shows it spreading.
+ *  Never in the flake's bed: the scar it leaves is bare rock */
+const frostArrival = () => ctex(key("02", "frostArrival3"), 512, 256, (g) => {
   const img = g.createImageData(512, 256), d = img.data, fx = FLAKE.c[0] - BERG[0], fy = FLAKE.c[1] - BERG[1];
   const O = flakeOutline(1.1).map(([x, y]) => [x + fx, y + fy] as [number, number]), lines = [...seams(), [...O, O[0]]];
   for (let j = 0; j < 256; j++) for (let i = 0; i < 512; i++) {
     const x = FACE.x0 + ((i + 0.5) / 512) * (FACE.x1 - FACE.x0), y = FACE.y1 - ((j + 0.5) / 256) * (FACE.y1 - FACE.y0);
     let dist = Infinity;
     for (const L of lines) for (let k = 0; k < L.length - 1; k++) dist = Math.min(dist, segDist(x, y, L[k], L[k + 1]));
-    const n = Math.sin(i * 0.21) * Math.sin(j * 0.33) + 0.5 * Math.sin(i * 0.57 + j * 0.41), a = Math.round(255 * Math.max(0.02, Math.min(1, 1 - dist / 0.42 + 0.12 * n))), k = (j * 512 + i) * 4;
+    const n = Math.sin(i * 0.21) * Math.sin(j * 0.33) + 0.5 * Math.sin(i * 0.57 + j * 0.41), k = (j * 512 + i) * 4;
+    const a = inFlake(x - fx, y - fy, 1.1) ? 0 : Math.round(255 * Math.max(0.02, Math.min(1, 1 - dist / 0.42 + 0.12 * n)));
     d[k] = d[k + 1] = d[k + 2] = a; d[k + 3] = 255;
   }
   g.putImageData(img, 0, 0);
 });
 /** the cliff's basalt: its shade lifted (twoTone's lift x 2.2), so the columns' far facets read as grey rock in shade,
  *  never navy, under a raking key (Task 2.1 review 3) */
-export const basaltMat = () => kmatLift(key("02", "basalt3"), () => ({ vertexColors: true, map: rp(basaltTex()) }), 2.2);
-const LIFTED = new Map<string, THREE.MeshLambertMaterial>();
-/** a cached two-tone Lambert material with its shade lifted by k (kmat's, with twoTone's liftK) */
-const kmatLift = (k: string, make: () => THREE.MeshLambertMaterialParameters, lift: number) => {
-  let m = LIFTED.get(k);
-  if (!m) { m = twoTone(new THREE.MeshLambertMaterial(make()), lift); LIFTED.set(k, m); }
-  return m;
-};
+export const basaltMat = () => kmat(key("02", "basalt3"), () => ({ vertexColors: true, map: rp(basaltTex()) }), 2.2);
+/** the flake and its pieces: the same rock at the plain shade lift (x 0.8): lifted x 2.2 their shaded broken sides,
+ *  turned from the sun, read slate-violet (#5f5c77) */
+const flakeMat = () => kmat(key("02", "flake"), () => ({ vertexColors: true, map: rp(basaltTex()) }), 0.8);
 // albedos: a warm grey-brown basalt, light enough that the clear day's key models its columns on screen (the cold
 // #8c8f98 read as one navy slab)
 const ROCK0 = "#a8a29c", ROCK1 = "#86807b", GAP = C("#141317");
@@ -151,10 +149,11 @@ const rimeGeo = (z: (x: number, y: number) => number) => {
 export function buildBerg(o: { seed: number }): THREE.Group {
   const g = new THREE.Group(), [bx, by, bz] = BERG, s = o.seed, fx = FLAKE.c[0] - bx, fy = FLAKE.c[1] - by;
   // the face: an upward heightfield over (x, -y), stood up (rotated +90 degrees about x) so its relief points +z; the
-  // flake's bed ink-dark, so the crack reads as a black gap all round it
+  // rim of the flake's bed ink-dark, so the crack reads as a black gap all round it, its floor the pale fresh rock the
+  // spall lays bare
   const relief = (x: number, y: number) => faceZ(x, y) + 0.05 * Math.sin(x * 1.7 + s) * Math.sin(y * 2.1 - s);
   const face = heightfield(FACE.x0, FACE.x1, -FACE.y1, -FACE.y0, 120, 52, (x, z) => relief(x, -z),
-    (x, z, h) => (inFlake(x - fx, -z - fy, 1.1) ? GAP.clone() : mixC(ROCK0, ROCK1, 0.5 + 0.4 * noise(x * 2, -z * 2 + s)).lerp(C("#5f6b4c"), h < -0.3 ? 0 : 0.25 * Math.max(0, Math.sin(-z * 1.3 + 1.2)) ** 6)), 4);
+    (x, z, h) => (inFlake(x - fx, -z - fy, 1.1) ? (inFlake(x - fx, -z - fy, 0.9) ? mixC("#b4aea6", "#9d978f", 0.5 + 0.4 * noise(x * 5, z * 5)) : GAP.clone()) : mixC(ROCK0, ROCK1, 0.5 + 0.4 * noise(x * 2, -z * 2 + s)).lerp(C("#5f6b4c"), h < -0.3 ? 0 : 0.25 * Math.max(0, Math.sin(-z * 1.3 + 1.2)) ** 6)), 4);
   face.rotateX(Math.PI / 2);
   const fm = new THREE.Mesh(face, basaltMat());
   fm.name = "face"; fm.castShadow = true; fm.receiveShadow = true; fm.position.set(bx, by, bz);
@@ -186,7 +185,7 @@ export function buildBerg(o: { seed: number }): THREE.Group {
   const tm = new THREE.Mesh(tal, mat("talus2", () => ({ vertexColors: true, map: rp(screeTex()) })));
   tm.position.set(bx, by, bz); tm.receiveShadow = true;
   g.add(tm);
-  const tb = new Batch(), moss = mat("moss3", () => ({ color: "#59654a" })), grass = mat("cliffGrass2", () => ({ color: "#6b8048" })); // (muted: lime read as plastic)
+  const tb = new Batch(), moss = mat("moss4", () => ({ color: "#5a624f" })), grass = mat("cliffGrass4", () => ({ color: "#6b7057" })); // (a muted olive: #6b8048 rendered lime, #6a7150 still at saturation 0.48 lit)
   for (let i = 0; i < 34; i++) { // mossy tufts on the scree, for scale
     const x = -9 + 18 * hh(i, 101), z = 0.6 + 9 * hh(i, 102) ** 1.4, r = 0.12 + 0.22 * hh(i, 103);
     tb.add(new THREE.SphereGeometry(r, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2).scale(1.3, 0.6, 1).translate(x, talusY(x, z + bz) - by - 0.02, z), moss);
@@ -196,7 +195,8 @@ export function buildBerg(o: { seed: number }): THREE.Group {
   gb.add(box(V(FACE.x0, FACE.y1 - 0.25, -8), V(FACE.x1, FACE.y1 + 0.3, 0.35)), grass);
   for (let i = 0; i < 26; i++) { const x = FACE.x0 + 0.5 + 19 * hh(i, 104), r = 0.15 + 0.2 * hh(i, 105); gb.add(new THREE.SphereGeometry(r, 8, 5).scale(1.4, 0.8, 1).translate(x, FACE.y1 + 0.3, 0.25), grass); }
   const tg = new THREE.Group(); tg.position.set(bx, by, bz); tb.build(tg); gb.build(tg, false, true); g.add(tg);
-  // a jagged slab: the outline extruded, its front weathered rock like the face, its broken sides and back fresh grey
+  // a jagged slab: the outline extruded, its front weathered rock like the face, its broken sides and back a fresh
+  // warm grey (a cool grey read slate-navy in the clear day's shade)
   const slabGeo = (pts: [number, number][], t: number, seed: number) => {
     const geo = new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(x, y))), { depth: t, bevelEnabled: false, steps: 1 }).translate(0, 0, -t / 2);
     const q = geo.attributes.position as THREE.BufferAttribute, cols: number[] = [];
@@ -204,7 +204,7 @@ export function buildBerg(o: { seed: number }): THREE.Group {
     const n = geo.attributes.normal as THREE.BufferAttribute;
     for (let i = 0; i < q.count; i++) {
       const x = q.getX(i), y = q.getY(i), front = n.getZ(i) > 0.9;
-      const c = front ? mixC(ROCK0, ROCK1, 0.5 + 0.4 * noise(x * 6 + seed, y * 6)) : C("#6b6d74");
+      const c = front ? mixC(ROCK0, ROCK1, 0.5 + 0.4 * noise(x * 6 + seed, y * 6)) : C("#a89c84");
       cols.push(c.r, c.g, c.b);
     }
     geo.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
@@ -212,12 +212,12 @@ export function buildBerg(o: { seed: number }): THREE.Group {
     for (let i = 0; i < q.count; i++) uv.setXY(i, (q.getX(i) + FLAKE.c[0] - BERG[0]) / 4, (q.getY(i) + FLAKE.c[1] - BERG[1]) / 4);
     return geo;
   };
-  const flake = new THREE.Mesh(slabGeo(flakeOutline(), FLAKE.ht * 2, s), basaltMat());
+  const flake = new THREE.Mesh(slabGeo(flakeOutline(), FLAKE.ht * 2, s), flakeMat());
   flake.name = "flake"; flake.castShadow = true; flake.receiveShadow = true; flake.position.set(...FLAKE.c);
   g.add(flake);
   for (let k = 0; k < 4; k++) {
     const sc = 0.32 + 0.12 * hh(k, 31), pts = flakeOutline(sc).map(([x, y], i) => [x * (0.8 + 0.4 * hh(i + k * 7, 32)), y * (0.8 + 0.4 * hh(i + k * 7, 33))] as [number, number]);
-    const pc = new THREE.Mesh(slabGeo(pts, 0.3, s + k), basaltMat());
+    const pc = new THREE.Mesh(slabGeo(pts, 0.3, s + k), flakeMat());
     pc.name = "piece" + k; pc.visible = false; pc.castShadow = true;
     g.add(pc);
   }
@@ -274,7 +274,7 @@ export function buildSkafl(o: { seed: number }): THREE.Group {
     return H * Math.max(0, back) - 0.05;
   };
   const drift = heightfield(hw - 0.3, hw + DRIFT.len, -hd - 6, hd + 6, 90, 60, driftH,
-    (x, z, _y, sl) => C("#ffffff").lerp(C("#8fa3bf"), x > crestX(z) ? Math.min(1, sl * 4) : 0.6 * Math.min(1, sl * 1.5)), 10);
+    (x, z, _y, sl) => C("#ffffff").lerp(C(x > crestX(z) ? "#7389aa" : "#8fa3bf"), x > crestX(z) ? Math.min(1, sl * 4) : 0.6 * Math.min(1, sl * 1.5)), 10);
   const dm = new THREE.Mesh(drift, mat("snowDrift", () => ({ vertexColors: true, map: rp(snowTex()) })));
   dm.name = "drift"; dm.position.set(sx, sy, sz); dm.castShadow = true; dm.receiveShadow = true;
   // its crest inked (a child, so it rises with the drift): white on white, the line is what draws the drift's shape
