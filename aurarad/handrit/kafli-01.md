@@ -26,74 +26,72 @@ Ný íðorð (3): **virðisaukaskattur**, **staðgreiðsla**, **persónuafslátt
 
 | Taktur | Lína |
 |---|---|
-| Krókur | Kári ætlar að lifa einn dag án þess að borga skatt. Hann tapar eftir þrjár mínútur. |
-| Sögusvið | Hann kaupir tölvuleik á tíu þúsund krónur. Næstum tvö þúsund af þeim fara beint til ríkisins. |
-| Stigmögnun 1 | Það heitir virðisaukaskattur. Hann felur sig inni í verðinu á næstum öllu sem þú kaupir. |
-| Spurningin (Kári) | „Bíddu... ég er ekki einu sinni með vinnu! Af hverju borga ég skatt?“ |
-| Vendipunktur | Málið er nefnilega að skattur er eins og pítsupöntun bekkjarins. Enginn kaupir risapítsu einn. En ef allir leggja í pottinn fá allir sneið. |
-| Vendipunktur – líking | Pítsan er spítalinn, skólinn, vegirnir og löggan. Stærsta sneiðin fer í heilbrigðismál. |
-| Vendipunktur – tala | Eitt ár af þér í grunnskóla kostar um þrjár milljónir. Tíu ár? Yfir þrjátíu milljónir. Þú ert ansi dýr sneið! |
-| Stigmögnun 2 | En þegar þú færð vinnu borgarðu líka beint af laununum. Það heitir staðgreiðsla. |
-| Vendipunktur – spá | Segjum að þú vinnir þér inn hundrað þúsund krónur á mánuði. Hvað heldurðu að ríkið taki? … Ekki krónu! |
-| Vendipunktur – lausn | Það er út af persónuafslættinum. Á hverjum mánuði eru rúmlega sjötíu og tvö þúsund krónur dregnar af skattinum þínum. |
-| Afleiðing | Þannig að þú mátt þéna um tvö hundruð og fjörutíu þúsund á mánuði áður en þú borgar krónu í tekjuskatt. Þetta heita skattleysismörk, og þau gilda fyrir alla sextán ára og eldri. |
-| Bakhlaup | Og skattlausi dagurinn hans Kára? Hann gengur heim eftir gangstétt… sem er líka sneið af pítsunni. |
+| Krókur | Af hverju borgum við skatta? Og borgar þú skatt nú þegar? |
+| Sögusvið | Kári kaupir tölvuleik á tíu þúsund krónur. Næstum tvö þúsund fara til ríkisins. |
+| Stigmögnun 1 | Þetta er virðisaukaskattur. Hann er innifalinn í verði flestra vara, og verslunin skilar honum til ríkisins. |
+| Spurningin (Kári) | „Bíddu... ég er ekki einu sinni með vinnu. Af hverju borga ég skatt?“ |
+| Vendipunktur – líking | Málið er nefnilega að skattar eru eins og sameiginleg pítsupöntun hjá bekknum. Enginn hefur efni á risapítsu einn, en ef allir leggja í púkk fá allir sneið. |
+| Vendipunktur – vörpun | Sneiðarnar eru það sem við eigum saman: sjúkrahús, skólar, vegir og lögregla. Stærsta sneiðin fer í heilbrigðismál. |
+| Vendipunktur – tala | Eitt ár í grunnskóla kostar rúmlega þrjár milljónir á hvern nemanda. Tíu ár kosta yfir þrjátíu milljónir. |
+| Stigmögnun 2 | Þegar þú ferð að vinna borgarðu líka tekjuskatt. Hann er dreginn strax af laununum, og það kallast staðgreiðsla. |
+| Vendipunktur – spá | Segjum að þú fáir hundrað þúsund krónur í laun á mánuði. Hversu mikinn tekjuskatt heldurðu að þú borgir? … Enga krónu. |
+| Vendipunktur – skýring | Ástæðan er persónuafslátturinn. Hann lækkar tekjuskattinn þinn um rúmlega sjötíu og tvö þúsund krónur á mánuði, frá árinu sem þú verður sextán. |
+| Afleiðing | Þess vegna geturðu þénað um tvö hundruð og fjörutíu þúsund á mánuði án þess að borga tekjuskatt. Það kallast skattleysismörk. Í stuttu máli: virðisaukaskattur leynist í verðinu, tekjuskattur kemur af laununum, og persónuafslátturinn lækkar hann. |
+| Bakhlaup | Og Kári gengur heim eftir gangstétt sem skattarnir borguðu. |
 
 English gist, beat by beat:
-- **Krókur:** Kári is going to live one day without paying any tax. He loses after three minutes.
-- **Sögusvið / Stigmögnun:** He buys a 10,000 kr. video game; almost 2,000 of it goes straight to the state. That's
-  VAT (*virðisaukaskattur*), hidden in the price of almost everything you buy.
-- **Spurningin:** (Kári) "Wait… I don't even have a job! Why am I paying tax?"
-- **Vendipunktur:** The thing is, tax is like the class pizza order: nobody buys a giant pizza alone, but if everyone
-  chips in, everyone gets a slice. The pizza is the hospital, the school, the roads, the police; the biggest slice goes
-  to health. One year of you in school costs about 3 million; ten years, over 30 million — you're a pricey slice!
-- **Stigmögnun 2 / spá:** When you get a job you also pay straight from your wages: *staðgreiðsla*. Earn 100,000 kr. a
-  month — how much does the state take? … Not a króna! Because of the personal allowance (*persónuafsláttur*): just
-  over 72,000 kr. is taken off your tax every month.
-- **Afleiðing:** So you can earn about 240,000 a month before paying a króna of income tax: the tax-free threshold,
-  for everyone 16 and over.
-- **Bakhlaup:** And Kári's tax-free day? He walks home on a pavement… that is also a slice of the pizza.
+- **Krókur:** Why do we pay taxes? And do you already pay tax?
+- **Sögusvið / Stigmögnun:** Kári buys a 10,000 kr. game; almost 2,000 goes to the state. That's VAT, included in the
+  price of most goods; the shop passes it on to the state.
+- **Spurningin:** (Kári) "Wait… I don't even have a job. Why am I paying tax?"
+- **Vendipunktur:** Taxes are like the class's shared pizza order: nobody can afford a giant pizza alone, but if
+  everyone chips in, everyone gets a slice. The slices are what we own together: hospitals, schools, roads, police; the
+  biggest slice is health. One school year costs over 3 million kr. per pupil; ten years, over 30 million.
+- **Stigmögnun 2 / spá:** When you work you also pay income tax, withheld from your wages (*staðgreiðsla*). Earn
+  100,000 kr. a month — how much income tax? … None. The personal allowance lowers your income tax by just over 72,000 kr. a
+  month, from the year you turn 16.
+- **Afleiðing:** So you can earn about 240,000 a month before paying any income tax: the tax-free threshold. In short:
+  VAT hides in the price, income tax comes off your wages, and the allowance lowers it.
+- **Bakhlaup:** And Kári walks home on a pavement that taxes paid for.
 
 ## Skotlisti
 
-Svið: `gata` (Kári fyrir utan búð/á gangstétt), `bud` (afgreiðslukassi), `herbergi`/`stofa` (Kári og Sóley),
-`bord` (skýringarspjald, næturblátt). Tilfinningar vísa í andlitasafnið. Myndatexti orð fyrir orð; gul orð talin upp.
+Svið: `bud` (verslun með afgreiðslukassa), `gata` (gangstétt fyrir utan), `bord` (skýringarspjald, næturblátt).
+Tilfinningar vísa í andlitasafnið. Myndatexti orð fyrir orð; gul orð talin upp.
 
 | # | Á skjá | Persóna – tilfinning | Yfirlag |
 |---|---|---|---|
-| 1 | `gata` – „Kári ætlar að lifa einn dag án þess að borga skatt.“ Kári stendur á gangstéttinni með krosslagðar hendur; skilti „DAGUR ÁN SKATTS“ á pappaspjaldi. | Kári – sigurviss (`grin`) | myndatexti; SKATT gult; merki (klukka) „08:00“ |
-| 2 | `gata` – „Hann tapar eftir þrjár mínútur.“ Klukkan snýst hratt að 08:03; Kári frýs. | Kári – brugðið (`shock`) | slam „3 MÍNÚTUR“ |
-| 3 | `bud` – „Hann kaupir tölvuleik á tíu þúsund krónur.“ Kári réttir fram tölvuleik; á skjá kassans birtist „10.000 kr.“. | Kári – glaður (`grin`) | hljóð: ka-tsjing |
-| 4 | `bord` – „Næstum tvö þúsund af þeim fara beint til ríkisins.“ Seðillinn klofnar: 8.065 kr. fara til búðarinnar, 1.935 kr. fljúga í ríkiskassann. | – | slam „1.935 kr.“ undir: „TIL RÍKISINS“ |
-| 5 | `bord` – „Það heitir virðisaukaskattur. Hann felur sig inni í verðinu á næstum öllu sem þú kaupir.“ Verðmiðar á pítsu, skóm, bók og síma; á hverjum lyftist lítið lok og „VSK“ gægist út. | – | myndatexti; VIRÐISAUKASKATTUR gult; merkin „24 %“ og „11 %“ |
-| 6 | `gata` – „„Bíddu... ég er ekki einu sinni með vinnu! Af hverju borga ég skatt?““ Kári heldur á pokanum, hneykslaður. | Kári – hneykslaður (`stern`) | spurning á lituðum fleti „AF HVERJU?!“ |
-| 7 | `bord` – „Málið er nefnilega að skattur er eins og pítsupöntun bekkjarins.“ Tónlistin skiptir um gír. Risapítsa svífur inn. | – | spjald; PÍTSUPÖNTUN gult |
-| 8 | `bord` – „Enginn kaupir risapítsu einn. En ef allir leggja í pottinn fá allir sneið.“ Röð af litlum krökkum; hver hendir krónu í pott; pítsan birtist sneið fyrir sneið. | – | hljóð: myntir; POTTINN gult |
-| 9 | `bord` – „Pítsan er spítalinn, skólinn, vegirnir og löggan.“ Sneiðarnar breytast í tákn: spítali, skóli, vegur, lögreglubíll, hvert á sínu orði. | – | spjald með merkjum á hverju orði |
-| 10 | `bord` – „Stærsta sneiðin fer í heilbrigðismál.“ Sneiðaskipting fjárlaga 2026: heilbrigði 26 %, velferð 25 %, menntun 10 %, vextir 7 %. Heilbrigðissneiðin lyftist. | – | slam „26 %“ undir: „HEILBRIGÐISMÁL“ |
-| 11 | `bord` – „Eitt ár af þér í grunnskóla kostar um þrjár milljónir. Tíu ár? Yfir þrjátíu milljónir.“ Seðlabunki hlaðast upp við hlið Kára á spjaldinu, teljari rúllar. | Kári (innskot) – undrandi (`shock`) | teljari „3,4 M kr. / ár“ → „34 M kr.“ |
-| 12 | `bord` – „Þú ert ansi dýr sneið!“ Kári ofan á pítsusneið, með verðmiða. | Kári – vandræðalegur (`nervous`) | myndatexti; DÝR SNEIÐ gult |
-| 13 | `bud` – „En þegar þú færð vinnu borgarðu líka beint af laununum. Það heitir staðgreiðsla.“ Sóley í búðarvesti við kassann; launaseðill rennur út. | Sóley – forvitin (`curious`) | myndatexti; STAÐGREIÐSLA gult |
-| 14 | `bord` – „Segjum að þú vinnir þér inn hundrað þúsund krónur á mánuði. Hvað heldurðu að ríkið taki?“ Bunki merktur „100.000 kr.“; skæri svífa yfir. Ein sekúnda af þögn (spáhlé) með tifandi klukku. | – | myndatexti „HVAÐ HELDURÐU?“ |
-| 15 | `bord` – „… Ekki krónu!“ Skærin lokast á loft; bunkinn óhreyfður. | – | sprenging „0 kr.!“ |
-| 16 | `bord` – „Það er út af persónuafslættinum.“ Skjöldur merktur PERSÓNUAFSLÁTTUR hoppar fyrir framan bunkann. | – | spjald; PERSÓNUAFSLÆTTINUM gult |
-| 17 | `bord` – „Á hverjum mánuði eru rúmlega sjötíu og tvö þúsund krónur dregnar af skattinum þínum.“ Reiknaður skattur (súla) lækkar um 72.492 kr. | – | slam „−72.492 kr.“ undir: „Á MÁNUÐI“ |
-| 18 | `bord` – „Þannig að þú mátt þéna um tvö hundruð og fjörutíu þúsund á mánuði áður en þú borgar krónu í tekjuskatt.“ Hitamælir/strik fyllist upp að línunni 240.000. | – | slam „≈ 240.000 kr.“ |
-| 19 | `bord` – „Þetta heita skattleysismörk, og þau gilda fyrir alla sextán ára og eldri.“ Línan fær merkið SKATTLEYSISMÖRK. | – | SKATTLEYSISMÖRK gult; merki „16+“ |
-| 20 | `gata` – „Og skattlausi dagurinn hans Kára? Hann gengur heim eftir gangstétt…“ Kári gengur með pokann; sólsetur. | Kári – sáttur (`smile`) | myndatexti |
-| 21 | `gata` – „…sem er líka sneið af pítsunni.“ Gangstéttin undir honum glóir í pítsulit; Kári lítur niður og hlær. Myndin endar á orðinu. | Kári – hlær (`laugh`) | myndatexti; SNEIÐ AF PÍTSUNNI gult |
+| 1 | `bord` – „Af hverju borgum við skatta?“ Titilspjald: stórt spurningarmerki úr krónupeningum. | – | myndatexti; SKATTA gult |
+| 2 | `bud` – „Og borgar þú skatt nú þegar?“ Kári gengur inn í verslun með vasapeninga. | Kári – forvitinn (`curious`) | myndatexti |
+| 3 | `bud` – „Kári kaupir tölvuleik á tíu þúsund krónur.“ Kári réttir fram tölvuleik; á skjá kassans birtist „10.000 kr.“ | Kári – glaður (`grin`) | hljóð: ka-tsjing |
+| 4 | `bord` – „Næstum tvö þúsund fara til ríkisins.“ Seðillinn klofnar: 8.065 kr. til verslunarinnar, 1.935 kr. í ríkiskassann. | – | slam „1.935 kr.“ undir: „TIL RÍKISINS“ |
+| 5 | `bord` – „Þetta er virðisaukaskattur. Hann er innifalinn í verði flestra vara, og verslunin skilar honum til ríkisins.“ Verðmiðar á mat, skóm, bók og síma; á hverjum lyftist lítið lok og „VSK“ gægist út; ör frá kassanum til ríkiskassans. | – | VIRÐISAUKASKATTUR gult; merkin „24 %“ og „11 %“ |
+| 6 | `gata` – „„Bíddu... ég er ekki einu sinni með vinnu. Af hverju borga ég skatt?““ Kári fyrir utan verslunina með pokann, hissa. | Kári – hissa (`shock` → `stern`) | spurning á lituðum fleti „AF HVERJU?“ |
+| 7 | `bord` – „Málið er nefnilega að skattar eru eins og sameiginleg pítsupöntun hjá bekknum.“ Tónlistin skiptir um gír. Risapítsa svífur inn. | – | PÍTSUPÖNTUN gult |
+| 8 | `bord` – „Enginn hefur efni á risapítsu einn, en ef allir leggja í púkk fá allir sneið.“ Röð af krökkum; hver setur krónu í pott; pítsan birtist sneið fyrir sneið. | – | hljóð: myntir; PÚKK gult |
+| 9 | `bord` – „Sneiðarnar eru það sem við eigum saman: sjúkrahús, skólar, vegir og lögregla.“ Sneiðarnar breytast í tákn, hvert á sínu orði. | – | merki á hverju orði |
+| 10 | `bord` – „Stærsta sneiðin fer í heilbrigðismál.“ Skipting fjárlaga 2026: heilbrigði 26 %, velferð 25 %, menntun 10 %, vextir 7 %. Heilbrigðissneiðin lyftist. | – | slam „26 %“ undir: „HEILBRIGÐISMÁL“ |
+| 11 | `bord` – „Eitt ár í grunnskóla kostar rúmlega þrjár milljónir á hvern nemanda. Tíu ár kosta yfir þrjátíu milljónir.“ Tíu súlur hlaðast upp, ein fyrir hvert skólaár; teljari rúllar. | – | teljari „3,4 M kr. / ár“ → „34 M kr.“ |
+| 12 | `bud` – „Þegar þú ferð að vinna borgarðu líka tekjuskatt. Hann er dreginn strax af laununum, og það kallast staðgreiðsla.“ Sóley í vesti við kassann; launaseðill rennur út og sneið er klippt af honum. | Sóley – forvitin (`curious`) | TEKJUSKATT og STAÐGREIÐSLA gult |
+| 13 | `bord` – „Segjum að þú fáir hundrað þúsund krónur í laun á mánuði. Hversu mikinn tekjuskatt heldurðu að þú borgir?“ Bunki merktur „100.000 kr.“; skæri svífa yfir. Ein sekúnda af þögn (spáhlé) með tifandi klukku. | – | „HVAÐ HELDURÐU?“ |
+| 14 | `bord` – „… Enga krónu.“ Skærin lokast á loft; bunkinn óhreyfður. | – | slam „0 kr.“ |
+| 15 | `bord` – „Ástæðan er persónuafslátturinn. Hann lækkar tekjuskattinn þinn um rúmlega sjötíu og tvö þúsund krónur á mánuði, frá árinu sem þú verður sextán.“ Súla reiknaðs skatts lækkar um 72.492 kr.; merki „16 ára“. | – | PERSÓNUAFSLÁTTURINN gult; slam „−72.492 kr.“ |
+| 16 | `bord` – „Þess vegna geturðu þénað um tvö hundruð og fjörutíu þúsund á mánuði án þess að borga tekjuskatt. Það kallast skattleysismörk.“ Mælir fyllist upp að línunni 240.000. | – | slam „≈ 240.000 kr.“; SKATTLEYSISMÖRK gult |
+| 17 | `bord` – „Í stuttu máli: virðisaukaskattur leynist í verðinu, tekjuskattur kemur af laununum, og persónuafslátturinn lækkar hann.“ Samantektarspjald með þremur táknum: verðmiði, launaseðill, skjöldur. | – | þrjú merki, eitt á hvert atriði |
+| 18 | `gata` – „Og Kári gengur heim eftir gangstétt sem skattarnir borguðu.“ Kári gengur heim í ljósaskiptunum; gangstéttin, ljósastaurarnir og skólinn í bakgrunni lýsast upp eitt af öðru. Myndin endar á orðinu. | Kári – sáttur (`smile`) | myndatexti |
 
 ## Raddtexti
 
-[excited] Kári ætlar að lifa einn dag án þess að borga skatt. Hann tapar eftir þrjár mínútur.
-Hann kaupir tölvuleik á tíu þúsund krónur. Næstum tvö þúsund af þeim fara beint til ríkisins.
-Það heitir virðisaukaskattur. Hann felur sig inni í verðinu á næstum öllu sem þú kaupir.
-„Bíddu... ég er ekki einu sinni með vinnu! Af hverju borga ég skatt?“
-[curious] Málið er nefnilega að skattur er eins og pítsupöntun bekkjarins. Enginn kaupir risapítsu einn. En ef allir leggja í pottinn fá allir sneið.
-Pítsan er spítalinn, skólinn, vegirnir og löggan. Stærsta sneiðin fer í heilbrigðismál.
-Eitt ár af þér í grunnskóla kostar um þrjár milljónir. Tíu ár? Yfir þrjátíu milljónir. Þú ert ansi dýr sneið!
-En þegar þú færð vinnu borgarðu líka beint af laununum. Það heitir staðgreiðsla.
-Segjum að þú vinnir þér inn hundrað þúsund krónur á mánuði. Hvað heldurðu að ríkið taki? ... [excited] Ekki krónu!
-Það er út af persónuafslættinum. Á hverjum mánuði eru rúmlega sjötíu og tvö þúsund krónur dregnar af skattinum þínum.
-Þannig að þú mátt þéna um tvö hundruð og fjörutíu þúsund á mánuði áður en þú borgar krónu í tekjuskatt. Þetta heita skattleysismörk, og þau gilda fyrir alla sextán ára og eldri.
-Og skattlausi dagurinn hans Kára? Hann gengur heim eftir gangstétt... sem er líka sneið af pítsunni.
+[curious] Af hverju borgum við skatta? Og borgar þú skatt nú þegar?
+Kári kaupir tölvuleik á tíu þúsund krónur. Næstum tvö þúsund fara til ríkisins.
+Þetta er virðisaukaskattur. Hann er innifalinn í verði flestra vara, og verslunin skilar honum til ríkisins.
+„Bíddu... ég er ekki einu sinni með vinnu. Af hverju borga ég skatt?“
+Málið er nefnilega að skattar eru eins og sameiginleg pítsupöntun hjá bekknum. Enginn hefur efni á risapítsu einn, en ef allir leggja í púkk fá allir sneið.
+Sneiðarnar eru það sem við eigum saman: sjúkrahús, skólar, vegir og lögregla. Stærsta sneiðin fer í heilbrigðismál.
+Eitt ár í grunnskóla kostar rúmlega þrjár milljónir á hvern nemanda. Tíu ár kosta yfir þrjátíu milljónir.
+Þegar þú ferð að vinna borgarðu líka tekjuskatt. Hann er dreginn strax af laununum, og það kallast staðgreiðsla.
+Segjum að þú fáir hundrað þúsund krónur í laun á mánuði. Hversu mikinn tekjuskatt heldurðu að þú borgir? ... Enga krónu.
+Ástæðan er persónuafslátturinn. Hann lækkar tekjuskattinn þinn um rúmlega sjötíu og tvö þúsund krónur á mánuði, frá árinu sem þú verður sextán.
+Þess vegna geturðu þénað um tvö hundruð og fjörutíu þúsund á mánuði án þess að borga tekjuskatt. Það kallast skattleysismörk.
+Í stuttu máli: virðisaukaskattur leynist í verðinu, tekjuskattur kemur af laununum, og persónuafslátturinn lækkar hann.
+Og Kári gengur heim eftir gangstétt sem skattarnir borguðu.

@@ -26,75 +26,64 @@ Ný íðorð (3): **uppsafnaður persónuafsláttur**, **launagreiðandi**, **fr
 
 | Taktur | Lína |
 |---|---|
-| Krókur | Kári og Sóley vinna sömu vinnu í sumar, á sömu launum. Sóley borgar fimmtíu þúsund í skatt á mánuði. Kári borgar ekki krónu. |
-| Sögusvið | Þau eru sextán ára og raða í hillur í búð. Rúmlega fjögur hundruð þúsund á mánuði, júní, júlí og ágúst. |
-| Stigmögnun 1 | Kári er ekki að svindla. Þetta er fullkomlega löglegt. Hann gerði bara eitt sem Sóley gerði ekki. |
-| Spurningin (Sóley) | „Bíddu... hvernig fær hann afslátt fyrir mánuði sem hann vann ekki?“ |
-| Vendipunktur | Málið er nefnilega að persónuafslátturinn er eins og gagnamagn sem safnast upp. Inneignin hækkar um sjötíu og tvö þúsund krónur á mánuði, hvort sem þú notar hana eða ekki. |
-| Vendipunktur – líking | Mánuðirnir sem þú vinnur ekki eru ónotuð gígabæt sem bíða eftir þér. |
-| Vendipunktur – spá | Kári vann ekkert frá janúar. Hvað heldurðu að hann eigi inni í lok júní? … Rúmlega fjögur hundruð og þrjátíu þúsund! |
-| Stigmögnun 2 | Það dugar fyrir öllum skattinum hans í sumar. |
-| Stigmögnun 3 | En afslátturinn kemur ekki sjálfkrafa. Kári bað launagreiðandann um að nota hann, á þjónustuvef Skattsins. |
-| Afleiðing | Og Sóley? Hún fær peningana sína aftur, en ekki fyrr en í júní á næsta ári. Inneignin lifir bara út árið. |
-| Afleiðing – yngri | Bjarki, litli bróðir Kára, er fimmtán ára. Hann fær engan persónuafslátt, en borgar bara sex prósent af því sem er yfir þrjú hundruð þúsund á ári. |
-| Bakhlaup | Sóley tekur upp símann og stillir áminningu. Fyrsti júní: Ekki gefa ríkinu lán. |
+| Krókur | Kári og Sóley eru sextán ára. Í sumar raða þau í hillur í sömu búð, á sömu launum. Samt borgar Sóley um fimmtíu þúsund krónur í skatt á mánuði, en Kári ekki neitt. |
+| Sögusvið | Hvernig getur það staðist? Kári er ekki að svindla. |
+| Stigmögnun | Hann nýtir uppsafnaðan persónuafslátt. |
+| Spurningin (Sóley) | „Bíddu... hvernig fær hann afslátt fyrir mánuði sem hann vann ekki?“ spyr Sóley. |
+| Vendipunktur – líking | Málið er nefnilega að persónuafslátturinn virkar eins og inneign. Á hverjum mánuði bætast rúmlega sjötíu og tvö þúsund krónur við hana, hvort sem þú vinnur eða ekki. Inneignin sem þú notar ekki geymist, en aðeins til áramóta. |
+| Vendipunktur – spá | Kári vann ekkert frá áramótum. Hversu mikla inneign heldurðu að hann eigi í lok júní? … Rúmlega fjögur hundruð og þrjátíu þúsund krónur. Það dugar fyrir öllum tekjuskattinum hans í sumar. |
+| Afleiðing | En þetta gerist ekki sjálfkrafa. Kári sótti yfirlit yfir afsláttinn á þjónustuvef Skattsins og lét launagreiðandann fá það. Sóley tapar samt engu. Hún fær ofgreidda skattinn endurgreiddan, en ekki fyrr en í júní árið eftir. |
+| Afleiðing – yngri | Bjarki, litli bróðir Kára, er fimmtán ára. Hann fær engan persónuafslátt. Í staðinn borgar hann sex prósent af tekjum umfram þrjú hundruð þúsund krónur á ári. |
+| Bakhlaup | Í stuttu máli: ónotaður persónuafsláttur safnast upp innan ársins, en þú þarft sjálfur að biðja um að nýta hann. Sóley skrifar áminningu í símann: Næsta sumar, nýta uppsafnaða afsláttinn. |
 
 English gist, beat by beat:
-- **Krókur:** Kári and Sóley do the same summer job on the same pay. Sóley pays 50,000 kr. a month in tax. Kári pays
-  nothing.
-- **Sögusvið / Stigmögnun:** They're sixteen, stacking shelves in a shop, just over 400,000 a month in June, July and
-  August. Kári isn't cheating; it's perfectly legal. He just did one thing Sóley didn't.
-- **Spurningin:** (Sóley) "Wait… how does he get a discount for months he didn't work?"
-- **Vendipunktur:** The thing is, the personal allowance is like mobile data that rolls over: the balance grows by
-  72,000 kr. a month whether you use it or not; the months you don't work are unused gigabytes waiting for you.
-- **Spá:** Kári earned nothing from January. How much has he saved up by the end of June? … Over 430,000! Enough for
-  all his tax this summer.
-- **Stigmögnun 3:** But it doesn't happen automatically: Kári asked his employer to use it, on Skatturinn's website.
-- **Afleiðing:** And Sóley? She gets her money back, but not until June next year. The balance only lasts the year.
-  Kári's little brother Bjarki is fifteen: no personal allowance, but he only pays 6 % on income over 300,000 a year.
-- **Bakhlaup:** Sóley picks up her phone and sets a reminder. June 1st: Don't lend the state money.
+- **Krókur / Sögusvið:** Kári and Sóley are 16, stacking shelves in the same shop this summer at the same
+  wage. Sóley pays about 50,000 kr. tax a month; Kári pays nothing. How can that be?
+- **Stigmögnun / Spurningin:** Kári isn't cheating: he uses his accumulated personal allowance. (Sóley) "Wait… how does
+  he get an allowance for months he didn't work?"
+- **Vendipunktur:** The allowance works like a credit balance: just over 72,000 kr. is added every month, whether you
+  work or not. What you don't use is kept, but only until New Year. Kári didn't work from January; how much credit at
+  the end of June? … Just over 430,000 kr., enough for all his summer income tax.
+- **Afleiðing:** It isn't automatic: Kári fetched a statement of his allowance on the tax office's service site and gave
+  it to his employer. Sóley loses nothing: when the tax is settled after New Year, her overpaid tax is refunded, but
+  not until June the following year. Bjarki, 15, gets no allowance; he pays 6 % of income over 300,000 kr. a year.
+- **Bakhlaup:** In short: unused allowance builds up within the year, but you must ask to use it. Sóley sets a phone
+  reminder: "Next summer, use the accumulated allowance."
 
 ## Skotlisti
 
-Svið: `bud` (hillur og lager), `stofa` (Sóley og Kári), `bord` (gagnamagnsmælirinn, næturblátt),
+Svið: `bud` (hillur og lager), `stofa` (Sóley og Kári), `bord` (inneignarmælirinn, næturblátt),
 `simi` (sími í nærmynd á spjaldi).
 
 | # | Á skjá | Persóna – tilfinning | Yfirlag |
 |---|---|---|---|
-| 1 | `bud` – „Kári og Sóley vinna sömu vinnu í sumar, á sömu launum.“ Tvö skipt skot: Kári og Sóley hlið við hlið, hvort með sinn kassa. | Kári – glaður (`smile`); Sóley – glöð (`smile`) | myndatexti; SÖMU gult |
-| 2 | `bud` – „Sóley borgar fimmtíu þúsund í skatt á mánuði.“ Launaseðill Sóleyjar: rauð tala. | Sóley – súr (`stern`) | slam „−49.888 kr.“ (rautt) |
-| 3 | `bud` – „Kári borgar ekki krónu.“ Launaseðill Kára: 0 kr. Kári glottir. | Kári – glottir (`grin`) | slam „0 kr.“ |
-| 4 | `bud` – „Þau eru sextán ára og raða í hillur í búð.“ Þau raða mjólkurfernum í hillur. | – | merki „16 ÁRA“ |
-| 5 | `bud` – „Rúmlega fjögur hundruð þúsund á mánuði, júní, júlí og ágúst.“ Þrjú dagatalsblöð fletta. | – | merki (dagatal) „JÚN → ÁGÚ“; 404.823 kr. |
-| 6 | `stofa` – „Kári er ekki að svindla. Þetta er fullkomlega löglegt.“ Sóley skoðar Kára með stækkunargleri; á honum er stimpillinn LÖGLEGT. | Sóley – grunsamleg (`stern`); Kári – saklaus (`whistle`) | stimpill „LÖGLEGT“ |
-| 7 | `stofa` – „Hann gerði bara eitt sem Sóley gerði ekki.“ Kári lyftir einum fingri. | Kári – leyndardómsfullur (`smile`) | myndatexti; EITT gult |
-| 8 | `stofa` – „„Bíddu... hvernig fær hann afslátt fyrir mánuði sem hann vann ekki?““ | Sóley – forvitin (`curious`) | spurning á lituðum fleti „AFSLÁTT FYRIR EKKERT?“ |
-| 9 | `bord` – „Málið er nefnilega að persónuafslátturinn er eins og gagnamagn sem safnast upp.“ Gagnamagnsmælir í símanum. Tónlistin skiptir um gír. | – | spjald; GAGNAMAGN gult |
-| 10 | `bord` – „Inneignin hækkar um sjötíu og tvö þúsund krónur á mánuði, hvort sem þú notar hana eða ekki.“ Súla fyrir hvern mánuð: jan, feb, mars… hver fyllist um 72.492 kr. | – | slam „+72.492 kr.“ undir: „Á MÁNUÐI“ |
-| 11 | `bord` – „Mánuðirnir sem þú vinnur ekki eru ónotuð gígabæt sem bíða eftir þér.“ Ónotuðu súlurnar hlaðast í eina stæðu. | – | myndatexti; BÍÐA gult |
-| 12 | `bord` – „Kári vann ekkert frá janúar. Hvað heldurðu að hann eigi inni í lok júní?“ Stæðan stækkar mánuð fyrir mánuð; spáhlé, ein sekúnda, tifandi klukka. | – | „HVAÐ HELDURÐU?“ |
-| 13 | `bord` – „… Rúmlega fjögur hundruð og þrjátíu þúsund!“ | – | sprenging „434.952 kr.!“ |
-| 14 | `bord` – „Það dugar fyrir öllum skattinum hans í sumar.“ Þrír skattbitar (122.380 hver) falla ofan í inneignina og hverfa. | – | myndatexti; ÖLLUM gult |
-| 15 | `bord` – „En afslátturinn kemur ekki sjálfkrafa.“ Lás á inneigninni. | – | myndatexti; EKKI SJÁLFKRAFA gult |
-| 16 | `bord` – „Kári bað launagreiðandann um að nota hann, á þjónustuvef Skattsins.“ Sími: Kári ýtir á takka „Senda til launagreiðanda“; lásinn opnast. | Kári – ánægður (`grin`) | LAUNAGREIÐANDANN gult |
-| 17 | `stofa` – „Og Sóley? Hún fær peningana sína aftur, en ekki fyrr en í júní á næsta ári.“ Sóley horfir á dagatal sem flettist heilt ár fram. | Sóley – andvarpar (`nervous`) | merki (dagatal) „JÚNÍ 2027“ |
-| 18 | `bord` – „Inneignin lifir bara út árið.“ Súlurnar fjúka burt með flugeldi á gamlárskvöld. | – | myndatexti; ÚT ÁRIÐ gult |
-| 19 | `stofa` – „Bjarki, litli bróðir Kára, er fimmtán ára. Hann fær engan persónuafslátt,“ Lítill strákur með derhúfu stingur höfðinu inn. | Bjarki – forvitinn (`curious`) | merki „15 ÁRA“ |
-| 20 | `bord` – „en borgar bara sex prósent af því sem er yfir þrjú hundruð þúsund á ári.“ Lína á 300.000; aðeins það sem stendur upp úr fær 6 % merki. | – | slam „6 %“ undir: „YFIR 300.000 kr. Á ÁRI“; FRÍTEKJUMARK |
-| 21 | `stofa` – „Sóley tekur upp símann og stillir áminningu.“ | Sóley – ákveðin (`smile`) | myndatexti |
-| 22 | `stofa` – „Fyrsti júní: Ekki gefa ríkinu lán.“ Á skjánum: áminning með bjöllu. Kári hlær. Myndin endar á orðinu. | Kári – hlær (`laugh`) | myndatexti; EKKI GEFA RÍKINU LÁN gult |
+| 1 | `bud` – „Kári og Sóley eru sextán ára. Í sumar raða þau í hillur í sömu búð, á sömu launum.“ Kári og Sóley hlið við hlið við hillurnar, hvort með sinn kassa. | Kári – glaður (`smile`); Sóley – glöð (`smile`) | myndatexti; SÖMU gult |
+| 2 | `bord` – „Samt borgar Sóley um fimmtíu þúsund krónur í skatt á mánuði, en Kári ekki neitt.“ Tveir launaseðlar hlið við hlið; skattlínan hjá Sóleyju fyllist, hjá Kára stendur 0. | – | slam „49.888 kr.“ og „0 kr.“ |
+| 3 | `bud` – „Hvernig getur það staðist?“ Sóley lítur á seðil Kára, hugsi. | Sóley – undrandi (`curious`) | myndatexti |
+| 4 | `bud` – „Kári er ekki að svindla. Hann nýtir uppsafnaðan persónuafslátt.“ Kári heldur á skjali með stimpli. | Kári – rólegur (`smile_closed`) | UPPSAFNAÐAN PERSÓNUAFSLÁTT gult |
+| 5 | `stofa` – „„Bíddu... hvernig fær hann afslátt fyrir mánuði sem hann vann ekki?“ spyr Sóley.“ | Sóley – forvitin (`curious`) | spurning á lituðum fleti |
+| 6 | `bord` – „Málið er nefnilega að persónuafslátturinn virkar eins og inneign.“ Tónlistin skiptir um gír. Inneignarmælir birtist, eins og rafhlaða. | – | INNEIGN gult |
+| 7 | `bord` – „Á hverjum mánuði bætast rúmlega sjötíu og tvö þúsund krónur við hana, hvort sem þú vinnur eða ekki.“ Dagatal flettist; í hverjum mánuði fyllist eitt hólf í mælinum. | – | „+72.492 kr. / mánuð“ |
+| 8 | `bord` – „Inneignin sem þú notar ekki geymist, en aðeins til áramóta.“ Mælirinn tæmist með hvelli við 31. desember. | – | merki „31. DES.“ |
+| 9 | `bord` – „Kári vann ekkert frá áramótum. Hversu mikla inneign heldurðu að hann eigi í lok júní?“ Sex hólf, janúar til júní; teljarinn bíður. Ein sekúnda af þögn (spáhlé). | – | „HVAÐ HELDURÐU?“ |
+| 10 | `bord` – „… Rúmlega fjögur hundruð og þrjátíu þúsund krónur. Það dugar fyrir öllum tekjuskattinum hans í sumar.“ Teljarinn rúllar upp; skattur sumarsins dregst frá og það er afgangur. | – | slam „434.952 kr.“ |
+| 11 | `simi` – „En þetta gerist ekki sjálfkrafa. Kári sótti yfirlit yfir afsláttinn á þjónustuvef Skattsins og lét launagreiðandann fá það.“ Síminn: þjónustuvefur, hnappur „Sækja yfirlit“, ör til launagreiðanda. | – | SJÁLFKRAFA gult |
+| 12 | `bord` – „Sóley tapar samt engu. Hún fær ofgreidda skattinn endurgreiddan, en ekki fyrr en í júní árið eftir.“ Tímalína: sumar → áramót → júní; peningarnir snúa aftur til Sóleyjar í lokin. | Sóley (innskot) – létt (`relief`) | merki „JÚNÍ“ árið eftir |
+| 13 | `stofa` – „Bjarki, litli bróðir Kára, er fimmtán ára. Hann fær engan persónuafslátt. Í staðinn borgar hann sex prósent af tekjum umfram þrjú hundruð þúsund krónur á ári.“ Bjarki með hjólabretti; strik við 300.000 og þunn sneið ofan við það. | Bjarki – áhugasamur (`curious`) | slam „6 %“; FRÍTEKJUMARK merki „300.000 kr.“ |
+| 14 | `bord` – „Í stuttu máli: ónotaður persónuafsláttur safnast upp innan ársins, en þú þarft sjálfur að biðja um að nýta hann.“ Samantektarspjald: mælir + hönd sem réttir fram yfirlit. | – | tvö merki |
+| 15 | `simi` – „Sóley skrifar áminningu í símann: Næsta sumar, nýta uppsafnaða afsláttinn.“ Áminningin birtist á skjánum. Myndin endar á orðinu. | Sóley – ánægð (`smile`) | myndatexti |
 
 ## Raddtexti
 
-[excited] Kári og Sóley vinna sömu vinnu í sumar, á sömu launum. Sóley borgar fimmtíu þúsund í skatt á mánuði. Kári borgar ekki krónu.
-Þau eru sextán ára og raða í hillur í búð. Rúmlega fjögur hundruð þúsund á mánuði, júní, júlí og ágúst.
-Kári er ekki að svindla. Þetta er fullkomlega löglegt. Hann gerði bara eitt sem Sóley gerði ekki.
-[curious] „Bíddu... hvernig fær hann afslátt fyrir mánuði sem hann vann ekki?“
-Málið er nefnilega að persónuafslátturinn er eins og gagnamagn sem safnast upp. Inneignin hækkar um sjötíu og tvö þúsund krónur á mánuði, hvort sem þú notar hana eða ekki.
-Mánuðirnir sem þú vinnur ekki eru ónotuð gígabæt sem bíða eftir þér.
-Kári vann ekkert frá janúar. Hvað heldurðu að hann eigi inni í lok júní? ... [excited] Rúmlega fjögur hundruð og þrjátíu þúsund!
-Það dugar fyrir öllum skattinum hans í sumar.
-En afslátturinn kemur ekki sjálfkrafa. Kári bað launagreiðandann um að nota hann, á þjónustuvef Skattsins.
-Og Sóley? Hún fær peningana sína aftur, en ekki fyrr en í júní á næsta ári. Inneignin lifir bara út árið.
-Bjarki, litli bróðir Kára, er fimmtán ára. Hann fær engan persónuafslátt, en borgar bara sex prósent af því sem er yfir þrjú hundruð þúsund á ári.
-Sóley tekur upp símann og stillir áminningu. Fyrsti júní: Ekki gefa ríkinu lán.
+[curious] Kári og Sóley eru sextán ára. Í sumar raða þau í hillur í sömu búð, á sömu launum. Samt borgar Sóley um fimmtíu þúsund krónur í skatt á mánuði, en Kári ekki neitt. Hvernig getur það staðist?
+Kári er ekki að svindla. Hann nýtir uppsafnaðan persónuafslátt.
+„Bíddu... hvernig fær hann afslátt fyrir mánuði sem hann vann ekki?“ spyr Sóley.
+Málið er nefnilega að persónuafslátturinn virkar eins og inneign. Á hverjum mánuði bætast rúmlega sjötíu og tvö þúsund krónur við hana, hvort sem þú vinnur eða ekki.
+Inneignin sem þú notar ekki geymist, en aðeins til áramóta.
+Kári vann ekkert frá áramótum. Hversu mikla inneign heldurðu að hann eigi í lok júní? ... Rúmlega fjögur hundruð og þrjátíu þúsund krónur.
+Það dugar fyrir öllum tekjuskattinum hans í sumar.
+En þetta gerist ekki sjálfkrafa. Kári sótti yfirlit yfir afsláttinn á þjónustuvef Skattsins og lét launagreiðandann fá það.
+Sóley tapar samt engu. Hún fær ofgreidda skattinn endurgreiddan, en ekki fyrr en í júní árið eftir.
+Bjarki, litli bróðir Kára, er fimmtán ára. Hann fær engan persónuafslátt. Í staðinn borgar hann sex prósent af tekjum umfram þrjú hundruð þúsund krónur á ári.
+Í stuttu máli: ónotaður persónuafsláttur safnast upp innan ársins, en þú þarft sjálfur að biðja um að nýta hann.
+Sóley skrifar áminningu í símann: Næsta sumar, nýta uppsafnaða afsláttinn.

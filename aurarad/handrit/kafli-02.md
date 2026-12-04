@@ -2,7 +2,7 @@
 
 Auraráð, bls. 4–5. Kjarninn: á launaseðlinum eru tvær tölur, heildarlaun og útborguð laun (ráðstöfunartekjur). Það
 sem er á milli þeirra hverfur ekki: það fer í lífeyrissjóð, stéttarfélag og staðgreiðslu skatta, og
-persónuafslátturinn lækkar skattinn um helming. Vinnuveitandinn borgar líka ofan á, sem sést ekki á seðlinum.
+persónuafslátturinn lækkar skattinn um nærri helming. Vinnuveitandinn borgar líka ofan á, sem sést ekki á seðlinum.
 
 Persónur: sögumaður (les allar línur), Sóley (átján ára, fyrsta vinnan á kassa), Kári (heldur að yfirmaðurinn hafi
 stolið), Sóley gömul (sjötug, í framtíðinni, ímynduð). Tilfinningabogi Sóleyjar: tilhlökkun → áfall → skilningur.
@@ -25,71 +25,68 @@ Ný íðorð (3): **launaseðill**, **lífeyrissjóður**, **ráðstöfunartekju
 
 | Taktur | Lína |
 |---|---|
-| Krókur | Sóley vann heilan mánuð. Svo komu launin, og það vantaði næstum hundrað þúsund krónur. |
-| Sögusvið | Fyrsta vinnan, á kassa í búð. Samningurinn segir fjögur hundruð áttatíu og tvö þúsund. |
-| Stigmögnun 1 | En inn á reikninginn koma bara þrjú hundruð áttatíu og sex þúsund. |
-| Spurningin (Kári) | „Yfirmaðurinn stal þeim, augljóslega!“ |
-| Vendipunktur | Málið er nefnilega að launaseðillinn er fjársjóðskort. Hann sýnir hvert hver einasta króna fór. Fylgjum slóðinni. |
-| Stigmögnun 2 – stopp 1 | Fyrsta stopp: lífeyrissjóður. Fjögur prósent, um nítján þúsund krónur. Viðtakandi? Sóley, sjötug. |
-| Stigmögnun 3 – stopp 2 | Annað stopp: stéttarfélagið, rúmlega þrjú þúsund. Það er liðið sem samdi um launin hennar. |
-| Stigmögnun 4 – stopp 3 | Þriðja stopp, það stærsta: staðgreiðsla skatta. |
-| Vendipunktur – spá | Skatthlutfallið er þrjátíu og eitt prósent. Hvað heldurðu að hún borgi í raun? … Bara fimmtán prósent! |
-| Vendipunktur – lausn | Persónuafslátturinn étur næstum helminginn af skattinum. |
-| Afleiðing | Það sem eftir er heitir ráðstöfunartekjur: peningarnir sem þú mátt eyða. Og leyndarmálið sem sést ekki á seðlinum: yfirmaðurinn borgar fimmtíu og fimm þúsund í viðbót í lífeyrissjóðinn þinn. |
-| Bakhlaup | Peningarnir hurfu aldrei. Þeir fóru bara á undan Sóleyju. „Ég skal biðja yfirmanninn afsökunar,“ segir Kári. |
+| Krókur | Sóley er komin í fyrstu vinnuna sína, á kassa í matvöruverslun. Samkvæmt kjarasamningi fær hún fjögur hundruð áttatíu og tvö þúsund krónur á mánuði. |
+| Sögusvið | En inn á reikninginn hennar koma aðeins þrjú hundruð áttatíu og sex þúsund. Hvert fór mismunurinn? |
+| Spurningin (Kári) | „Yfirmaðurinn hlýtur að hafa tekið hann,“ segir Kári. |
+| Vendipunktur – líking | Málið er nefnilega að launaseðillinn svarar þessu. Hann er eins og kort sem sýnir hvert hver einasta króna fór. |
+| Vendipunktur – vörpun | Efst eru heildarlaunin, launin áður en nokkuð er dregið frá. Fyrsti frádrátturinn er lífeyrissjóður: fjögur prósent, um nítján þúsund krónur. Þeir peningar bíða eftir Sóleyju þegar hún hættir að vinna. Næst kemur félagsgjald stéttarfélagsins, rúmlega þrjú þúsund. Stéttarfélagið samdi um launin hennar. |
+| Stigmögnun | Stærsti frádrátturinn er staðgreiðsla skatta, rúmlega sjötíu og þrjú þúsund. |
+| Vendipunktur – spá | Skatthlutfallið í lægsta þrepinu er rúmlega þrjátíu og eitt prósent. Hversu stóran hluta launanna heldurðu að hún borgi í raun í skatt? … Aðeins um fimmtán prósent. Persónuafslátturinn lækkar skattinn hennar um nærri helming. |
+| Afleiðing | Það sem eftir stendur eru útborguð laun. Þetta eru ráðstöfunartekjurnar hennar: peningarnir sem hún getur eytt eða sparað. Eitt sést þó ekki á seðlinum. Vinnuveitandinn greiðir ellefu og hálft prósent ofan á launin í lífeyrissjóðinn hennar, um fimmtíu og fimm þúsund á mánuði. |
+| Bakhlaup | Peningarnir hurfu ekki. Þeir fóru í skatta, í stéttarfélagið og í framtíð Sóleyjar. „Allt í lagi,“ segir Kári. „Yfirmaðurinn er saklaus.“ |
 
 English gist, beat by beat:
-- **Krókur:** Sóley worked a whole month. Then the pay came, and almost 100,000 kr. was missing.
-- **Sögusvið / Stigmögnun:** First job, on a shop till. The contract says 482,000. But only 386,000 lands in her account.
-- **Spurningin:** (Kári) "The boss stole it, obviously!"
-- **Vendipunktur:** The thing is, the payslip is a treasure map: it shows where every króna went. Follow the trail.
-  Stop 1: the pension fund, 4 %, about 19,000 kr.; recipient: Sóley, aged seventy. Stop 2: the union, just over 3,000,
-  the team that negotiated her wage. Stop 3, the biggest: tax withheld.
-- **Spá:** The tax rate is 31 %. What do you think she really pays? … Only 15 %! The personal allowance eats almost half
-  the tax.
-- **Afleiðing:** What's left is disposable income, the money you may spend. And there's a secret not on the payslip:
-  the boss pays another 55,000 into your pension fund.
-- **Bakhlaup:** The money never vanished; it just went ahead of Sóley. "I'll apologise to the boss," says Kári.
+- **Krókur / Sögusvið:** Sóley has her first job, at a supermarket till. Her contract says 482,000 kr. a month, but only
+  386,000 reaches her account. Where did the difference go?
+- **Spurningin:** (Kári) "The boss must have taken it."
+- **Vendipunktur:** The payslip answers this: it's like a map showing where every króna went. At the top, gross pay,
+  before anything is deducted. First deduction: the pension fund, 4 %, about 19,000 kr., waiting for Sóley when she
+  stops working. Next, the union fee, just over 3,000; the union negotiated her wage.
+- **Stigmögnun / spá:** The biggest deduction is withholding tax, just over 73,000 kr. The rate in the lowest bracket is
+  just over 31 %. What share of her pay does she really pay in tax? … Only about 15 %. The personal allowance cuts her
+  tax nearly in half.
+- **Afleiðing:** What remains is take-home pay: her disposable income, money she can spend or save. One thing isn't on
+  the payslip: the employer pays 11.5 % on top into her pension fund, about 55,000 kr. a month.
+- **Bakhlaup:** The money didn't vanish: it went to taxes, the union and Sóley's future. "OK," says Kári. "The boss is
+  innocent."
 
 ## Skotlisti
 
-Svið: `bud` (kassinn), `stofa` (Sóley og Kári með símann), `bord` (launaseðillinn sem fjársjóðskort, næturblátt),
+Svið: `bud` (kassinn), `stofa` (Sóley og Kári með símann), `bord` (launaseðillinn sem kort, næturblátt),
 `framtid` (Sóley sjötug á sólpalli, á spjaldi).
 
 | # | Á skjá | Persóna – tilfinning | Yfirlag |
 |---|---|---|---|
-| 1 | `stofa` – „Sóley vann heilan mánuð.“ Sóley í búðarvesti hoppar inn um dyrnar og veifar símanum. | Sóley – full tilhlökkunar (`grin`) | merki (dagatal) „1. MAÍ“; myndatexti |
-| 2 | `stofa` – „Svo komu launin, og það vantaði næstum hundrað þúsund krónur.“ Hún lítur á símann; brosið hrynur. | Sóley – áfall (`shock`) | slam „−96.000 kr.?!“ |
-| 3 | `bud` – „Fyrsta vinnan, á kassa í búð.“ Sóley skannar vörur; „píp“. | Sóley – glöð (`smile`) | myndatexti; KASSA gult |
-| 4 | `bud` – „Samningurinn segir fjögur hundruð áttatíu og tvö þúsund.“ Samningur rennur upp með stimpli. | – | slam „481.932 kr.“ undir: „HEILDARLAUN“ |
-| 5 | `stofa` – „En inn á reikninginn koma bara þrjú hundruð áttatíu og sex þúsund.“ Bankaappið í símanum, talan telur niður. | Sóley – ringluð (`nervous`) | slam „386.083 kr.“ undir: „ÚTBORGAÐ“ |
-| 6 | `stofa` – „„Yfirmaðurinn stal þeim, augljóslega!““ Kári með stækkunargler og leynilögguhatt. | Kári – sannfærður (`grin`) | spurning á lituðum fleti „STAL HANN ÞEIM?!“ |
-| 7 | `bord` – „Málið er nefnilega að launaseðillinn er fjársjóðskort.“ Launaseðillinn rúllast út eins og gamalt kort; X merkir upphafið. Tónlistin skiptir um gír. | – | spjald; LAUNASEÐILLINN gult |
-| 8 | `bord` – „Hann sýnir hvert hver einasta króna fór. Fylgjum slóðinni.“ Punktalína byrjar á 481.932 kr. | – | myndatexti |
-| 9 | `bord` – „Fyrsta stopp: lífeyrissjóður. Fjögur prósent, um nítján þúsund krónur.“ Mynthrúga fer af stað eftir línunni að krukku merktri LÍFEYRISSJÓÐUR. | – | merki „1“; −19.277 kr.; LÍFEYRISSJÓÐUR gult |
-| 10 | `bord` – „Viðtakandi? Sóley, sjötug.“ Á krukkunni birtist mynd: Sóley með grátt hár og gleraugu veifar. | Sóley gömul – kát (`smile_closed`) | myndatexti; SJÖTUG gult |
-| 11 | `bord` – „Annað stopp: stéttarfélagið, rúmlega þrjú þúsund.“ Myntir að skjaldarmerki með handabandi. | – | merki „2“; −3.374 kr. |
-| 12 | `bord` – „Það er liðið sem samdi um launin hennar.“ Lið í treyjum fagnar fyrir framan samninginn. | – | myndatexti; SAMDI gult |
-| 13 | `bord` – „Þriðja stopp, það stærsta: staðgreiðsla skatta.“ Risastór hrúga stefnir að ríkiskassanum. | – | merki „3“; STAÐGREIÐSLA gult |
-| 14 | `bord` – „Skatthlutfallið er þrjátíu og eitt prósent. Hvað heldurðu að hún borgi í raun?“ Kökurit 31 %; spáhlé, ein sekúnda, tifandi klukka. | – | slam „31,49 %“; „HVAÐ HELDURÐU?“ |
-| 15 | `bord` – „… Bara fimmtán prósent!“ Kökuritið skreppur saman í 15 %. | – | sprenging „15 %!“ |
-| 16 | `bord` – „Persónuafslátturinn étur næstum helminginn af skattinum.“ Skjöldurinn PERSÓNUAFSLÁTTUR úr Kafla 1 bítur stóran bita af skattahrúgunni. | – | −72.492 kr.; PERSÓNUAFSLÁTTURINN gult |
-| 17 | `bord` – „Það sem eftir er heitir ráðstöfunartekjur: peningarnir sem þú mátt eyða.“ Slóðin endar á X: 386.083 kr. | – | RÁÐSTÖFUNARTEKJUR gult |
-| 18 | `bord` – „Og leyndarmálið sem sést ekki á seðlinum: yfirmaðurinn borgar fimmtíu og fimm þúsund í viðbót í lífeyrissjóðinn þinn.“ Ósýnilegt blek birtist: mótframlag 11,5 % fyllir krukkuna. | – | slam „+55.422 kr.“ undir: „MÓTFRAMLAG 11,5 %“ |
-| 19 | `stofa` – „Peningarnir hurfu aldrei. Þeir fóru bara á undan Sóleyju.“ Sóley brosir að símanum. | Sóley – skilningur (`relief`) | myndatexti; Á UNDAN gult |
-| 20 | `stofa` – „„Ég skal biðja yfirmanninn afsökunar,“ segir Kári.“ Kári tekur ofan leynilögguhattinn, skömmustulegur. Myndin endar á orðinu. | Kári – skömmustulegur (`nervous`) | myndatexti |
+| 1 | `bud` – „Sóley er komin í fyrstu vinnuna sína, á kassa í matvöruverslun.“ Sóley í búðarvesti við kassann; vörur renna eftir bandinu. | Sóley – glöð (`smile`) | myndatexti |
+| 2 | `bord` – „Samkvæmt kjarasamningi fær hún fjögur hundruð áttatíu og tvö þúsund krónur á mánuði.“ Samningsblað með stimpli; talan birtist. | – | slam „481.932 kr.“; KJARASAMNINGI gult |
+| 3 | `stofa` – „En inn á reikninginn hennar koma aðeins þrjú hundruð áttatíu og sex þúsund.“ Sóley lítur á símann í stofunni; talan lækkar á skjánum. | Sóley – brugðið (`shock`) | slam „386.083 kr.“ |
+| 4 | `stofa` – „Hvert fór mismunurinn?“ Gat á milli súlnanna tveggja, merkt „?“. | Sóley – hugsi (`curious`) | „≈ 96.000 kr.?“ |
+| 5 | `stofa` – „„Yfirmaðurinn hlýtur að hafa tekið hann,“ segir Kári.“ Kári í sófanum, sannfærður. | Kári – hneykslaður (`stern`) | myndatexti |
+| 6 | `bord` – „Málið er nefnilega að launaseðillinn svarar þessu. Hann er eins og kort sem sýnir hvert hver einasta króna fór.“ Tónlistin skiptir um gír. Launaseðillinn breiðist út eins og kort; brotin slóð liggur niður hann. | – | LAUNASEÐILLINN gult |
+| 7 | `bord` – „Efst eru heildarlaunin, launin áður en nokkuð er dregið frá.“ Efsta línan lýsist upp; myntastafli af fullri hæð. | – | HEILDARLAUNIN gult |
+| 8 | `bord` – „Fyrsti frádrátturinn er lífeyrissjóður: fjögur prósent, um nítján þúsund krónur. Þeir peningar bíða eftir Sóleyju þegar hún hættir að vinna.“ Mynt rúllar af stafla eftir slóðinni í bauk; innskot: Sóley sjötug á sólpalli. | Sóley sjötug – brosir (`smile`) | merki „4 %“; slam „19.277 kr.“; LÍFEYRISSJÓÐUR gult |
+| 9 | `bord` – „Næst kemur félagsgjald stéttarfélagsins, rúmlega þrjú þúsund. Stéttarfélagið samdi um launin hennar.“ Lítil mynt fer til hóps fólks við samningaborð. | – | merki „0,7 %“; slam „3.374 kr.“ |
+| 10 | `bord` – „Stærsti frádrátturinn er staðgreiðsla skatta, rúmlega sjötíu og þrjú þúsund.“ Stór sneið fer af staflanum til ríkiskassans. | – | slam „73.198 kr.“; STAÐGREIÐSLA gult |
+| 11 | `bord` – „Skatthlutfallið í lægsta þrepinu er rúmlega þrjátíu og eitt prósent. Hversu stóran hluta launanna heldurðu að hún borgi í raun í skatt?“ Skífa merkt „31,49 %“; vísirinn hikar. Ein sekúnda af þögn (spáhlé). | – | „HVAÐ HELDURÐU?“ |
+| 12 | `bord` – „… Aðeins um fimmtán prósent. Persónuafslátturinn lækkar skattinn hennar um nærri helming.“ Skjöldur PERSÓNUAFSLÁTTUR sker skattsneiðina í tvennt; vísirinn fellur á 15 %. | – | slam „≈ 15 %“ |
+| 13 | `bord` – „Það sem eftir stendur eru útborguð laun. Þetta eru ráðstöfunartekjurnar hennar: peningarnir sem hún getur eytt eða sparað.“ Endi slóðarinnar: stafli með „386.083 kr.“, tvær örvar, „eyða“ og „spara“. | – | ÚTBORGUÐ LAUN og RÁÐSTÖFUNARTEKJURNAR gult |
+| 14 | `bord` – „Eitt sést þó ekki á seðlinum. Vinnuveitandinn greiðir ellefu og hálft prósent ofan á launin í lífeyrissjóðinn hennar, um fimmtíu og fimm þúsund á mánuði.“ Falin aukaslóð birtist utan við seðilinn og fyllir baukinn. | – | merki „11,5 %“; slam „+55.422 kr.“ |
+| 15 | `stofa` – „Peningarnir hurfu ekki. Þeir fóru í skatta, í stéttarfélagið og í framtíð Sóleyjar.“ Sóley heldur á seðlinum; þrjú tákn svífa yfir: ríkiskassi, félag, baukur. | Sóley – sátt (`smile`) | þrjú merki |
+| 16 | `stofa` – „„Allt í lagi,“ segir Kári. „Yfirmaðurinn er saklaus.““ Kári réttir upp hendur. Myndin endar á orðinu. | Kári – vandræðalegur (`nervous` → `smile_closed`) | myndatexti |
 
 ## Raddtexti
 
-[excited] Sóley vann heilan mánuð. Svo komu launin, og það vantaði næstum hundrað þúsund krónur.
-Fyrsta vinnan, á kassa í búð. Samningurinn segir fjögur hundruð áttatíu og tvö þúsund.
-En inn á reikninginn koma bara þrjú hundruð áttatíu og sex þúsund.
-„Yfirmaðurinn stal þeim, augljóslega!“
-[curious] Málið er nefnilega að launaseðillinn er fjársjóðskort. Hann sýnir hvert hver einasta króna fór. Fylgjum slóðinni.
-Fyrsta stopp: lífeyrissjóður. Fjögur prósent, um nítján þúsund krónur. Viðtakandi? Sóley, sjötug.
-Annað stopp: stéttarfélagið, rúmlega þrjú þúsund. Það er liðið sem samdi um launin hennar.
-Þriðja stopp, það stærsta: staðgreiðsla skatta.
-Skatthlutfallið er þrjátíu og eitt prósent. Hvað heldurðu að hún borgi í raun? ... [excited] Bara fimmtán prósent!
-Persónuafslátturinn étur næstum helminginn af skattinum.
-Það sem eftir er heitir ráðstöfunartekjur: peningarnir sem þú mátt eyða. Og leyndarmálið sem sést ekki á seðlinum: yfirmaðurinn borgar fimmtíu og fimm þúsund í viðbót í lífeyrissjóðinn þinn.
-Peningarnir hurfu aldrei. Þeir fóru bara á undan Sóleyju. „Ég skal biðja yfirmanninn afsökunar,“ segir Kári.
+[curious] Sóley er komin í fyrstu vinnuna sína, á kassa í matvöruverslun. Samkvæmt kjarasamningi fær hún fjögur hundruð áttatíu og tvö þúsund krónur á mánuði.
+En inn á reikninginn hennar koma aðeins þrjú hundruð áttatíu og sex þúsund. Hvert fór mismunurinn?
+„Yfirmaðurinn hlýtur að hafa tekið hann,“ segir Kári.
+Málið er nefnilega að launaseðillinn svarar þessu. Hann er eins og kort sem sýnir hvert hver einasta króna fór.
+Efst eru heildarlaunin, launin áður en nokkuð er dregið frá.
+Fyrsti frádrátturinn er lífeyrissjóður: fjögur prósent, um nítján þúsund krónur. Þeir peningar bíða eftir Sóleyju þegar hún hættir að vinna.
+Næst kemur félagsgjald stéttarfélagsins, rúmlega þrjú þúsund. Stéttarfélagið samdi um launin hennar.
+Stærsti frádrátturinn er staðgreiðsla skatta, rúmlega sjötíu og þrjú þúsund.
+Skatthlutfallið í lægsta þrepinu er rúmlega þrjátíu og eitt prósent. Hversu stóran hluta launanna heldurðu að hún borgi í raun í skatt? ... Aðeins um fimmtán prósent.
+Persónuafslátturinn lækkar skattinn hennar um nærri helming.
+Það sem eftir stendur eru útborguð laun. Þetta eru ráðstöfunartekjurnar hennar: peningarnir sem hún getur eytt eða sparað.
+Eitt sést þó ekki á seðlinum. Vinnuveitandinn greiðir ellefu og hálft prósent ofan á launin í lífeyrissjóðinn hennar, um fimmtíu og fimm þúsund á mánuði.
+Peningarnir hurfu ekki. Þeir fóru í skatta, í stéttarfélagið og í framtíð Sóleyjar.
+„Allt í lagi,“ segir Kári. „Yfirmaðurinn er saklaus.“
