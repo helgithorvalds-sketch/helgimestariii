@@ -84,6 +84,13 @@ export const biscuitPlate = (pp: Pen2, cx: number, cy: number, w: number) => {
   pp.ell(cx, cy, w * 0.36, w * 0.1, "#e3ddd0", 0);
   for (const [dx, dy] of [[-0.22, -0.02], [0, -0.06], [0.2, -0.02], [-0.1, 0.03], [0.1, 0.03]]) { pp.ell(cx + dx * w, cy + dy * w, w * 0.11, w * 0.05, "#c98a4a", 3); pp.dot(cx + dx * w - 4, cy + dy * w - 2, 3, "#6b4a35"); }
 };
+/** Amma's knitting in her lap: two needles crossing, the red piece hanging, the ball of wool beside her */
+export const knitting = (pp: Pen2, cx: number, cy: number) => {
+  pp.poly([[cx - 46, cy - 6], [cx + 40, cy - 10], [cx + 34, cy + 52], [cx - 40, cy + 56]], "#c8402f", 5);
+  for (let i = 0; i < 4; i++) pp.stroke([[cx - 34, cy + 6 + i * 12], [cx + 30, cy + 3 + i * 12]], 3, "#9c2f22");
+  pp.stroke([[cx - 70, cy - 40], [cx + 30, cy + 4]], 6, "#e8d7a8"); pp.stroke([[cx + 70, cy - 42], [cx - 28, cy + 2]], 6, "#e8d7a8");
+  pp.ell(cx + 92, cy + 58, 30, 26, "#c8402f", 5); pp.arc(cx + 92, cy + 58, 18, 14, 200, 340, 3, "#9c2f22");
+};
 /** a carton of milk held at (cx, cy): white with a blue band, its gable top */
 const milk = (pp: Pen2, cx: number, cy: number) => {
   pp.poly([[cx - 26, cy - 40], [cx + 26, cy - 40], [cx + 26, cy + 50], [cx - 26, cy + 50]], "#f4f6f8", 5);
@@ -126,6 +133,26 @@ const stofa = (c: C2) => {
     person(c, { id: "soleyUp", o: SOLEY, seed: SEEDS.soley, expr: w.soley!, at: R.soleyUp, sc: SOLEY_SCALE, look: 0.5, lookY: -0.6, headTilt: 8, reach: [{ side: 1, to: [470, 236] }],
       over: (pp) => { phone(pp, 482, 196, 64, 108, 0.22); hand(pp, 470, 236, sk); } });
   }
+  if (w.head) {
+    // Sóley on the sofa, both hands on her head (nearly a third of her pay!); Kári beside her, turned to her, grinning
+    person(c, { id: "soleyHead", o: SOLEY, seed: SEEDS.soley, expr: w.soley!, at: R.soleySofa, sc: SOLEY_SCALE, mode: "sit", look: 0, lookY: -0.2, headTilt: -3,
+      reach: [{ side: -1, to: [150, 330] }, { side: 1, to: [450, 330] }], over: (pp) => { hand(pp, 150, 330, sk, 17); hand(pp, 450, 330, sk, 17); } });
+  } else if (w.reading) {
+    // Sóley on the sofa with the payslip in both hands, looking up from it
+    person(c, { id: "soleyRead", o: SOLEY, seed: SEEDS.soley, expr: w.soley!, at: R.soleySofa, sc: SOLEY_SCALE, mode: "sit", facing: 1, look: 0.35, lookY: -0.3, headTilt: 6,
+      reach: [{ side: -1, to: [222, 806] }, { side: 1, to: [378, 806] }], over: (pp) => { payslip(pp, 300, 790, 170, 210, 0.05); hand(pp, 222, 806, sk); hand(pp, 378, 806, sk); } });
+  }
+  if (w.kariBeside) {
+    person(c, { id: "kariBeside", o: KARI, seed: SEEDS.kari, expr: w.kari!, at: R.kariSofa, sc: KARI_SCALE, mode: "sit", facing: -1, look: -0.8, headTilt: -6 });
+  }
+  if (w.knit) {
+    // Amma in her armchair knitting; on "manstu" a finger comes up out of the knitting, beside her face
+    const k = knitting;
+    person(c, { id: "ammaKnit", o: AMMA_GOMUL, seed: SEEDS.amma, expr: w.amma!, at: R.ammaChair, sc: AMMA_SCALE, mode: "sit", look: w.finger ? 0.1 : 0, lookY: w.finger ? -0.1 : 0.9, key: { fi: w.finger ? 1 : 0 },
+      ...(w.finger ? { nod: 0 } : { nod: 0.22 }),
+      reach: w.finger ? [{ side: -1, to: [262, 846] }, { side: 1, to: [470, 420] }] : [{ side: -1, to: [262, 846] }, { side: 1, to: [338, 846] }],
+      over: (pp) => { k(pp, 300, 852); if (w.finger) { hand(pp, 470, 420, ak, 17); pp.stroke([[468, 408], [472, 352]], 15, INK); pp.stroke([[468, 408], [472, 354]], 9, ak); } } });
+  }
   if (w.point) {
     // Kári in the armchair, sure of it, pointing: the boss took it
     person(c, { id: "kariPoint", o: KARI, seed: SEEDS.kari, expr: w.kari!, at: R.kariChair, sc: KARI_SCALE, mode: "sit", facing: 1, look: 0.8, headTilt: -5, reach: [{ side: 1, to: [520, 600] }],
@@ -148,7 +175,7 @@ const stofa = (c: C2) => {
 
 /** everything on stage for shot s at frame f */
 export const stage = (s: ShotDef, id: number, f: number, cam: CamInfo, up: THREE.Vector3, contact: [number, number, number], fov: number): Stage => {
-  const out: Stage = { places: [], fx: [] }, st = stateAt(id, f), c: C2 = { cam, up, t: f / FPS, f, out, contact, st, s, w: FACES(s.row ?? 0, st.k), fov };
+  const out: Stage = { places: [], fx: [] }, st = stateAt(id, f), c: C2 = { cam, up, t: f / FPS, f, out, contact, st, s, w: FACES(s.row ?? 0, st.late), fov };
   if (s.scene === "bud") bud(c);
   if (s.scene === "stofa") stofa(c);
   return out;

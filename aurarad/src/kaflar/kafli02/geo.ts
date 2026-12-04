@@ -64,17 +64,22 @@ export const CALENDAR = { at: [-1.62, 1.88, -2.57] as V3, w: 0.5, h: 0.7 } as co
 export const BIN: V3 = [1.35, 0, -1.75];
 /** the armchair's seat front face (shared/sets/stofa.ts: the seat box runs z 0.98..1.62) */
 export const CHAIR_FRONT = 1.62;
-/** who sits or stands where: Sóley on the sofa's left end, under the calendar (rows 5, 6, 9), standing up off it
- *  (row 7); Kári in Amma's armchair (row 8); Amma by the bin (row 9) and standing by the sofa with the biscuits (row 38) */
+/** who sits or stands where: Sóley on the sofa's left end, under the calendar (rows 5, 6, 24, 34), standing up off it
+ *  (row 7); Kári on the front edge of Amma's armchair (row 8), beside Sóley on the sofa (row 24), standing (row 38);
+ *  Amma by the bin (row 9), in her armchair knitting (row 25), by the sofa with the biscuits (row 38) */
 export const ROOM_SPOTS = {
   soleySofa: inStofa([-1.15, SOFA_SEAT - SIT, -1.72]),
   soleyUp: inStofa([-1.6, 0, -1.1]),
   /** on the front edge of Amma's armchair (its seat top 0.42 m, its front face at z 1.62): the card just in front of
    *  the seat's face, so his legs hang over it instead of hiding behind it */
   kariChair: inStofa([STOFA_SPOTS.amma[0], STOFA_SPOTS.amma[1], CHAIR_FRONT + 0.04]),
+  /** Kári beside Sóley on the sofa (row 24) */
+  kariSofa: inStofa([-0.35, SOFA_SEAT - SIT, -1.72]),
   kariStand: inStofa([1.55, 0, -0.9]),
   ammaBin: inStofa([0.75, 0, -0.85]),
   ammaPlate: inStofa([2.4, 0, -0.7]),
+  /** Amma in her own armchair (row 25), on its front edge like Kári in row 8 */
+  ammaChair: inStofa([STOFA_SPOTS.amma[0], STOFA_SPOTS.amma[1], CHAIR_FRONT + 0.04]),
   calendar: inStofa(CALENDAR.at), bin: inStofa(BIN),
 };
 export const inRoom = inStofa;
@@ -89,18 +94,28 @@ export type Faces = {
   point?: boolean; scratch?: boolean;
   /** Amma holds the payslip (row 9) or the biscuit plate (row 38) */
   slip?: boolean; plate?: boolean;
+  /** Sóley's hands on her head (row 24); Kári beside her on the sofa, turned to her (row 24) */
+  head?: boolean; kariBeside?: boolean;
+  /** Amma knitting in her armchair, a finger lifted from it once `late` (row 25) */
+  knit?: boolean; finger?: boolean;
+  /** Sóley on the sofa reading the payslip, looking up from it (row 34) */
+  reading?: boolean;
 };
-/** who is on stage and how they look in sampler scene `row`, k = 0..1 through the shot */
-export const FACES = (row: number, _k: number): Faces => {
+/** who is on stage and how they look in Skotlisti row `row`; `late` once the shot's swap word is spoken */
+export const FACES = (row: number, late = false): Faces => {
   switch (row) {
-    case 1: return { soley: "curious" };                                       // lítur upp við kassann
-    case 2: return { soley: "grin", scan: true };                              // skannar vörur
-    case 3: return { soley: "grin", phone: "lap" };                            // opnar bankaappið, spennt
-    case 4: return { soley: "shock", phone: "face" };                          // brosið frýs
-    case 5: return { soley: "shock", phone: "up" };                            // stekkur upp: hvert fóru þær?
-    case 6: return { kari: "stern", point: true };                             // yfirmaðurinn tók þær!
-    case 7: return { amma: "smile_closed", soley: "curious", slip: true };     // launaseðillinn úr ruslinu
-    case 8: return { kari: "nervous", amma: "smile", scratch: true, plate: true }; // afsökunarbeiðni; kexdiskurinn
+    case 2: return { soley: "curious" };                                          // lítur upp við kassann
+    case 3: return { soley: "grin", scan: true };                                 // skannar vörur
+    case 5: return { soley: "grin", phone: "lap" };                               // opnar bankaappið, spennt
+    case 6: return { soley: late ? "shock" : "grin", phone: "face" };            // brosið frýs
+    case 7: return { soley: late ? "stern" : "shock", phone: "up" };             // stekkur upp: hvert fóru þær?
+    case 8: return { kari: "stern", point: true };                                // yfirmaðurinn tók þær!
+    case 9: return { amma: "smile_closed", soley: "curious", slip: true };        // launaseðillinn úr ruslinu
+    case 18: return { soley: "smile" };                                           // stéttarfélagið samdi um launin
+    case 24: return { soley: "shock", kari: "grin", head: true, kariBeside: true }; // nærri þriðjungur!
+    case 25: return { amma: "smile", knit: true, finger: late };                  // manstu eftir persónuafslættinum?
+    case 34: return { soley: "curious", reading: true };                          // kosta ég meira en launin?
+    case 38: return { kari: late ? "smile_closed" : "nervous", amma: "smile", scratch: true, plate: true }; // afsökunarbeiðni
     default: return {};
   }
 };
@@ -109,11 +124,17 @@ export const FACES = (row: number, _k: number): Faces => {
 export type Scene = "bud" | "stofa" | "bord";
 export type ShotDef = {
   id: number; a: number; b: number; light: Light; scene: Scene; sunAz?: number; sunEl?: number;
-  /** the sampler scene (1-8) this shot stages */
+  /** the Skotlisti row (handrit/kafli-02.md) this shot stages */
   row?: number;
   anchor?: { word: string; nth: number; lead: number };
   /** the key light scaled down, 0..1 */
   dim?: number;
+  /** the shot's world change runs over these frames (word-anchored): the goods riding the belt (row 3) */
+  ramp?: [number, number];
+  /** the frame the faces change (on a word) */
+  swap?: number;
+  /** a board row drawn as an inset scene (row 14: Sóley at seventy on her sun deck, `framtid`) */
+  inset?: boolean;
 };
 export type Where = Exclude<Scene, "bord">;
 export const whereOf = (s: Pick<ShotDef, "scene">): Where => (s.scene === "bord" ? "stofa" : s.scene);
@@ -128,8 +149,10 @@ export const keyOf = (s: ShotDef) => {
   return s.sunAz === undefined && s.sunEl === undefined ? k : { az: s.sunAz ?? k.az, el: s.sunEl ?? k.el };
 };
 
-/** story state of shot s at frame f: k through the shot; the belt's run (m the items have moved) */
+/** story state of shot s at frame f: k through the shot, r through its ramp, the belt's run (m the goods have moved,
+ *  while Sóley scans: row 3), the faces' swap */
 export const stateOf = (s: ShotDef, f: number) => {
   const n = Math.max(1, s.b - s.a - 1), k = clamp01((f - s.a) / n);
-  return { k, belt: s.row === 2 ? 0.25 * k : 0 };
+  const r = s.ramp ? clamp01((f - s.ramp[0]) / Math.max(1, s.ramp[1] - s.ramp[0])) : 0;
+  return { k, r, belt: s.row === 3 ? 0.3 * r : 0, late: s.swap !== undefined && f >= s.swap };
 };
