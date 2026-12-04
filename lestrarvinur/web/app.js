@@ -9,25 +9,59 @@ let bok, setningar = [];
 const radd = new Audio(), ordRodd = new Audio();
 radd.preload = 'auto';
 let lysingLykkja = 0;
+const blod = {}; // pakkað hljóð: { setningar: blob-slóð, ord: blob-slóð }
 
-// Spilar setningu og lýsir upp orðin um leið og þau eru lesin.
-function spilaSetningu(s, ordEl, hradi) {
+// Spilar bút [fra, til] úr skrá (eða heila skrá ef til = Infinity). Kallar á hvertSkref(t) með tíma innan bútsins.
+function spilaBut(hljodfaeri, slod, fra, til, hradi, hvertSkref) {
   return new Promise(leysa => {
     cancelAnimationFrame(lysingLykkja);
-    radd.pause();
-    radd.src = BOK + s.hljod;
-    radd.playbackRate = hradi;
-    radd.preservesPitch = true;
-    const lysa = () => {
-      const t = radd.currentTime;
-      s.ord.forEach((o, i) => ordEl[i]?.classList.toggle('nu', t >= o.fra - .03 && t < o.til + .05));
-      if (!radd.paused && !radd.ended) lysingLykkja = requestAnimationFrame(lysa);
+    hljodfaeri.onpause = hljodfaeri.onended = null;
+    hljodfaeri.pause();
+    let lokid = false;
+    const klara = nidurstada => {
+      if (lokid) return; lokid = true;
+      cancelAnimationFrame(lysingLykkja);
+      hljodfaeri.onpause = hljodfaeri.onended = null;
+      leysa(nidurstada);
     };
-    const buid = () => { cancelAnimationFrame(lysingLykkja); ordEl.forEach(e => e.classList.remove('nu')); radd.onended = radd.onpause = null; leysa(!radd.ended ? 'stoppad' : 'buid'); };
-    radd.onended = buid;
-    radd.onpause = () => { if (!radd.ended) buid(); };
-    radd.play().then(() => { lysingLykkja = requestAnimationFrame(lysa); }).catch(() => buid());
+    const lykkja = () => {
+      if (lokid) return;
+      const t = hljodfaeri.currentTime - fra;
+      if (hljodfaeri.currentTime >= til) { hljodfaeri.pause(); return klara('buid'); }
+      hvertSkref?.(t);
+      lysingLykkja = requestAnimationFrame(lykkja);
+    };
+    const byrja = () => {
+      hljodfaeri.currentTime = fra;
+      hljodfaeri.playbackRate = hradi;
+      hljodfaeri.preservesPitch = true;
+      hljodfaeri.onended = () => klara('buid');
+      hljodfaeri.onpause = () => klara('stoppad');
+      hljodfaeri.play().then(() => { lysingLykkja = requestAnimationFrame(lykkja); }).catch(() => klara('stoppad'));
+    };
+    if (hljodfaeri.dataset.slod === slod && hljodfaeri.readyState >= 1) byrja();
+    else { hljodfaeri.dataset.slod = slod; hljodfaeri.src = slod; hljodfaeri.addEventListener('loadedmetadata', byrja, { once: true }); }
   });
+}
+
+// Spilar setningu og lýsir upp orðin um leið og þau eru lesin.
+async function spilaSetningu(s, ordEl, hradi) {
+  const [slod, fra, til] = s.bil ? [blod.setningar, s.bil[0], s.bil[1]] : [BOK + s.hljod, 0, Infinity];
+  const nidurstada = await spilaBut(radd, slod, fra, til, hradi,
+    t => s.ord.forEach((o, i) => ordEl[i]?.classList.toggle('nu', t >= o.fra - .03 && t < o.til + .05)));
+  ordEl.forEach(e => e.classList.remove('nu'));
+  return nidurstada;
+}
+
+// Sækir pakkað hljóð í heilu lagi svo hægt sé að hoppa nákvæmlega á milli búta.
+async function saekjaBlod() {
+  if (!bok.hljodblod) return;
+  const syna = $('hledur');
+  await Promise.all(Object.entries(bok.hljodblod).map(async ([k, skra]) => {
+    const svar = await fetch(BOK + skra);
+    blod[k] = URL.createObjectURL(await svar.blob());
+  }));
+  if (syna) syna.hidden = true;
 }
 
 function setningHtml(s, klasi) {
@@ -104,12 +138,11 @@ async function hlusta() {
   hn.classList.remove('spilar');
 }
 function segjaOrd(segja, el) {
-  const slod = bok.ordhljod?.[segja.toLowerCase()];
-  if (!slod) return;
+  const k = segja.toLowerCase(), hradi = $('aHaegt').checked ? .8 : 1;
+  if (bok.ordbil?.[k]) spilaBut(ordRodd, blod.ord, bok.ordbil[k][0], bok.ordbil[k][1], hradi);
+  else if (bok.ordhljod?.[k]) spilaBut(ordRodd, BOK + bok.ordhljod[k], 0, Infinity, hradi);
+  else return;
   radd.pause();
-  ordRodd.src = BOK + slod;
-  ordRodd.playbackRate = $('aHaegt').checked ? .8 : 1;
-  ordRodd.play().catch(() => {});
   if (el) { el.classList.remove('heyrt'); void el.offsetWidth; el.classList.add('heyrt'); }
 }
 setningEl.addEventListener('click', e => {
@@ -160,13 +193,15 @@ function syna() {
 }
 window.addEventListener('hashchange', syna);
 
-fetch(BOK + 'bok.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(d => {
+fetch(BOK + 'bok.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(async d => {
+  $('forsidumynd').innerHTML = SENUR.teikna('forsida');
   bok = d;
+  await saekjaBlod();
   bok.bls.forEach((b, bi) => b.kaflar.flat().forEach((s, innan) => setningar.push({ s, bi, innan })));
   $('titill').textContent = bok.titill;
   $('undirtitill').textContent = bok.undirtitill;
   $('hofundar').textContent = bok.hofundar;
-  $('forsidumynd').innerHTML = SENUR.teikna('forsida');
+  for (const a of document.querySelectorAll('.val a')) a.removeAttribute('aria-disabled');
   syna();
 }).catch(() => {
   const v = $('villa'); v.hidden = false;

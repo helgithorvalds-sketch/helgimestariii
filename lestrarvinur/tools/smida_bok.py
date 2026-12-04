@@ -4,6 +4,7 @@
   python3 smida_bok.py ../books/dundurstrakurinn            # texti -> bok.json + hljóð
   python3 smida_bok.py ../books/dundurstrakurinn --rydja    # bara bok.json, ekkert hljóð
   python3 smida_bok.py ../books/dundurstrakurinn --yfirfara # hlustar aftur á allt með talgreini
+  python3 smida_bok.py ../books/dundurstrakurinn --pakka UT  # pakkar hljóðinu í tvær skrár til birtingar
 
 Snið texti.txt:
   == <blaðsíða> | <sena>    ný blaðsíða
@@ -180,9 +181,52 @@ def yfirfara(mappa):
     print(f"{len(setningar) - villur}/{len(setningar)} setningar heyrðust nákvæmlega eins og textinn.")
 
 
+def pakka(mappa, ut):
+    """Setur allar setningar í eina mp3 og öll orð í aðra (hljóðblöð), svo vefurinn sæki aðeins 2 skrár."""
+    import shutil, subprocess, tempfile, wave
+    bok = json.load(open(f"{mappa}/bok.json", encoding="utf-8"))
+    os.makedirs(ut, exist_ok=True)
+    tmp = tempfile.mkdtemp()
+    BIL = 0.4  # þögn á milli búta, gefur svigrúm ef vafrinn hittir ekki nákvæmlega
+
+    def blad(skrar, nafn):
+        stadir, nu, listi = [], 0.0, []
+        thogn = f"{tmp}/thogn.wav"
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "anullsrc=r=44100:cl=mono", "-t", str(BIL), thogn], check=True)
+        for i, f in enumerate(skrar):
+            w = f"{tmp}/{nafn}{i}.wav"
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f"{mappa}/{f}", "-ar", "44100", "-ac", "1", w], check=True)
+            with wave.open(w) as x:
+                lengd = x.getnframes() / x.getframerate()
+            listi += [thogn, w]
+            nu += BIL
+            stadir.append([round(nu, 3), round(nu + lengd, 3)])
+            nu += lengd
+        listi.append(thogn)
+        open(f"{tmp}/{nafn}.txt", "w").write("".join(f"file '{x}'\n" for x in listi))
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", f"{tmp}/{nafn}.txt",
+                        "-c:a", "libmp3lame", "-b:a", "64k", "-ar", "44100", "-ac", "1", f"{ut}/{nafn}.mp3"], check=True)
+        return stadir
+
+    setningar = [s for b in bok["bls"] for k in b["kaflar"] for s in k]
+    for s, st in zip(setningar, blad([s["hljod"] for s in setningar], "setningar")):
+        s["bil"] = st
+        del s["hljod"]
+    ord_ = sorted(bok["ordhljod"])
+    stadir = blad([bok["ordhljod"][o] for o in ord_], "ord")
+    bok["ordbil"] = dict(zip(ord_, stadir))
+    del bok["ordhljod"]
+    bok["hljodblod"] = {"setningar": "setningar.mp3", "ord": "ord.mp3"}
+    json.dump(bok, open(f"{ut}/bok.json", "w", encoding="utf-8"), ensure_ascii=False)
+    shutil.rmtree(tmp)
+    print("Pakkað í", ut)
+
+
 if __name__ == "__main__":
     mappa = sys.argv[1].rstrip("/")
     if "--yfirfara" in sys.argv:
         yfirfara(mappa)
+    elif "--pakka" in sys.argv:
+        pakka(mappa, sys.argv[sys.argv.index("--pakka") + 1])
     else:
         smida(mappa, hljod="--rydja" not in sys.argv)

@@ -33,7 +33,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Andika,"Comic
 .hnappur.hlusta{background:var(--magenta);border-color:var(--magenta);color:#fff;font-size:1.25rem;min-height:60px;padding:.4em 1.6em}
 .hnappur.hlusta svg{width:28px;height:28px;fill:currentColor}
 .hnappur.hlusta.spilar{background:var(--nott);border-color:var(--nott)}
-.hnappur:disabled{opacity:.4;cursor:default}
+.hnappur:disabled,.hnappur[aria-disabled=true]{opacity:.4;cursor:default;pointer-events:none}
 .rofi{display:inline-flex;align-items:center;gap:.4em;font-weight:700;cursor:pointer;min-height:44px}
 .rofi input{width:24px;height:24px;accent-color:var(--magenta)}
 

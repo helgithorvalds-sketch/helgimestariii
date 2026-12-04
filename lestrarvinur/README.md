@@ -27,7 +27,11 @@ Senurnar eru teiknaðar í kóða (`web/senur.js`). Engar myndir úr bókinni er
    ```bash
    ln -sfn ../books/<nafn> web/bok && (cd web && python3 -m http.server 8765)
    ```
-5. MP4 af sögunni (þarf Playwright og ffmpeg):
+5. Til birtingar: pakkaðu hljóðinu í tvær skrár (hraðara að hlaða):
+   ```bash
+   python3 tools/smida_bok.py books/<nafn> --pakka utkoma/pakki
+   ```
+6. MP4 af sögunni (þarf Playwright og ffmpeg):
    ```bash
    node tools/taka_upp.cjs http://localhost:8765/ web/bok utkoma/<nafn>.mp4
    ```
