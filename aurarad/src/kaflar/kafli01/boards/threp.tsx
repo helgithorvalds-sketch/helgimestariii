@@ -64,7 +64,7 @@ export const BoardTekjur: React.FC<{ f: number }> = ({ f }) => {
       </svg>
       <Tag f={f} a={bu + 6} x={BX} y={BY + NH / 2 + 50} text="400.000 kr." size={60} />
       <Tag f={f} a={sk + 8} x={CX} y={CY + 170} text="RÍKIÐ" size={50} />
-      <Tag f={f} a={sn + 24} x={CX - 40} y={CY + 262} text="TEKJUSKATTUR" size={48} bg={YEL} />
+      <Tag f={f} a={sn + 8} x={CX - 40} y={CY + 262} text="TEKJUSKATTUR" size={48} bg={YEL} />
     </AbsoluteFill>
   );
 };

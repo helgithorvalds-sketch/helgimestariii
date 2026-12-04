@@ -53,7 +53,7 @@ export const BoardHjol: React.FC<{ f: number }> = ({ f }) => {
   const k = pop(f, a, 8);
   // the bike rides in from the left, skids on "dettir" and falls on its side
   const ride = interpolate(f, [a, fall], [0, 1], cl), tip = interpolate(f, [fall, fall + 14], [0, 1], { ...cl, easing: Easing.in(Easing.quad) });
-  const bx = -320 + 640 * ride + 100 * interpolate(f, [fall, fall + 14], [0, 1], { ...cl, easing: Easing.out(Easing.quad) });
+  const bx = 200 + 60 * ride + 60 * interpolate(f, [fall, fall + 14], [0, 1], { ...cl, easing: Easing.out(Easing.quad) });
   const skid = lin(f, fall, fall + 12), aside = interpolate(f, [arm - 6, arm + 10], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
@@ -71,7 +71,7 @@ export const BoardHjol: React.FC<{ f: number }> = ({ f }) => {
       {f < arm && (() => {
         const t = lin(f, fall, fall + 26), RK = 0.62;
         const seatX = bx - 25, seatY = 1288;
-        const x = seatX + 190 * t, y = seatY - 230 * Math.sin(Math.PI * Math.min(1, t * 1.1)) + 70 * t, rot = 84 * t;
+        const x = seatX + 30 * t, y = seatY - 230 * Math.sin(Math.PI * Math.min(1, t * 1.1)) + 70 * t, rot = 84 * t;
         const mode = t > 0 ? "fall" : "sit", ex = t > 0 ? "shock" : "grin";
         return <div style={{ position: "absolute", left: x - 300 * RK, top: y - 900 * RK, width: 600 * RK, height: 1000 * RK, opacity: Math.min(1, k * 1.5),
           transform: `rotate(${rot}deg)`, transformOrigin: "50% 90%" }}>
