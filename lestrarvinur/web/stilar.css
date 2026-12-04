@@ -1,0 +1,129 @@
+/*
+VOICE   rólegt og hlýlegt, fyrir börn sem eru að læra að lesa
+IDEA    myndabók sem opnast út í geim: senan efst, textinn á hvítum pappír
+PICTURE teiknaðar senur í kóða; talnahúsið með umbúðunum er aðalmyndin
+COLOUR  næturblár #1d2160, Dúndur-magenta #e23d7b, stjörnugult #ffc83d, sætisgildislitir
+TYPE    Andika (gerð fyrir byrjendur í lestri), ein leturgerð
+LAYOUT  sena efst, ein setning í einu, stórir hnappar neðst
+*/
+:root{color-scheme:light dark;
+  --nott:#1d2160;--magenta:#e23d7b;--gulur:#ffc83d;--teal:#1f9e91;
+  --bg:light-dark(#eef0fb,#12143a);--ink:light-dark(#1b1d33,#f2f3ff);
+  --blad:light-dark(#ffffff,#1f2250);--bladink:light-dark(#1b1d33,#f6f6ff);
+  --daufur:light-dark(#5d6180,#b5b8de);--lina:light-dark(#d6d9ee,#343872);
+  --lysing:light-dark(#ffe38a,#6b5a12)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Andika,"Comic Neue",system-ui,sans-serif;overflow-x:clip}
+#app{min-height:100%}
+.skjar{min-height:100dvh;display:flex;flex-direction:column}
+
+/* hnappar */
+.hnappur{font:inherit;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:.4em;
+  min-height:48px;padding:.4em 1.1em;border-radius:999px;border:3px solid var(--nott);background:#fff;color:var(--nott);
+  text-decoration:none;cursor:pointer;transition:transform .12s}
+:root[data-theme=dark] .hnappur,.svid~* .hnappur{}
+.hnappur:active{transform:scale(.96)}
+.hnappur:focus-visible,.ord:focus-visible,.rofi input:focus-visible{outline:4px solid var(--gulur);outline-offset:3px}
+.hnappur.stor{font-size:1.35rem;min-height:64px;padding:.5em 1.6em;background:var(--magenta);border-color:var(--magenta);color:#fff}
+.hnappur.annar{background:#fff;color:var(--nott);border-color:#fff}
+.hnappur.litill{min-height:44px;padding:.2em .9em;font-size:1rem}
+.hnappur.hlusta{background:var(--magenta);border-color:var(--magenta);color:#fff;font-size:1.25rem;min-height:60px;padding:.4em 1.6em}
+.hnappur.hlusta svg{width:28px;height:28px;fill:currentColor}
+.hnappur.hlusta.spilar{background:var(--nott);border-color:var(--nott)}
+.hnappur:disabled{opacity:.4;cursor:default}
+.rofi{display:inline-flex;align-items:center;gap:.4em;font-weight:700;cursor:pointer;min-height:44px}
+.rofi input{width:24px;height:24px;accent-color:var(--magenta)}
+
+/* senur */
+.svid{position:relative;overflow:hidden;background:var(--nott)}
+.svid svg{display:block;width:100%;height:100%}
+.falid{opacity:0;transform:scale(.92);transform-box:fill-box;transform-origin:center}
+[data-s]{transition:opacity .7s ease,transform .7s ease;transform-box:fill-box;transform-origin:center}
+.detta:not(.falid){animation:detta .7s cubic-bezier(.3,1.4,.5,1) both;animation-delay:var(--d,0ms)}
+.poppa:not(.falid){animation:poppa .6s cubic-bezier(.3,1.5,.5,1) both}
+.risa:not(.falid){animation:poppa 1.1s cubic-bezier(.3,1.5,.5,1) both}
+.svif{animation:svif 6s ease-in-out infinite}
+.hoppa{animation:hoppa 2.4s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}
+.vagga{animation:vagga 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.snua{animation:snua 14s linear infinite;transform-box:fill-box}
+.snua2{animation:snua 18s linear infinite reverse;transform-box:fill-box;transform-origin:center}
+.blik{animation:blik 3s ease-in-out infinite}
+.keyra{animation:keyra 3s cubic-bezier(.2,.8,.3,1) both}
+.flaug{animation:flaug 7s ease-in infinite}
+.eldur{animation:blik .3s steps(2) infinite}
+@keyframes detta{from{opacity:0;transform:translateY(-120px)}}
+@keyframes poppa{from{opacity:0;transform:scale(.4)}}
+@keyframes svif{50%{transform:translateY(-26px) rotate(1.5deg)}}
+@keyframes hoppa{50%{transform:translateY(-14px)}}
+@keyframes vagga{50%{transform:rotate(-2deg)}}
+@keyframes snua{to{transform:rotate(360deg)}}
+@keyframes blik{50%{opacity:.25}}
+@keyframes keyra{from{transform:translateX(-1200px)}}
+@keyframes flaug{0%,30%{transform:translateY(0)}100%{transform:translateY(-1100px)}}
+
+/* upphafsskjár */
+#upphaf{background:var(--nott);color:#fff}
+.forsidumynd{flex:1 1 55vh;min-height:300px}
+.forsida-texti{padding:clamp(20px,4vw,48px) max(5vw,16px) 40px;text-align:center}
+.forsida-texti h1{font-size:clamp(2.6rem,7vw,4.6rem);line-height:1.05;margin:0;letter-spacing:.01em;color:var(--gulur)}
+.undir{font-size:1.4rem;margin:.2em 0 1em;color:#fff}
+.val{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
+.hofundar{font-size:.85rem;color:#c3c6f0;margin:.6em auto 0;max-width:60ch}
+
+/* saga */
+#saga{background:var(--nott);color:#fff}
+#saga .svid{flex:1 1 auto;min-height:40vh}
+.texti-band{padding:18px max(5vw,16px) 8px;min-height:9.5em;display:flex;flex-direction:column;justify-content:center;gap:.2em;
+  font-size:clamp(1.35rem,2.6vw,2rem);line-height:1.5;max-width:1100px;margin-inline:auto;width:100%}
+.texti-band p{margin:0;opacity:.45;transition:opacity .4s}
+.texti-band p.nu{opacity:1}
+.stjornbord{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;padding:10px 16px 18px}
+.stjornbord .bls{min-width:7ch;text-align:center;color:#c3c6f0}
+.w{border-radius:.25em;padding:0 .06em;transition:background .12s,color .12s}
+#saga .w.nu{background:var(--gulur);color:var(--nott)}
+
+/* æfing */
+#aefing{max-width:1000px;margin:0 auto;padding:0 max(3vw,12px) 24px;gap:14px}
+.aefing-haus{display:flex;align-items:center;gap:12px;padding-top:12px;flex-wrap:wrap}
+.aefing-haus .bls{color:var(--daufur);font-weight:700}
+.framvinda{flex:1 1 160px;display:flex;gap:4px;align-items:center}
+.framvinda i{flex:1;height:8px;border-radius:4px;background:var(--lina)}
+.framvinda i.buid{background:var(--teal)}.framvinda i.nu{background:var(--magenta)}
+#ordinMinHnappur b{background:var(--magenta);color:#fff;border-radius:999px;padding:0 .5em;font-size:.85em}
+.aefing-svid{aspect-ratio:16/9;width:min(100%,calc(38vh * 16 / 9));border-radius:22px;margin-inline:auto}
+.blad{background:var(--blad);color:var(--bladink);border-radius:22px;padding:clamp(18px,4vw,40px);
+  box-shadow:0 2px 0 var(--lina);min-height:11em;display:flex;flex-direction:column;justify-content:center}
+.fyrri-setning{margin:0 0 .6em;color:var(--daufur);font-size:1.1rem;min-height:1.5em}
+.setning{margin:0;font-size:clamp(1.8rem,4.6vw,2.8rem);line-height:1.6;word-spacing:.18em;letter-spacing:.015em}
+.ord{font:inherit;color:inherit;background:none;border:0;padding:0 .08em;margin:0;border-radius:.2em;cursor:pointer;
+  text-decoration:underline dotted transparent;text-underline-offset:.22em}
+.ord:hover{text-decoration-color:var(--daufur)}
+.ord.nu{background:var(--lysing)}
+.ord.heyrt{animation:heyrt .5s ease}
+@keyframes heyrt{40%{background:var(--gulur);transform:translateY(-3px)}}
+.visbending{margin:.9em 0 0;color:var(--daufur);font-size:1rem}
+.aefing-stjorn{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap}
+.ordin-min{background:var(--blad);color:var(--bladink);border-radius:22px;padding:20px 24px}
+.ordin-min h2{margin:0;font-size:1.4rem}
+.skyring{margin:.2em 0 .8em;color:var(--daufur);font-size:1rem}
+.ordalisti{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px}
+.ordalisti .hnappur{font-size:1.3rem}
+.ordalisti small{font-size:.75em;color:var(--daufur);font-weight:400}
+.villa{background:#ffe0e0;color:#7a0d0d;padding:16px;margin:16px;border-radius:12px}
+
+/* upptaka: myndband 1280x720 */
+.upptaka .stjornbord{display:none}
+.upptaka #saga .svid{flex:0 0 520px;min-height:0}
+.upptaka .texti-band{min-height:0;flex:1;font-size:30px;padding-block:6px 14px}
+
+@media (max-width:600px){
+  .texti-band{min-height:8em}
+  .aefing-svid{width:min(100%,calc(30vh * 16 / 9));border-radius:16px}
+  .hnappur.hlusta{order:-1;flex-basis:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}

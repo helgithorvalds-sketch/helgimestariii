@@ -1,0 +1,5 @@
+# Bækurnar sjálfar (texti, hljóð) eru höfundarréttarvarðar og fara ekki í opið repo.
+books/*/
+!books/synidaemi/
+web/bok
+utkoma/

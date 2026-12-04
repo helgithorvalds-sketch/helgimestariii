@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dúndurstrákurinn – lesum saman</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="stilar.css">
+</head>
+<body>
+<main id="app">
+
+  <section id="upphaf" class="skjar">
+    <div class="svid forsidumynd" id="forsidumynd"></div>
+    <div class="forsida-texti">
+      <h1 id="titill">Dúndurstrákurinn</h1>
+      <p class="undir" id="undirtitill">Sætisgildi</p>
+      <div class="val">
+        <a class="hnappur stor" href="#saga">Horfa á söguna</a>
+        <a class="hnappur stor annar" href="#aefing">Æfa lesturinn</a>
+      </div>
+      <p class="hofundar" id="hofundar"></p>
+      <p class="hofundar">Prufuútgáfa til skoðunar, ekki til dreifingar.</p>
+    </div>
+  </section>
+
+  <section id="saga" class="skjar" hidden>
+    <div class="svid" id="sogusvid"></div>
+    <div class="texti-band" id="sogutexti" aria-live="off"></div>
+    <nav class="stjornbord" aria-label="Stjórna sögunni">
+      <a class="hnappur litill" href="#">Heim</a>
+      <button class="hnappur litill" id="sFyrri" aria-label="Fyrri blaðsíða">‹</button>
+      <button class="hnappur" id="sSpila">Spila</button>
+      <button class="hnappur litill" id="sNaesta" aria-label="Næsta blaðsíða">›</button>
+      <span class="bls" id="sBls"></span>
+      <label class="rofi"><input type="checkbox" id="sHaegt" checked> Hægt</label>
+    </nav>
+  </section>
+
+  <section id="aefing" class="skjar" hidden>
+    <header class="aefing-haus">
+      <a class="hnappur litill" href="#">Heim</a>
+      <div class="framvinda" id="framvinda" aria-hidden="true"></div>
+      <span class="bls" id="aBls"></span>
+      <button class="hnappur litill" id="ordinMinHnappur" aria-expanded="false">Orðin mín <b id="ordFjoldi">0</b></button>
+    </header>
+    <div class="aefing-svid svid" id="aefingarsvid"></div>
+    <div class="blad">
+      <p class="fyrri-setning" id="fyrriSetning"></p>
+      <p class="setning" id="setning"></p>
+      <p class="visbending" id="visbending">Smelltu á orð til að heyra það.</p>
+    </div>
+    <nav class="aefing-stjorn" aria-label="Stjórna æfingu">
+      <button class="hnappur" id="aFyrri">‹ Fyrri</button>
+      <button class="hnappur hlusta" id="aHlusta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm12.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>Hlusta</button>
+      <button class="hnappur" id="aNaesta">Næsta ›</button>
+      <label class="rofi"><input type="checkbox" id="aHaegt"> Hægar</label>
+    </nav>
+    <aside class="ordin-min" id="ordinMin" hidden>
+      <h2>Orðin mín</h2>
+      <p class="skyring">Orð sem þú hefur smellt á. Smelltu til að heyra þau aftur.</p>
+      <div id="ordalisti" class="ordalisti"></div>
+      <button class="hnappur litill" id="hreinsaOrd">Hreinsa listann</button>
+    </aside>
+  </section>
+
+  <p id="villa" class="villa" hidden></p>
+</main>
+<script src="senur.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

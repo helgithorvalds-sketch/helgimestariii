@@ -1,0 +1,12 @@
+# titill: Sýnidæmi
+# undirtitill: Hvernig texti.txt er settur upp
+# hofundar: Stuttur texti til að prófa Lestrarvin.
+
+== 1 | forsida
+Þetta er fyrsta setningin.
+Hver setning er í sinni línu.
+
+Auð lína byrjar nýja málsgrein.
+
+== 2 | talnahus-425
+Tölur eru skrifaðar svona: {425|fjögur hundruð tuttugu og fimm} bréf.
