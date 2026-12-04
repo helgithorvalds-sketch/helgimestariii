@@ -62,7 +62,8 @@ export const BoardTonn: React.FC<{ f: number }> = ({ f }) => {
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
         <g transform={`translate(0 ${60 * (1 - k)})`}>
-          <g transform={`translate(540 640) scale(${pulse})`}><Stopwatch f={f} a={cnt} x={0} y={0} r={165} once /></g>
+          {/* the watch sits low enough that the slam's sub line clears its crown through the pulse */}
+          <g transform={`translate(540 680) scale(${pulse})`}><Stopwatch f={f} a={cnt} x={0} y={0} r={165} once /></g>
           {/* the counter */}
           <rect x={x0 - 40} y={880} width={5 * W + 40 + 80} height={H + 60} rx={30} fill="#253b74" stroke={INK} strokeWidth={12} />
           {places.map((p, i) => <Digit key={p} x={x0 + 20 + i * W + (i >= 2 ? 40 : 0) + W / 2 - 10} y={880 + 30 + H / 2} d={Math.floor(v / p) % 10} fr={roll(p)} w={W - 20} h={H} />)}

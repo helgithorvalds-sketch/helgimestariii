@@ -13,6 +13,16 @@ describe("cache keys", () => {
     expect(a).not.toBe(b);
     expect(kmat(key("02", "wall"), () => ({ color: "#0000ff" }))).toBe(a);
   });
+  it("a key asked for with two shade lifts gives two materials, each its own lift (whichever came first never wins)", () => {
+    const make = () => ({ color: "#808080" });
+    const plain = kmat(key("09", "liftTest"), make), lifted = kmat(key("09", "liftTest"), make, 2.2);
+    expect(lifted).not.toBe(plain);
+    expect(lifted.customProgramCacheKey()).toBe("twoTone5_2.200");
+    expect(plain.customProgramCacheKey()).toBe("twoTone5_1.000");
+    expect(kmat(key("09", "liftTest"), make, 2.2)).toBe(lifted);
+    expect(kmat(key("09", "liftTest"), make)).toBe(plain);
+    expect(kmat(key("09", "liftTest"), make, 1)).toBe(plain);
+  });
   it("a chapter is its two-digit number (Kafli 1 predates the helper and keeps its own k1: keys)", () => {
     expect(() => key("2", "x")).toThrow("chapter");
     expect(() => key("k02", "x")).toThrow("chapter");

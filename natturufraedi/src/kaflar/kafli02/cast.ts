@@ -164,9 +164,9 @@ const skafl = (c: Ctx, wind: number) => {
     const y = sy + 0.15 + ((5 * hh(i, 94) - 0.7 * t) % 5 + 5) % 5, w = 0.14 + 0.08 * hh(i, 95);
     out.fx.push({ key: "flakeS", cw: 48, ch: 16, draw: fxFlakeStreak, x, y, z, w, h: w / 3, rot, mode: "soft", tint: T3(1.1, 1.1, 1.15) });
   }
-  // the kóf: bands of blowing snow 0-1.5 m deep sweeping across the yard, the house front and the fence (thinner as
-  // the wind drops: row 24 stands in the lee, where it slows and the drift shows)
-  for (let i = 0; i < 10; i++) {
+  // the kóf: bands of blowing snow 0-1.5 m deep sweeping across the yard, the house front and the fence (none in the
+  // lee's calm under 0.6: row 24 stands in the lee, where it slows and the drift and the wall behind it show clear)
+  for (let i = 0; i < (wind < 0.6 ? 0 : 10); i++) {
     const z = [hd + 1.2, 9.6, 12, 6, 15][i % 5] + (hh(i, 41) - 0.5) * 2, x = -40 + ((hh(i, 42) * 80 + 10 * wind * t) % 80);
     out.fx.push({ key: `kof${i % 3}`, cw: 512, ch: 96, draw: (p) => fxSnowHaze(p, i % 3), x: sx + x, y: sy + 0.7, z: sz + z, w: 16, h: 1.8, mode: "soft", opacity: 0.75 * Math.min(1, wind) ** 2, tint: T3(1.08, 1.1, 1.15) });
   }
@@ -184,7 +184,7 @@ const skafl = (c: Ctx, wind: number) => {
     const z = -16 + 40 * hh(i, 11), v = (6 + 5 * hh(i, 12)) * wind, x = -40 + ((hh(i, 13) * 80 + v * t) % 80), y = 0.5 + ((7 * hh(i, 14) - 0.6 * t) % 7 + 7) % 7;
     out.fx.push({ key: "flakeS", cw: 48, ch: 16, draw: fxFlakeStreak, x: sx + x, y: sy + y, z: sz + z, w: 0.3, h: 0.09, rot, mode: "soft", tint: T3(1.1, 1.1, 1.15) });
   }
-  for (let i = 0; i < 14; i++) { // haze bands along the ground, and snow smoking off the ridge and the drift's crest
+  for (let i = 0; i < (wind < 0.6 ? 0 : 14); i++) { // haze bands along the ground (none in the lee's calm, row 24)
     const z = -14 + 30 * hh(i, 21), x = -50 + ((hh(i, 22) * 100 + 8 * wind * t) % 100);
     out.fx.push({ key: `haze${i % 3}`, cw: 512, ch: 96, draw: (p) => fxSnowHaze(p, i % 3), x: sx + x, y: sy + 0.5, z: sz + z, w: 14, h: 1.6, mode: "soft", opacity: 0.55 * Math.min(1, wind) ** 2 });
   }
@@ -196,7 +196,8 @@ const skafl = (c: Ctx, wind: number) => {
   };
   for (let i = 0; i < 3; i++) plume(sx + hw - 0.3, sy + HOUSE.h + 1.9 - 0.6 * i, sz + (i - 1) * 2.4, 9 + 2.5 * i, 70 + i);
   const crest = DRIFT.h * 0.9 * c.st.drift;
-  if (crest > 0.4) for (let i = 0; i < 4; i++) plume(sx + hw + 0.6 * DRIFT.len, sy + crest + 0.3, sz + (i - 1.5) * 2.6, 5 + 1.5 * hh(i, 62), 80 + i);
+  // (the crest smokes only in a wind: in the lee's calm its plumes stood between the lens and the wall the drift banks against)
+  if (crest > 0.4 && wind >= 0.6) for (let i = 0; i < 4; i++) plume(sx + hw + 0.6 * DRIFT.len, sy + crest + 0.3, sz + (i - 1.5) * 2.6, 5 + 1.5 * hh(i, 62), 80 + i);
 };
 
 /** everything on stage for shot s at frame f */

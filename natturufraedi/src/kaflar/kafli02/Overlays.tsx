@@ -24,7 +24,7 @@ import { FlowArrows } from "./flowArrows";
 /** the slams by cue id (tests/kafli02.story.test.ts checks each text and sub fits 1000 px at its size) */
 export const SLAMS = {
   "slam-bru": { text: "BRÚ?!", top: 1110, size: 200, rot: -6 },
-  "slam-tonn": { text: "50.000 TONN", top: 170, size: 140, rot: -4, sub: "Á SEKÚNDU", subSize: 64 },
+  "slam-tonn": { text: "50.000 TONN", top: 150, size: 140, rot: -4, sub: "Á SEKÚNDU", subSize: 64 }, // its sub line clear of the watch's crown
   "slam-20": { text: "≈ 20 ÓLYMPÍULAUGAR", top: 200, size: 86, rot: -3, col: "#ffffff", sub: "Á SEKÚNDU", subSize: 60 },
   "slam-2x": { text: "2× HRAÐAR", top: 190, size: 170, rot: -4 },
   "slam-64x": { text: "64× ÞYNGRI", top: 190, size: 150, rot: 4, col: "#ffffff" },

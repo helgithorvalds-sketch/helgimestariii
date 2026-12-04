@@ -204,8 +204,9 @@ export const flakeAt = (u: number) => {
   if (tf < ti) { const p = fall(tf); return { ...rest, at: [p], rot: [[0.9 + 3.2 * tf, 0.6 * tf] as [number, number]], y: p[1] }; }
   const hit = fall(ti), th = tf - ti, at: V3[] = [], rot: [number, number][] = [];
   for (let k = 0; k < FLAKE_N; k++) {
-    // each piece hops down the slope: 3 bounces, each lower and shorter, sideways spread, then lies still
-    const vz = 1.8 + 1.4 * hh(k, 21), vx = (hh(k, 22) - 0.5) * 2.2, h0 = 0.55 + 0.4 * hh(k, 23);
+    // each piece hops on from the foot where it broke: 3 bounces, each lower and shorter, short down the slope and
+    // wide across it, then lies still (they spread side by side over the talus, "í mola", under the caption band)
+    const vz = 0.9 + 0.7 * hh(k, 21), vx = (hh(k, 22) - 0.5) * 4.0, h0 = 0.55 + 0.4 * hh(k, 23);
     let t = th, h = h0, d = 0, x = hit[0], z = hit[2];
     for (let b = 0; b < 3 && t > 0; b++) {
       const T = 2 * Math.sqrt((2 * h) / 9.8), s = Math.min(t, T);

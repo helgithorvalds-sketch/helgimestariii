@@ -154,6 +154,7 @@ export class World {
     wm.color.set("#4f9fd6").lerp(new THREE.Color("#cfe8fa"), Math.min(1, ice * 1.6));
     wedge.visible = spall < 0.3;
     const flake = this.berg.getObjectByName("flake")!, p = flakeAt(spall), [fx, fy, fz] = FLAKE.c;
+    flake.castShadow = spall <= 0; // in the face it shades its crack; once out, its shadow on the face read lavender
     if (p.pieces === 1) {
       const lean = spall <= 0 ? 0.12 * ice : 0; // the ice pries it out about its foot before it goes
       flake.visible = true;

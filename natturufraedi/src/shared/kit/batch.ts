@@ -21,10 +21,12 @@ export const key = (ch: string, name: string) => {
 
 const mats = new Map<string, THREE.Material>();
 /** cached two-tone Lambert material by key (the same key always returns the same material, so batches merge by it);
- *  `lift` is twoTone's shade lift (default 1: unchanged), part of the material, so a lifted one takes its own key */
+ *  `lift` is twoTone's shade lift (default 1: unchanged), part of the material: the cache holds one material per key
+ *  and lift, so a key asked for with another lift gets its own material, never the one made first */
 export const kmat = (key: string, make: () => THREE.MeshLambertMaterialParameters, lift = 1): THREE.MeshLambertMaterial => {
-  let m = mats.get(key) as THREE.MeshLambertMaterial | undefined;
-  if (!m) { m = twoTone(new THREE.MeshLambertMaterial(make()), lift); mats.set(key, m); }
+  const k = lift === 1 ? key : `${key}|lift${lift.toFixed(3)}`;
+  let m = mats.get(k) as THREE.MeshLambertMaterial | undefined;
+  if (!m) { m = twoTone(new THREE.MeshLambertMaterial(make()), lift); mats.set(k, m); }
   return m;
 };
 

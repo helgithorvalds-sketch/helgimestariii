@@ -75,10 +75,9 @@ export function build(W: Word[]): Timeline {
 
   // ---- cameras ----
   const car = (row: number) => (f: number): V3 => carOf(sh(row), f);
-  // 1: the hook: low and close on the arch, 115 m out from the snout and 10 m over the flood: the arch's dark mouth and
-  // its breakers across the upper middle under the ice lip, a strip of sky over it, the torrent and its first bergs
-  // pouring at the lens below
-  const C1 = (f: number) => zoom([OUTLET.x + 26, 15, SNOUT.z + 115], [OUTLET.x - 3, 3, SNOUT.z], 27, pushK(f, 0, 0.0016));
+  // 1: the hook, wide: 330 m out over the flood's east bank, 32 m up: the white snout across the top third, the arch's
+  // mouth and its breakers across the middle, the brown torrent with its bergs pouring at the lens below
+  const C1 = (f: number) => zoom([OUTLET.x + 100, 32, SNOUT.z + 330], [OUTLET.x - 4, 7, SNOUT.z + 40], 34, pushK(f, 0, 0.0016));
   // 2: the steel bridge from the downstream bank, 3-4 m over the water: the truss runs from the right foreground into
   // the frame, the flood fills the lower half, the glacier behind it (not Lómagnúpur); on "hrifsaði" a roll and a push
   const s2 = sh(2);
@@ -94,9 +93,10 @@ export function build(W: Word[]): Timeline {
   // 7: the burst: low and close on the arch, the lip's blocks breaking and falling in the upper half
   const C7 = (f: number) => zoom([OUTLET.x + 62, 26, SNOUT.z + 175], [OUTLET.x, 13, SNOUT.z], 36, pushK(f, sh(7).a, 0.002, 0.008, 20), { roll: -0.05 });
   // 10: at the water, 4.5 m up, 290 m below the outlet, among the lodged bergs (the near one 22 m off filling the left,
-  // one 45 m off on the right, one between them 110 m up), tilted down so the snout is a band along the top, no sky,
-  // and the brown torrent runs at the lens; they roll and lurch in the surge on "berast"
-  const C10 = (f: number) => zoom([34, 7.8, SNOUT.z + 287], [37, -18.5, SNOUT.z + 187], 40, pushK(f, sh(10).a, 0.0022));
+  // one 45 m off on the right, one between them 110 m up), pitched about 6 degrees down: the bergs across the middle,
+  // the arch and its breakers over them, the brown torrent running at the lens; they roll and lurch in the surge on
+  // "berast"
+  const C10 = (f: number) => zoom([34, 7.8, SNOUT.z + 287], [37, -3, SNOUT.z + 187], 40, pushK(f, sh(10).a, 0.0022));
   // 11: down the bridge from the west bank, long lens: its standing spans either side, the middle ones torn off and gone
   const s11 = sh(11);
   const C11 = (f: number) => zoom([-125, 12, 22], [-10, 3.5, 0], 24, pushK(f, s11.a, 0.0018));
@@ -104,22 +104,23 @@ export function build(W: Word[]): Timeline {
   // 12: today, in the cabin: Kári (screen left) pours from his bottle into his palm, doubting; Sóley beside him
   const C12 = (f: number) => { const c = car(12)(f); return dolly([c[0] + 1.3, c[1] + 1.24, c[2] + 0.18], [c[0] - 1.24, c[1] + 0.98, c[2] + 0.16], pushK(f, sh(12).a, 0.0025), { fov: 44 }); };
   // 17: from the front passenger seat at her eye level, three-quarter on Sóley at her window: Lómagnúpur's cliffs and
-  // green talus fill the window behind her (the car staged under the mesa, at carX -3600), she wonders
-  const C17 = (f: number) => { const c = car(17)(f); return dolly([c[0], c[1] + 1.12, c[2] + 0.5], [c[0] - 1.35, c[1] + 1.12, c[2] - 0.85], pushK(f, sh(17).a, 0.0022), { fov: 40 }); };
+  // green talus fill the window behind her (the car staged under the mesa, at carX -3600), her face whole through the
+  // push-in, she wonders
+  const C17 = (f: number) => { const c = car(17)(f); return dolly([c[0], c[1] + 1.12, c[2] + 0.5], [c[0] - 1.35, c[1] + 1.12, c[2] - 0.68], pushK(f, sh(17).a, 0.0022), { fov: 46 }); };
   // 18-19: the cliff three-quarter from the left, the key from behind the lens's right shoulder: the crack, its water
   // freezing and the rime; then wider, the flake breaking off and its pieces hopping down the talus
   const C18 = (f: number) => dolly(at(FLAKE.c, [-6.2, 0.3, 9.6]), at(FLAKE.c, [0.6, 0.9, 0]), pushK(f, sh(18).a, 0.0028), { fov: 40 });
   const C19 = (f: number) => dolly(at(FLAKE.c, [-5, -8.5, 15]), at(FLAKE.c, [0.3, -2.7, 2.3]), pushK(f, sh(19).a, 0.002), { fov: 42 });
-  const C19b = (f: number) => dolly(at(FLAKE.c, [-5, -8.5, 15]), at(FLAKE.c, [0.5, -3.3, 2.6]), pushK(f, B("krakk"), 0.003, 0.008, 20), { fov: 47, roll: 0.04 });
+  const C19b = (f: number) => dolly(at(FLAKE.c, [-5, -8.5, 15]), at(FLAKE.c, [0.5, -4.0, 2.6]), pushK(f, B("krakk"), 0.003, 0.008, 20), { fov: 47, roll: 0.04 });
   // 20: a low oblique over the flood's fan as it spreads and slows on the flat sand, its lobed edge in the lower middle
   const C20 = (f: number) => zoom([560, 58, 1180], [270, 0, 800], 40, pushK(f, sh(20).a, 0.0016));
   // 21: close on the cut through the slow channel: the load sinking onto the bed, the channel and the arch beyond
   const C21 = (f: number) => zoom(at(BOTN.at, [5, 4.4, 11.5]), at(BOTN.at, [0, 1.7, -1.5]), 38, pushK(f, sh(21).a, 0.003, 0.008, 18));
   // 23: winter, low on the windward side: the kóf streaming across the yard to the red house
   const C23 = (f: number) => zoom(at(SKAFL, [-15, 0.9, 19]), at(SKAFL, [1.5, 2.6, 0]), 40, pushK(f, sh(23).a, 0.002));
-  // 24: the lee from the south-east, a little up, along the east gable: the drift banked against the red boards, its
-  // inked crest wandering across the yard and the blue-grey lee face falling away under it; the wind calmer
-  const C24 = (f: number) => zoom(at(SKAFL, [20, 5.5, 14]), at(SKAFL, [9, 0.8, -1]), 44, pushK(f, sh(24).a, 0.002));
+  // 24: the lee from downwind, low (1.4 m): the drift's lee face turned to the lens as a blue-grey bank under its inked
+  // crest, the red gable rising out of it and buried to about half its boards by the end; the wind calmer
+  const C24 = (f: number) => zoom(at(SKAFL, [27, 1.4, 5]), at(SKAFL, [9, 2.2, -1]), 38, pushK(f, sh(24).a, 0.002));
   // 26: today: a low three-quarter chase close on the car crossing the wide black sand, the glacier white far off
   const C26 = (f: number) => { const c = car(26)(f); return zoom(at(c, [-13, 4.5, 9.5]), at(c, [7, 1.2, -6]), 36, pushK(f, sh(26).a, 0.0015)); };
   // 27: down through the road: from over the pit's rim, sinking into it, three-quarter onto the cut face under the road
@@ -149,7 +150,7 @@ export function build(W: Word[]): Timeline {
   const look = (s: (f: number) => Shot) => (f: number) => s(f).look as V3;
   const head = (row: number, dz: number) => (f: number): V3 => at(car(row)(f), [-1.24, 1.12, dz]);
   const DOF: Dof[] = [
-    daylightDof(sh(1).a, () => [OUTLET.x, 8, SNOUT.z + 20], "ground", 6),     // the breakers at the arch's mouth (the arch within 1 px)
+    daylightDof(sh(1).a, () => [OUTLET.x, 8, SNOUT.z + 10], "ground", 6),     // the arch and the torrent bursting out
     daylightDof(s2.a, () => [0, 5.5, 0], "ground", 6),                         // the truss's breaking middle
     daylightDof(sh(3).a, look(C3), "aerial"),
     daylightDof(sh(4).a, look(C4), "ground", 6),                               // the cut under the ice (a section: sharp)
