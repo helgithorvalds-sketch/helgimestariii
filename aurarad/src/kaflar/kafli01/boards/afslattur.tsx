@@ -93,11 +93,11 @@ export const BoardFradrattur: React.FC<{ f: number; row: number }> = ({ f, row }
       <Tag f={f} a={row > 29 ? 0 : la} x={190} y={780} text="400.000 kr." size={44} />
       {row === 29 && cut <= 0 && <Tag f={f} a={sk + 12} x={CX} y={BASE - H - 64} text="125.960 kr." size={48} />}
       {row === 29 && cut >= 1 && <Tag f={f} a={dr + 20} x={800} y={BASE - leftH - 150} text="−72.492 kr." size={54} bg={YEL} />}
-      {row === 30 && <Tag f={f} a={st} x={560} y={720} text="≈ 126.000 kr." size={54} />}
+      {row === 30 && <Tag f={f} a={st} x={700} y={700} text="≈ 126.000 kr." size={54} />}
       {/* row 30: the old sum struck, over its tag */}
       {strike > 0 && <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        <path d={`M ${560 - 250} 735 L ${560 - 250 + 500 * strike} 705`} stroke={INK} strokeWidth={26} strokeLinecap="round" />
-        <path d={`M ${560 - 250} 735 L ${560 - 250 + 500 * strike} 705`} stroke={RED} strokeWidth={14} strokeLinecap="round" />
+        <path d={`M ${700 - 250} 728 L ${700 - 250 + 500 * strike} ${728 - 56 * strike}`} stroke={INK} strokeWidth={12} strokeLinecap="round" />
+        <path d={`M ${700 - 250} 728 L ${700 - 250 + 500 * strike} ${728 - 56 * strike}`} stroke={RED} strokeWidth={6} strokeLinecap="round" />
       </svg>}
       {row === 30 && <Tag f={f} a={s53 + 8} x={CX} y={BASE - leftH - 64} text="53.468 kr." size={52} bg={YEL} />}
     </AbsoluteFill>
