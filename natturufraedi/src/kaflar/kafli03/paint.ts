@@ -1,7 +1,7 @@
 // Kafli 3's painted textures: Ok's rubble ground (grey stones of every size with ink rims, lichen and moss between,
 // grey-scale so the vertex colours tint it), the far highland's grain, the dirty old ice of the last patches, and the
 // copper plaque: its engraved face and, per state, the mask of the words that light up. Cache keys "k03:...".
-import { ctex } from "../../shared/look/paint";
+import { ctex, rng } from "../../shared/look/paint";
 import { budgetMacroTex } from "../../shared/look/macro";
 import { key } from "../../shared/kit/batch";
 import { PLAQUE_LINES } from "./geo";
@@ -59,20 +59,60 @@ export const pebbleTex = () => ctex(K("pebbles"), 1024, 1024, (g, r) => {
   }
 });
 
-/** the trickle's water (64 x 512, along v; its alpha is the water): a thin see-through film broken into runs where it
- *  slips between the pebbles, a brighter thread down its middle and short white glints where it catches the sky */
-export const trickleTex = () => ctex(K("trickle3"), 64, 512, (g, r) => {
-  g.clearRect(0, 0, 64, 512);
-  // long runs, short slips between them; the water a dark sky-grey film (the wet stones show through), lighter mid-thread
-  for (let y = -20; y < 512;) {
-    const l = 60 + r() * 120, w = 30 + r() * 26, x0 = 32 - w / 2 + (r() - 0.5) * 6;
-    g.fillStyle = "rgba(92,112,128,0.62)"; g.beginPath(); g.ellipse(x0 + w / 2, y + l / 2, w / 2, l / 2, 0, 0, 7); g.fill();
-    g.fillStyle = "rgba(150,170,186,0.4)"; g.beginPath(); g.ellipse(x0 + w / 2, y + l / 2, w * 0.14, l * 0.42, 0, 0, 7); g.fill();
-    y += l + 2 + r() * 7;
+/** the trickle texture's size (px): 64 across the film, 512 along it (it repeats along v) */
+export const TRICKLE_TEX = [64, 512] as const;
+/** a run of the trickle's water: a round-capped stroke from (x0, y0) to (x1, y1) (texels), w wide */
+export type TrickleRun = { x0: number; y0: number; x1: number; y1: number; w: number; cap: "round" };
+/** the trickle's runs down one tile (Task 3.1 review 3: one stream, not beads): long round-capped strokes, each
+ *  starting inside the one before it (they overlap, so the film is continuous), with now and then (at most once a
+ *  tile) a short break where it slips between pebbles; the last runs past the tile's end into the next */
+export const trickleRuns = (): TrickleRun[] => {
+  const r = rng(29), [tw, th] = TRICKLE_TEX, out: TrickleRun[] = [];
+  let y = 0, breaks = 0, x = tw / 2;
+  while (y < th) {
+    const l = 100 + r() * 60, w = 38 + r() * 14, x1 = tw / 2 + (r() - 0.5) * 9;
+    out.push({ x0: x, y0: y, x1, y1: y + l, w, cap: "round" });
+    const brk = breaks < 1 && out.length > 1 && r() > 0.5;
+    if (brk) breaks++;
+    y += brk ? l + 10 + r() * 10 : l - 22 - r() * 26;
+    x = x1;
   }
-  // glints: short white flecks where it catches the sky
-  g.strokeStyle = "rgba(255,255,255,0.95)"; g.lineCap = "round";
-  for (let i = 0; i < 22; i++) { const x = 20 + r() * 24, y = r() * 512; g.lineWidth = 1.2 + r() * 1.8; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (r() - 0.5) * 3, y + 3 + r() * 9); g.stroke(); }
+  return out;
+};
+/** the trickle's water (64 x 512, along v; its alpha is the water): one see-through film of long overlapping runs
+ *  (trickleRuns; their union drawn opaque and then set to one alpha, so no overlap reads darker, no bead), paler
+ *  down its middle, a few scattered glints where it catches the sky. The world scrolls it along v per draw */
+export const trickleTex = () => ctex(K("trickle5"), TRICKLE_TEX[0], TRICKLE_TEX[1], (g, r) => {
+  const [tw, th] = TRICKLE_TEX, runs = trickleRuns();
+  const path = (c: CanvasRenderingContext2D, q: TrickleRun, oy: number, k: number) => {
+    c.beginPath(); c.moveTo(q.x0, q.y0 + oy);
+    c.quadraticCurveTo((q.x0 + q.x1) / 2 + 3 * Math.sin(q.y0), (q.y0 + q.y1) / 2 + oy, q.x1, q.y1 + oy);
+    c.lineWidth = q.w * k; c.lineCap = q.cap; c.stroke();
+  };
+  const layer = (rgb: string, alpha: number, k: number) => {
+    const cv = document.createElement("canvas"); cv.width = tw; cv.height = th;
+    const c = cv.getContext("2d")!;
+    c.strokeStyle = rgb;
+    for (const q of runs) for (const oy of [-th, 0, th]) path(c, q, oy, k);
+    c.globalCompositeOperation = "destination-in"; c.fillStyle = `rgba(255,255,255,${alpha})`; c.fillRect(0, 0, tw, th);
+    g.drawImage(cv, 0, 0);
+  };
+  g.clearRect(0, 0, tw, th);
+  layer("rgb(92,112,128)", 0.62, 1);     // the film: a dark sky-grey (the wet stones show through)
+  layer("rgb(132,152,170)", 0.3, 0.45);  // a paler, wider middle (no hard thread: a centre line would read as a road)
+  // a few glints, scattered across the film and of uneven size (an even row of them reads as a road's dashes)
+  g.fillStyle = "rgba(255,255,255,0.9)";
+  for (let i = 0; i < 7; i++) { const x = 14 + r() * 36, y = r() * th, a = 1 + r() * 2.2; g.beginPath(); g.ellipse(x, y, a, a * (1.2 + r() * 2), 0, 0, 7); g.fill(); }
+});
+/** the foam head where the trickle starts under the lip (128 x 128; u across, v along: dense at v 0, gone by v 1):
+ *  small white bubbles and a soft froth, faint */
+export const trickleFoamTex = () => ctex(K("trickleFoam"), 128, 128, (g, r) => {
+  g.clearRect(0, 0, 128, 128);
+  for (let i = 0; i < 90; i++) {
+    const v = r() ** 1.8, x = 64 + (r() - 0.5) * 100 * (1 - 0.5 * v), y = v * 120 + 4, R = 1.5 + 4 * r() * (1 - v);
+    g.fillStyle = `rgba(255,255,255,${0.35 + 0.5 * (1 - v)})`; g.beginPath(); g.arc(x, y, R, 0, 7); g.fill();
+    g.strokeStyle = "rgba(190,214,232,0.6)"; g.lineWidth = 0.8; g.stroke();
+  }
 });
 
 /** Ok's large-scale look (1024 x 1024, sampled by world position at 300 m and 83 m: shared/look/macro.ts), inside the

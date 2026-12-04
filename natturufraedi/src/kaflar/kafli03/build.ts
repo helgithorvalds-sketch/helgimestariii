@@ -8,7 +8,7 @@ import { Batch, kmat, key, box, V, rp, C } from "../../shared/kit/batch";
 import { hh, sm, noise, vnoise } from "../../shared/math";
 import { polarHill, gradedPolarGround } from "../../shared/kit/terrain";
 import { okHeight, okBed, iceThick, ICE, CRATER, LAKE_Y, STONE, STONE_FACE, PLAQUE, EDGE, LANGJOKULL, hikePath, HIKE, farHeight } from "./geo";
-import { rubbleTex, dirtyIceTex, boulderTex, okMacroTex, pebbleTex, trickleTex, stoneFaceTex } from "./paint";
+import { rubbleTex, dirtyIceTex, boulderTex, okMacroTex, pebbleTex, trickleTex, trickleFoamTex, stoneFaceTex } from "./paint";
 import { withMacro, DAYLIGHT_FADE } from "../../shared/look/macro";
 import { ctex } from "../../shared/look/paint";
 import { NOINK } from "../../shared/look/ink";
@@ -210,6 +210,9 @@ export function buildStone(o: { seed: number }): THREE.Group {
  *  then the undercut where it melts from below, back under to the ground; its first 6 points are the top */
 const LIP: [number, number][] = [[-2.3, 0.3], [-1.7, 0.72], [-1.1, 0.74], [-0.6, 0.7], [-0.25, 0.63], [0.0, 0.56],
   [0.07, 0.45], [0.05, 0.33], [-0.1, 0.2], [-0.3, 0.1], [-0.46, -0.06], [-2.3, -0.1]];
+/** the trickle's flow (Task 3.1 review 3): its water moves at `speed` m/s, away from the lip; it is `len` m long and
+ *  its texture repeats `vRepeat` times along it (the world scrolls the map per draw by speed * t * vRepeat / len) */
+export const TRICKLE = { speed: 0.4, len: 5.2, vRepeat: 5 } as const; // (5 tiles: a 64 x 512 tile on 0.13 x 1.04 m, square texels)
 /** the trickle's middle (x, local to EDGE) a share t (0..1) of the way from under the lip to its end, 5 m toward the lens */
 export const trickleX = (t: number, s = 3) => 0.2 + 0.35 * Math.sin(t * 6 + s) + 0.5 * t;
 /** the lip's height factor along it (x, m): full in the middle, tapering into the rubble at its ends */
@@ -250,7 +253,7 @@ export function buildEdge(o: { seed: number }): THREE.Group {
   // wetter along the trickle and in front of the lip
   const N = 64, gp: number[] = [], gc: number[] = [], gu: number[] = [], gi: number[] = [];
   for (let k = 0; k <= N; k++) for (let i = 0; i <= N; i++) {
-    const x = -4 + (8 * i) / N, z = -3 + (9 * k) / N, wet = Math.max(Math.exp(-((x - 0.2) ** 2) / 2.5 - ((z - 1.2) ** 2) / 5) * sm(-0.6, 0.2, z), Math.exp(-(((x - trickleX(Math.max(0, z + 0.3) / 5.2, s)) / 0.16) ** 2)) * sm(-0.4, 0, z));
+    const x = -4 + (8 * i) / N, z = -3 + (9 * k) / N, wet = Math.max(Math.exp(-((x - 0.2) ** 2) / 2.5 - ((z - 1.2) ** 2) / 5) * sm(-0.6, 0.2, z), Math.exp(-(((x - trickleX(Math.max(0, z + 0.3) / TRICKLE.len, s)) / 0.16) ** 2)) * sm(-0.4, 0, z));
     gp.push(ex + x, ey + gy(x, z) - 0.01, ez + z); gu.push(x / 0.9, z / 0.9);
     c.copy(SCREE).lerp(PALE, 0.25).multiplyScalar(1.15 - 0.55 * wet); gc.push(c.r, c.g, c.b);
   }
@@ -260,21 +263,35 @@ export function buildEdge(o: { seed: number }): THREE.Group {
   gg.setIndex(gi); gg.computeVertexNormals();
   const patch = new THREE.Mesh(gg, mat("pebbles", () => ({ vertexColors: true, map: rp(pebbleTex()) }))); patch.receiveShadow = true; patch.name = "edgeGround";
   g.add(patch);
-  // the trickle: a thin film of water from under the lip, meandering toward the lens (0.06 -> 0.15 m across), see-through
-  // (the dark wet pebbles under it show), broken into runs with glints of the sky; on NOINK, so no ink outlines it
+  // the trickle: a thin film of water from under the lip, meandering toward the lens (0.09 -> 0.17 m across), see-through
+  // (the dark wet pebbles under it show), one stream of long overlapping runs with glints of the sky (trickleTex),
+  // flowing (the world scrolls its map per draw: TRICKLE); on NOINK, so no ink outlines it
   const pts: number[] = [], ix: number[] = [], uvs: number[] = [], tc: number[] = [], WATER = C("#ffffff"), THREAD = C("#ffffff"), across = [-1, 0, 1]; // (the colours are the texture's)
   for (let k = 0; k <= 80; k++) {
-    const t = k / 80, z = -0.3 + 5.2 * t, x = trickleX(t, s), w = 0.03 + 0.035 * t + 0.008 * Math.sin(t * 17 + s);
+    const t = k / 80, z = -0.3 + TRICKLE.len * t, x = trickleX(t, s), w = 0.046 + 0.038 * t + 0.004 * Math.sin(t * 17 + s);
     for (const sd of across) {
-      pts.push(ex + x + sd * w, ey + gy(x + sd * w, z) + 0.012, ez + z); uvs.push(0.5 + 0.5 * sd, t * 14);
+      pts.push(ex + x + sd * w, ey + gy(x + sd * w, z) + 0.012, ez + z); uvs.push(0.5 + 0.5 * sd, t * TRICKLE.vRepeat);
       c.copy(sd === 0 ? THREAD : WATER); tc.push(c.r, c.g, c.b);
     }
     if (k) for (let e = 0; e < across.length - 1; e++) { const a = (k - 1) * across.length + e, bb = a + across.length; ix.push(a, bb, a + 1, a + 1, bb, bb + 1); }
   }
   const tg = new THREE.BufferGeometry(); tg.setAttribute("position", new THREE.Float32BufferAttribute(pts, 3)); tg.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
   tg.setAttribute("color", new THREE.Float32BufferAttribute(tc, 3)); tg.setIndex(ix); tg.computeVertexNormals();
-  const trickle = new THREE.Mesh(tg, mat("trickle6", () => ({ vertexColors: true, map: rp(trickleTex()), transparent: true, opacity: 0.75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 })));
+  // (its own material and texture, "trickle7" / "trickle5": the world sets the map's offset per draw, so nothing else
+  // may share either)
+  const trickle = new THREE.Mesh(tg, mat("trickle7", () => ({ vertexColors: true, map: rp(trickleTex()), transparent: true, opacity: 0.75, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -6 })));
   trickle.name = "trickle"; trickle.receiveShadow = true; trickle.layers.set(NOINK); trickle.userData.across = across.length; g.add(trickle);
+  // its foam head: a faint froth where it comes out from under the lip (0.3 m long, a little wider than the film)
+  const fp: number[] = [], fu: number[] = [], fi: number[] = [];
+  for (let k = 0; k <= 8; k++) {
+    const t = (k / 8) * 0.055, z = -0.3 + TRICKLE.len * t, x = trickleX(t, s), w = 0.09 - 0.03 * (k / 8);
+    for (const sd of [-1, 1]) { fp.push(ex + x + sd * w, ey + gy(x + sd * w, z) + 0.016, ez + z); fu.push(0.5 + 0.5 * sd, k / 8); }
+    if (k) { const a = (k - 1) * 2; fi.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+  }
+  const fg = new THREE.BufferGeometry(); fg.setAttribute("position", new THREE.Float32BufferAttribute(fp, 3)); fg.setAttribute("uv", new THREE.Float32BufferAttribute(fu, 2));
+  fg.setIndex(fi); fg.computeVertexNormals();
+  const foam = new THREE.Mesh(fg, mat("trickleFoam", () => ({ map: trickleFoamTex(), transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })));
+  foam.name = "trickleFoam"; foam.receiveShadow = true; foam.layers.set(NOINK); g.add(foam);
   // wet pebbles, and a few bigger stones the ice is letting go of
   const b = new Batch(), peb = mat("pebble", () => ({ map: rp(boulderTex()), color: "#8a8a92" }));
   for (let k = 0; k < 70; k++) {

@@ -70,8 +70,11 @@ export const iceThick = (x: number, z: number, k: number) => {
   const r = Math.hypot(x - ICE.cx, z - ICE.cz) / ICE.R;
   if (r >= 1.3) return 0;
   const dome = Math.max(0, 1 - r * r) ** 0.55; // (a convex dome that still ends in a low wall at its margin, not a feather)
-  const keep = 0.78 * dome + (0.14 * vnoise(x + 90, z, 1 / 380) + 0.06 * vnoise(x, z + 40, 1 / 140)) * (0.4 + 0.6 * dome) // (vnoise: noise's sines left rows of slivers at the margin)
-    + 0.06 * Math.max(-1, Math.min(1, -(z - ICE.cz) / ICE.R)) + 0.58 * lasts(x, z);
+  // the wobble (the noise, the north side's lean, the hollows) fades out at the margin: past r 1.02 only the dome,
+  // which is 0 there, so the thick cap (k = 1) leaves no stray island off its edge (Task 3.1 review 3, item 6a)
+  const edge = 1 - sm(0.96, 1.02, r);
+  const keep = 0.78 * dome + ((0.14 * vnoise(x + 90, z, 1 / 380) + 0.06 * vnoise(x, z + 40, 1 / 140)) * (0.4 + 0.6 * dome) // (vnoise: noise's sines left rows of slivers at the margin)
+    + 0.06 * Math.max(-1, Math.min(1, -(z - ICE.cz) / ICE.R)) + 0.58 * lasts(x, z)) * edge;
   return ICE.H * Math.max(0, keep - (1 - Math.min(1, k)) * 1.15);
 };
 

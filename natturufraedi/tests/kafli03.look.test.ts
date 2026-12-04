@@ -46,7 +46,7 @@ describe("kafli03 look round 2", () => {
     B.groundCol(250, 0, 0, 0.03, 1, scree);
     expect(srgbLuma(scree) - y).toBeGreaterThan(0.15);
   });
-  it("row 29: the trickle is thin (<= 0.15 m), see-through water that the ink never outlines", () => {
+  it("row 29: the trickle is a thin (0.08-0.18 m), see-through film of water that the ink never outlines", () => {
     const g = B.buildEdge({ seed: SEED }), t = g.getObjectByName("trickle") as THREE.Mesh, m = t.material as THREE.MeshLambertMaterial;
     expect(t.layers.mask).toBe(1 << NOINK);
     expect(m.transparent).toBe(true); expect(m.opacity).toBeLessThanOrEqual(0.75); expect(m.depthWrite).toBe(false);
@@ -55,11 +55,12 @@ describe("kafli03 look round 2", () => {
     expect(per).toBeGreaterThan(1);
     for (let k = 0; k < p.count / per; k++) {
       const a = new THREE.Vector3().fromBufferAttribute(p, k * per), b = new THREE.Vector3().fromBufferAttribute(p, k * per + per - 1);
-      expect(Math.hypot(a.x - b.x, a.z - b.z), `section ${k}`).toBeLessThanOrEqual(0.15);
+      expect(Math.hypot(a.x - b.x, a.z - b.z), `section ${k}`).toBeLessThanOrEqual(0.18);
+      expect(Math.hypot(a.x - b.x, a.z - b.z), `section ${k}`).toBeGreaterThanOrEqual(0.08);
     }
   });
   it("row 8: the thawing cap's margin has no stray slivers: every ice island but the main one is >= 1500 m2 (no dashes off its edge)", () => {
-    for (const k of [0.45, 0.4, 0.35]) {
+    for (const k of [1, 0.45, 0.4, 0.35, 0.07]) { // (Task 3.2: k = 1, the thick cap, and k = 0.07, the last patches, too)
       const S = 4, N = Math.ceil((ICE.R * 2.8) / S), on = new Uint8Array(N * N), seen = new Uint8Array(N * N), sizes: number[] = [];
       for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) on[i * N + j] = iceThick(ICE.cx - ICE.R * 1.4 + i * S, ICE.cz - ICE.R * 1.4 + j * S, k) > 0.15 ? 1 : 0;
       for (let s0 = 0; s0 < N * N; s0++) if (on[s0] && !seen[s0]) {
@@ -91,4 +92,77 @@ describe("kafli03 look round 2", () => {
       expect(front, `frame ${f}`).toBeLessThanOrEqual(-0.02);
     }
   });
+});
+
+// Task 3.2's first steps (task-3.1-review-3.md, Ruling 23): the row-29 trickle flows (its map scrolls along it per draw,
+// away from the lip) and reads continuous (long, overlapping, rounded strokes with only a few short breaks, never
+// beads), with a faint foam head under the lip; the ice cap has no ice past its margin at any size (no stray island
+// at k = 1).
+describe("kafli03 Task 3.2 first steps", () => {
+  it("no ice beyond the cap's margin (r > 1.02 R) at any size, so the thick cap (k = 1) leaves no stray island off its edge", () => {
+    for (const k of [1, 0.9, 0.6, 0.45, 0.07]) {
+      let beyond = 0;
+      for (let i = 0; i < 4000; i++) {
+        const a = i * 2.399, r = ICE.R * (1.02 + 0.3 * ((i * 0.618) % 1));
+        if (iceThick(ICE.cx + Math.cos(a) * r, ICE.cz + Math.sin(a) * r, k) > 0) beyond++;
+      }
+      expect(beyond, `k ${k}`).toBe(0);
+    }
+  });
+  it("the trickle's texture: long, overlapping, round-capped runs down its whole length with only a few short breaks (no beads)", async () => {
+    const { trickleRuns, TRICKLE_TEX } = await import("../src/kaflar/kafli03/paint");
+    const runs = trickleRuns(), [tw, th] = TRICKLE_TEX;
+    expect(runs.length).toBeGreaterThanOrEqual(4);
+    for (const r of runs) {
+      expect(r.y1 - r.y0, "a long run").toBeGreaterThanOrEqual(90);
+      expect(r.w, "a run fills most of the film's width").toBeGreaterThanOrEqual(0.55 * tw);
+      expect(r.cap).toBe("round");
+    }
+    // the length the runs cover (wrapping, the texture repeats along v): >= 90 %, its breaks few and short
+    const cov = new Uint8Array(th);
+    for (const r of runs) for (let y = Math.floor(r.y0); y < Math.ceil(r.y1); y++) cov[((y % th) + th) % th] = 1;
+    expect(cov.reduce((a, b) => a + b, 0) / th).toBeGreaterThanOrEqual(0.9);
+    const gaps: number[] = []; let g = 0;
+    for (let y = 0; y < 2 * th; y++) { if (!cov[y % th]) g++; else if (g) { gaps.push(g); g = 0; } }
+    expect(gaps.length / 2, "breaks per tile").toBeLessThanOrEqual(3);
+    for (const x of gaps) expect(x, "a short break").toBeLessThanOrEqual(24);
+    // most runs overlap the next one (one stream, not a string of separate drops)
+    const sorted = [...runs].sort((a, b) => a.y0 - b.y0);
+    const over = sorted.slice(1).filter((r, i) => r.y0 < sorted[i].y1).length;
+    expect(over / (sorted.length - 1)).toBeGreaterThanOrEqual(0.6);
+  });
+  it("a faint foam head under the lip where the trickle starts, unlinked (NOINK), its own material", () => {
+    const g = B.buildEdge({ seed: SEED }), foam = g.getObjectByName("trickleFoam") as THREE.Mesh, t = g.getObjectByName("trickle") as THREE.Mesh;
+    expect(foam, "foam head").toBeDefined();
+    expect(foam.layers.mask).toBe(1 << NOINK);
+    const fm = foam.material as THREE.MeshLambertMaterial;
+    expect(fm).not.toBe(t.material);
+    expect(fm.transparent).toBe(true); expect(fm.opacity).toBeLessThanOrEqual(0.6);
+    const box = new THREE.Box3().setFromObject(foam), size = box.getSize(new THREE.Vector3());
+    expect(Math.max(size.x, size.z)).toBeLessThan(0.6); // a head, not a second stream
+  });
+  it("the trickle flows: per draw its map scrolls along it, away from the lip, at 0.3-0.5 m/s, and is put back after the draw (crossfade-safe, its own chapter-keyed material and texture)", async () => {
+    const { World } = await import("../src/kaflar/kafli03/world");
+    const { TRICKLE } = await import("../src/kaflar/kafli03/build");
+    const w = new World() as unknown as { root: THREE.Object3D; update(id: number, f: number, cam: THREE.PerspectiveCamera, sc: THREE.Scene): void };
+    const s = SHOTS.find((x) => x.set === "jadar")!, cam = new THREE.PerspectiveCamera(), sc = new THREE.Scene();
+    const tr = w.root.getObjectByName("trickle") as THREE.Mesh, m = tr.material as THREE.MeshLambertMaterial, map = m.map!;
+    const offsetAt = (f: number) => {
+      w.update(s.id, f, cam, sc);
+      let o = NaN;
+      tr.onBeforeRender({} as THREE.WebGLRenderer, sc, cam, tr.geometry, m, null as never); o = map.offset.y;
+      tr.onAfterRender({} as THREE.WebGLRenderer, sc, cam, tr.geometry, m, null as never);
+      expect(map.offset.y, "put back after the draw").toBe(0);
+      return o;
+    };
+    const f0 = s.a + 2, f1 = f0 + 15, d = offsetAt(f0) - offsetAt(f1); // half a second
+    const perM = TRICKLE.vRepeat / TRICKLE.len, v = (((d % 1) + 1) % 1) / perM / 0.5; // (the map repeats: mod 1)
+    expect(TRICKLE.speed).toBeGreaterThanOrEqual(0.3); expect(TRICKLE.speed).toBeLessThanOrEqual(0.5);
+    expect(v).toBeCloseTo(TRICKLE.speed, 3); // offset falls: the pattern moves toward +v, away from the lip
+    // only the trickle uses its material and its texture
+    const users: string[] = [];
+    w.root.traverse((o) => { const mm = (o as THREE.Mesh).material as THREE.MeshLambertMaterial | undefined; if ((o as THREE.Mesh).isMesh && (mm === m || mm?.map === map)) users.push(o.name); });
+    expect(users).toEqual(["trickle"]);
+    expect(map.offset.y).toBe(0);
+  }, 120000);
 });

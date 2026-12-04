@@ -15,8 +15,8 @@ import { applyLook, skyDome, cloudCard, shotSun, lightRig, aimSun, placeClouds, 
 import { NOINK } from "../../shared/look/ink";
 import { Cards, CamInfo } from "../../shared/cast/cards";
 import { buildHerbergi, setHerbergi } from "../../shared/sets/herbergi";
-import { SHOTS, ShotDef, camAt, stateAt, SEED, keyOf, kidsAt, HERB_AT, FACES } from "./story";
-import { buildOk, buildIceCap, setIceCap, buildStone, buildEdge, buildFar, mat } from "./build";
+import { FPS, SHOTS, ShotDef, camAt, stateAt, SEED, keyOf, kidsAt, HERB_AT, FACES } from "./story";
+import { buildOk, buildIceCap, setIceCap, buildStone, buildEdge, buildFar, mat, TRICKLE } from "./build";
 import { buildCocoon, buildBundle } from "./props";
 import { plaqueFaceTex, plaqueLitTex } from "./paint";
 import { stage, SPOTS, BUNDLE_AT, BUNDLE_ROT } from "./cast";
@@ -77,7 +77,7 @@ export class World {
   private clouds: THREE.Mesh[] = [];
   private sunCache = new Map<number, THREE.Vector3>(); private headCache = new Map<number, THREE.Vector3>();
   private ok: THREE.Group; private far: THREE.Group; private ice: THREE.Mesh; private stone: THREE.Group; private plaque: THREE.Object3D; private plaqueFace: THREE.Mesh;
-  private edge: THREE.Group; private room: THREE.Group; private herb: THREE.Group; private cocoons: THREE.Group[] = []; private bundle: THREE.Group;
+  private edge: THREE.Group; private trickle: THREE.Mesh; private room: THREE.Group; private herb: THREE.Group; private cocoons: THREE.Group[] = []; private bundle: THREE.Group;
   private cards: Cards;
 
   constructor() {
@@ -103,6 +103,15 @@ export class World {
     };
     this.plaqueFace.userData = { lit: 0, words: 0 };
     this.edge = buildEdge({ seed: SEED }); R.add(this.edge);
+    // the trickle flows: its map (its own, "trickle5", on its own material) scrolls along it per draw, from this World's
+    // time, and is put back after the draw, so a crossfade's other World never sees this one's offset
+    this.trickle = this.edge.getObjectByName("trickle") as THREE.Mesh;
+    this.trickle.userData.t = 0;
+    this.trickle.onBeforeRender = () => {
+      const map = (this.trickle.material as THREE.MeshLambertMaterial).map!;
+      map.offset.y = -((TRICKLE.speed * (this.trickle.userData.t as number) * TRICKLE.vRepeat) / TRICKLE.len % 1);
+    };
+    this.trickle.onAfterRender = () => { (this.trickle.material as THREE.MeshLambertMaterial).map!.offset.y = 0; };
     // Sóley's room: autumn dusk outside, the bedside lamp on; the cocoons (1..5 duvets) and Kári's bundle in it
     this.herb = new THREE.Group(); this.herb.position.set(...HERB_AT); R.add(this.herb);
     this.room = buildHerbergi({ seed: SEED, season: "haust", city: "akureyri", lamp: true, radiator: false, torch: false });
@@ -163,6 +172,7 @@ export class World {
     // ---- what is on stage ----
     const outdoors = !inside, past = st.ice >= 0.1;
     this.ok.visible = outdoors; this.far.visible = outdoors; this.edge.visible = w === "jadar";
+    this.trickle.userData.t = f / FPS; // (the trickle's flow: its map's offset is set from it per draw)
     this.ice.visible = outdoors && w !== "jadar"; // (the close-up's lip is its own: the patch round it would swallow the lens)
     if (outdoors) setIceCap(this.ice, past ? st.ice : REMNANT);
     this.stone.visible = outdoors && !past;
@@ -185,8 +195,9 @@ export class World {
     lightRig(L, this.hemi, this.sun);
     const Rr = inside ? 3.6 : w === "air" ? 320 : w === "jadar" ? 4 : THREE.MathUtils.clamp(dist * 1.1 + 8, 6, 320);
     aimSun(this.sun, L, focus, sunDir, Rr);
-    // (the aerials' shadow texels are 0.16 m under a 16-degree sun: three times the depth bias, or the crown acnes
-    // into a fine grid; a metre's shift of a shadow is nothing from 3 km)
+    // (the aerials' shadow texels are 0.16 m under a 16-degree sun; the depth bias is three times the ground's there as
+    // a margin against acne. The fine grid once seen on the crown was not acne but the scree's periodic relief (Task 3.1
+    // review 3), fixed in the terrain; a metre's shift of a shadow is nothing from 3 km)
     if (w === "air") this.sun.shadow.bias = L.bias * 3;
     const fog = FOG[w], clear = s.clear ?? 1, th = st.thermal;
     applyLook(th ? { ...L, lit: THERMAL.lit, shade: THERMAL.shade } : L, th ? { ...K, sat: 0, bounce: [0, 0, 0] } : K,
