@@ -43,7 +43,7 @@ describe("kafli03 world contract", () => {
   it("Kári stacks the second run from the open floor beside it; Sóley stands in front of him", () => {
     const k = local(SHOP_SPOTS.kariShelf, BUD_AT), s = local(SHOP_SPOTS.soleyHips, BUD_AT);
     expect(k[0] - 0.2).toBeGreaterThan(GONDOLAS[1].x + GONDOLA.d / 2); expect(k[0] - (GONDOLAS[1].x + GONDOLA.d / 2)).toBeLessThan(0.8);
-    expect(s[2]).toBeGreaterThan(k[2] + 0.8);
+    expect(s[2]).toBeGreaterThan(k[2] + 0.3); expect(s[0]).toBeGreaterThan(k[0] + 0.6); expect(Math.hypot(s[0] - k[0], s[2] - k[2])).toBeLessThan(1.3);
   });
   it("in the stockroom they sit on its cartons (their soles at the carton's top less a sitting card's lift), Sóley stands up in front of hers", () => {
     for (const [p, seat] of [[SHOP_SPOTS.kariBox, LAGER_SEATS.b], [SHOP_SPOTS.soleyBox, LAGER_SEATS.a]] as const) {

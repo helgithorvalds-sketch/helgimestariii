@@ -31,7 +31,7 @@ export const SHOP_SPOTS = {
   kariBox: inShop([LAGER_SEATS.b[0], LAGER_SEATS.b[1] - SIT, LAGER_SEATS.b[2] + 0.22]),
   soleyBox: inShop([LAGER_SEATS.a[0], LAGER_SEATS.a[1] - SIT, LAGER_SEATS.a[2] + 0.22]),
   soleyUp: inShop([LAGER_SEATS.a[0] - 0.05, 0, LAGER_SEATS.a[2] + 0.7]),
-  kariShelf: inShop([-1.62, 0, -2.7]), kariBack: inShop([-1.75, 0, -2.85]), soleyHips: inShop([-0.7, 0, -1.35]),
+  kariShelf: inShop([-1.62, 0, -2.7]), kariBack: inShop([-1.68, 0, -2.6]), soleyHips: inShop([-0.74, 0, -2.15]),
 };
 
 // ---------------- Amma's living room (stofa) ----------------

@@ -40,7 +40,7 @@ export function build(): Timeline {
     3: (f, a) => dolly(inShop([4.05, 1.15, -8.4]), mid(P.kariBox, P.soleyBox, [0, 0.62, 0]), pushK(f, a, 0.003), { fov: 52 }),
     4: (f, a) => dolly(inShop([3.95, 1.25, -8.35]), mid(P.kariBox, P.soleyUp, [0, 0.85, 0]), pushK(f, a, 0.003), { fov: 54 }),
     5: (f, a) => dolly(inShop([-0.55, 1.4, 0.2]), add(P.kariShelf, [-0.2, 0.98, 0]), pushK(f, a, 0.003), { fov: 42 }),
-    6: (f, a) => dolly(inShop([0.0, 1.42, 1.6]), mid(P.kariBack, P.soleyHips, [0, 0.95, 0]), pushK(f, a, 0.003), { fov: 46 }),
+    6: (f, a) => dolly(inShop([-0.98, 1.4, 1.15]), mid(P.kariBack, P.soleyHips, [0, 0.92, 0]), pushK(f, a, 0.003), { fov: 46 }),
     7: (f, a) => dolly(inRoom([-0.95, 1.22, 1.15]), mid(R.soley, R.amma, [0, 0.72, -0.1]), pushK(f, a, 0.003), { fov: 42 }),
     8: (f, a) => dolly(inRoom([1.2, 1.2, 2.2]), add(R.bjarki, [0.25, 0.9, 0]), pushK(f, a, 0.003), { fov: 44 }),
   };
