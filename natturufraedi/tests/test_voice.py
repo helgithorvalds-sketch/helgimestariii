@@ -298,10 +298,6 @@ PIPE = json.loads((ROOT / "pipeline.json").read_text())
 # the word each chapter's "Hvað heldurðu …?" question ends on (the plan's "Pause" line per chapter)
 PAUSE_WORD = {"02": "sér", "03": "sæng", "04": "bremsurnar", "05": "sjái", "06": "hana", "07": "sig",
               "08": "mikið", "09": "spil", "10": "ekki"}
-# picked voices the controller holds unchanged until the user answers on length (ledger Ruling 12): Kafli 09's pause
-# is still the old 1.0 s insert (1.52 s of silence). strict: the xfail (on the silence test only) must go when 09 is
-# re-picked.
-HELD = {"09": "held (Ruling 12): pause not yet re-picked to 1.0 s of silence"}
 PAUSE_SILENCE, PAUSE_TOL = 1.0, 0.05  # seconds of silence at the pause in voice.wav (the pilot's measures 1.02)
 
 
@@ -368,8 +364,7 @@ def test_chapter_lengths(nn):
     assert "heldurðu" in before, (ref, before)  # the nth occurrence is the one in the prediction question
 
 
-@pytest.mark.parametrize("nn", [pytest.param(nn, marks=pytest.mark.xfail(reason=HELD[nn], strict=True))
-                                if nn in HELD else nn for nn in CHAPTERS])
+@pytest.mark.parametrize("nn", CHAPTERS)
 def test_chapter_pause_silence(nn):
     """voice.wav is silent for 1.0 ± 0.05 s at the pause: the take's own silence plus the inserted seconds, which are
     therefore under 1.0"""
