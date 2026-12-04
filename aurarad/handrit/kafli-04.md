@@ -76,16 +76,21 @@ Svið: `stofa` (Amma, Sóley og Kári), `brekka` (snjóbrekka undir Esju), `bord
 
 ## Raddtexti
 
-[curious] Af hverju fer hluti af laununum þínum í lífeyrissjóð?
-Amma Sóleyjar er hætt að vinna, en fær samt greitt um hver mánaðamót alla ævi. Það kallast ellilífeyrir.
-„Já, en þegar ég verð gamall verður sjóðurinn tómur,“ segir Kári.
-Íslensku lífeyrissjóðirnir eiga næstum níu þúsund milljarða króna, rúmlega tuttugu og tvær milljónir á hvern Íslending.
-Málið er nefnilega að lífeyrissparnaður er eins og snjóbolti sem rúllar niður brekku. Iðgjöldin eru snjórinn og árin eru brekkan.
-Þú greiðir fjögur prósent af laununum og vinnuveitandinn ellefu og hálft. Samtals fimmtán og hálft prósent í hverjum mánuði.
-Sjóðurinn ávaxtar peningana, og ávöxtunin bætist við boltann. Því lengri sem brekkan er, því stærri verður hann.
-Segjum að þú leggir þúsund krónur í sjóðinn sautján ára. Hvað heldurðu að þær verði orðnar þegar þú ert sextíu og sjö? ... Um fimm og hálft þúsund, á núverandi verðlagi.
-Lífeyrissjóðurinn er líka trygging, sem kallast samtrygging.
-Ef þú veikist eða slasast og getur ekki unnið færðu örorkulífeyri. Ef þú fellur frá fá börnin þín barnalífeyri til átján ára.
-Eftir um fimmtíu ár verða um tveir á vinnualdri fyrir hvern eldri borgara. Þess vegna safnar hver kynslóð fyrir sig.
-Í stuttu máli: lífeyrissjóður er sparnaður og trygging í senn.
-„Þetta er engin gjöf,“ segir amma. „Þetta eru laun sem ég greiddi sjálfri mér þegar ég var ung.“
+[curious] Í síðustu köflum sáum við að fjögur prósent af laununum fara í lífeyrissjóð. En hvað er lífeyrissjóður eiginlega, og af hverju þurfum við að borga í hann?
+Amma hennar Sóleyjar er nýhætt að vinna. Hún vann í meira en fjörutíu ár. Nú mætir hún ekki lengur í vinnuna, en samt koma peningar inn á reikninginn hennar um hver mánaðamót. Og það heldur áfram alla ævi.
+Þessar greiðslur kallast ellilífeyrir, og þær koma að stórum hluta úr lífeyrissjóðnum hennar.
+„Já, en þegar ég verð gamall verður örugglega ekkert eftir í sjóðnum,“ segir Kári.
+Þetta heyrist oft. En skoðum tölurnar. Íslensku lífeyrissjóðirnir eiga samtals næstum níu þúsund milljarða króna. Það eru um tuttugu og tvær og hálf milljón króna á hvern einasta Íslending. Miðað við stærð þjóðarinnar er þetta eitt stærsta lífeyriskerfi í heimi.
+En hvernig verða svona miklir peningar til?
+Ímyndaðu þér að þú búir til snjóbolta efst í brekku. Í fyrstu er hann lítill. En þegar hann rúllar niður tekur hann með sér meiri og meiri snjó, og því stærri sem hann verður, því meiri snjór festist við hann.
+Lífeyrissjóður virkar svipað. Snjórinn eru iðgjöldin, það er peningarnir sem fara í sjóðinn í hverjum mánuði. Þú borgar fjögur prósent af laununum og vinnuveitandinn borgar ellefu og hálft prósent til viðbótar. Samtals fara því fimmtán og hálft prósent af laununum í sjóðinn.
+Brekkan er tíminn. Sjóðurinn ávaxtar peningana, til dæmis með því að fjárfesta í fyrirtækjum og húsnæði. Ávöxtunin bætist við, og næsta ár ávaxtast hún líka. Þetta kallast vaxtavextir.
+Skoðum dæmi. Segjum að þú leggir þúsund krónur í lífeyrissjóð þegar þú ert sautján ára. Lífeyrissjóðir miða oft við þrjú og hálft prósent raunávöxtun á ári, það er ávöxtun umfram verðbólgu.
+Eftir tíu ár eru þúsund krónurnar orðnar um fjórtán hundruð. Eftir þrjátíu ár um tvö þúsund og átta hundruð. Og þegar þú ert sextíu og sjö ára, fimmtíu árum seinna, eru þær orðnar um fimm þúsund og sex hundruð krónur, á núverandi verðlagi.
+„Þannig að fyrstu krónurnar sem ég borga skipta mestu máli?“
+Einmitt. Því lengur sem peningarnir rúlla, því stærri verður boltinn.
+En lífeyrissjóðurinn er ekki bara sparnaður. Hann er líka trygging. Það kallast samtrygging, því sjóðfélagarnir tryggja hver annan.
+Ef þú veikist eða lendir í slysi og getur ekki unnið getur sjóðurinn greitt þér örorkulífeyri. Ef þú fellur frá fá börnin þín barnalífeyri, að minnsta kosti til átján ára aldurs. Og ellilífeyrinn færðu til æviloka, sama hversu lengi þú lifir.
+En af hverju þarf hver og einn að safna? Getur ríkið ekki bara séð um þetta? Ástæðan er sú að þjóðin er að eldast. Í dag eru um fimm manneskjur á vinnualdri fyrir hvern eldri borgara. Eftir um fimmtíu ár verða þær aðeins um tvær. Ef unga fólkið ætti eitt að borga fyrir það eldra yrði það mjög þungt. Þess vegna safnar hver kynslóð fyrir sig sjálf.
+Svo nú vitum við að lífeyrissjóður er bæði sparnaður og trygging. Þú og vinnuveitandinn borgið í hann, peningarnir vaxa með tímanum og þú færð þá til baka þegar þú hættir að vinna.
+Og amma? Hún brosir. „Þetta er engin gjöf. Þetta eru laun sem ég greiddi sjálfri mér þegar ég var ung.“

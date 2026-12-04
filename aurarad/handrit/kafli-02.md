@@ -76,17 +76,24 @@ Svið: `bud` (kassinn), `stofa` (Sóley og Kári með símann), `bord` (launase�
 
 ## Raddtexti
 
-[curious] Sóley er komin í fyrstu vinnuna sína, á kassa í matvöruverslun. Samkvæmt kjarasamningi fær hún fjögur hundruð áttatíu og tvö þúsund krónur á mánuði.
-En inn á reikninginn hennar koma aðeins þrjú hundruð áttatíu og sex þúsund. Hvert fór mismunurinn?
-„Yfirmaðurinn hlýtur að hafa tekið hann,“ segir Kári.
-Málið er nefnilega að launaseðillinn svarar þessu. Hann er eins og kort sem sýnir hvert hver einasta króna fór.
-Efst eru heildarlaunin, launin áður en nokkuð er dregið frá.
-Fyrsti frádrátturinn er lífeyrissjóður: fjögur prósent, um nítján þúsund krónur. Þeir peningar bíða eftir Sóleyju þegar hún hættir að vinna.
-Næst kemur félagsgjald stéttarfélagsins, rúmlega þrjú þúsund. Stéttarfélagið samdi um launin hennar.
-Stærsti frádrátturinn er staðgreiðsla skatta, rúmlega sjötíu og þrjú þúsund.
-Skatthlutfallið í lægsta þrepinu er rúmlega þrjátíu og eitt prósent. Hversu stóran hluta launanna heldurðu að hún borgi í raun í skatt? ... Aðeins um fimmtán prósent.
-Persónuafslátturinn lækkar skattinn hennar um nærri helming.
-Það sem eftir stendur eru útborguð laun. Þetta eru ráðstöfunartekjurnar hennar: peningarnir sem hún getur eytt eða sparað.
-Eitt sést þó ekki á seðlinum. Vinnuveitandinn greiðir ellefu og hálft prósent ofan á launin í lífeyrissjóðinn hennar, um fimmtíu og fimm þúsund á mánuði.
-Peningarnir hurfu ekki. Þeir fóru í skatta, í stéttarfélagið og í framtíð Sóleyjar.
-„Allt í lagi,“ segir Kári. „Yfirmaðurinn er saklaus.“
+[curious] Hefurðu fengið laun og velt fyrir þér af hverju upphæðin á reikningnum er lægri en þú bjóst við? Þá ertu ekki ein um það.
+Sóley er átján ára og var að byrja í fyrstu vinnunni sinni, á kassa í matvöruverslun. Samkvæmt kjarasamningi á hún að fá tæplega fjögur hundruð áttatíu og tvö þúsund krónur á mánuði.
+Mánaðamótin koma og Sóley opnar bankaappið. Inn á reikninginn eru komnar þrjú hundruð áttatíu og sex þúsund krónur.
+„Bíddu, hvert fóru næstum hundrað þúsund krónur?“
+Kári er með svarið á hreinu. „Yfirmaðurinn hefur bara tekið þær.“
+Ekki alveg! Svarið er að finna á blaði sem margir henda án þess að lesa: launaseðlinum.
+Launaseðillinn er eins og kvittun fyrir laununum þínum. Hann sýnir hvað þú vannst þér inn, hvað var dregið frá og af hverju. Förum yfir hann saman, línu fyrir línu.
+Efst eru heildarlaunin. Það eru launin áður en nokkuð er dregið frá. Hjá Sóleyju eru það tæplega fjögur hundruð áttatíu og tvö þúsund krónur.
+Fyrsti frádrátturinn er iðgjald í lífeyrissjóð. Fjögur prósent af laununum fara í sjóð sem geymir peningana þangað til Sóley hættir að vinna. Hjá henni eru það um nítján þúsund krónur á mánuði. Þessir peningar eru ekki horfnir. Þeir eru sparnaður fyrir framtíðina.
+Næst kemur félagsgjald í stéttarfélag, rúmlega þrjú þúsund krónur. Stéttarfélag er félag launafólks. Það semur um laun, orlof og önnur réttindi, og hjálpar ef eitthvað kemur upp á í vinnunni. Það var einmitt stéttarfélagið sem samdi um launin hennar Sóleyjar.
+Síðasti og stærsti frádrátturinn er staðgreiðsla skatta. Staðgreiðsla þýðir að skatturinn er dreginn af laununum strax, um leið og þau eru greidd, í stað þess að þú borgir hann allan í einu seinna.
+Skoðum hvernig hann er reiknaður. Fyrst er lífeyrisiðgjaldið dregið frá, því af því er ekki greiddur skattur. Eftir standa um fjögur hundruð sextíu og tvö þúsund krónur. Af þeim eru reiknuð þrjátíu og eitt komma fjörutíu og níu prósent, sem gerir um hundrað fjörutíu og sex þúsund krónur.
+„Hundrað fjörutíu og sex þúsund! Það er nærri þriðjungur af laununum mínum!“
+En manstu eftir persónuafslættinum? Hann lækkar skattinn um sjötíu og tvö þúsund fjögur hundruð níutíu og tvær krónur. Þá standa eftir um sjötíu og þrjú þúsund krónur í skatt.
+Þannig að þótt skatthlutfallið sé rúmlega þrjátíu og eitt prósent, borgar Sóley í raun aðeins um fimmtán prósent af laununum sínum í skatt. Persónuafslátturinn tekur næstum helminginn af skattinum.
+Það sem eftir stendur kallast útborguð laun. Það eru peningarnir sem koma inn á reikninginn og Sóley getur notað, til dæmis í mat, símann og strætó, eða lagt fyrir. Þetta eru ráðstöfunartekjurnar hennar.
+En það er eitt sem sést ekki á launaseðlinum hennar. Vinnuveitandinn borgar líka í lífeyrissjóðinn fyrir hana, ellefu og hálft prósent ofan á launin. Það eru um fimmtíu og fimm þúsund krónur á mánuði sem Sóley þarf ekki að borga sjálf.
+„Þannig að ég kosta yfirmanninn meira en launin mín?“
+Nákvæmlega. Það kostar alltaf meira að hafa starfsmann en bara launin sem hann fær.
+Svo nú vitum við hvernig launaseðill virkar. Heildarlaun eru launin fyrir frádrátt. Af þeim fara lífeyrissjóður, félagsgjald og staðgreiðsla skatta. Það sem eftir stendur eru útborguð laun.
+Og Kári? „Ég held að ég skuldi yfirmanninum afsökunarbeiðni.“

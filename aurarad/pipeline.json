@@ -1,1 +1,1 @@
-{ "fps": 30, "tail": 18, "maxTotal": 2700, "tempo": 1.12, "rate": 2.48 }
+{ "fps": 30, "tail": 18, "maxTotal": 9000, "tempo": 1.12, "rate": 2.48, "minWords": 150, "maxWords": 720 }

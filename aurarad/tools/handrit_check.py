@@ -28,11 +28,11 @@ BEATS = ["Krókur", "Sögusvið", "Stigmögnun", "Spurningin", "Vendipunktur", "
 ABBREVIATIONS = ["t.d.", "o.s.frv.", "þ.e.", "km", "m.", "°C", "%", "ca.", "u.þ.b.",
                  "kl.", "o.fl.", "skv.", "nr.", "ppm", "℃"]
 SKOTLISTI_COLS = ["#", "Á skjá", "Persóna – tilfinning", "Yfirlag"]
-MIN_WORDS, MAX_WORDS = 150, 230  # the format's cap; the length itself is checked by --strict
+MIN_WORDS, MAX_WORDS = PIPELINE.get("minWords", 150), PIPELINE.get("maxWords", 230)  # length itself: --strict
 WORDS_PER_S = PIPELINE["rate"]  # measured: Chapter 1's voice, 218 words in 87.9 s after tempo
 TAIL_S = PIPELINE["tail"] / PIPELINE["fps"]  # the picture holds 0.6 s after the last word
 PAUSE_S = 1.0  # each prediction pause, spliced in by voice.py pick --pause-after
-MAX_SECONDS = PIPELINE["maxTotal"] / PIPELINE["fps"]  # 90 s: TOTAL <= maxTotal frames
+MAX_SECONDS = PIPELINE["maxTotal"] / PIPELINE["fps"]  # Auraráð: 300 s (lengri kennslukaflar, ósk notanda)
 PAUSE_MARK = "spáhlé"  # a Skotlisti row with this word holds the prediction pause
 
 TITLE = re.compile(r"^# Kafli \d{2} – \S.*$")

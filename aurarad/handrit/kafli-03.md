@@ -75,15 +75,20 @@ Svið: `bud` (hillur og lager), `stofa` (Sóley og Kári), `bord` (inneignarmæl
 
 ## Raddtexti
 
-[curious] Kári og Sóley eru sextán ára. Í sumar raða þau í hillur í sömu búð, á sömu launum. Samt borgar Sóley um fimmtíu þúsund krónur í skatt á mánuði, en Kári ekki neitt. Hvernig getur það staðist?
-Kári er ekki að svindla. Hann nýtir uppsafnaðan persónuafslátt.
-„Bíddu... hvernig fær hann afslátt fyrir mánuði sem hann vann ekki?“ spyr Sóley.
-Málið er nefnilega að persónuafslátturinn virkar eins og inneign. Á hverjum mánuði bætast rúmlega sjötíu og tvö þúsund krónur við hana, hvort sem þú vinnur eða ekki.
-Inneignin sem þú notar ekki geymist, en aðeins til áramóta.
-Kári vann ekkert frá áramótum. Hversu mikla inneign heldurðu að hann eigi í lok júní? ... Rúmlega fjögur hundruð og þrjátíu þúsund krónur.
-Það dugar fyrir öllum tekjuskattinum hans í sumar.
-En þetta gerist ekki sjálfkrafa. Kári sótti yfirlit yfir afsláttinn á þjónustuvef Skattsins og lét launagreiðandann fá það.
-Sóley tapar samt engu. Hún fær ofgreidda skattinn endurgreiddan, en ekki fyrr en í júní árið eftir.
-Bjarki, litli bróðir Kára, er fimmtán ára. Hann fær engan persónuafslátt. Í staðinn borgar hann sex prósent af tekjum umfram þrjú hundruð þúsund krónur á ári.
-Í stuttu máli: ónotaður persónuafsláttur safnast upp innan ársins, en þú þarft sjálfur að biðja um að nýta hann.
-Sóley skrifar áminningu í símann: Næsta sumar, nýta uppsafnaða afsláttinn.
+[curious] Í síðasta kafla sáum við að persónuafslátturinn lækkar skattinn um rúmlega sjötíu og tvö þúsund krónur á mánuði. En hvað verður um afsláttinn í þeim mánuðum sem þú ert ekki að vinna? Hverfur hann bara?
+Kári og Sóley eru bæði sextán ára. Í sumar fá þau vinnu í sömu búð. Þau raða í hillur í júní, júlí og ágúst og fá sömu laun, rúmlega fjögur hundruð og fjögur þúsund krónur á mánuði.
+Fyrstu mánaðamótin bera þau saman launaseðlana. Sóley hefur borgað um fimmtíu þúsund krónur í skatt. Kári hefur ekki borgað krónu.
+„Hvernig getur þetta staðist? Við vinnum sömu vinnu á sömu launum!“
+Kári er ekki að svindla. Hann gerði bara eitt sem Sóley gerði ekki: hann nýtti uppsafnaðan persónuafslátt.
+Rifjum fyrst upp. Allir fá persónuafslátt í hverjum mánuði frá og með árinu sem þeir verða sextán ára, hvort sem þeir eru í vinnu eða ekki. Árið tvö þúsund tuttugu og sex er hann sjötíu og tvö þúsund fjögur hundruð níutíu og tvær krónur á mánuði.
+Ef þú ert ekki að vinna, og borgar því engan skatt, notarðu ekki afsláttinn. En hann hverfur ekki. Hann safnast upp.
+Hugsaðu þér inneign í símanum sem bætist við í hverjum mánuði. Ef þú notar hana ekki geymist hún og þú getur notað hana seinna. En með einni reglu: inneignin gildir bara út árið. Um áramót byrjar allt upp á nýtt.
+Skoðum dæmið hans Kára. Hann vann ekkert frá janúar fram í maí. Í hverjum þessara mánaða safnaðist upp persónuafsláttur sem hann notaði ekki. Í lok júní, þegar júní er talinn með, á hann sex mánuði af afslætti, rúmlega fjögur hundruð þrjátíu og fjögur þúsund krónur.
+Það er meira en allur tekjuskatturinn sem hann þarf að borga af sumarlaununum. Þess vegna borgar hann engan skatt í sumar.
+„En af hverju fékk ég þá ekki það sama?“ spyr Sóley.
+Af því að uppsafnaður persónuafsláttur er ekki nýttur sjálfkrafa. Kári þurfti að láta launagreiðandann vita, það er þann sem borgar honum launin. Það gerði hann á þjónustuvef Skattsins. Þar sótti hann yfirlit yfir uppsafnaðan afslátt og sendi það til launagreiðandans.
+Sóley gerði það ekki. Launagreiðandinn hennar notaði því bara persónuafslátt hvers mánaðar, og hún borgaði of mikinn skatt.
+En Sóley tapar ekki peningunum. Eftir áramót skilar hún skattframtali og þá er allt árið gert upp. Þá kemur í ljós að hún borgaði of mikið, og hún fær það endurgreitt. Gallinn er sá að endurgreiðslan kemur ekki fyrr en í júní árið eftir. Hún þarf því að bíða í næstum ár eftir peningunum sínum.
+En hvað með þá sem eru yngri en sextán ára? Bjarki, litli bróðir Kára, er fimmtán ára. Hann fær ekki persónuafslátt. Í staðinn gilda sérstakar reglur fyrir börn. Þau mega vinna sér inn þrjú hundruð þúsund krónur á ári án þess að borga skatt. Það kallast frítekjumark. Af því sem fer yfir það greiða þau sex prósent.
+Svo nú vitum við að persónuafsláttur sem þú notar ekki safnast upp yfir árið. Þú getur nýtt hann seinna á sama ári, en þú þarft sjálfur að biðja um það. Annars færðu hann ekki fyrr en við uppgjörið árið eftir.
+Og Sóley? Hún stillir áminningu í símann fyrir næsta sumar: Muna eftir uppsafnaða persónuafslættinum!
