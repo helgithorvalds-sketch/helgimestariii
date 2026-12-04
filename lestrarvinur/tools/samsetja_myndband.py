@@ -535,6 +535,13 @@ def sida(verk):
 
 
 # ---------------------------------------------------------------- titill/endir
+def hofundalinur(bok):
+    linur = bok["hofundar"].split(". ")
+    if ":" not in linur[0]:
+        linur[0] = "Texti: " + linur[0]
+    return linur
+
+
 def titilsida(verk):
     (bok, efni, vinnsla, threads) = verk
     ut = os.path.join(vinnsla, "sida-00.mp4")
@@ -548,14 +555,18 @@ def titilsida(verk):
     stor = kapa.resize((int(fit[0] * 1.08), int(fit[1] * 1.08)), Image.LANCZOS)
     x = box[0] + (box[2] - box[0] - fit[0]) // 2
     y = box[1] + (box[3] - box[1] - fit[1]) // 2
-    feitt = ImageFont.truetype(fc(LETUR["feitt"]), 84)
+    # titillinn fyllir spjaldið án þess að skerast
+    staerd = 96
+    while ImageFont.truetype(fc(LETUR["feitt"]), staerd).getlength(bok["titill"]) > TX1 - TX0 - 30:
+        staerd -= 2
+    feitt = ImageFont.truetype(fc(LETUR["feitt"]), staerd)
     venj = ImageFont.truetype(fc(LETUR["venjulegt"]), 50)
     litid = ImageFont.truetype(fc(LETUR["venjulegt"]), 26)
     titill = bok["titill"]
     breidd = TX1 - TX0
     tw = feitt.getlength(titill)
     tx = (breidd - tw) / 2
-    hofundar = bok["hofundar"].split(". ")
+    hofundar = hofundalinur(bok)
     ff = ffmpeg_ut(ut, threads)
     for i in range(N):
         t = i / FPS
@@ -608,7 +619,7 @@ def endasida(verk):
         return ut
     feitt = ImageFont.truetype(fc(LETUR["feitt"]), 96)
     litid = ImageFont.truetype(fc(LETUR["venjulegt"]), 26)
-    linur = [bok["titill"] + " – " + bok["undirtitill"]] + bok["hofundar"].split(". ") + [
+    linur = [bok["titill"] + " – " + bok["undirtitill"]] + hofundalinur(bok) + [
         "Upplestur: íslensk gervirödd. Hreyfing: unnin út frá myndum bókarinnar."]
     ff = ffmpeg_ut(ut, threads)
     for i in range(N):
