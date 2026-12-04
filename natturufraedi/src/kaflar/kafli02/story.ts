@@ -96,7 +96,7 @@ export function build(W: Word[]): Timeline {
   // one 45 m off on the right, one between them 110 m up), pitched about 6 degrees down: the bergs across the middle,
   // the arch and its breakers over them, the brown torrent running at the lens; they roll and lurch in the surge on
   // "berast"
-  const C10 = (f: number) => zoom([34, 7.8, SNOUT.z + 287], [37, -3, SNOUT.z + 187], 40, pushK(f, sh(10).a, 0.0022));
+  const C10 = (f: number) => zoom([44, 7.8, SNOUT.z + 287], [37, -3, SNOUT.z + 187], 40, pushK(f, sh(10).a, 0.0022));
   // 11: down the bridge from the west bank, long lens: its standing spans either side, the middle ones torn off and gone
   const s11 = sh(11);
   const C11 = (f: number) => zoom([-125, 12, 22], [-10, 3.5, 0], 24, pushK(f, s11.a, 0.0018));
