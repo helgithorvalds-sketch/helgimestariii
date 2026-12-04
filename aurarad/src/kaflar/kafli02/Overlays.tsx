@@ -27,7 +27,7 @@ import { BoardSamantekt, LABELS as SAMANTEKT } from "./boards/samantekt";
 /** the slams by cue id (tests/kafli02.story.test.ts checks each text, and that it and its sub fit 1000 px) */
 export const SLAMS = {
   "slam-481932": { text: "481.932 kr.", top: 200, size: 132, rot: -4, sub: "Á MÁNUÐI", subSize: 56 },
-  "slam-386083": { text: "386.083 kr.", top: 250, size: 132, rot: -4 },
+  "slam-386083": { text: "386.083 kr.", top: 150, size: 132, rot: -4 },
   "slam-481932b": { text: "481.932 kr.", top: 220, size: 132, rot: -3 },
   "slam-19277": { text: "19.277 kr.", top: 190, size: 140, rot: -4, sub: "Á MÁNUÐI", subSize: 56 },
   "slam-3374": { text: "3.374 kr.", top: 220, size: 150, rot: -4 },
@@ -59,9 +59,9 @@ const Missing: React.FC<{ f: number }> = ({ f }) => {
   if (f < c.a || f >= c.b) return null;
   const k = ease(f, c.a, c.a + 8), out = lin(f, c.b - 4, c.b);
   return (
-    <div style={{ position: "absolute", top: 230, left: 0, right: 0, display: "flex", justifyContent: "center", transform: `rotate(-3deg) scale(${k})`, opacity: 1 - out }}>
+    <div style={{ position: "absolute", top: 110, left: 0, right: 0, display: "flex", justifyContent: "center", transform: `rotate(-3deg) scale(${k})`, opacity: 1 - out }}>
       <div style={{ background: "#e8473f", border: `10px solid ${INK}`, borderRadius: 34, padding: "14px 44px", boxShadow: `0 12px 0 ${INK}`,
-        fontFamily: DISPLAY, fontWeight: 800, fontSize: 104, color: "#fff", WebkitTextStroke: `6px ${INK}`, paintOrder: "stroke fill" }}>{MISSING}</div>
+        fontFamily: DISPLAY, fontWeight: 800, fontSize: 88, color: "#fff", WebkitTextStroke: `6px ${INK}`, paintOrder: "stroke fill" }}>{MISSING}</div>
     </div>
   );
 };
@@ -106,7 +106,8 @@ export const Overlays: React.FC = () => {
       {(Object.keys(BADGES) as (keyof typeof BADGES)[]).map((id) => <Badge key={id} f={f} a={cue(id).a} b={cue(id).b} text={BADGES[id].text} digit={BADGES[id].digit} />)}
       <Missing f={f} />
       {(Object.keys(SLAMS) as SlamId[]).map((id) => <SlamAt key={id} f={f} id={id} />)}
-      {field ? <FieldCaption f={f} c={field} top={top} /> : <Captions f={f} chunks={CAPTIONS} top={top} />}
+      {/* fit: long words (PERSÓNUAFSLÆTTINUM?) and the fields shrink to stay within 960 px, 60 px inside each edge */}
+      {field ? <FieldCaption f={f} c={field} top={top} fit={960} /> : <Captions f={f} chunks={CAPTIONS} top={top} fit={960} />}
     </AbsoluteFill>
   );
 };

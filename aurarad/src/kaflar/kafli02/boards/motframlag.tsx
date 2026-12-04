@@ -13,7 +13,7 @@ import { DISPLAY } from "../../../fonts";
 import { INK, YEL, cl, lin } from "../../../shared/overlays/util";
 import { BOARD_BG, Tag, pop } from "../../../shared/overlays/board";
 import { cue } from "../cues";
-import { Payslip, Piggy, Workplace, Coin, Stack, SLIP, SLIP_H, PAPER, BLUE, GOLD, GREEN } from "./icons";
+import { Payslip, Piggy, Workplace, Coin, Stack, SLIP, SLIP_H, PAPER, BLUE, GREEN } from "./icons";
 
 /** the strings these boards write (the glyph check) */
 export const LABELS = ["?", "VINNUVEITANDINN", "11,5 %", "+11,5 %", "LAUNIN", "LAUNASEÐILL"];
@@ -43,7 +43,9 @@ export const BoardBakhlid: React.FC<{ f: number }> = ({ f }) => {
 
 // ---------------- row 33: the employer's share ----------------
 /** the coins' path from the employer, round the outside of the payslip, into the bank */
-const PATH: [number, number][] = [[250, 760], [120, 900], [110, 1180], [200, 1380], [420, 1430], [640, 1380], [780, 1300]];
+const PATH: [number, number][] = [[320, 760], [130, 900], [120, 1180], [210, 1380], [420, 1440], [560, 1400], [640, 1060], [800, 1030], [800, 1130]];
+/** the bank (its coin slot at the top, x 800, y about 1134) */
+const BANK = { x: 800, y: 1250, s: 1.1 };
 const along = (u: number): [number, number] => {
   const n = PATH.length - 1, t = Math.min(n - 1e-6, Math.max(0, u * n)), i = Math.floor(t), r = t - i;
   return [PATH[i][0] + (PATH[i + 1][0] - PATH[i][0]) * r, PATH[i][1] + (PATH[i + 1][1] - PATH[i][1]) * r];
@@ -53,32 +55,33 @@ export const BoardMotframlag: React.FC<{ f: number }> = ({ f }) => {
   const k = pop(f, a, 8), path = lin(f, pr - 4, pr + 16);
   const fill = interpolate(f, [fy, s55 + 30], [0, 1], cl);
   const d = "M " + PATH.map((p) => p.join(" ")).join(" L ");
+  // a coin reaches the slot when fill * 2.2 - i * 0.18 = 1
+  const gulp = Math.max(0, ...Array.from({ length: 5 }, (_, i) => { const u = fill * 2.2 - i * 0.18 - 1; return u > 0 && u < 0.08 ? Math.sin((Math.PI * u) / 0.08) : 0; }));
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
-        <g transform={`translate(250 640) scale(${1.05 * k})`}><Workplace /></g>
+        <g transform={`translate(320 640) scale(${1.05 * k})`}><Workplace /></g>
         {/* her payslip, small, in the middle: the path goes round it, never through */}
         <g transform="translate(290 930) scale(0.42)"><Payslip /></g>
         <path d={d} fill="none" stroke={YEL} strokeWidth={14} strokeDasharray={`28 18`} strokeLinecap="round" opacity={path} />
-        {fill > 0 && fill < 1 && Array.from({ length: 5 }, (_, i) => { const u = (fill * 2.2 - i * 0.18); if (u < 0 || u > 1) return null; const [x, y] = along(u); return <g key={i} transform={`translate(${x} ${y})`}><Coin r={30} /></g>; })}
-        <g transform="translate(830 1250) scale(1.1)">
-          <Piggy lock={0} />
-          {fill > 0 && <g><rect x={-60} y={-160 - 90 * fill} width={120} height={90 * fill} rx={10} fill={GOLD} stroke={INK} strokeWidth={6} /></g>}
-        </g>
+        {/* the bank, with a gulp as each coin drops into its slot */}
+        <g transform={`translate(${BANK.x} ${BANK.y}) scale(${BANK.s * (1 + 0.05 * gulp)})`}><Piggy lock={0} /></g>
+        {/* the coins: round the payslip, up over the bank and down into the slot (they vanish in it) */}
+        {fill > 0 && fill < 1 && Array.from({ length: 5 }, (_, i) => { const u = (fill * 2.2 - i * 0.18); if (u < 0 || u > 0.985) return null; const [x, y] = along(u); return <g key={i} transform={`translate(${x} ${y}) scale(${u > 0.94 ? 1 - (u - 0.94) * 12 : 1})`}><Coin r={30} /></g>; })}
       </svg>
-      <Tag f={f} a={a + 6} x={250} y={500} text="VINNUVEITANDINN" size={44} />
-      <Tag f={f} a={pr} x={130} y={1060} text="11,5 %" size={54} bg={YEL} rot={-6} />
+      <Tag f={f} a={a + 6} x={320} y={500} text="VINNUVEITANDINN" size={44} />
+      <Tag f={f} a={pr} x={190} y={1060} text="11,5 %" size={50} bg={YEL} rot={-6} />
     </AbsoluteFill>
   );
 };
 
 // ---------------- row 35: the scales ----------------
 export const BoardVog: React.FC<{ f: number }> = ({ f }) => {
-  const a = cue("vog").a, la = cue("vog-laun").a, mo = cue("vog-motframlag").a, tr = cue("vog-trygging").a, ha = cue("vog-hallar").a;
+  const a = cue("vog").a, la = cue("vog-laun").a, mo = cue("vog-motframlag").a, ha = cue("vog-hallar").a;
   const k = pop(f, a, 8);
-  const kl = pop(f, la, 9), km = pop(f, mo, 9), kt = pop(f, tr, 9);
+  const kl = pop(f, la, 9), km = pop(f, mo, 9);
   // the beam tips toward the employer's side as the extras land, settling on "bara launin"
-  const tilt = 3 * lin(f, mo, mo + 10) + 3 * lin(f, tr, tr + 10) + 3 * interpolate(f, [ha, ha + 18], [0, 1], { ...cl, easing: Easing.out(Easing.back(2)) });
+  const tilt = 6 * lin(f, mo, mo + 10) + 3 * interpolate(f, [ha, ha + 18], [0, 1], { ...cl, easing: Easing.out(Easing.back(2)) });
   const CX = 540, CY = 700, ARM = 330, rad = (tilt * Math.PI) / 180;
   const L: [number, number] = [CX - ARM * Math.cos(rad), CY - ARM * Math.sin(rad)], R: [number, number] = [CX + ARM * Math.cos(rad), CY + ARM * Math.sin(rad)];
   const PAN = 420, base = (p: [number, number]) => p[1] + PAN;
@@ -99,11 +102,10 @@ export const BoardVog: React.FC<{ f: number }> = ({ f }) => {
         {kl > 0 && <g transform={`translate(${L[0]} ${base(L)}) scale(${kl})`}><Stack w={170} h={SH} /></g>}
         {kl > 0 && <g transform={`translate(${R[0]} ${base(R)}) scale(${kl})`}><Stack w={170} h={SH} /></g>}
         {km > 0 && <g transform={`translate(${R[0]} ${base(R) - SH - 16}) scale(${km})`}><Stack w={170} h={SH * 0.115 * 2} col={GREEN} line="#2d7445" /></g>}
-        {kt > 0 && <g transform={`translate(${R[0]} ${base(R) - SH - 16 - SH * 0.23 - 16}) scale(${kt})`}><Stack w={170} h={SH * 0.0635 * 2} col="#7fb0e0" line="#4f80b0" /></g>}
       </svg>
       <Tag f={f} a={la + 6} x={L[0]} y={base(L) + 90} text="LAUNIN" size={46} />
       <Tag f={f} a={la + 6} x={R[0]} y={base(R) + 90} text="LAUNIN" size={46} />
-      <Tag f={f} a={mo + 4} x={R[0] + 10} y={base(R) - SH - 16 - SH * 0.115 - 4} text="+11,5 %" size={40} bg={YEL} />
+      <Tag f={f} a={mo + 4} x={R[0]} y={base(R) - SH - 16 - SH * 0.23 - 56} text="+11,5 %" size={40} bg={YEL} />
     </AbsoluteFill>
   );
 };

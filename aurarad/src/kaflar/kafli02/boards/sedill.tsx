@@ -2,7 +2,7 @@
 // three parts light on their words (row 11), then it is read line by line beside the coin stack of Sóley's pay: gross
 // pay and the full stack (12), the pension line and the piggy bank (13), the union fee and the coin that leaves the
 // stack (16), withholding tax and the shadow over the stack (19), and what is left, take-home pay (29). The stack
-// keeps its scale throughout (the whole pay is 900 px), so each deduction is its true share. Content inside y 420-1560
+// keeps its scale throughout (the whole pay is FULL = 680 px), so each deduction is its true share. Content inside y 420-1560
 // (the slams own the top, the captions sit at 1610).
 //   BoardPrent   (row 10)       the receipt printing out of the till; KVITTUN
 //   BoardHlutar  (row 11)       VANNST INN · DREGIÐ FRÁ · AF HVERJU; the pointer to the top line
@@ -34,8 +34,8 @@ export const BoardPrent: React.FC<{ f: number }> = ({ f }) => {
         <defs><clipPath id="k2slot"><rect x={0} y={SLOT} width={1080} height={1400} /></clipPath></defs>
         {/* the till's printer: a dark slot across the top */}
         <g clipPath="url(#k2slot)"><g transform={`translate(${X} ${SLOT - h + h * out}) scale(${sc})`}><Payslip receipt /></g></g>
-        <rect x={60} y={SLOT - 70} width={960} height={86} rx={26} fill="#3a4152" stroke={INK} strokeWidth={10} />
-        <rect x={110} y={SLOT - 8} width={860} height={16} rx={8} fill={INK} />
+        <rect x={84} y={SLOT - 70} width={912} height={86} rx={26} fill="#3a4152" stroke={INK} strokeWidth={10} />
+        <rect x={124} y={SLOT - 8} width={832} height={16} rx={8} fill={INK} />
       </svg>
       <Tag f={f} a={kv} x={800} y={1430} text="KVITTUN" size={64} bg={YEL} rot={-6} />
     </AbsoluteFill>
@@ -45,35 +45,37 @@ export const BoardPrent: React.FC<{ f: number }> = ({ f }) => {
 // ---------------- row 11: what it shows ----------------
 export const BoardHlutar: React.FC<{ f: number }> = ({ f }) => {
   const inn = cue("sedill-inn").a, fra = cue("sedill-fra").a, af = cue("sedill-afhverju").a, be = cue("sedill-bendill").a;
-  const sc = 0.8, X = 34, Y = 560, R = X + SLIP.w * sc;
+  const sc = 0.76, X = 70, Y = 560, R = X + SLIP.w * sc;
+  // AF HVERJU: the frame takes in the names and rates; the arrow comes up through the gap in the bottom line
+  const FW = 510 * sc, AX = X + 445 * sc;
   const li = (a: number) => lin(f, a, a + 10);
   const late = lin(f, be, be + 10);
   // on "línu fyrir línu" the parts dim and the top line alone stays lit, ringed
   const lit = [li(inn), li(fra) * (1 - late), li(fra + 4) * (1 - late), li(fra + 8) * (1 - late), 0];
+  const dim = Math.max(late * 0.8, li(af) * 0.9 * (1 - late));
   const yLine = (i: number) => Y + lineY(i) * sc, half = (SLIP.row * sc) / 2;
   const labels = li(af) * (1 - late), ring = late * (0.7 + 0.3 * Math.sin(f / 4));
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        <g transform={`translate(${X} ${Y}) scale(${sc})`}><Payslip lit={lit} dim={late * 0.8} /></g>
+        <g transform={`translate(${X} ${Y}) scale(${sc})`}><Payslip lit={lit} dim={dim} /></g>
         {/* DREGIÐ FRÁ: a bracket over the three deductions' right ends */}
-        {li(fra) > 0 && <path d={`M ${R + 12} ${yLine(1) - half + 6} Q ${R + 40} ${yLine(1) - half + 6} ${R + 40} ${yLine(1)} L ${R + 40} ${yLine(2) - 20} L ${R + 64} ${yLine(2)} L ${R + 40} ${yLine(2) + 20} L ${R + 40} ${yLine(3)} Q ${R + 40} ${yLine(3) + half - 6} ${R + 12} ${yLine(3) + half - 6}`}
+        {li(fra) > 0 && <path d={`M ${R + 8} ${yLine(1) - half + 6} Q ${R + 26} ${yLine(1) - half + 6} ${R + 26} ${yLine(1)} L ${R + 26} ${yLine(2) - 16} L ${R + 42} ${yLine(2)} L ${R + 26} ${yLine(2) + 16} L ${R + 26} ${yLine(3)} Q ${R + 26} ${yLine(3) + half - 6} ${R + 8} ${yLine(3) + half - 6}`}
           fill="none" stroke="#fff" strokeWidth={10} strokeLinecap="round" strokeLinejoin="round" opacity={li(fra) * (1 - 0.6 * late)} />}
         {/* AF HVERJU: a dashed frame round the deductions' names */}
-        {labels > 0 && <rect x={X + 10} y={yLine(1) - half - 4} width={345 * sc} height={yLine(3) - yLine(1) + 2 * half + 8} rx={16} fill="none" stroke="#ff8a3d" strokeWidth={9} strokeDasharray="24 14" opacity={labels} />}
-        <Arrow f={f} a={af + 4} x0={200} y0={1300} x1={200} y1={yLine(3) + half + 14} w={20} col="#ff8a3d" />
-        <Arrow f={f} a={inn + 4} x0={R + 70} y0={yLine(0)} x1={R + 10} y1={yLine(0)} w={18} />
+        {labels > 0 && <rect x={X + 10} y={yLine(1) - half - 4} width={FW} height={yLine(3) - yLine(1) + 2 * half + 8} rx={16} fill="none" stroke="#ff8a3d" strokeWidth={9} strokeDasharray="24 14" opacity={labels} />}
+        <Arrow f={f} a={af + 4} x0={AX} y0={1310} x1={AX} y1={yLine(3) + half + 10} w={18} col="#ff8a3d" />
         {ring > 0 && <rect x={X + 4} y={yLine(0) - half - 4} width={SLIP.w * sc - 8} height={2 * half + 8} rx={16} fill="none" stroke="#fff" strokeWidth={10} opacity={ring} />}
       </svg>
-      <Tag f={f} a={inn} x={R + 190} y={yLine(0)} text="VANNST INN" size={38} bg={YEL} />
-      <Tag f={f} a={fra} x={R + 190} y={yLine(2)} text="DREGIÐ FRÁ" size={38} bg="#fff" />
-      <Tag f={f} a={af} x={200} y={1370} text="AF HVERJU" size={46} bg="#ff8a3d" />
+      <Tag f={f} a={inn} x={878} y={yLine(0)} text="VANNST INN" size={32} bg={YEL} />
+      <Tag f={f} a={fra} x={878} y={yLine(2)} text="DREGIÐ FRÁ" size={32} bg="#fff" />
+      <Tag f={f} a={af} x={AX} y={1370} text="AF HVERJU" size={46} bg="#ff8a3d" />
     </AbsoluteFill>
   );
 };
 
 // ---------------- rows 12, 13, 16, 19, 29: one line at a time, the stack beside ----------------
-const SX = 870, BASE = 1490, SW = 220, PS = 0.8, PX = 30, PY = 460;
+const SX = 870, BASE = 1490, SW = 220, PS = 0.76, PX = 70, PY = 460;
 export const BoardLina: React.FC<{ f: number; row: number }> = ({ f, row }) => {
   const id = { 12: "sedill-efst", 13: "sedill-lif", 16: "sedill-felag", 19: "stadgr", 29: "utborgad" }[row]!;
   const line = { 12: 0, 13: 1, 16: 2, 19: 3, 29: 4 }[row]!;
@@ -105,11 +107,11 @@ export const BoardLina: React.FC<{ f: number; row: number }> = ({ f, row }) => {
         {kp > 0 && <g transform={`translate(330 1310) scale(${0.85 * kp})`}><Piggy lock={row >= 16 ? 1 : 0} /></g>}
         {row === 16 && fly > 0 && fly < 1 && <g transform={`translate(${SX - 300 * fly} ${BASE - H - 30 - 240 * Math.sin(Math.PI * fly) + 260 * fly})`} opacity={1 - lin(f, mint + 18, mint + 26)}><Coin r={34} /></g>}
       </svg>
-      {row === 12 && <Tag f={f} a={cue("sedill-stafli").a + 18} x={SX - 20} y={BASE - H - 60} text="HEILDARLAUN" size={40} bg={YEL} />}
+      {row === 12 && <Tag f={f} a={cue("sedill-stafli").a + 18} x={SX - 40} y={BASE - H - 60} text="HEILDARLAUN" size={40} bg={YEL} />}
       {row === 13 && <Tag f={f} a={cue("sedill-baukur").a + 6} x={330} y={1480} text="LÍFEYRISSJÓÐUR" size={44} bg={YEL} />}
       {row === 13 && <Tag f={f} a={at + 14} x={SX} y={BASE - H - 60} text="4 %" size={46} />}
       {row === 16 && <Tag f={f} a={cue("sedill-prosent").a} x={SX} y={BASE - H - 60} text="0,7 %" size={48} bg={YEL} rot={-4} />}
-      {row === 29 && <Tag f={f} a={at + 14} x={SX - 40} y={BASE - H / 2 + 60} text="ÚTBORGUÐ LAUN" size={40} bg={YEL} rot={-4} />}
+      {row === 29 && <Tag f={f} a={at + 14} x={SX - 90} y={BASE - H / 2 + 60} text="ÚTBORGUÐ LAUN" size={40} bg={YEL} rot={-4} />}
       {row === 29 && <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, pointerEvents: "none" }}>
         <rect x={SX - SW / 2 - 4} y={BASE - px(PAY) - 16} width={SW + 8} height={px(PAY) - H} rx={12} fill="none" stroke={GOLD} strokeWidth={6} strokeDasharray="18 14" opacity={0.6} />
       </svg>}

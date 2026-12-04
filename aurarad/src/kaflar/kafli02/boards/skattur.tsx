@@ -29,7 +29,7 @@ export const BoardHlid: React.FC<{ f: number }> = ({ f }) => {
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
-        <path d={`M 40 ${BASE} L 1040 ${BASE}`} stroke="#2c3f75" strokeWidth={14} strokeLinecap="round" />
+        <path d={`M 90 ${BASE} L 990 ${BASE}`} stroke="#2c3f75" strokeWidth={14} strokeLinecap="round" />
         <g transform={`translate(${x} ${BASE})`}><Stack w={170} h={drop > 0 ? H - cut : H} /></g>
         {drop > 0 && drop < 1 && <g transform={`translate(${GX + 40 * drop} ${BASE - H + cut + 300 * drop * drop})`} opacity={1 - drop}><Stack w={170} h={cut} col={TAX} line={TAX_D} /></g>}
         <g transform={`translate(${GX} ${BASE})`}><Gate h={GH} /></g>
@@ -57,7 +57,7 @@ export const BoardDaemi: React.FC<{ f: number; row: number }> = ({ f, row }) => 
   const k = pop(f, a, 8);
   const tax = row === 23;
   // row 23: the notepad narrows to the left for the tax column; its lines are the new sum
-  const W = tax ? 700 : 900, X0 = tax ? 50 : 90, RX = X0 + W - 50, size = tax ? 82 : 100;
+  const W = tax ? 670 : 900, X0 = tax ? 80 : 90, RX = X0 + W - 50, size = tax ? 82 : 100;
   const L = (t: string, y: number, at: number, col = INK) => {
     const kk = at <= 0 ? 1 : pop(f, at, 8);
     return kk > 0 && <text x={RX} y={y} fontFamily={DISPLAY} fontWeight={800} fontSize={size} textAnchor="end" fill={col} opacity={Math.min(1, kk * 1.5)} transform={`translate(0 ${30 * (1 - kk)})`}>{t}</text>;
@@ -85,11 +85,11 @@ export const BoardDaemi: React.FC<{ f: number; row: number }> = ({ f, row }) => 
           </>}
         </g>
         {/* row 21: no tax on the pension: the line goes to the piggy bank */}
-        {kp > 0 && <g transform={`translate(${X0 + 130} 1210) scale(${0.5 * kp})`}><Piggy /></g>}
+        {kp > 0 && <g transform={`translate(${X0 + 110} 1250) scale(${0.5 * kp})`}><Piggy /></g>}
         {/* row 23: the tax column rises */}
-        {tax && rise > 0 && <g transform={`translate(905 1460)`}><Stack w={190} h={620 * rise} col={TAX} line={TAX_D} /></g>}
+        {tax && rise > 0 && <g transform={`translate(890 1460)`}><Stack w={190} h={620 * rise} col={TAX} line={TAX_D} /></g>}
       </svg>
-      {tax && <Tag f={f} a={sx + 18} x={905} y={1520} text="SKATTUR" size={44} bg={YEL} />}
+      {tax && <Tag f={f} a={sx + 18} x={890} y={1520} text="SKATTUR" size={40} bg={YEL} />}
     </AbsoluteFill>
   );
 };

@@ -134,9 +134,10 @@ const stofa = (c: C2) => {
       over: (pp) => { phone(pp, 482, 196, 64, 108, 0.22); hand(pp, 470, 236, sk); } });
   }
   if (w.head) {
-    // Sóley on the sofa, both hands on her head (nearly a third of her pay!); Kári beside her, turned to her, grinning
+    // Sóley on the sofa, both hands at her temples (sit mode: the head's centre is at y 623, its sides at x 186 / 414)
+    // (nearly a third of her pay!); Kári beside her, turned to her, grinning
     person(c, { id: "soleyHead", o: SOLEY, seed: SEEDS.soley, expr: w.soley!, at: R.soleySofa, sc: SOLEY_SCALE, mode: "sit", look: 0, lookY: -0.2, headTilt: -3,
-      reach: [{ side: -1, to: [150, 330] }, { side: 1, to: [450, 330] }], over: (pp) => { hand(pp, 150, 330, sk, 17); hand(pp, 450, 330, sk, 17); } });
+      reach: [{ side: -1, to: [182, 580] }, { side: 1, to: [418, 580] }], over: (pp) => { hand(pp, 182, 580, sk, 17); hand(pp, 418, 580, sk, 17); } });
   } else if (w.reading) {
     // Sóley on the sofa with the payslip in both hands, looking up from it
     person(c, { id: "soleyRead", o: SOLEY, seed: SEEDS.soley, expr: w.soley!, at: R.soleySofa, sc: SOLEY_SCALE, mode: "sit", facing: 1, look: 0.35, lookY: -0.3, headTilt: 6,

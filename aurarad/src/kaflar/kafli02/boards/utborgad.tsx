@@ -11,7 +11,9 @@ import { Stack, FoodBag, SmallPhone, Bus, Piggy } from "./icons";
 
 /** the strings these boards write (the glyph check) */
 export const LABELS = ["MATUR", "SÍMINN", "STRÆTÓ", "LAGT FYRIR", "386.083 kr."];
-const XS = [150, 410, 670, 930], BASE = 1300, H = 720;
+const XS = [190, 397, 683, 890], BASE = 1250, H = 720;
+/** a label's width (px, estimated for the display face at `size`) and its x kept 60 px inside the frame */
+const LS = 36, lw = (t: string) => t.length * LS * 0.68 + 68, lx = (x: number, t: string) => Math.min(1020 - lw(t) / 2, Math.max(60 + lw(t) / 2, x));
 
 export const BoardNota: React.FC<{ f: number; row: number }> = ({ f, row }) => {
   const a = cue("nota").a, m = cue("nota-mat").a;
@@ -19,7 +21,8 @@ export const BoardNota: React.FC<{ f: number; row: number }> = ({ f, row }) => {
   const k = row > 30 ? 1 : pop(f, a, 8);
   // the stack splits into four on its way to the first word
   const sp = row > 30 ? 1 : interpolate(f, [m - 26, m - 4], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
-  const ICONS = [<FoodBag key="m" />, <SmallPhone key="s" />, <Bus key="b" />, <g key="p" transform="scale(0.6)"><Piggy lock={1} /></g>];
+  // each icon's own scale (the bus and the bank are wide): kept 60 px inside the frame and clear of each other
+  const ICONS = [<g key="m" transform="scale(1.4)"><FoodBag /></g>, <g key="s" transform="scale(1.4)"><SmallPhone /></g>, <g key="b" transform="scale(1.0)"><Bus /></g>, <g key="p" transform="translate(18 0) scale(0.63)"><Piggy lock={1} /></g>];
   const TEXTS = ["MATUR", "SÍMINN", "STRÆTÓ", "LAGT FYRIR"];
   const ring = row === 31 ? pop(f, cue("slam-radstofun").a + 8, 12) : 0;
   return (
@@ -27,11 +30,12 @@ export const BoardNota: React.FC<{ f: number; row: number }> = ({ f, row }) => {
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
         {sp <= 0 && <g transform={`translate(540 ${BASE})`}><Stack w={300} h={H * 0.7} /></g>}
         {sp > 0 && XS.map((x, i) => <g key={i} transform={`translate(${540 + (x - 540) * sp} ${BASE})`}><Stack w={300 - 120 * sp} h={H * 0.7 / (1 + 3 * sp) * (i === 0 ? 1.15 : i === 3 ? 0.9 : 1)} /></g>)}
-        {XS.map((x, i) => { const ki = row > 30 ? 1 : pop(f, ATS[i], 9); return ki > 0 && <g key={i} transform={`translate(${x} ${BASE - 380}) scale(${1.05 * ki})`}>{ICONS[i]}</g>; })}
-        {ring > 0 && <rect x={40} y={760} width={1000} height={600} rx={50} fill="none" stroke={YEL} strokeWidth={14} strokeDasharray="34 20" opacity={ring} transform={`translate(540 1060) scale(${0.9 + 0.1 * ring}) translate(-540 -1060)`} />}
+        {XS.map((x, i) => { const ki = row > 30 ? 1 : pop(f, ATS[i], 9); return ki > 0 && <g key={i} transform={`translate(${x} ${BASE - 420}) scale(${ki})`}>{ICONS[i]}</g>; })}
+        {ring > 0 && <rect x={80} y={700} width={920} height={760} rx={50} fill="none" stroke={YEL} strokeWidth={14} strokeDasharray="34 20" opacity={ring} transform={`translate(540 1080) scale(${0.9 + 0.1 * ring}) translate(-540 -1080)`} />}
       </svg>
       {sp <= 0 && <Tag f={f} a={a + 6} x={540} y={BASE - H * 0.7 - 70} text="386.083 kr." size={52} bg={YEL} />}
-      {XS.map((x, i) => <Tag key={i} f={f} a={row > 30 ? 0 : ATS[i] + 4} x={x} y={BASE + 70} text={TEXTS[i]} size={TEXTS[i].length > 6 ? 36 : 42} />)}
+      {/* the labels zigzag (every other one lower) so the four fit side by side */}
+      {XS.map((x, i) => <Tag key={i} f={f} a={row > 30 ? 0 : ATS[i] + 4} x={lx(x, TEXTS[i])} y={BASE + 60 + (i % 2) * 76} text={TEXTS[i]} size={LS} />)}
     </AbsoluteFill>
   );
 };

@@ -27,7 +27,7 @@ const App: React.FC<{ down: number }> = ({ down }) => (
     <rect x={-120} y={-130} width={240} height={250} rx={16} fill="#fff" stroke="#d8dde3" strokeWidth={6} />
     <g transform="translate(-30 90)"><Stack w={110} h={110} /></g>
     <text x={84} y={70} fontFamily={DISPLAY} fontWeight={800} fontSize={54} textAnchor="middle" fill={INK}>kr.</text>
-    {down > 0 && <g opacity={Math.min(1, down * 2)} transform={`translate(92 ${-20 + 30 * down})`}>
+    {down > 0 && <g opacity={Math.min(1, down * 2)} transform={`translate(70 ${-100 + 30 * down})`}>
       <path d="M -18 -50 L 18 -50 L 18 0 L 40 0 L 0 46 L -40 0 L -18 0 Z" fill={RED} stroke={INK} strokeWidth={7} strokeLinejoin="round" />
     </g>}
     {[160, 205, 250].map((y) => <rect key={y} x={-120} y={y - 14} width={240} height={26} rx={10} fill="#e3e7ec" />)}
@@ -40,7 +40,9 @@ export const BoardSimi: React.FC<{ f: number }> = ({ f }) => {
   const k = pop(f, a, 10), kn = pop(f, ln, 8), kb = pop(f, bo, 10), ka = lin(f, ap, ap + 8);
   // the bubble swells and bursts on "lægri": its pieces fly out and fade
   const burst = lin(f, sp, sp + 10), down = interpolate(f, [sp, sp + 12], [0, 1], { ...cl, easing: Easing.out(Easing.cubic) });
-  const PX = 370, PY = 1090, BX = 760, BY = 600;
+  const BX = 720, BY = 600, PY = 1090;
+  // after the burst the phone eases to the middle, alone on the board
+  const PX = 370 + (540 - 370) * interpolate(f, [sp + 8, sp + 30], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>

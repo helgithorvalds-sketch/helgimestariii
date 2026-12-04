@@ -126,7 +126,6 @@ const SPECS: CueSpec[] = [
   ["board", "vog", "nákvæmlega", 0, L, ["svo", 0, L]],
   ["board", "vog-laun", "kostar", 0, L, ["svo", 0, L]],
   ["board", "vog-motframlag", "meira", 1, L, ["svo", 0, L]],
-  ["board", "vog-trygging", "starfsmann", 0, L, ["svo", 0, L]],
   ["board", "vog-hallar", "bara", 1, L, ["svo", 0, L]],
   // rows 36-37: the summary: gross, the three deductions, take-home pay, each on its word
   ["board", "samantekt", "svo", 0, L, ["og", 26, L]],

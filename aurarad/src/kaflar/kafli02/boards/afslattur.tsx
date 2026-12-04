@@ -24,7 +24,8 @@ export const BoardSkjoldur: React.FC<{ f: number }> = ({ f }) => {
   const ks = pop(f, inn, 10);
   const down = interpolate(f, [inn + 12, sk - 2], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
   const cut = interpolate(f, [sk, sk + 22], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
-  const shX = 280 + (CX - 280) * down * 0.55, shY = 1000 - (1000 - (BASE - LEFT - 40)) * down * 0.8;
+  // the shield rides up beside the column (not over it), level with where it cuts
+  const shX = 320 + 60 * down, shY = 1000 - (1000 - (BASE - LEFT - 40)) * down * 0.8;
   const green = lin(f, ef, ef + 10);
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
@@ -37,7 +38,7 @@ export const BoardSkjoldur: React.FC<{ f: number }> = ({ f }) => {
         {ks > 0 && <g transform={`translate(${shX} ${shY}) scale(${1.45 * ks})`}><Shield /></g>}
       </svg>
       {cut <= 0 && <Tag f={f} a={a + 8} x={CX} y={BASE - H - 80} text="145.690 kr." size={48} />}
-      <Tag f={f} a={inn + 8} x={280} y={1250} text="PERSÓNUAFSLÁTTUR" size={40} bg={YEL} rot={-3} />
+      <Tag f={f} a={inn + 8} x={320} y={1250} text="PERSÓNUAFSLÁTTUR" size={36} bg={YEL} rot={-3} />
       {cut >= 1 && <Tag f={f} a={sk + 22} x={760} y={BASE - LEFT - 300} text="−72.492 kr." size={52} bg={YEL} rot={4} />}
       <Tag f={f} a={ef} x={CX} y={BASE - LEFT / 2} text="73.198 kr." size={52} />
     </AbsoluteFill>
@@ -53,13 +54,13 @@ export const BoardSkifur: React.FC<{ f: number }> = ({ f }) => {
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
-        {k1 > 0 && <g transform={`translate(285 1150) scale(${k1})`}><Dial r={230} pct={needle1} /></g>}
-        {k2 > 0 && <g transform={`translate(795 1150) scale(${k2})`}><Dial r={230} pct={needle2} col={f >= fe ? GREEN : TAX} /></g>}
+        {k1 > 0 && <g transform={`translate(300 1150) scale(${k1})`}><Dial r={220} pct={needle1} /></g>}
+        {k2 > 0 && <g transform={`translate(780 1150) scale(${k2})`}><Dial r={220} pct={needle2} col={f >= fe ? GREEN : TAX} /></g>}
       </svg>
-      <Tag f={f} a={a + 6} x={285} y={1260} text="SKATTHLUTFALL" size={44} />
-      <Tag f={f} a={ra + 6} x={795} y={1260} text="Í RAUN" size={48} bg={YEL} />
-      <Tag f={f} a={hl + 14} x={285} y={820} text="31,49 %" size={56} />
-      <Tag f={f} a={fe + 16} x={795} y={820} text="15,2 %" size={56} bg={YEL} />
+      <Tag f={f} a={a + 6} x={300} y={1260} text="SKATTHLUTFALL" size={44} />
+      <Tag f={f} a={ra + 6} x={780} y={1260} text="Í RAUN" size={48} bg={YEL} />
+      <Tag f={f} a={hl + 14} x={300} y={830} text="31,49 %" size={56} />
+      <Tag f={f} a={fe + 16} x={780} y={830} text="15,2 %" size={56} bg={YEL} />
     </AbsoluteFill>
   );
 };
@@ -67,10 +68,10 @@ export const BoardSkifur: React.FC<{ f: number }> = ({ f }) => {
 // ---------------- row 28: half the tax ----------------
 export const BoardHelmingur: React.FC<{ f: number }> = ({ f }) => {
   const a = cue("helmingur").a, kl = cue("helmingur-klofnar").a, gl = cue("helmingur-gleypir").a;
-  const k = pop(f, a, 8), CX = 680, BASE = 1450;
+  const k = pop(f, a, 8), CX = 700, BASE = 1450;
   const split = interpolate(f, [kl, kl + 14], [0, 1], { ...cl, easing: Easing.out(Easing.cubic) });
   const eat = interpolate(f, [gl, gl + 24], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) });
-  const SHX = 250, SHY = 820;
+  const SHX = 310, SHY = 820;
   // the top half lifts off (split), then flies into the shield, shrinking (eat)
   const tx = CX + (SHX - CX) * eat, ty = BASE - LEFT - 50 * split + (SHY + CUT / 2 - (BASE - LEFT - 50 * split)) * eat, ts = 1 - 0.85 * eat;
   return (
@@ -80,7 +81,7 @@ export const BoardHelmingur: React.FC<{ f: number }> = ({ f }) => {
         {split > 0 && eat < 1 && <g transform={`translate(${tx} ${ty}) scale(${ts})`}><Stack w={290} h={CUT} col={TAX} line={TAX_D} /></g>}
         <g transform={`translate(${SHX} ${SHY}) scale(${1.5 * (1 + 0.12 * Math.sin(Math.PI * eat))})`}><Shield /></g>
       </svg>
-      <Tag f={f} a={a + 6} x={SHX} y={SHY + 230} text="PERSÓNUAFSLÁTTUR" size={40} bg={YEL} rot={-3} />
+      <Tag f={f} a={a + 6} x={SHX} y={SHY + 230} text="PERSÓNUAFSLÁTTUR" size={36} bg={YEL} rot={-3} />
       {eat >= 1 && <Tag f={f} a={gl + 24} x={SHX} y={SHY - 230} text="72.492 kr." size={50} />}
       {split > 0 && <Tag f={f} a={kl + 10} x={CX} y={BASE - LEFT / 2} text="73.198 kr." size={50} />}
     </AbsoluteFill>

@@ -6,7 +6,7 @@
 //   BoardBaukur  (row 15)  the locked bank, the arrow to the inset, SPARNAÐUR
 import React from "react";
 import { AbsoluteFill, Easing, interpolate } from "remotion";
-import { INK, YEL, cl } from "../../../shared/overlays/util";
+import { INK, YEL, cl, lin } from "../../../shared/overlays/util";
 import { BOARD_BG, Tag, Arrow, PenPic, pop } from "../../../shared/overlays/board";
 import { bodyFront, type Outfit } from "../../../shared/look/toon";
 import { SOLEY, SEEDS } from "../../../shared/cast/recurring";
@@ -20,12 +20,14 @@ export const SOLEY_GOMUL: Outfit = { ...SOLEY, hair: "#dcd8d2", braids: "#dcd8d2
 
 /** old Sóley's picture in the inset (w x h px, the cast's 600 x 1000 design scaled) */
 const PW = 400, PH = 667;
+/** the inset's border (px; the box is border-box, so its content is 2 * IB smaller) */
+const IB = 12;
 /** the inset (its frame from x0, y0, w x h): a summer sky, the sea, a sun deck's planks and rail, Sóley at seventy
  *  holding her hands out (`hold`: the bank is in them) */
 const Inset: React.FC<{ x: number; y: number; w: number; h: number; k: number }> = ({ x, y, w, h, k }) => {
   if (k <= 0) return null;
   return (
-    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, transform: `scale(${k})`, transformOrigin: "50% 50%",
+    <div style={{ position: "absolute", left: x, top: y, width: w, height: h, boxSizing: "border-box", transform: `scale(${k})`, transformOrigin: "50% 50%",
       border: `12px solid ${INK}`, borderRadius: 40, overflow: "hidden", background: "linear-gradient(#8cc8ee 0%, #cfe9f7 52%, #3f86b8 52%, #2f6f9e 64%)", boxShadow: `0 12px 0 ${INK}` }}>
       <svg width={w} height={h} style={{ position: "absolute", inset: 0 }}>
         <circle cx={w - 90} cy={90} r={52} fill={YEL} stroke={INK} strokeWidth={6} />
@@ -34,7 +36,7 @@ const Inset: React.FC<{ x: number; y: number; w: number; h: number; k: number }>
         {Array.from({ length: 6 }, (_, i) => <path key={i} d={`M ${30 + i * (w / 6)} ${h * 0.6} L ${30 + i * (w / 6)} ${h * 0.66}`} stroke={INK} strokeWidth={10} />)}
         <path d={`M ${w * 0.12} ${h * 0.66} q 26 -70 0 -130 m 0 130 q -40 -40 -60 -40`} fill="none" stroke="#3f8a4f" strokeWidth={10} strokeLinecap="round" />
       </svg>
-      <div style={{ position: "absolute", left: (w - PW) / 2, top: h - PH - 6 }}>
+      <div style={{ position: "absolute", left: (w - 2 * IB - PW) / 2, top: h - 2 * IB - PH - 6 }}>
         <PenPic w={PW} h={PH} k={PW / 600} dep="gomul" draw={(p) => bodyFront(p, SOLEY_GOMUL, { mode: "stand", expr: "smile", seed: SEEDS.soley, look: 0, lookY: 0.3, headTilt: 5,
           reach: [{ side: -1, to: [230, 640] }, { side: 1, to: [370, 640] }] })} />
       </div>
@@ -42,8 +44,8 @@ const Inset: React.FC<{ x: number; y: number; w: number; h: number; k: number }>
   );
 };
 /** where the bank sits in old Sóley's hands, in the frame */
-const INSET = { x: 540, y: 440, w: 500, h: 760 };
-const HANDS = { x: INSET.x + INSET.w / 2, y: INSET.y + (INSET.h - PH - 6) + (640 * PH) / 1000 };
+const INSET = { x: 500, y: 440, w: 450, h: 760 };
+const HANDS = { x: INSET.x + INSET.w / 2, y: INSET.y + IB + (INSET.h - 2 * IB - PH - 6) + (640 * PH) / 1000 };
 
 // ---------------- row 14: into the bank, off to the future ----------------
 export const BoardFramtid: React.FC<{ f: number }> = ({ f }) => {
@@ -65,7 +67,8 @@ export const BoardFramtid: React.FC<{ f: number }> = ({ f }) => {
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
         <g transform={`translate(${bx} ${by}) scale(${bs})`}><Piggy /></g>
       </svg>
-      <Tag f={f} a={pr} x={SX} y={BASE - H - 90} text="4 %" size={60} bg={YEL} rot={-4} />
+      {/* the 4 % rides on the slice and fades as it reaches the bank (it names the slice, not the stack) */}
+      {slide < 0.7 && <div style={{ opacity: 1 - lin(slide, 0.4, 0.7) }}><Tag f={f} a={pr} x={sliceX} y={sliceY - SL / 2 - 70} text="4 %" size={60} bg={YEL} rot={-4} /></div>}
       {flyU <= 0 && <Tag f={f} a={a + 8} x={PB.x} y={PB.y + 170} text="LÍFEYRISSJÓÐUR" size={42} />}
     </AbsoluteFill>
   );
