@@ -5,10 +5,10 @@ Fylgir skillinu `natturufraedi-kafli` (A Efni → B Handrit → C Rödd → D He
 
 | Kafli | Titill | A | B | C | D | E | F | G |
 |---|---|---|---|---|---|---|---|---|
-| 01 | Við borgum skatta | ✔ | ✔ (b) | – | – | – | – | – |
-| 02 | Hvað færðu útborgað? | ✔ | ✔ (b) | – | – | – | – | – |
-| 03 | Uppsafnaður persónuafsláttur | ✔ | ✔ (b) | – | – | – | – | – |
-| 04 | Af hverju borgum við í lífeyrissjóð? | ✔ | ✔ (b) | – | – | – | – | – |
+| 01 | Við borgum skatta | ✔ | ✔ (b) | upptaka 2, bíður hlustunar (c) | – | – | – | – |
+| 02 | Hvað færðu útborgað? | ✔ | ✔ (b) | upptaka 2, bíður hlustunar (c) | – | – | – | – |
+| 03 | Uppsafnaður persónuafsláttur | ✔ | ✔ (b) | upptaka 2, bíður hlustunar (c) | – | – | – | – |
+| 04 | Af hverju borgum við í lífeyrissjóð? | ✔ | ✔ (b) | upptaka 2, bíður hlustunar (c) | – | – | – | – |
 
 ## Athugasemdir
 - 2026-12-04: Handritin endurskrifuð að ósk notanda: skýr og kennandi, góð íslenska, minni áhersla á „krók“. Hver
@@ -24,3 +24,4 @@ Fylgir skillinu `natturufraedi-kafli` (A Efni → B Handrit → C Rödd → D He
   prófin nota). Eldri flata 2D-útgáfan er horfin. Prófin sem voru bundin við kafla náttúrufræðinnar (hljóð, rödd,
   tónlist) eru fjarlægð; ný verða skrifuð fyrir hvern Auraráð-kafla í skrefum C og F.
 - 2026-12-04: Hlið (b) staðist: notandinn svaraði „Já klára“ við löngu textunum. Upptaka 2 fyrir alla kafla.
+- 2026-12-04: Upptaka 2 af öllum köflum (eleven_v4, tempó 1,12). Lengd: K1 7147, K2 6129, K3 5877, K4 5843 rammar. Spáhlé: K1 mínum#0, K2 krónur#2, K3 sóley#3, K4 máli#0. Inneign notuð: 6.331 → 11.854 af 80.605. Nýir skotlistar og takttöflur fyrir löngu textana.

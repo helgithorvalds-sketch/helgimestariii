@@ -1,17 +1,17 @@
 {
- "take": 1,
+ "take": 2,
  "words": "src/kaflar/kafli03/words.json",
  "pause_after": [
   [
-   "júní#1",
-   1.0
+   "sóley#3",
+   0.3
   ]
  ],
  "splices": [
   {
-   "after": "júní#1",
-   "at_sample": 2116656,
-   "samples": 48000,
+   "after": "sóley#3",
+   "at_sample": 5381964,
+   "samples": 14400,
    "sample_rate": 48000,
    "fade": 192
   }
