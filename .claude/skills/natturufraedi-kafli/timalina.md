@@ -14,7 +14,7 @@ Shared pieces: `src/shared/{camera.ts, timeline.ts, timing.ts, film.tsx, overlay
 1. **The carried world items first.** These are the leftovers from the N.1 review, recorded in STADA.md. They go in
    their own commit (`Kafli NN: heimur — síðustu lagfæringar`).
 2. **Tests (RED)** in `tests/kafliNN.story.test.ts`, using `shiftedFixture`, `anchorsMatchSnapshot` and `captionsFit`:
-   - shots contiguous; `1800 ≤ TOTAL ≤ 2700`;
+   - shots contiguous; `1800 ≤ TOTAL ≤` the chapter's cap (`pipeline.json`: 2700, or `maxTotalBy` for 05, 07, 09);
    - every cue lands 0–3 frames before its word;
    - scenes within the chapter's set;
    - board caption top 1610;

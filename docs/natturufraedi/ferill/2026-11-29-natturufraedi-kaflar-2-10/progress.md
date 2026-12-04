@@ -215,3 +215,15 @@ Ruling 29: the user tells us to finish while Q1 (05/07 length) is still unanswer
 
 ### Ruling 31 (controller): Task 2.2 look round 2 scope (round 2 of max 3)
 - Waits for the implementer seat (0.2b running). Then resume the 2.2 implementer (abfa3eb5fe0bbefd1) with review 2's items 1–5 exactly as tested on renders (row 1 C1 + DOF focus + cInf 6; row 10 look; row 17 look z −0.68 fov 46, face whole; row 19 flakeAt vz/vx, C19b look y −4.0, flake.castShadow = spall <= 0; row 24 C24 + ground haze cards off when wind < 0.6), item 6 (re-render all 29 stills with the pinned render env), and the minors: `kmat`'s cache key must include `lift` (a correctness bug: first-created wins; test it RED), row 8's sub line clear of the stopwatch crown, row 19 pieces' blue talus shadow if cheap. Rows ≥ 7 must not drop. Scoped re-review after.
+
+## 2026-12-04 Task 0.2b hand-back: DONE_WITH_CONCERNS, 9e5ab1a f01d300 aecb82e ffa2957 742c6c6, pushed
+- 05 take 1 (no new take; nothing was trimmed only for length), STT 99.08 %, TOTAL 2958, `sjái#0` 0.56+0.44 = 1.00 s. 07 take 4 (4/5), 99.55 %, 2947, `sig#0` 0.59+0.41; "Þannig að" restored; dýrasvif glossed. 09 take 4 (4/5), 99.11 %, 2778, `spil#1` 0.51+0.49; I1 "eins og pabbi Kára!" (new shot 19), I4-09 "Þannig að hann er kokhraustur." (new shot 6), M6, M3, "einmitt", "líka"; 224 words, 31 shots. HELD empty. Ruling 30 guard in regress.sh + render_frozen.sh. pytest 167/0/0, vitest 385, tsc ×2, handrit_check strict 10/10, real regress 11/11 identical.
+- By-ear: 05 15.1 s "ái!", 49.5 s "stöðurafmagn", 90.0 s "Og"; 07 38.4 s "svifþörungar"; 09 6.4 s "hurðar-karminn", 17.9 s "byrjaðirðu". Credits this task 2,330; counter 17,222 / 80,605 now. The counter read 14,892 at its first call vs 6,331 at the controller's 16:00 check: ~8.5k spent outside this pipeline between (the user's own account use or another client; not ours — no takes unaccounted in the tree).
+- Concerns: 07 lacks "spyr Sóley" / "segir Kári" (each pushes > 3000 at today's pace); 09 back to 31 shots; test_render_frozen.sh step 4 counts every chrome on the machine (flaky with a concurrent reviewer render); skill rodd.md/timalina.md still say ≤ 2700.
+
+### Ruling 32 (controller)
+- 07's two speaker tags stay out (no 5th take, no further cap rise): the 7.2 timeline attributes those two lines visually (the speaker in frame, mouth/expression on the line, the other kid listening), as the pilot does for quoted lines. Carried to 7.2.
+- 09's world (9.1) and timeline plan for 31 shots (Skotlisti as now).
+- test_render_frozen.sh step 4 must count only processes the render started (its own process group/PIDs); housekeeping item for the next implementer task that touches tools/ (added to 3.2's brief).
+- Controller updates the skill's caps (per-chapter `maxTotalBy`).
+- Next: resume 2.2 for look round 2 (Ruling 31) now; dispatch a fresh text reviewer for 0.2b in parallel; send the three voice.mp3 to the user with the by-ear list (gate c, non-blocking per the user's "Finish this").

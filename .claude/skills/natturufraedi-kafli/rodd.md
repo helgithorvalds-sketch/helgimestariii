@@ -27,8 +27,10 @@ python3 tools/stt_check.py hljod/kafliNN/take-1.mp3 --out hljod/kafliNN/take-1.s
 Fix them with a respelling in the Raddtexti only (a hyphen at the join, e.g. `Gígju-kvísl`), then take again. A
 kill mid-take resumes from the saved response without paying again.
 
-**Length.** TOTAL = floor(last word end × 30 + 0.5) + 18 must be ≤ 2700. If it is over, trim words, not the pause,
-and that needs the user's OK (§3 of SKILL.md).
+**Length.** TOTAL = floor(last word end × 30 + 0.5) + 18 must be within the chapter's cap: `pipeline.json` `maxTotal`
+(2700, i.e. 90 s) unless `maxTotalBy` names the chapter (05, 07 and 09 have 3000, about 100 s, by the user's
+"finish this" in Ruling 29). If it is over, trim words, not the pause, and that needs the user's OK (§3 of SKILL.md).
+A new exception is the user's call too, and goes into `maxTotalBy`, never into a raised `maxTotal`.
 
 **Budget.**
 - At most 5 takes per chapter.

@@ -24,11 +24,11 @@ The stages are: B handrit · C rödd · D heimur (N.1) · E tímalína (N.2) · 
 | 02 | Jöklar og ytri öfl (Skeiðarárhlaup 1996) | ✅ | ✅ take 3, pause `sér#1` +0.61 s | ✅ 4114c0e, 1f265c8 | 🔧 look round 2 of 3 after 55cb6e2 (mean 6.95; rows 1, 10, 17, 19, 24 below 7; see `task-2.2-review-2.md`) | — | — |
 | 03 | Gróðurhúsaáhrif (Okjökull 2019) | ✅ | ✅ take 2, pause `sæng#1` +0.42 s | ✅ 54a849f | ▶ | — | — |
 | 04 | Orka: jarðhiti og vatnsafl | ✅ | ✅ | ✅ 34ffe90 | ▶ | — | — |
-| 05 | Rafmagn, segulmagn, norðurljós | ✅ | ⏸ take 1 only (~99 s), see Q1 | ✅ 43ef3bb | needs C | — | — |
+| 05 | Rafmagn, segulmagn, norðurljós | ✅ | ✅ take 1, pause `sjái#0`, TOTAL 2958 (cap 3000) | ✅ 43ef3bb | ▶ | — | — |
 | 06 | Efnin (Carbfix, Hellisheiði) | ✅ | ✅ | ✅ cab1502 | ▶ | — | — |
-| 07 | Hafið og lífríki (pysjur, Vestmannaeyjar) | ✅ | ⏸ take 1 only (~99 s), see Q1 | ✅ aa73959, 24069f0 | needs C | — | — |
+| 07 | Hafið og lífríki (pysjur, Vestmannaeyjar) | ✅ | ✅ take 4, pause `sig#0`, TOTAL 2947 (cap 3000) | ✅ aa73959, 24069f0 | ▶ | — | — |
 | 08 | Ljóstillífun og líf á landi | ✅ | ✅ | ▶ | — | — | — |
-| 09 | Líkaminn, kynþroski, erfðir | ✅ | ⏸ recorded, held for a fix (see Q1) | — | — | — | — |
+| 09 | Líkaminn, kynþroski, erfðir | ✅ | ✅ take 4, pause `spil#1`, TOTAL 2778 (cap 3000); 31 shots | — | — | — | — |
 | 10 | Sólkerfið, tunglið, árstíðir | ✅ | ✅ | — | — | — | — |
 
 **Order of work** (the single implementer seat): the 02 look round; the 05/07/09 voices (Ruling 29); timelines
@@ -106,6 +106,8 @@ None right now.
   - Every YES WITH framing note in `task-7.1-review-1.md`, as amended in `task-7.1-review-2.md` (s_90, s_350,
     s_430, s_450).
   - `dim` values about 0.6–0.7 on rows 5 and 30, and about 0.4 on row 13.
+  - The voice has no "spyr Sóley" / "segir Kári" tags (they pushed it over 3000): show the speaker in frame with a
+    speaking expression on those two lines, the other kid listening.
   - The burrow lip reads as a pale grey pipe: give it the grass's tone.
   - Row 30: the shaded slope reads slate against the lime pilot island. Re-measure after `dim`.
   - Optional: Stórhöfði's basalt has a faint violet cast; move it toward neutral charcoal.

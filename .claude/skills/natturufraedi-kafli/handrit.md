@@ -95,7 +95,8 @@ python3 tools/handrit_check.py --strict handrit/kafli-NN.md
 - **The estimate** is words / 2.48 + 0.6 s + 1.0 s per "spáhlé" row, and it must be ≤ 90 s. In practice that means
   ≤ 218 words. Trim whole clauses, never a fact a board shows.
 - **Over 90 s.** If the story truly needs more, that is the user's call: offer to keep it at about 100 s
-  (TOTAL ≤ 3000), or cut about 10 s. Never decide it silently.
+  (TOTAL ≤ 3000, recorded per chapter in `pipeline.json` `maxTotalBy`), or cut about 10 s. Never decide it silently.
+  `handrit_check.py --strict` reads the same per-chapter cap.
 
 ### Gate (b)
 
