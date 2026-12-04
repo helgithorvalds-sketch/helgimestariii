@@ -8,9 +8,12 @@
 # Usage: tools/regress.sh                  exit 0 when every still is byte-identical, 1 naming each one that is not
 #        tools/regress.sh --bless <Comp>   render <Comp>'s listed frames and make them its references (a newly
 #                                          finished chapter, Recipe R; or a change the user has approved)
-# Exit 2: bad arguments, a render that failed, or nothing to compare (no list, or no stills in it).
-# Env: the render env (REMOTION_BROWSER, REMOTION_TMP; REMOTION_GL defaults to swangle). REGRESS_LIST, REGRESS_REFS and
-# REGRESS_OUT replace tools/regress.txt, tests/fixtures/regress and out/regress (the test's seams).
+# Exit 2: bad arguments, no browser from the render env, a render that failed, or nothing to compare (no list, or no
+# stills in it).
+# Env: the render env (REMOTION_BROWSER, REMOTION_TMP; REMOTION_GL defaults to swangle). REMOTION_BROWSER must name an
+# executable file, or it refuses before it renders or blesses anything (Ruling 30: without it Remotion picks another
+# browser and every still differs from its reference). REGRESS_LIST, REGRESS_REFS and REGRESS_OUT replace
+# tools/regress.txt, tests/fixtures/regress and out/regress (the test's seams).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -25,6 +28,12 @@ case $# in
   2) [[ $1 == --bless ]] || { echo "$usage" >&2; exit 2; }; bless=$2 ;;
   *) echo "$usage" >&2; exit 2 ;;
 esac
+browser=${REMOTION_BROWSER:-}
+if [[ ! -f $browser || ! -x $browser ]]; then
+  echo "regress: REMOTION_BROWSER (${browser:-unset}) is not an executable file. Set the render env first (README," \
+    "Toolchain); without the browser the references were made with, every still would differ." >&2
+  exit 2
+fi
 
 [[ -f $list ]] || { echo "regress: no list $list" >&2; exit 2; }
 mapfile -t lines < <(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$list")

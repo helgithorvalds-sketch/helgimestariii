@@ -5,6 +5,7 @@
 # render holds <outdir>/.frozen.lock from before it writes render.pid to its end). Renders
 # GlyphTest (60 frames, chunks of 30): once from this tree as a reference, then frozen while src/dev/GlyphTest.tsx is
 # given a red background here as soon as the worktree exists, then frozen again and stopped.
+# Without the render env's browser (REMOTION_BROWSER unset, or not an executable file) it refuses at once (Ruling 30).
 # Run from natturufraedi/ with the render env (REMOTION_BROWSER, REMOTION_TMP), with src/ and the render tools
 # committed: bash tests/test_render_frozen.sh. The files it edits are restored on exit.
 set -euo pipefail
@@ -37,6 +38,24 @@ chromes() { pgrep -f 'chrome-linux64/chrome' | sort || true; }
 sha=$(git rev-parse HEAD)
 wt=/tmp/render-GlyphTest-$sha
 wt_glyph=$wt/$(git rev-parse --show-prefix)$glyph
+
+echo "== 0. no browser from the render env (REMOTION_BROWSER missing, not executable, unset): exit 2 with the reason,"
+echo "     before it makes <outdir>, a worktree or a render (Ruling 30)"
+browser=${REMOTION_BROWSER:?run this test with the render env (REMOTION_BROWSER)}
+[[ -f $browser && -x $browser ]] || fail "REMOTION_BROWSER=$browser is not an executable file"
+touch "$tmp/not-executable"
+nobrowser() {  # $1: what REMOTION_BROWSER is
+  local rc=0
+  timeout 300 bash tools/render_frozen.sh GlyphTest "$tmp/nobrowser" 30 > "$tmp/log" 2>&1 || rc=$?
+  cat "$tmp/log"
+  [ "$rc" -eq 2 ] || fail "exit $rc with REMOTION_BROWSER $1, not 2"
+  grep -q "REMOTION_BROWSER" "$tmp/log" || fail "no reason given with REMOTION_BROWSER $1"
+  [ ! -e "$tmp/nobrowser" ] || fail "<outdir> was made with REMOTION_BROWSER $1"
+  [ ! -e "$wt" ] || fail "a worktree was made with REMOTION_BROWSER $1"
+}
+(export REMOTION_BROWSER=$tmp/no-such-browser; nobrowser missing)
+(export REMOTION_BROWSER=$tmp/not-executable; nobrowser "not executable")
+(unset REMOTION_BROWSER; nobrowser unset)
 
 echo "== 1. uncommitted sources are refused with exit 2, before a worktree or a render: src/, public/, pipeline.json,"
 echo "     and the render tools the worktree runs (tools/render_chunks.sh, tools/tile_check.py)"

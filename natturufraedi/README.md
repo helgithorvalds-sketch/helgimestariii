@@ -35,7 +35,8 @@ export REMOTION_GL=swangle REMOTION_BROWSER=/opt/pw-browsers/chromium-1243/chrom
 
 - `REMOTION_GL=swangle` is CPU WebGL (SwiftShader); plain `angle` fails without a GPU ("A WebGL context could not be
   created"). `scripts/bridge-stills.mjs`, `tools/render_chunks.sh` and `tools/regress.sh` default to it.
-- `REMOTION_BROWSER` points at Playwright's Chromium (otherwise Remotion tries to download one).
+- `REMOTION_BROWSER` points at Playwright's Chromium (otherwise Remotion tries to download one, or picks another
+  browser whose stills differ). `tools/regress.sh` and `tools/render_frozen.sh` refuse to run without it.
 - A cold still (bundle + one frame) takes well under a minute at scale 0.5.
 
 ## A chapter, from script to final

@@ -8,6 +8,8 @@
 #   and to stop it: kill $(cat out/kafliNN/render.pid)
 #
 # 1. Refuses (exit 2), before it touches anything:
+#    - when REMOTION_BROWSER, the render env's browser, is unset or not an executable file (Ruling 30: Remotion would
+#      pick another browser, and the film would differ from the stills and references made with this one);
 #    - when the render's sources have uncommitted changes, tracked or untracked: src/, public/ (but public/audio/),
 #      package-lock.json, pipeline.json and remotion.config.ts, the files render_chunks.sh hashes, and the render tools
 #      the worktree runs, tools/render_chunks.sh and tools/tile_check.py (an edit to them here would not be used);
@@ -31,6 +33,12 @@ comp=${1:?$usage}
 outdir=${2:?$usage}
 chunk=${3:-300}
 
+browser=${REMOTION_BROWSER:-}
+if [[ ! -f $browser || ! -x $browser ]]; then
+  echo "render_frozen: REMOTION_BROWSER (${browser:-unset}) is not an executable file. Set the render env first" \
+    "(README, Toolchain): with another browser the film would not match its stills." >&2
+  exit 2
+fi
 mkdir -p "$outdir"
 outdir=$(cd "$outdir" && pwd)
 cd "$(dirname "$0")/.."
