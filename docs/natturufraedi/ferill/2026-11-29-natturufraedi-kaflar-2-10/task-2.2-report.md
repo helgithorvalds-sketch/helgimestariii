@@ -176,3 +176,85 @@ Mid-shot frames are the rounded middles of the final SHOTS. Scores are against t
 - Sóley's row 17 expression is `curious` (the logged deviation), cued on "grjótið?" via `swap`.
 - Earlier in this task (before the timeline): `setWindowGlow` was dropped for a per-World lit window material
   (per-draw safety), and the must-fix stills were judged on the sampler; both are in commit 1f265c8.
+
+# Look round 1
+
+Fixes for `task-2.2-review-1.md`.
+
+**Commits on `claude/amazing-gauss-pxcxzh`, both pushed:**
+- `6cea446`: I1 on its own, a pure move of the caption algorithm into `shared/timeline.ts` `heldCaptions`.
+- `55cb6e2` "Kafli 02: tímalína — lagfæringar eftir rýni 1": everything else.
+
+**Where the outputs are:**
+- 29 new mid-shot stills: `natturufraedi/out/k2t/s_<frame>.jpg`, with the grid at `out/k2t/sheet.jpg`.
+- The previous stills and sheets: `out/k2t/r0/`.
+- Motion frames: `out/k2t/mot/`, as `r08_{560,575,590,600,615,635}.jpg` and `r19_{1558,1565,1580,1595,1610,1640}.jpg`, plus `r08_strip.jpg` and `r19_strip.jpg`.
+
+## Per row, before and after
+
+The "before" scores are the review's. The "after" scores are my own, against the new stills.
+
+| row | still | before | after | what changed |
+|---|---|---|---|---|
+| 1 hook | s_31 | 6.5 | 7 | C1 is low and close: 115 m out, 10 m over the flood, fov 27, pitched down. The arch's mouth and breakers fill about 30 % of the height under the ice lip, with a strip of sky and the torrent below. The focus is on the breakers at the mouth (SNOUT.z + 20), so the arch is within 1 px. |
+| 2 bridge | s_98 | 7 | 7 | The BÚMM burst runs 18 frames (67–85), so it is gone before BRÚ?! at 86. |
+| 5 lake | s_378 | 6.5 | 7 | C5 is square onto the cut with the lake mid-frame. The lake's lift is 0.7 × I.lift, so it thickens to about 15 % of the height by 415. |
+| 6 the ice gives | s_454 | 6 | 7 | C6 is wide on the whole shelf. Five inked cracks each rise from the lake up the cut face, then run on in three 22 m runs over the dome. They grow on "heldur" and widen as they go (5 → 14 m cards), and a new 0.8 kick lands on "heldur". |
+| 7 burst | s_503 | 7 | 7 | The burst runs 20 frames and sits higher (cy 250), so the lip's blocks read under it. |
+| 8 50.000 tonn | s_581 | 6 | 7.5 | The stopwatch starts on "fimmtíu", and the counter and the sweep run together over 30 frames. The counter rolls like an odometer, so a half-turned digit is a carry, never a wrong number. At 600 the watch is a full disc and the counter reads 50.000, before the slam; the board isn't cut mid-sweep (see `mot/r08_strip.jpg`). |
+| 10 bergs | s_759 | 6 | 7 | The lens sits 4.5 m over the water among the repositioned hero bergs (HERO): the near berg is 22 m off, the others 45 m and 110 m. The bergs fill about 45 % of the height, the snout is a band of 15 % or less, and there is no sky. Each berg rocks at its own rate and drifts in yaw, and on "berast" a surge shoves, lifts and rings it (`iceAt`/`setBig` `bump`, zero on every other row) with a 0.5 kick. |
+| 11 HORFIN | s_822 | 7 | 7 | Minor 6, in part. The massif material keeps 0.55 of the scene's fog, Öræfajökull's flanks carry radial gullies, and the lens is crisper (cInf 8 → 6). It still reads as a smooth grey wedge; see "Not fixed". |
+| 17 HVAÐAN? | s_1418 | 6.5 | 7 | The lens is in the front passenger seat at her eye level, three-quarter on Sóley. The car is staged under Lómagnúpur (carX −3600, was 200), so the mesa's cliffs and green talus fill her window over the sandur, and the headliner is down to a thin band. Her lens cInf is 5, the cabin key. |
+| 18 frost | s_1502 | 7 | 7 | Grass is now #6b7057 (was #6a7150) and moss #5a624f (was #59654a). Saturation measured on the render: lit median 0.37 (p90 0.39), shade 0.34 (p90 0.44); before, lit was 0.48 and shade 0.44. Hue is 70°, olive, neither lime nor cyan. |
+| 19 KRAKK | s_1603 | 5.5 | 7 | C19 and C19b are low and further out: the flake breaks mid-frame, under the KRAKK! burst at cy 150, and the pieces stay in frame to 1640 (`mot/r19_strip.jpg`). The flake and its pieces get their own material: the same basalt map at a shade lift of 0.8, where the face uses 2.2. Their broken sides are warm grey #a89c84. Frost alpha is 0 inside the flake's bed. Measured: the shaded sides went from #5f5c77 (h 247°, s 0.23) to medians #443a39 and #494249 (s ≤ 0.16). |
+| 20 slowing | s_1701 | 7 | 7.5 | Three yellow board arrows lie on the water along the flood's line, projected through the shot's lens (`flowArrows.tsx`). Each is the distance the current runs in a fixed time × slowFactor, so they shorten as the flood slows. |
+| 24 drift | s_2066 | 6 | 6.5 | C24 looks from the south-east along the east gable, 5.5 m up. The red gable shows clearly, the inked crest wanders across the yard, and the blue-grey lee face (#7389aa) falls away under it. The near-lens kóf sheets are off when wind < 0.6. The ridge plumes now scale with the wind (0.55 here), so they no longer veil the gable. |
+| 25 analogy | s_2189 | 7 | 7 | Board arrows replace "=": VINDUR → FLÓÐ, SNJÓR → SANDUR, SKAFL → SET. |
+| 26 car today | s_2282 | 7 | 7 | The massif has more tone (Minor 6, as in row 11). |
+
+The other rows (3, 4, 9, 12–16, 21–23, 27–29) were not touched, and they read the same on the sheet.
+
+## The proofs
+
+### I1, the pure move (`6cea446`, checked when it was committed)
+- `tools/regress.sh`: 11/11 byte-identical against the stored references.
+- The pilot's `shots.json` sha256 is `8ff6cba1…`, identical before and after. Re-checked now, after `55cb6e2`: still `8ff6cba1…`.
+- The Kafli 01 story test is unchanged.
+- The Kafli 01 and Kafli 02 caption tables are byte-identical before and after.
+
+### Burst `dur`/`cy` and the kmat `lift` defaults
+
+**This environment no longer reproduces the stored references.** `tools/regress.sh` (run alone) reports 11/11 changed, at PSNR 39.0–47.7 dB. A single ref re-run alone gives the same PSNR, so the difference is deterministic. A clean worktree of HEAD before this commit (`3c99aff`) renders the same 11 frames with the same differences.
+
+My tree renders all 11 regress frames byte-identical to that HEAD worktree's renders (11/11 `cmp`). So the new defaults (Burst `dur = 35`, `cy = 420`; `kmat` `lift = 1`) draw exactly what they drew before. The drift in the references comes from the render host, not from the code. I did not re-bless the references; that needs the user's decision.
+
+### Kafli 02 `shots.json`
+
+Re-exported (`out/kafli02/shots.json`, sha256 `85a09931…`). Shots, flash, xfade and planned are identical to before. Only two cue runs changed:
+- `burst-bumm`: 67–102 → 67–85;
+- `burst-brystur`: 489–524 → 489–509.
+
+## Tests
+- `npx vitest run`: 38 files, 384 tests passed. This includes:
+  - the new "a shot's slowing runs over the whole shot, never its ramp; flowT is its integral";
+  - the anchor snapshot, updated for the new `berast` beat.
+- `npx tsc --noEmit` and `npx tsc --noEmit -p tests`: clean.
+- `python3 -m pytest -q`: 129 passed, 2 skipped, 1 xfailed.
+- `python3 tools/still_check.py out/k2t/s_*.jpg`: exit 0 on all 29 stills.
+
+## Notes
+- **Row 8:** "fimmtíu" starts the watch, through the tonn-count cue. The tonn-tick on "sekúndu" is kept, but only as a pulse on the finished watch.
+- **Row 10:** HERO is repositioned to make the water-level corridor: `[[130,-0.3,12],[178,0.32,14],[265,-0.16,12],[240,0.34,11],[85,0.7,8],[60,-0.55,7]]`. `ShotDef.bump` and `stateOf().bump` are new; they are −1, meaning off, on every row but 10.
+- **Anchor snapshot:** `tests/fixtures/kafli02-anchors.json` gains `beat:berast` and was updated with `UPDATE_SNAPSHOTS=1`.
+- **The daylight rule holds:** outdoor ground shots keep cInf ≥ 6. That is why row 1 focuses on the breakers in front of the arch rather than the arch face: the near torrent then blurs less.
+
+## Not fixed, or only in part
+- **Row 1:** the portal is 112 m wide and only about 12 m of it shows above the flood. At any distance where the arch is 25 % of the height, it overflows a 9:16 frame and reads as a wide dark mouth, not a rounded arch. Fixing that means changing PORTAL or the snout cliff, which other rows share. The torrent is also beige under this sun, not brown.
+- **Row 17:** the window shows the mountain (Lómagnúpur) but not the glacier. From the road, the glacier is a band no more than about 5° high, and her window faces away from Öræfajökull.
+- **Row 19:**
+  - The basalt face keeps its 2.2 shade lift, so the flake's shadow on the face as it leaves (1580) is lavender-grey (#64627a).
+  - The pieces' shadows on the talus are bluish.
+  - The slab and pieces themselves are fixed.
+- **Row 24:** the drift is still mostly white on white. It reads as a ridge with a crest and a lee face, but its profile against the wall is not as strong as the review asked.
+- **Minor 6 (rows 11 and 26):** the massif's ink fades with distance, and its gullies barely show at 9 km. It has more tone but still no inked form.
+- **Regress references:** they no longer reproduce on this host (see above). They need re-blessing once the user decides.

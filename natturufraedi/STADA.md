@@ -21,7 +21,7 @@ The stages are: B handrit · C rödd · D heimur (N.1) · E tímalína (N.2) · 
 | # | Topic | B | C | D | E | F | G |
 |---|---|---|---|---|---|---|---|
 | 01 | Ísland verður til (Heimaey 1973) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ `final/kafli-01.mp4` (a4fc25e) |
-| 02 | Jöklar og ytri öfl (Skeiðarárhlaup 1996) | ✅ | ✅ take 3, pause `sér#1` +0.61 s | ✅ 4114c0e, 1f265c8 | 🔧 deb8ebd, look round 1 of 3 (mean 6.78; rows 1, 5, 6, 8, 10, 17, 19, 24 below 7; see `task-2.2-review-1.md`) | — | — |
+| 02 | Jöklar og ytri öfl (Skeiðarárhlaup 1996) | ✅ | ✅ take 3, pause `sér#1` +0.61 s | ✅ 4114c0e, 1f265c8 | 🔧 look round 2 of 3 after 55cb6e2 (mean 6.95; rows 1, 10, 17, 19, 24 below 7; see `task-2.2-review-2.md`) | — | — |
 | 03 | Gróðurhúsaáhrif (Okjökull 2019) | ✅ | ✅ take 2, pause `sæng#1` +0.42 s | ✅ 54a849f | ▶ | — | — |
 | 04 | Orka: jarðhiti og vatnsafl | ✅ | ✅ | ✅ 34ffe90 | ▶ | — | — |
 | 05 | Rafmagn, segulmagn, norðurljós | ✅ | ⏸ take 1 only (~99 s), see Q1 | ✅ 43ef3bb | needs C | — | — |
@@ -97,11 +97,10 @@ None right now.
   - The cut: its pits read as smudges, and the pore-water saturation needs tuning. Fix both before the cut renders.
   - The plume needs a fade-in and a fixed wind direction, set in Kafli 06.
   - One palette pass for the cool darks that render violet-navy.
-- **02** (look round 1, from `task-2.2-review-1.md`):
-  - Rows 1, 5, 6, 8, 10, 17, 19 and 24 below 7; the fixes are in that review's table.
-  - Move the caption algorithm (`kafli02/cues.ts` ≈ `kafli01/cues.ts`) into `shared/timeline.ts`, proved pure.
-  - Row 8's stopwatch counts the second on its word, with odometer digits; row 20 gets its current arrows.
-  - `Burst` gets optional `dur`/`cy` props with byte-identical defaults.
+- **02** (look round 2, from `task-2.2-review-2.md`):
+  - Rows 1, 10, 17, 19 and 24 below 7; review 2 gives each fix, tested on renders.
+  - `kmat`'s cache key must include `lift`.
+  - Re-render every still with the pinned render env.
 - **07:**
   - Row 9's far car is hidden behind the parked car: move the lens about 1.5 m north, or move the lane.
   - Every YES WITH framing note in `task-7.1-review-1.md`, as amended in `task-7.1-review-2.md` (s_90, s_350,

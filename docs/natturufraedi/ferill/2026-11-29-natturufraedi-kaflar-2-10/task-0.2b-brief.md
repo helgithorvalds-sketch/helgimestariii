@@ -19,6 +19,8 @@ Read first:
 4. **09:** restore "eins og pabbi Kára" (I1, the familiar comparison for "næstum tveir metrar") and its "Þannig að" connector (I4-09). Apply M6 ("pabbi hans") and M3 (the facts line), per the 0.2 review. Record the next take (09 has used 3 of 5), and pick with the pause silence 1.0 ± 0.05 s. Remove 09 from `HELD`, and move the silence assertion into its own test (the 0.2 re-review's minor).
 5. Keep the three script sections in step (Handrit, Skotlisti, Raddtexti), and keep the Icelandic natural: spoken, "þú", numbers as words, no abbreviations. `handrit_check.py --strict` passes for all ten scripts.
 
+6. **Ruling 30, a render-env guard in `tools/regress.sh`.** A run with `REMOTION_BROWSER` unset made every reference look changed (PSNR 39–47), because Remotion then picks another browser. Make `regress.sh` exit 2 with a clear message when `REMOTION_BROWSER` is unset or not an executable file. Do the same in `tools/render_frozen.sh` if it doesn't check already. Test it RED first, using the script's seams (`REGRESS_LIST`, `REGRESS_REFS`, `REGRESS_OUT`) and the existing regress test file. It must not change a correct run.
+
 ## Budget and checks
 - Log `character_count` before and after each paid call (`GET https://api.elevenlabs.io/v1/user/subscription`, header `xi-api-key: proxy-injected`). About 530 credits per take; at most 5 takes per chapter (05: 1 used, 07: 1, 09: 3). Before this task: 6,331 / 80,605 used.
 - STT ≥ 95 % per pick. List every word ElevenLabs' STT doubts, with its time, for the by-ear check.
