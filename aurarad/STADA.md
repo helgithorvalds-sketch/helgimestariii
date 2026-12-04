@@ -18,3 +18,8 @@ Fylgir skillinu `natturufraedi-kafli` (A Efni → B Handrit → C Rödd → D He
   eru tölur skrifaðar með orðum, tvær fallbeygingar á 72.492 og ein viðbót um sumarvinnu („svo framarlega sem launin
   eru ekki of há“). Kaflar 2–4 endurskrifaðir í sama stíl. Lengdarmörk hækkuð í pipeline.json (300 s, 720 orð).
   Töflurnar Handrit og Skotlisti eiga enn við styttri textann; þær verða endurgerðar eftir yfirlestur.
+- 2026-12-04: Notandinn vill útlitið úr náttúrufræðimyndböndunum. Auraráð er nú byggt á sömu vél (afrit af
+  `natturufraedi/` á claude/amazing-gauss-pxcxzh, 5af8293): three.js-heimar, teiknaðar persónur á spjöldum, blekið,
+  litaflokkunin, linsan, yfirlagið og öll tólin. Kaflar náttúrufræðinnar eru ekki með, nema Geysir (fast viðmið sem
+  prófin nota). Eldri flata 2D-útgáfan er horfin. Prófin sem voru bundin við kafla náttúrufræðinnar (hljóð, rödd,
+  tónlist) eru fjarlægð; ný verða skrifuð fyrir hvern Auraráð-kafla í skrefum C og F.

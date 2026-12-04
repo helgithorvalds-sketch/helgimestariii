@@ -127,7 +127,7 @@ def ensure_shots(ch: Chapter, path=None) -> dict:
             why = None
         if why is not None:
             raise SystemExit(f"{path} is missing or older than the chapter's sources and could not be rebuilt:\n{why}\n"
-                             f"Run `npx tsx tools/export_shots.ts {ch.comp}` from natturufraedi/, then mix again.")
+                             f"Run `npx tsx tools/export_shots.ts {ch.comp}` from aurarad/, then mix again.")
     with open(path) as f:
         return json.load(f)
 

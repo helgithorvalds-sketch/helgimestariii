@@ -1,7 +1,9 @@
 node_modules/
 out/
+public/audio/mix.wav
 public/audio/*-mix.wav
 __pycache__/
 *.part
 *.part.*
 hljod/*/take-*.response.json
+.render.lock

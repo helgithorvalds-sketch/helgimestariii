@@ -1,0 +1,217 @@
+import pathlib
+import re
+import subprocess
+import sys
+
+import pytest
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+CLI = str(ROOT / "tools" / "handrit_check.py")
+FIX = ROOT / "tests" / "fixtures" / "handrit_good.md"
+GOOD = FIX.read_text(encoding="utf-8")
+
+
+def write(tmp_path, text):
+    p = tmp_path / "kafli.md"
+    p.write_text(text, encoding="utf-8")
+    return str(p)
+
+
+def append_voice(line):
+    """Raddtexti is the last section, so appending puts the line in the voice copy."""
+    return lambda t: t.rstrip("\n") + "\n" + line + "\n"
+
+
+def drop_line(prefix):
+    return lambda t: "".join(l for l in t.splitlines(keepends=True) if not l.startswith(prefix))
+
+
+def voice_words(n):
+    return lambda t: t.split("## Raddtexti")[0] + "## Raddtexti\n\n" + "orð " * n + "\n"
+
+
+def fact_without_url(t):
+    head = "## Staðreyndir og heimildir\n\n"
+    return t.replace(head, head + "- Geysir er í Haukadal.\n")
+
+
+def run(path):
+    return subprocess.run([sys.executable, CLI, path], capture_output=True, text=True)
+
+
+def test_good_fixture_is_clean():
+    from handrit_check import check
+    assert check(str(FIX)) == []
+
+
+@pytest.mark.parametrize(
+    "mutate, word",
+    [
+        (drop_line("## Skotlisti"), "Skotlisti"),
+        (append_voice("Árið 1973 gaus hann."), "tölustaf"),
+        (append_voice("Sápa, t.d. uppþvottalögur, virkar."), "skammstöfun"),
+        (voice_words(120), "orðafjöldi"),
+        (voice_words(760), "orðafjöldi"),
+        (fact_without_url, "heimild"),
+        (drop_line("| Bakhlaup"), "Bakhlaup"),
+    ],
+    ids=["no-skotlisti", "digit", "abbrev", "120-words", "760-words", "fact-no-url", "no-bakhlaup"],
+)
+def test_one_error_per_fault(tmp_path, mutate, word):
+    from handrit_check import check
+    bad = mutate(GOOD)
+    assert bad != GOOD
+    errs = check(write(tmp_path, bad))
+    assert len(errs) == 1, errs
+    assert word in errs[0]
+
+
+@pytest.mark.parametrize(
+    "abbr", ["t.d.", "o.s.frv.", "þ.e.", "km", "m.", "°C", "%", "ca.", "u.þ.b.", "kl.", "o.fl.", "skv.", "nr.", "ppm", "℃"]
+)
+def test_every_listed_abbreviation_is_caught(tmp_path, abbr):
+    from handrit_check import check
+    errs = check(write(tmp_path, append_voice(f"Hraunið fór hundrað {abbr} á dag.")(GOOD)))
+    assert len(errs) == 1, errs
+    assert "skammstöfun" in errs[0]
+
+
+def test_subscript_digit_is_a_digit(tmp_path):
+    from handrit_check import check
+    errs = check(write(tmp_path, append_voice("Plöntur nota CO₂ og vatn.")(GOOD)))
+    assert len(errs) == 1, errs
+    assert "tölustaf" in errs[0]
+
+
+def test_km_squared_is_digit_and_abbreviation(tmp_path):
+    from handrit_check import check
+    errs = check(write(tmp_path, append_voice("Eyjan stækkaði um tveir komma tveir km².")(GOOD)))
+    assert len(errs) == 2, errs
+    assert any("tölustaf" in e for e in errs)
+    assert any("skammstöfun" in e and "km" in e for e in errs)
+
+
+def test_ppm_is_an_abbreviation(tmp_path):
+    from handrit_check import check
+    errs = check(write(tmp_path, append_voice("Á skiltinu stendur fjögur hundruð og fimmtán ppm.")(GOOD)))
+    assert len(errs) == 1, errs
+    assert "skammstöfun" in errs[0] and "ppm" in errs[0]
+
+
+def test_word_endings_are_not_abbreviations(tmp_path):
+    """'m.' only as a word of its own: 'straum.' or 'BÚMM.' must pass."""
+    from handrit_check import check
+    assert check(write(tmp_path, append_voice("Hraunið rann í straum. BÚMM. Svo kom kakóið.")(GOOD))) == []
+
+
+def test_tags_do_not_count_as_words():
+    from handrit_check import word_count
+    assert word_count("[excited] Ég sé [shouting] hraun... – BÚMM!") == 4
+
+
+def test_raddtexti_is_the_voice_copy_stripped():
+    from handrit_check import raddtexti
+    text = raddtexti(str(FIX))
+    first = re.search(r"## Raddtexti\n\n(.+)\n", GOOD).group(1)
+    assert text.startswith(first)
+    assert text == text.strip()
+    assert "##" not in text and "|" not in text
+
+
+def test_cli_exit_codes(tmp_path):
+    assert run(str(FIX)).returncode == 0
+    bad = write(tmp_path, drop_line("| Bakhlaup")(GOOD))
+    r = run(bad)
+    assert r.returncode == 1
+    assert "Bakhlaup" in r.stdout
+
+
+def test_cli_estimates_seconds_at_the_measured_rate():
+    """Ruling 22: Chapter 1's voice measured 2.48 words/s (218 words in 87.9 s after tempo); + the 0.6 s tail."""
+    assert "OK – 168 orð og 0 spáhlé, um 68.3 s" in run(str(FIX)).stdout
+
+
+# ---------------- the length estimate and --strict (review I3, ledger Ruling 1) ----------------
+PIPELINE = __import__("json").loads((ROOT / "pipeline.json").read_text())
+
+
+def run_strict(path):
+    return subprocess.run([sys.executable, CLI, "--strict", path], capture_output=True, text=True)
+
+
+def with_pause_row(t):
+    """one Skotlisti row with the prediction pause ("spáhlé"), as every chapter has"""
+    row = "| 10 | hver: Geysir | Ferðamaður – hlær | myndatexti „NAFNIÐ“ gult |\n"
+    return t.replace(row, row + "| 11 | bord – „Hvað heldurðu?“ Ein sekúnda af þögn (spáhlé). | – | myndatexti „HVAÐ HELDURÐU?“ |\n")
+
+
+def voice_with(n, dots=1):
+    """n spoken words with `dots` trailing-off beats ("...") among them"""
+    words = ["orð"] * n
+    for k in range(dots):
+        words[10 + k * 20] += "..."
+    return lambda t: t.split("## Raddtexti")[0] + "## Raddtexti\n\n" + " ".join(words) + "\n"
+
+
+def test_the_constants_come_from_pipeline_json():
+    import handrit_check
+    assert handrit_check.WORDS_PER_S == PIPELINE["rate"] == 2.48
+    assert handrit_check.MAX_SECONDS == PIPELINE["maxTotal"] / PIPELINE["fps"] == 300
+
+
+def test_the_estimate_is_words_over_rate_plus_the_tail_plus_one_second_per_prediction_pause(tmp_path):
+    """Ruling 1: the pauses are the Skotlisti rows with "spáhlé", not the "..." beats (spoken trailing-off)"""
+    from handrit_check import estimate
+    s, n, p = estimate(write(tmp_path, with_pause_row(voice_with(219, dots=4)(GOOD))))
+    assert (n, p) == (219, 1)
+    assert s == pytest.approx(219 / 2.48 + 0.6 + 1.0)
+    s, n, p = estimate(str(FIX))  # no pause row
+    assert (n, p) == (168, 0) and s == pytest.approx(168 / 2.48 + 0.6)
+
+
+def test_kafli_01_as_voiced_passes_strict():
+    """Auraráð Kafli 1 (the user's own text): within the 300 s limit"""
+    r = run_strict(str(ROOT / "handrit" / "kafli-01.md"))
+    assert r.returncode == 0, r.stdout
+
+
+@pytest.mark.parametrize("n, ok", [(600, True), (720, True)])
+def test_strict_passes_up_to_the_word_cap_with_one_pause(tmp_path, n, ok):
+    path = write(tmp_path, with_pause_row(voice_with(n, dots=1)(GOOD)))
+    assert run(path).returncode == 0  # without --strict only the format and the word cap (pipeline.json) are checked
+    r = run_strict(path)
+    assert (r.returncode == 0) == ok, r.stdout
+
+
+def test_the_word_cap_message_no_longer_claims_60_to_90_s(tmp_path):
+    from handrit_check import check
+    errs = check(write(tmp_path, voice_words(760)(GOOD)))
+    assert len(errs) == 1 and "orðafjöldi" in errs[0] and "60–90" not in errs[0]
+
+
+BULLETS = """## Staðreyndir og heimildir
+
+* Geysir gat gosið sextíu til sjötíu metra; sápa var sett í hann
+  við sérstök tækifæri —
+  <https://en.wikipedia.org/wiki/Geysir>
+* Vatnið í pípunni er um 120 °C á um 23 m dýpi — <https://www.wondermondo.com/geysir/>
+- Strokkur gýs á nokkurra mínútna fresti,
+  sjá https://en.wikipedia.org/wiki/Strokkur
+
+## Handrit"""
+
+
+def test_star_bullets_and_urls_on_continuation_lines_pass(tmp_path):
+    from handrit_check import check
+    head, rest = GOOD.split("## Staðreyndir og heimildir")
+    text = head + BULLETS + rest.split("## Handrit", 1)[1]
+    assert check(write(tmp_path, text)) == []
+
+
+def test_a_star_bullet_without_a_url_is_caught(tmp_path):
+    """"* " bullets are facts too, not skipped: one without a source fails"""
+    from handrit_check import check
+    head = "## Staðreyndir og heimildir\n\n"
+    errs = check(write(tmp_path, GOOD.replace(head, head + "* Geysir er í Haukadal,\n  segja allir.\n")))
+    assert len(errs) == 1 and "heimild" in errs[0] and "Haukadal" in errs[0]

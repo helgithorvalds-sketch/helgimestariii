@@ -1,54 +1,121 @@
-// The chapter frame: shots keyed to the narration's words, a 2D camera (creeping holds, smootherstep glides and small
-// rolls, as the natturufraedi look), and the full-frame stage every shot draws into (1080 x 1920, 30 fps).
-import React from "react";
-import { AbsoluteFill, useCurrentFrame } from "remotion";
-import { sm, mix } from "./anim";
-import { frameOf, wordAt, type Word } from "./timing";
+// ChapterFilm: every chapter's film (moved from Kafli01.tsx, which was ~90 % the Geysir short's Geysir.tsx; Geysir, the
+// frozen reference, keeps its own). Per frame: the 3D shots under it (two across a crossfade), each one World posed
+// for its shot and drawn through the post chain (ink -> lens blur -> bloom -> neutral tone map -> grade), the flat
+// overlay layer (captions, slams, the explainer boards) and the white flashes. Board shots have no 3D layer.
+import React, { useEffect, useMemo } from "react";
+import * as THREE from "three";
+import { AbsoluteFill, getInputProps, useCurrentFrame } from "remotion";
+import { ThreeCanvas } from "@remotion/three";
+import { useThree } from "@react-three/fiber";
+import { EffectComposer } from "@react-three/postprocessing";
+import { BlendFunction, BloomEffect, ToneMappingEffect, ToneMappingMode } from "postprocessing";
+import { InkPass, noInkFallback } from "./look/ink";
+import { LensBlur } from "./look/lensblur";
+import { GradeEffect, GRADES, GRADE_STRENGTH, gradeFor } from "./look/grade";
+import { CARD_K, CARD_GAIN } from "./look/cardshade";
+import type { Light } from "./look/lights";
+import type { V3 } from "./camera";
+import "../fonts";
 
-export const W = 1080, H = 1920;
-
-/** word lookups for one chapter's words.json: the frame a word starts (nth occurrence), and ends */
-export const wordsOf = (words: Word[]) => ({
-  at: (text: string, nth = 0) => frameOf(wordAt(words, text, nth)),
-  end: (text: string, nth = 0) => Math.round(wordAt(words, text, nth).end * 30),
-  total: Math.round(words[words.length - 1].end * 30) + 18,
-});
-
-/** a camera pose: zoom (1 = frame), centre of interest (x, y in frame px), roll (deg) */
-export type Pose = { z?: number; x?: number; y?: number; r?: number };
-const full = (p: Pose) => ({ z: p.z ?? 1, x: p.x ?? W / 2, y: p.y ?? H / 2, r: p.r ?? 0 });
-
-/** Moves the stage from pose `a` to pose `b` over frames [fa, fb] (smootherstep): the point (x, y) of the stage is
- *  brought to the frame's centre at zoom z, rolled r degrees. */
-export const Cam: React.FC<{ f: number; fa: number; fb: number; a: Pose; b?: Pose; children: React.ReactNode; bg?: string }> = ({ f, fa, fb, a, b, children, bg }) => {
-  const A = full(a), B = full(b ?? a), t = sm(f, fa, fb);
-  const z = mix(A.z, B.z, t), x = mix(A.x, B.x, t), y = mix(A.y, B.y, t), r = mix(A.r, B.r, t);
-  return (
-    <AbsoluteFill style={{ overflow: "hidden", background: bg }}>
-      <div style={{ position: "absolute", left: 0, top: 0, width: W, height: H, transformOrigin: "0 0",
-        transform: `translate(${W / 2}px, ${H / 2}px) rotate(${r}deg) scale(${z}) translate(${-x}px, ${-y}px)` }}>
-        {children}
-      </div>
-    </AbsoluteFill>
-  );
+/** a chapter's world: one scene graph that update() poses for shot `id` at frame f (camera, light, cast), returning
+ *  the point the lens focuses on when the shot's lens key names none */
+export type FilmWorld = { root: THREE.Object3D; update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene): THREE.Vector3 };
+/** what the film reads of a chapter's timeline (story.ts) */
+export type FilmTimeline = {
+  /** the shots by id - 1: each one's light picks its grade */
+  SHOTS: { light: Light }[];
+  /** white flashes: 4 frames from each */
+  FLASHES: number[];
+  layersAt: (f: number) => { id: number; alpha: number }[];
+  dofAt: (f: number) => { cInf: number; focus?: (f: number) => V3 };
+  is3D: (id: number) => boolean;
+};
+export type FilmProps = {
+  /** makes the chapter's World (one per 3D layer on screen) */
+  world: () => FilmWorld;
+  timeline: FilmTimeline;
+  Overlays: React.FC;
+  /** the ink's fade distances (m): keep it on far silhouettes as long as the world's scale needs */
+  inkFade: { fadeNear: number; fadeFar: number };
+  /** the page behind the layers: on board shots, and on 3D shots (seen through a crossfade) */
+  bg: { board: string; shot: string };
 };
 
-/** a shot: from frame `at` until the next shot; `draw(f, t)` gets the absolute frame and the frame within the shot */
-export type Shot = { at: number; id: string; draw: (f: number, t: number, len: number) => React.ReactNode };
+const makeBloom = () => {
+  const b = new BloomEffect({ blendFunction: BlendFunction.ADD, intensity: 0.5, luminanceThreshold: 1.0, luminanceSmoothing: 0.2, mipmapBlur: true, levels: 6, radius: 0.6 });
+  const mip = b.mipmapBlurPass;
+  const setSize = mip.setSize.bind(mip);
+  mip.setSize = (w: number, h: number) => setSize(Math.round((1920 * w) / Math.max(h, 1)), 1920);
+  return b;
+};
+const fwd = new THREE.Vector3(), fpt = new THREE.Vector3();
 
-export const Shots: React.FC<{ shots: Shot[]; total: number }> = ({ shots, total }) => {
+const Inner: React.FC<{ id: number; world: FilmProps["world"]; timeline: FilmTimeline; inkFade: FilmProps["inkFade"] }> = ({ id, world: makeWorld, timeline, inkFade }) => {
   const f = useCurrentFrame();
-  let i = 0;
-  for (let k = 0; k < shots.length; k++) if (shots[k].at <= f) i = k;
-  const s = shots[i], end = i + 1 < shots.length ? shots[i + 1].at : total;
-  // a 3-frame white flash softens a cut into a new place (the Mark Rober jump-cut, not a fade)
-  const flash = Math.max(0, 1 - (f - s.at) / 3) * (i > 0 && shots[i - 1].id.split(":")[0] !== s.id.split(":")[0] ? 0.35 : 0);
+  const { camera, scene } = useThree();
+  const world = useMemo(() => makeWorld(), []); // eslint-disable-line react-hooks/exhaustive-deps
+  const fx = useMemo(() => ({
+    ink: new InkPass(scene, camera as THREE.PerspectiveCamera, inkFade),
+    lens: new LensBlur({ maxCoC: 24, nearScale: 1.2 }),
+    bloom: makeBloom(),
+    tone: new ToneMappingEffect({ mode: ToneMappingMode.NEUTRAL }),
+    grade: new GradeEffect(GRADES.day, GRADE_STRENGTH.day),
+  }), [camera, scene]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => fx.ink.dispose(), [fx]);
+  // a world sets the shared card gain per light (applyLook: night faces dimmer); give the Geysir default back on
+  // unmount so it never leaks into another composition in the same page (Remotion Studio)
+  useEffect(() => () => { CARD_K.uGain.value = CARD_GAIN; }, []);
+  const post = useMemo(() => (
+    // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+    // @ts-ignore — postprocessing child typing
+    <EffectComposer multisampling={4}>
+      <primitive object={fx.ink} dispose={null} />
+      <primitive object={fx.lens.pre} dispose={null} />
+      <primitive object={fx.lens.main} dispose={null} />
+      <primitive object={fx.bloom} dispose={null} />
+      <primitive object={fx.tone} dispose={null} />
+      <primitive object={fx.grade} dispose={null} />
+    </EffectComposer>
+  ), [fx]);
+  const cam = camera as THREE.PerspectiveCamera;
+  const target = world.update(id, f, cam, scene);
+  noInkFallback(world.root);
+  const d = timeline.dofAt(f);
+  cam.getWorldDirection(fwd);
+  if (d.focus) fpt.set(...d.focus(f)); else fpt.copy(target);
+  fx.lens.focus = Math.max(0.3, fpt.sub(cam.position).dot(fwd));
+  fx.lens.cInf = d.cInf;
+  gradeFor(fx.grade, timeline.SHOTS[id - 1].light);
   return (
-    <AbsoluteFill>
-      {s.draw(f, f - s.at, end - s.at)}
-      {flash > 0 && <AbsoluteFill style={{ background: "#fff", opacity: flash }} />}
-    </AbsoluteFill>
+    <>
+      <primitive object={world.root} dispose={null} />
+      {post}
+    </>
   );
 };
 
-export const shotIdAt = (shots: Shot[], f: number) => { let i = 0; for (let k = 0; k < shots.length; k++) if (shots[k].at <= f) i = k; return shots[i].id; };
+const dprOverride = () => (getInputProps() as { post?: { dpr?: number } }).post?.dpr;
+const ShotView: React.FC<{ id: number; alpha: number } & Pick<FilmProps, "world" | "timeline" | "inkFade">> = ({ id, alpha, ...rest }) => (
+  <AbsoluteFill style={{ opacity: alpha }}>
+    {/* far: the worlds set the lens per shot (World.update); this is only the first frame's */}
+    <ThreeCanvas width={1080} height={1920} {...(dprOverride() ? { dpr: dprOverride() } : {})} shadows
+      gl={{ antialias: false, stencil: false, powerPreference: "high-performance", toneMappingExposure: 1.0 }} camera={{ fov: 40, near: 0.1, far: 4000 }}>
+      <Inner id={id} {...rest} />
+    </ThreeCanvas>
+  </AbsoluteFill>
+);
+
+export const ChapterFilm: React.FC<FilmProps> = ({ world, timeline, Overlays, inkFade, bg }) => {
+  const f = useCurrentFrame();
+  let flash = 0;
+  for (const fl of timeline.FLASHES) if (f >= fl && f < fl + 4) flash = [1, 0.75, 0.45, 0.2][f - fl];
+  const layers = timeline.layersAt(f);
+  const board = !layers.some((l) => timeline.is3D(l.id));
+  return (
+    <AbsoluteFill style={{ background: board ? bg.board : bg.shot }}>
+      {layers.filter((l) => timeline.is3D(l.id)).map((l, i) => <ShotView key={i ? "over" : "base"} id={l.id} alpha={l.alpha} world={world} timeline={timeline} inkFade={inkFade} />)}
+      <Overlays />
+      {flash > 0 && <AbsoluteFill style={{ background: "#ffffff", opacity: flash }} />}
+    </AbsoluteFill>
+  );
+};

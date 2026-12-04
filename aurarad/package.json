@@ -1,18 +1,28 @@
 {
-  "name": "aurarad",
+  "name": "natturufraedi",
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "dev": "remotion studio src/index.ts"
+    "dev": "remotion studio src/index.ts",
+    "test": "vitest run"
   },
   "dependencies": {
+    "@react-three/fiber": "9.1.2",
+    "@react-three/postprocessing": "3.0.4",
     "@remotion/cli": "4.0.484",
+    "@remotion/three": "4.0.484",
+    "postprocessing": "6.37.3",
     "react": "19.2.7",
     "react-dom": "19.2.7",
-    "remotion": "4.0.484"
+    "remotion": "4.0.484",
+    "three": "0.170.0"
   },
   "devDependencies": {
+    "@types/node": "26.6.11",
     "@types/react": "19.2.17",
-    "typescript": "6.0.3"
+    "@types/three": "0.170.0",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
   }
 }
