@@ -2,8 +2,9 @@
 // three.js). Two places, far apart in one scene: the supermarket where Kári and Sóley (both 16) stack shelves all
 // summer (Kafli 2's set bud, built through kafli02/bud.ts, never a copy: its shop floor and aisles, and the stockroom
 // LAGER where they compare payslips sitting on cartons), and Amma's living room (the shared set stofa, by day, with
-// the calendar on the 1st). Who is where, who looks how in each sampler scene, the shot definition, its light and
-// key, its story state, and the chapter's cache keys. story.ts builds the timeline on top of it and re-exports it.
+// the calendar on the 1st, flipping through a year in row 29). Who is where, who looks how in each Skotlisti row,
+// the shot definition, its light and key, its story state, and the chapter's cache keys. story.ts builds the
+// timeline on top of it and re-exports it.
 import type { Light } from "../../shared/look/lights";
 import type { Expr } from "../../shared/look/toon";
 import { clamp01 } from "../../shared/math";
@@ -22,9 +23,10 @@ const inRoom = (p: V3): V3 => add(STOFA_AT, p);
 export { inShop, inRoom };
 
 // ---------------- the supermarket (bud, Kafli 2's set) ----------------
-/** where the kids stand or sit in the shop (its own frame, then placed): arriving by the produce stand (row 1); side by
- *  side in the first aisle with a carton each (row 2); on the stockroom's cartons with their payslips (rows 3, 4:
- *  Sóley up off hers); Kári at the second shelf run, stacking it (row 5), Sóley in front of him, hands on hips (row 6) */
+/** where the kids stand or sit in the shop (its own frame, then placed), by Skotlisti row: arriving by the produce stand
+ *  (3); side by side in the first aisle with a carton each (4); on the stockroom's cartons with their payslips (5, 7:
+ *  Sóley up off hers; 8: Kári on his, hands up, then the statement); Kári at the second shelf run, stacking it (20),
+ *  Sóley in front of him in the aisle, hands on hips (21) */
 export const SHOP_SPOTS = {
   kariIn: inShop([-0.95, 0, 2.75]), soleyIn: inShop([-0.22, 0, 2.6]),
   kariAisle: inShop([-4.38, 0, -1.4]), soleyAisle: inShop([-3.62, 0, -1.55]),
@@ -35,34 +37,41 @@ export const SHOP_SPOTS = {
 };
 
 // ---------------- Amma's living room (stofa) ----------------
-/** who sits or stands where: Sóley and Amma side by side on the sofa's left half (row 7); Bjarki rolling in on his
- *  skateboard in the open floor by the window (row 8) */
+/** who sits or stands where: Sóley and Amma side by side on the sofa's left half (row 26), Sóley alone there under the
+ *  calendar, waiting (row 29); Bjarki rolling in on his skateboard in the open floor by the window (row 30) */
 export const ROOM_SPOTS = {
   soley: inRoom([-1.32, SOFA_SEAT - SIT, -1.72]), amma: inRoom([-0.72, SOFA_SEAT - SIT, -1.66]),
   bjarki: inRoom([1.75, 0, -0.75]),
 };
+/** the wall calendar's months as it flips through the year of waiting (row 29): the summer's June to next June */
+export const MONTHS = ["JÚNÍ", "JÚLÍ", "ÁGÚST", "SEPT.", "OKT.", "NÓV.", "DES.", "JAN.", "FEB.", "MARS", "APRÍL", "MAÍ", "JÚNÍ"] as const;
 
 // ---------------- who looks how ----------------
 export type Faces = {
   kari?: Expr; soley?: Expr; amma?: Expr; bjarki?: Expr;
-  /** each carries a carton of goods (row 2); Kári holds a can up to the shelf (row 5) */
+  /** each carries a carton of goods (row 4); Kári holds a can up to the shelf (row 20) */
   carton?: boolean; stack?: boolean;
-  /** the payslips in their hands (rows 3, 4); Sóley waves hers up off the carton (row 4) */
+  /** the payslips in their hands (rows 5, 7); Sóley waves hers up off the carton (row 7) */
   slips?: boolean; wave?: boolean;
-  /** Sóley's hands on her hips (row 6); Amma's hand on Sóley's shoulder (row 7); Bjarki on his board (row 8) */
-  hips?: boolean; pat?: boolean; board?: boolean;
+  /** Kári's hands up, innocent (row 8), then the stamped statement in his hands */
+  handsUp?: boolean; yfirlit?: boolean;
+  /** Sóley's hands on her hips (row 21); Amma's hand on Sóley's shoulder (row 26); Sóley alone waiting (row 29);
+   *  Bjarki on his board (row 30) */
+  hips?: boolean; pat?: boolean; wait?: boolean; board?: boolean;
 };
-/** who is on stage and how they look in sampler scene `row`, k = 0..1 through the shot */
-export const FACES = (row: number, _k: number): Faces => {
+/** who is on stage and how they look in Skotlisti row `row`; `late` once the shot's swap word is spoken */
+export const FACES = (row: number, late = false): Faces => {
   switch (row) {
-    case 1: return { kari: "grin", soley: "smile" };                        // í eins vestum, nafnspjöldin
-    case 2: return { kari: "grin", soley: "smile", carton: true };          // hlið við hlið við hillurnar
-    case 3: return { kari: "curious", soley: "curious", slips: true };       // bera saman launaseðlana
-    case 4: return { kari: "curious", soley: "shock", slips: true, wave: true }; // hvernig getur þetta staðist?
-    case 5: return { kari: "whistle", stack: true };                         // raðar í hillur og flautar
-    case 6: return { kari: "nervous", soley: "stern", hips: true };          // af hverju fékk ég ekki það sama?
-    case 7: return { soley: "relief", amma: "smile", pat: true };            // Amma klappar henni á öxlina
-    case 8: return { bjarki: "curious", board: true };                       // Bjarki á hjólabretti
+    case 3: return { kari: "grin", soley: "smile" };                                         // í eins vestum
+    case 4: return { kari: "smile", soley: "smile", carton: true };                          // hlið við hlið við hillurnar
+    case 5: return { kari: "curious", soley: "curious", slips: true };                       // bera saman launaseðlana
+    case 7: return { kari: "curious", soley: late ? "stern" : "shock", slips: true, wave: true }; // hvernig getur þetta staðist?
+    case 8: return { kari: late ? "smile_closed" : "nervous", handsUp: !late, yfirlit: late }; // saklaus, svo yfirlitið
+    case 20: return { kari: "whistle", stack: true };                                        // raðar í hillur og flautar
+    case 21: return { kari: "nervous", soley: "stern", hips: true };                         // af hverju fékk ég ekki það sama?
+    case 26: return { soley: "relief", amma: "smile", pat: true };                           // Amma klappar henni á öxlina
+    case 29: return { soley: "dazed", wait: true };                                          // bíður í næstum ár
+    case 30: return { bjarki: "curious", board: true };                                      // Bjarki á hjólabretti
     default: return {};
   }
 };
@@ -71,10 +80,15 @@ export const FACES = (row: number, _k: number): Faces => {
 export type Scene = "bud" | "stofa" | "bord" | "simi";
 export type ShotDef = {
   id: number; a: number; b: number; light: Light; scene: Scene; sunAz?: number; sunEl?: number;
-  /** the sampler scene (1-8) this shot stages */
+  /** the Skotlisti row (handrit/kafli-03.md) this shot stages */
   row?: number;
   anchor?: { word: string; nth: number; lead: number };
   dim?: number;
+  /** the shot's world change runs over these frames (word-anchored): the calendar flipping through the year (29),
+   *  Bjarki rolling in (30) */
+  ramp?: [number, number];
+  /** the frame the faces change (on a word) */
+  swap?: number;
 };
 export type Where = "bud" | "stofa";
 export const whereOf = (s: Pick<ShotDef, "scene">): Where => (s.scene === "bud" ? "bud" : "stofa");
@@ -85,8 +99,10 @@ export const keyOf = (s: ShotDef) => {
   const k = KEYS[whereOf(s)];
   return s.sunAz === undefined && s.sunEl === undefined ? k : { az: s.sunAz ?? k.az, el: s.sunEl ?? k.el };
 };
-/** story state of shot s at frame f: k through the shot; Bjarki's roll in (m along the floor) */
+/** story state of shot s at frame f: k through the shot, r through its ramp, the faces' swap, Bjarki's roll in (m along
+ *  the floor still to go, row 30), the calendar's month (row 29: 0 = June .. 12 = next June) */
 export const stateOf = (s: ShotDef, f: number) => {
   const n = Math.max(1, s.b - s.a - 1), k = clamp01((f - s.a) / n);
-  return { k, roll: s.row === 8 ? 0.6 * (1 - k) : 0 };
+  const r = s.ramp ? clamp01((f - s.ramp[0]) / Math.max(1, s.ramp[1] - s.ramp[0])) : 0;
+  return { k, r, late: s.swap !== undefined && f >= s.swap, roll: s.row === 30 ? 0.6 * (1 - r) : 0, month: s.row === 29 ? Math.round(12 * r) : 0 };
 };

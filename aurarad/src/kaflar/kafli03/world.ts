@@ -1,6 +1,6 @@
 // Auraráð Kafli 3's world as one three.js scene: the supermarket and its stockroom (Kafli 2's set bud, built through
 // kafli02/bud.ts, never a copy), placed far off at BUD_AT, and Amma's living room (the shared set stofa, by day, with
-// the calendar on the 1st: kafli02/stofa-extra.ts), at STOFA_AT. update(id, f, cam, scene) poses everything for shot
+// the calendar on the 1st: kafli02/stofa-extra.ts, turned to each month of the year in row 29), at STOFA_AT. update(id, f, cam, scene) poses everything for shot
 // `id` at frame f (the pilot's World contract): which sets are on stage (each built the first time a shot needs it),
 // the goods resting on the belt, the light rig (shared/look/rig.ts: the key frozen per shot, the preset on the hemisphere and the sun, applyLook's
 // two-tone, cards and fog), then the cast and effect cards (cast.ts). Everything changed per frame is on this World's
@@ -12,7 +12,7 @@ import { applyLook, skyDome, shotSun, lightRig, aimSun } from "../../shared/look
 import { NOINK } from "../../shared/look/ink";
 import { Cards, CamInfo } from "../../shared/cast/cards";
 import { buildStofa } from "../../shared/sets/stofa";
-import { SHOTS, ShotDef, camAt, keyOf, whereOf, SEED, STOFA_AT, BUD_AT, akey, type Where } from "./story";
+import { SHOTS, ShotDef, camAt, keyOf, whereOf, stateAt, SEED, STOFA_AT, BUD_AT, MONTHS, akey, type Where } from "./story";
 import { buildBud, setBud } from "../kafli02/bud";
 import { buildStofaExtra } from "../kafli02/stofa-extra";
 import { stage } from "./cast";
@@ -56,7 +56,12 @@ export class World {
       case "bud": g = buildBud({ seed: SEED }); g.position.set(...BUD_AT); break;
       case "stofa": g = buildStofa(); g.position.set(...STOFA_AT); break;
       case "stofaExtra": g = buildStofaExtra({ calendar: { key: akey("calendar"), month: "JÚNÍ", day: "1." } }); g.position.set(...STOFA_AT); break;
-      default: throw new Error(`no set ${name}`);
+      default: {
+        // the calendar turned to another month (row 29: a year of waiting flips past), its own key per month
+        const m = /^cal:(\d+)$/.exec(name);
+        if (!m) throw new Error(`no set ${name}`);
+        g = buildStofaExtra({ calendar: { key: akey(`calendar${m[1]}`), month: MONTHS[+m[1]], day: "1." } }); g.position.set(...STOFA_AT);
+      }
     }
     this.sets.set(name, g); this.root.add(g);
     return g;
@@ -77,6 +82,8 @@ export class World {
     const focus = V(...c.look);
     // ---- what is on stage ----
     const want = new Set(SETS[w]);
+    const month = stateAt(id, f).month;
+    if (month % 12) { want.delete("stofaExtra"); want.add(`cal:${month}`); }
     for (const n of want) this.set(n);
     for (const [n, g] of this.sets) g.visible = want.has(n);
     if (want.has("bud")) setBud(this.set("bud"), 0);

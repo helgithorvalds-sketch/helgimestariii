@@ -1,5 +1,5 @@
-// Auraráð Kafli 3's world (Recipe W): the sampler timeline covers the chapter's distinct 3D setups (one 20-frame shot
-// each, in its light: the supermarket's aisles and stockroom, Amma's living room), the posed World's per-draw writes
+// Auraráð Kafli 3's world (Recipe W): the timeline's 3D shots stand in their places and lights (the supermarket's
+// aisles and stockroom, Amma's living room; tests/kafli03.story.test.ts checks the timing), the posed World's per-draw writes
 // are safe in every shot, and the world's contract behaves as the story needs: the kids in the shop's aisles, on the
 // stockroom's cartons and clear of the shelves; Amma beside Sóley on the sofa; Bjarki, a smaller Kári of his own, on
 // his skateboard in the open floor; and who looks how in each scene. (The shop itself is Kafli 2's set, tested there.)
@@ -13,18 +13,15 @@ import { GONDOLAS, GONDOLA, LAGER, BUD_ROOM } from "../src/kaflar/kafli02/geo";
 
 const local = (p: readonly number[], o: readonly number[]) => [p[0] - o[0], p[1] - o[1], p[2] - o[2]];
 
-describe("kafli03 sampler timeline", () => {
-  it("shots are contiguous from 0 to TOTAL, numbered 1..n, 20 frames each, at most 8", () => {
-    expect(SHOTS[0].a).toBe(0); expect(SHOTS.length).toBeLessThanOrEqual(8);
-    SHOTS.forEach((s, i) => { expect(s.id).toBe(i + 1); expect(s.b - s.a).toBe(20); if (i) expect(s.a).toBe(SHOTS[i - 1].b); });
+describe("kafli03 timeline's 3D shots", () => {
+  const D3 = SHOTS.filter((s) => is3D(s.id));
+  it("the 3D rows of the Skotlisti, each in its place: the shop and its stockroom (3, 4, 5, 7, 8, 20, 21), the living room (26, 29, 30)", () => {
+    expect(D3.map((s) => [s.row, s.scene])).toEqual([[3, "bud"], [4, "bud"], [5, "bud"], [7, "bud"], [8, "bud"], [20, "bud"], [21, "bud"], [26, "stofa"], [29, "stofa"], [30, "stofa"]]);
+    for (const s of SHOTS) expect(is3D(s.id), `row ${s.row}`).toBe(s.scene === "bud" || s.scene === "stofa");
     expect(SHOTS[SHOTS.length - 1].b).toBe(TOTAL);
   });
-  it("the Skotlisti's 3D places, all 3D: the shop (1-6), the living room (7, 8)", () => {
-    expect(SHOTS.map((s) => s.scene)).toEqual(["bud", "bud", "bud", "bud", "bud", "bud", "stofa", "stofa"]);
-    for (const s of SHOTS) expect(is3D(s.id)).toBe(true);
-  });
   it("lights: the shop under its panels, the room by day; keys from beside the lens's shoulder", () => {
-    for (const s of SHOTS) {
+    for (const s of D3) {
       expect(s.light).toBe(s.scene === "bud" ? "salur" : "day"); expect(lightOf(s)).toBe(s.light);
       const k = keyOf(s); expect(Math.abs(k.az)).toBeGreaterThanOrEqual(100); expect(Math.abs(k.az)).toBeLessThanOrEqual(130);
     }
@@ -65,19 +62,22 @@ describe("kafli03 world contract", () => {
     expect(BJARKI.hat).toBe("cap"); expect(BJARKI.freckles).toBe(true); expect(BJARKI_SCALE).toBeLessThan(KID_SCALE - 0.05);
     expect(typeof drawBjarki).toBe("function");
   });
-  it("who looks how in each scene", () => {
-    expect(FACES(1, 0.5)).toMatchObject({ kari: "grin", soley: "smile" });
-    expect(FACES(2, 0.5)).toMatchObject({ carton: true });
-    expect(FACES(3, 0.5)).toMatchObject({ kari: "curious", soley: "curious", slips: true });
-    expect(FACES(4, 0.5)).toMatchObject({ soley: "shock", wave: true });
-    expect(FACES(5, 0.5)).toMatchObject({ kari: "whistle", stack: true });
-    expect(FACES(6, 0.5)).toMatchObject({ soley: "stern", hips: true });
-    expect(FACES(7, 0.5)).toMatchObject({ soley: "relief", amma: "smile", pat: true });
-    expect(FACES(8, 0.5)).toMatchObject({ bjarki: "curious", board: true });
+  it("who looks how in each Skotlisti row", () => {
+    expect(FACES(3)).toMatchObject({ kari: "grin", soley: "smile" });
+    expect(FACES(4)).toMatchObject({ carton: true });
+    expect(FACES(5)).toMatchObject({ kari: "curious", soley: "curious", slips: true });
+    expect(FACES(7)).toMatchObject({ soley: "shock", wave: true }); expect(FACES(7, true)).toMatchObject({ soley: "stern", wave: true });
+    expect(FACES(8)).toMatchObject({ kari: "nervous", handsUp: true }); expect(FACES(8, true)).toMatchObject({ kari: "smile_closed", yfirlit: true });
+    expect(FACES(20)).toMatchObject({ kari: "whistle", stack: true });
+    expect(FACES(21)).toMatchObject({ soley: "stern", hips: true });
+    expect(FACES(26)).toMatchObject({ soley: "relief", amma: "smile", pat: true });
+    expect(FACES(29)).toMatchObject({ soley: "dazed", wait: true });
+    expect(FACES(30)).toMatchObject({ bjarki: "curious", board: true });
   });
-  it("story state: Bjarki rolls in through scene 8", () => {
-    const s = SHOTS.find((x) => x.row === 8) as ShotDef;
+  it("story state: Bjarki rolls in through row 30; the calendar flips from June to June in row 29", () => {
+    const s = SHOTS.find((x) => x.row === 30) as ShotDef, c = SHOTS.find((x) => x.row === 29) as ShotDef;
     expect(stateOf(s, s.b - 1).roll).toBeLessThan(stateOf(s, s.a).roll);
+    expect(stateOf(c, c.a).month).toBe(0); expect(stateOf(c, c.b - 1).month).toBe(12);
   });
 });
 
@@ -86,6 +86,6 @@ describe("kafli03 World: per-draw writes are safe (the guard on the posed World)
     fakeCanvas();
     const { World } = await import("../src/kaflar/kafli03/world");
     const W = new World(), cam = new THREE.PerspectiveCamera(), sc = new THREE.Scene();
-    for (const s of SHOTS) { W.update(s.id, s.a + 10, cam, sc); expectPerDrawSafe(W.root, `row ${s.row} ${s.scene}`); }
+    for (const s of SHOTS.filter((x) => is3D(x.id))) { W.update(s.id, s.a + 10, cam, sc); expectPerDrawSafe(W.root, `row ${s.row} ${s.scene}`); }
   }, 240000);
 });
