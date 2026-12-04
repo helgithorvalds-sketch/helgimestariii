@@ -26,7 +26,7 @@ The stages are: B handrit · C rödd · D heimur (N.1) · E tímalína (N.2) · 
 | 04 | Orka: jarðhiti og vatnsafl | ✅ | ✅ | ✅ 34ffe90 | ▶ | — | — |
 | 05 | Rafmagn, segulmagn, norðurljós | ✅ | ⏸ take 1 only (~99 s), see Q1 | ✅ 43ef3bb | needs C | — | — |
 | 06 | Efnin (Carbfix, Hellisheiði) | ✅ | ✅ | ✅ cab1502 | ▶ | — | — |
-| 07 | Hafið og lífríki (pysjur, Vestmannaeyjar) | ✅ | ⏸ take 1 only (~99 s), see Q1 | 🔍 fix round 1 in 24069f0, re-review | needs C | — | — |
+| 07 | Hafið og lífríki (pysjur, Vestmannaeyjar) | ✅ | ⏸ take 1 only (~99 s), see Q1 | ✅ aa73959, 24069f0 | needs C | — | — |
 | 08 | Ljóstillífun og líf á landi | ✅ | ✅ | ▶ | — | — | — |
 | 09 | Líkaminn, kynþroski, erfðir | ✅ | ⏸ recorded, held for a fix (see Q1) | — | — | — | — |
 | 10 | Sólkerfið, tunglið, árstíðir | ✅ | ✅ | — | — | — | — |
@@ -98,10 +98,14 @@ run. Each chapter goes on to sound, render and delivery as soon as its timeline 
   - Move the caption algorithm (`kafli02/cues.ts` ≈ `kafli01/cues.ts`) into `shared/timeline.ts`, proved pure.
   - Row 8's stopwatch counts the second on its word, with odometer digits; row 20 gets its current arrows.
   - `Burst` gets optional `dur`/`cy` props with byte-identical defaults.
-- **07** (after its fix round):
+- **07:**
   - Row 9's far car is hidden behind the parked car: move the lens about 1.5 m north, or move the lane.
-  - Every YES WITH framing note in `task-7.1-review-1.md`.
+  - Every YES WITH framing note in `task-7.1-review-1.md`, as amended in `task-7.1-review-2.md` (s_90, s_350,
+    s_430, s_450).
   - `dim` values about 0.6–0.7 on rows 5 and 30, and about 0.4 on row 13.
+  - The burrow lip reads as a pale grey pipe: give it the grass's tone.
+  - Row 30: the shaded slope reads slate against the lime pilot island. Re-measure after `dim`.
+  - Optional: Stórhöfði's basalt has a faint violet cast; move it toward neutral charcoal.
 - **10:** the herbergi house needs a glow option on its lit window for the June night.
 
 ## Where the details are
