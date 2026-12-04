@@ -9,7 +9,7 @@
 // each other's.
 import * as THREE from "three";
 import { Batch, kmat, box, quad, V, rp } from "../../shared/kit/batch";
-import { barujarnshus, HouseCache, glassLitMat, concreteMat, WALLS, ROOFS } from "../../shared/kit/houses";
+import { barujarnshus, HouseCache, glassLitMat, glassMat, concreteMat, WALLS, ROOFS } from "../../shared/kit/houses";
 import { buildCar } from "../../shared/kit/car";
 import { twoTone } from "../../shared/look/shade";
 import { NOINK } from "../../shared/look/ink";
@@ -100,16 +100,25 @@ export function buildGata(o: GataOpts): THREE.Group {
   });
   // ---- the town's far houses: rows behind the street's houses, and along the cross street past the school ----
   const hc = new HouseCache(), far = new Batch();
+  // the far houses' window bands: this World's own material, warm at dusk (setGata)
+  const farGlass = twoTone(new THREE.MeshLambertMaterial({ color: "#4a5070", emissive: new THREE.Color(1.0, 0.74, 0.42), emissiveIntensity: 0 }));
   for (let i = 0; i < 70; i++) {
     const row = i % 2 ? -1 : 1, x = SX1 - 6 - (i >> 1) * 6.4 - 3 * rnd(seed, i, 30), z = row * (30 + 8 * rnd(seed, i, 31));
     if (x < CROSS.x + 8) continue;
     const ho = { w: 8 + 2 * rnd(seed, i, 32), d: 7, h: 4.6 + 1.4 * rnd(seed, i, 33), wall: wallsC[i % wallsC.length], roof: roofsC[(i * 3) % roofsC.length], seed: 500 + i };
-    hc.addLod(far, ho, new THREE.Matrix4().compose(V(x, 0, z), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), row > 0 ? Math.PI : 0), V(1, 1, 1)));
+    hc.addLod(far, ho, new THREE.Matrix4().compose(V(x, 0, z), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), row > 0 ? Math.PI : 0), V(1, 1, 1)), farGlass);
   }
   for (let i = 0; i < 60; i++) { // the hill of houses rising behind the school, far down the lens's line
     const x = SKOLI.x - 40 - 14 * Math.floor(i / 12) - 4 * rnd(seed, i, 40), z = -90 + 15 * (i % 12) + 4 * rnd(seed, i, 41);
     const ho = { w: 9, d: 7.5, h: 5 + 2 * rnd(seed, i, 42), wall: wallsC[(i * 5) % wallsC.length], roof: roofsC[i % roofsC.length], seed: 700 + i };
-    hc.addLod(far, ho, new THREE.Matrix4().compose(V(x, 0, z), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.PI / 2), V(1, 1, 1)));
+    hc.addLod(far, ho, new THREE.Matrix4().compose(V(x, 0, z), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), Math.PI / 2), V(1, 1, 1)), farGlass);
+  }
+  // the town going on past the street's east end (the dusk lens looks up the street that way): low far houses either
+  // side of the road's line, the road's corridor kept open so the peach horizon shows at its end
+  for (let i = 0; i < 40; i++) {
+    const side = i % 2 ? -1 : 1, x = SX1 + 14 + (i >> 1) * 13 + 5 * rnd(seed, i, 50), z = side * (11 + 26 * rnd(seed, i, 51));
+    const ho = { w: 8 + 2 * rnd(seed, i, 52), d: 7, h: 4.4 + 1.2 * rnd(seed, i, 53), wall: wallsC[(i * 7) % wallsC.length], roof: roofsC[(i * 5) % roofsC.length], seed: 900 + i };
+    hc.addLod(far, ho, new THREE.Matrix4().compose(V(x, 0, z), new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), side > 0 ? Math.PI : 0), V(1, 1, 1)), farGlass);
   }
   far.build(g, false, true);
   // ---- Leikjabúðin's building ----
@@ -128,7 +137,7 @@ export function buildGata(o: GataOpts): THREE.Group {
     b.add(box(V(x - 0.04, LAMP_H - 0.06, Math.min(z, hz) - 0.04), V(x + 0.04, LAMP_H + 0.04, Math.max(z, hz) + 0.04)), pole);
     b.add(box(V(hx - 0.2, hy + 0.08, hz - 0.36), V(hx + 0.2, hy + 0.28, hz + 0.36)), pole);
     heads.push(new THREE.BoxGeometry(0.36, 0.08, 0.62).translate(hx, hy + 0.04, hz));
-    pools.push(new THREE.PlaneGeometry(10, 10).rotateX(-Math.PI / 2).translate(hx, KERB + 0.03, hz + Math.sign(z) * 0.6));
+    pools.push(new THREE.PlaneGeometry(13, 13).rotateX(-Math.PI / 2).translate(hx, KERB + 0.03, hz + Math.sign(z) * 0.6));
   }
   // ---- the parked cars ----
   CARS.forEach((c, i) => {
@@ -141,11 +150,14 @@ export function buildGata(o: GataOpts): THREE.Group {
   // ---- this World's own glowing materials ----
   const headMat = new THREE.MeshBasicMaterial({ color: LAMP_DAY.clone(), fog: false });
   const hm = new THREE.Mesh(merge(heads), headMat); hm.name = "lampHeads"; g.add(hm);
-  const poolMat = new THREE.MeshBasicMaterial({ map: poolTex(), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false });
+  const poolMat = new THREE.MeshBasicMaterial({ map: poolTex(), color: new THREE.Color(1.9, 1.55, 1.2), transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0, fog: false });
   const pm = new THREE.Mesh(merge(pools), poolMat); pm.name = "pools"; pm.layers.set(NOINK); pm.renderOrder = 1; pm.visible = false; g.add(pm);
   // the houses' lit windows on a material of this World's own (its glow set per frame)
   const lit = glassLitMat(), win = twoTone(new THREE.MeshLambertMaterial({ map: lit.map, emissive: lit.emissive.clone(), emissiveMap: lit.emissiveMap, emissiveIntensity: 0 }));
   g.traverse((m) => { const mesh = m as THREE.Mesh; if (mesh.isMesh && mesh.material === lit) mesh.material = win; });
+  // the rest of the houses' windows: lit too at dusk, a little dimmer (the street's evening: most homes have a lamp on)
+  const dark = glassMat(), dim = twoTone(new THREE.MeshLambertMaterial({ map: dark.map, emissive: new THREE.Color(1.0, 0.8, 0.5), emissiveMap: lit.emissiveMap, emissiveIntensity: 0 }));
+  g.traverse((m) => { const mesh = m as THREE.Mesh; if (mesh.isMesh && mesh.material === dark) mesh.material = dim; });
   // the shop window: its own material, the shop's warm inside glowing at dusk
   const swTex = shopWindowTex(), shopWin = twoTone(new THREE.MeshLambertMaterial({ map: swTex, emissive: new THREE.Color(1, 0.86, 0.66), emissiveMap: swTex, emissiveIntensity: 0.12 }));
   const sw = new THREE.Mesh(wallZ(BUD.x - 5.4, BUD.x + 1.8, 0.55, 3.15, BUD.z - 0.02, -1), shopWin); sw.name = "shopWindow"; sw.receiveShadow = true; g.add(sw);
@@ -157,16 +169,18 @@ export function buildGata(o: GataOpts): THREE.Group {
     g.traverse((m) => { const mesh = m as THREE.Mesh; if (mesh.isMesh && mesh.material === shared) mesh.material = own; });
     bands.push(own);
   }
-  g.userData = { headMat, poolMat, win, shopWin, pools: pm, bands };
+  g.userData = { headMat, poolMat, win, dim, farGlass, shopWin, pools: pm, bands };
   return g;
 }
 
 /** the dusk on this World's street: 0 by day .. 1 the lamps and windows full on */
 export function setGata(g: THREE.Object3D, glow: number) {
-  const u = g.userData as { headMat: THREE.MeshBasicMaterial; poolMat: THREE.MeshBasicMaterial; win: THREE.MeshLambertMaterial; shopWin: THREE.MeshLambertMaterial; pools: THREE.Mesh; bands: THREE.MeshLambertMaterial[] };
+  const u = g.userData as { headMat: THREE.MeshBasicMaterial; poolMat: THREE.MeshBasicMaterial; win: THREE.MeshLambertMaterial; dim: THREE.MeshLambertMaterial; farGlass: THREE.MeshLambertMaterial; shopWin: THREE.MeshLambertMaterial; pools: THREE.Mesh; bands: THREE.MeshLambertMaterial[] };
   u.headMat.color.copy(LAMP_DAY).lerp(LAMP_HDR, glow);
-  u.poolMat.opacity = 0.75 * glow; u.pools.visible = glow > 0.02;
+  u.poolMat.opacity = glow; u.pools.visible = glow > 0.02;
   u.win.emissiveIntensity = WINDOW_DUSK * glow;
+  u.dim.emissiveIntensity = 0.8 * glow;
+  u.farGlass.emissiveIntensity = 0.9 * glow;
   u.shopWin.emissiveIntensity = 0.12 + 0.75 * glow;
   for (const m of u.bands) m.emissiveIntensity = 1.1 * glow;
 }

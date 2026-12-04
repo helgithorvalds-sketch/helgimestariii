@@ -46,7 +46,7 @@ export const grassMacro = () => budgetMacroTex(akey("grassMacro"), "#dcdcd6", [
 /** the soft round pool of a street lamp's light on the ground (256 x 256), warm, brightest under the head */
 export const poolTex = () => ctex(akey("lampPool"), 256, 256, (g) => {
   const gr = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  gr.addColorStop(0, "rgba(255,214,150,0.9)"); gr.addColorStop(0.35, "rgba(255,196,120,0.42)"); gr.addColorStop(1, "rgba(255,180,100,0)");
+  gr.addColorStop(0, "rgba(255,218,158,1)"); gr.addColorStop(0.3, "rgba(255,200,128,0.62)"); gr.addColorStop(0.65, "rgba(255,186,110,0.2)"); gr.addColorStop(1, "rgba(255,180,100,0)");
   g.fillStyle = gr; g.fillRect(0, 0, 256, 256);
 });
 

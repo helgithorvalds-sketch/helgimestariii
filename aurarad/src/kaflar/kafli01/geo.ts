@@ -66,7 +66,7 @@ export const CARS: { x: number; z: number; body: string }[] = [
  *  pavement at dusk (scene 4, from `from` toward the lens, to `to`) */
 export const GATA = {
   kari: [3.6, KERB, 4.75] as V3,
-  walk: { from: [-7.8, KERB, 4.85] as V3, to: [-6.9, KERB, 4.85] as V3 },
+  walk: { from: [-9.0, KERB, 4.85] as V3, to: [-9.9, KERB, 4.85] as V3 },
 };
 /** Esja across the bay, far off to the west and north: the long flat-topped mountain on the horizon */
 export const ESJA = { x: -2700, z0: -2200, z1: 1400, h: 270 } as const;

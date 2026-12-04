@@ -74,7 +74,11 @@ describe("kafli01 set builders", () => {
     setGata(g, 1);
     expect(lit.emissiveIntensity).toBe(before);
     expect((g.getObjectByName("pools") as THREE.Mesh).visible).toBe(true);
+    // at dusk every home has a lamp on: the dark windows and the far houses' bands glow too (this World's own)
+    expect(g.userData.dim.emissiveIntensity).toBeGreaterThan(0.5);
+    expect(g.userData.farGlass.emissiveIntensity).toBeGreaterThan(0.5);
     setGata(g, 0);
+    expect(g.userData.dim.emissiveIntensity).toBe(0);
     expect((g.getObjectByName("pools") as THREE.Mesh).visible).toBe(false);
   });
 });
@@ -116,13 +120,13 @@ describe("kafli01 world contract", () => {
   it("the parked cars stand on the asphalt at the kerb", () => {
     for (const c of CARS) { expect(Math.abs(c.z)).toBeGreaterThan(1.5); expect(Math.abs(c.z)).toBeLessThan(STREET.z1 - 0.9); }
   });
-  it("Kári on the street: on the south pavement by the shop (3), and walking home along it toward the lens (4)", () => {
+  it("Kári on the street: on the south pavement by the shop (3), and walking home along it toward the lens (4, the lens looking east up the street)", () => {
     expect(GATA.kari[1]).toBeCloseTo(KERB, 6);
     expect(GATA.kari[2]).toBeGreaterThan(STREET.z1 + 0.3); expect(GATA.kari[2]).toBeLessThan(STREET.walk - 0.3);
     expect(Math.abs(GATA.kari[0] - BUD.x)).toBeLessThan(BUD.w / 2);
     const a = walkAt(0), b = walkAt(1);
     for (const p of [a, b]) { expect(p[2]).toBeGreaterThan(STREET.z1 + 0.3); expect(p[2]).toBeLessThan(STREET.walk - 0.3); expect(p[1]).toBeCloseTo(KERB, 6); }
-    expect(b[0]).toBeGreaterThan(a[0]);
+    expect(b[0]).toBeLessThan(a[0]); // west along the pavement, toward the lens looking up the street (east) at the dusk horizon
     for (const L of LAMPS) for (const p of [GATA.kari, a, b]) expect(Math.hypot(L[0] - p[0], L[1] - p[2]), "nobody stands in a lamp's pole").toBeGreaterThan(0.8);
   });
   it("the shop: the counter inside the room, its display on it facing the floor; Kári on the floor in front of the counter, clear of it", () => {

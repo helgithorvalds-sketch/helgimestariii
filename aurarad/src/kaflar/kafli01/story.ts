@@ -9,7 +9,7 @@
 import { cameras, dolly, pushK, type Key, type Shot } from "../../shared/camera";
 import { lookups, type Dof, type Timeline as ChapterTimeline } from "../../shared/timeline";
 import { daylightDof } from "../../shared/look/rig";
-import { ShotDef, lightOf, stateOf, SHOP, GATA, ROOM_SPOTS, KERB, type V3 } from "./geo";
+import { ShotDef, lightOf, stateOf, SHOP, GATA, ROOM_SPOTS, KERB, STOFA, type V3 } from "./geo";
 export * from "./geo";
 
 type Row = Omit<ShotDef, "id" | "a" | "b" | "light">;
@@ -45,14 +45,14 @@ export function build(): Timeline {
     1: (f, a) => dolly(add(K, [-1.4, 1.18, 3.6]), add(K, [0.6, 0.98, -0.6]), pushK(f, a, 0.003), { fov: 46 }),
     2: (f, a) => dolly(add(K, [-0.6, 1.28, 2.75]), add(K, [0.38, 1.1, -0.45]), pushK(f, a, 0.003), { fov: 40 }),
     3: (f, a) => dolly([8.6, 1.2, 3.1], [-20, 2.5, 9.6], pushK(f, a, 0.003), { fov: 48 }),
-    4: (f, a) => dolly([-2.3, 0.62, 4.45], [-30, 3.3, 3.7], pushK(f, a, 0.003), { fov: 46 }),
-    5: (f, a) => dolly(add(R.amma, [-1.5, 2.45, 5.3]), add(R.amma, [-0.05, 0.42, -2.5]), pushK(f, a, 0.003), { fov: 26.5 }),
+    4: (f, a) => dolly([-14.6, 1.05, 4.3], [40, 3.4, 6.2], pushK(f, a, 0.003), { fov: 46 }),
+    5: (f, a) => dolly(add(STOFA, [2.45, 1.0, 1.75]), add(STOFA, [0.0, 0.66, -1.8]), pushK(f, a, 0.003), { fov: 40 }),
   };
   const CAMS: Record<number, Key[]> = Object.fromEntries(SHOTS.map((s) => [s.id, [{ f: s.a, s: (f: number) => C[s.row!](f, s.a) }]]));
   // ---- lens: outdoors the daylight pack's cInf 8 on Kári; indoors a soft 6-8 on him ----
   const focus: Record<number, (f: number) => V3> = {
     1: () => add(K, [0, 1.1, 0]), 2: () => add(K, [0.25, 1.25, -0.3]), 3: () => add(GATA.kari, [0, 1.0, 0]),
-    4: (f) => add(walkAt((f - SHOTS[3].a) / (SAMPLE - 1)), [0, 1.0, 0]), 5: () => add(R.kari, [-0.4, 0.6, 1.2]),
+    4: (f) => add(walkAt((f - SHOTS[3].a) / (SAMPLE - 1)), [0, 1.0, 0]), 5: () => add(R.kari, [-0.4, 0.6, 0]),
   };
   const DOF: Dof[] = SHOTS.map((s) => (s.scene === "gata" ? daylightDof(s.a, focus[s.row!]) : { f: s.a, cInf: s.row === 2 ? 8 : 6, focus: focus[s.row!] }));
   return { SHOTS, TOTAL, XFADE: {}, FLASHES: [], BEATS: {}, CAMS, DOF, KICKS: [] };
