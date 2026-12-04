@@ -1,0 +1,19 @@
+{
+ "take": 1,
+ "words": "src/kaflar/kafli04/words.json",
+ "pause_after": [
+  [
+   "sjö#0",
+   1.0
+  ]
+ ],
+ "splices": [
+  {
+   "after": "sjö#0",
+   "at_sample": 2306958,
+   "samples": 48000,
+   "sample_rate": 48000,
+   "fade": 192
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+ "take": 1,
+ "words": "src/kaflar/kafli03/words.json",
+ "pause_after": [
+  [
+   "júní#1",
+   1.0
+  ]
+ ],
+ "splices": [
+  {
+   "after": "júní#1",
+   "at_sample": 2116656,
+   "samples": 48000,
+   "sample_rate": 48000,
+   "fade": 192
+  }
+ ]
+}
