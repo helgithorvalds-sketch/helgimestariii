@@ -115,7 +115,7 @@ export const BoardFrost: React.FC<{ f: number }> = ({ f }) => {
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0 }}>
         <g transform={`translate(${cx} ${cy}) scale(${sc})`}><Chest w={560} h={330} open={lid} f={f} panel={f >= open} /></g>
-        <g transform={`translate(240 ${1250 + 300 * (1 - k)}) scale(${k})`} opacity={Math.min(1, k * 1.5)}>
+        <g transform={`translate(280 ${1250 + 300 * (1 - k)}) scale(${k})`} opacity={Math.min(1, k * 1.5)}>
           <Thermometer t={t} L={760} />
           {/* its readout: a sign window and two odometer places, °C */}
           <g transform={`translate(0 205) scale(${bump})`}>

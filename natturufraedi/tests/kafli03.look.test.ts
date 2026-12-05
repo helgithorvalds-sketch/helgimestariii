@@ -152,7 +152,8 @@ describe("kafli03 Task 3.2 first steps", () => {
     expect(foam.layers.mask).toBe(1 << NOINK);
     const fm = foam.material as THREE.MeshLambertMaterial;
     expect(fm).not.toBe(t.material);
-    expect(fm.transparent).toBe(true); expect(fm.opacity).toBeLessThanOrEqual(0.6);
+    // (look round 1, m4: at 0.5 the head was barely there on the stills; 0.75-0.9 reads as froth, still see-through)
+    expect(fm.transparent).toBe(true); expect(fm.opacity).toBeGreaterThanOrEqual(0.75); expect(fm.opacity).toBeLessThanOrEqual(0.9);
     const box = new THREE.Box3().setFromObject(foam), size = box.getSize(new THREE.Vector3());
     expect(Math.max(size.x, size.z)).toBeLessThan(0.6); // a head, not a second stream
   });
@@ -180,4 +181,68 @@ describe("kafli03 Task 3.2 first steps", () => {
     expect(users).toEqual(["trickle"]);
     expect(map.offset.y).toBe(0);
   }, 120000);
+});
+
+// Task 3.2 look round 1 (task-3.2-review-1.md, I6, rows 7-9 and 29): the cap reads as snow with modelling, not a blown
+// white (its lit side lands at luma ~0.85 after the light, so its albedo sits under that); the last patches of 2019 are
+// grey, old ice; the warm day's shadow tint is the 3.1 fallback (no violet-navy darks on the crown); the melting lip's
+// face has vertical melt streaks and a darker foot, not a flat glassy wall.
+describe("kafli03 look round 1: the cap, its patches, the warm day's shade and the melting lip", () => {
+  const lumaOf = (col: THREE.BufferAttribute, i: number) => srgbLuma(new THREE.Color(col.getX(i), col.getY(i), col.getZ(i)));
+  const capLumas = (k: number) => {
+    const m = B.buildIceCap({ seed: SEED }); B.setIceCap(m, k);
+    const col = m.geometry.getAttribute("color") as THREE.BufferAttribute, it = m.geometry.getAttribute("iceT") as THREE.BufferAttribute, out: number[] = [];
+    for (let i = 0; i < col.count; i++) if (it.getX(i) > 0.15) out.push(lumaOf(col, i));
+    return out.sort((a, b) => a - b);
+  };
+  const q = (v: number[], p: number) => v[Math.floor(p * (v.length - 1))];
+  it("the thick cap (k = 1): albedo median 0.72-0.82 with a spread (p5-p95 >= 0.08), so the lit side lands near 0.85, not 0.97", () => {
+    const v = capLumas(1);
+    expect(q(v, 0.5)).toBeGreaterThanOrEqual(0.72); expect(q(v, 0.5)).toBeLessThanOrEqual(0.82);
+    expect(q(v, 0.95) - q(v, 0.05)).toBeGreaterThanOrEqual(0.08);
+  });
+  it("the last patches (k = 0.07, 2019): grey old ice, albedo at most 0.66 anywhere", () => {
+    expect(q(capLumas(0.07), 1)).toBeLessThanOrEqual(0.66);
+  });
+  it("the warm day's shadow tint is the 3.1 fallback [0.008, -0.001] (only Kafli 03 lights by the warm day)", async () => {
+    const { GRADES } = await import("../src/shared/look/grade");
+    expect(GRADES.warmday.tintS).toEqual([0.008, -0.001]);
+  });
+  it("the cap and its patches are inked round their contour: the fragment darkens to near-black within a couple of pixels (fwidth) of the iceT cut, after the light and before the fog", () => {
+    const m = B.buildIceCap({ seed: SEED }), sh = { uniforms: {}, vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader };
+    (m.material as THREE.Material).onBeforeCompile(sh as never, {} as never);
+    // (after the light, near-black like the ink pass's #030303: as an albedo the daylight lit it to a mid grey)
+    const f = sh.fragmentShader, ink = f.indexOf("fwidth(vIceT)");
+    expect(ink, "an ink term on the contour").toBeGreaterThan(-1);
+    expect(ink).toBeGreaterThan(f.indexOf("#include <opaque_fragment>"));
+    expect(ink).toBeLessThan(f.indexOf("#include <fog_fragment>"));
+    expect(f).toMatch(/gl_FragColor\.rgb\s*=\s*mix\(gl_FragColor\.rgb,\s*vec3\(0\.0[0-2]/);
+  });
+  it("the thick cap's surface rides the smooth bed (okBed + t), not the rubble's lumps, so the low sun shades the dome, not a quilt of the grid's vertices (rows 7-8)", async () => {
+    const { okBed } = await import("../src/kaflar/kafli03/geo");
+    const m = B.buildIceCap({ seed: SEED }); B.setIceCap(m, 1);
+    const p = m.geometry.getAttribute("position") as THREE.BufferAttribute, it = m.geometry.getAttribute("iceT") as THREE.BufferAttribute;
+    let n = 0, off = 0;
+    for (let i = 0; i < p.count; i++) { const t = it.getX(i); if (t > 6) { n++; if (Math.abs(p.getY(i) - (okBed(p.getX(i), p.getZ(i)) + t)) > 0.01) off++; } }
+    expect(n).toBeGreaterThan(5000);
+    expect(off / n, "share of thick-ice vertices off the smooth bed").toBeLessThanOrEqual(0.02);
+  });
+  it("where there is no ice the cap lies only just under the rubble (0-0.1 m), so the iceT cut, and its ink, stand above the ground (at 0.5 m under, the rubble hid the cut and the patches' near edges read blurred)", () => {
+    const m = B.buildIceCap({ seed: SEED }); B.setIceCap(m, 0.07);
+    const p = m.geometry.getAttribute("position") as THREE.BufferAttribute, it = m.geometry.getAttribute("iceT") as THREE.BufferAttribute, base = (m.userData as { base: Float32Array }).base;
+    let n = 0;
+    for (let i = 0; i < p.count; i++) if (it.getX(i) <= 0) { n++; const d = base[i] - p.getY(i); expect(d).toBeGreaterThan(0); expect(d).toBeLessThanOrEqual(0.1); }
+    expect(n).toBeGreaterThan(1000);
+  });
+  it("the boulders' lit facets land grey, not white: their material is tinted to sRGB luma 0.7-0.85 (row 5's lone white chunk)", () => {
+    const l = srgbLuma(new THREE.Color(B.BOULDER_TINT));
+    expect(l).toBeGreaterThanOrEqual(0.7); expect(l).toBeLessThanOrEqual(0.85);
+  });
+  it("row 29's lip: its face streaked (luma range across it >= 0.15) and its foot darker than its top (by >= 0.08)", () => {
+    const ice = B.buildEdge({ seed: SEED }).getObjectByName("edgeIce") as THREE.Mesh, col = ice.geometry.getAttribute("color") as THREE.BufferAttribute;
+    const NP = 12, row = (j: number) => { const v: number[] = []; for (let i = 0; i * NP + j < col.count; i++) v.push(lumaOf(col, i * NP + j)); return v; };
+    const mean = (v: number[]) => v.reduce((a, b) => a + b, 0) / v.length, face = row(6), foot = row(7);
+    expect(Math.max(...face) - Math.min(...face)).toBeGreaterThanOrEqual(0.15);
+    expect(mean(face) - mean(foot)).toBeGreaterThanOrEqual(0.08);
+  });
 });

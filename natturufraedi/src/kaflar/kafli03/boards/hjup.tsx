@@ -7,16 +7,17 @@
 //                           "gróðurhúsalofttegund" the clear, unlabelled layer fills between them. Row 19: the sun on
 //                           "sólin", yellow light in on "hitar" (the Earth warms), red wavy heat out on "sendir". Row 20:
 //                           from "halda" red heat hits the molecules, which glow and send it back out every way, down
-//                           to the Earth too; GRÓÐURHÚSAÁHRIF on its word.
+//                           to the Earth too; on "gróðurhúsaáhrif" the whole layer glows warm (the effect named; no
+//                           tag: the caption's yellow word says it, look round 1 m1).
 import React from "react";
 import { AbsoluteFill } from "remotion";
 import { YEL, ease, lin } from "../../../shared/overlays/util";
-import { BOARD_BG, Tag, pop } from "../../../shared/overlays/board";
+import { BOARD_BG, pop } from "../../../shared/overlays/board";
 import { cue } from "../cues";
 import { Earth, Sun, Ray, Wave, CO2, Stars, VIOLET } from "./earth";
 
-/** the strings these boards write (the glyph check) */
-export const LABELS = ["GRÓÐURHÚSAÁHRIF"];
+/** the strings these boards write (the glyph check): none, the caption names the effect */
+export const LABELS: string[] = [];
 
 const rad = (d: number) => (d * Math.PI) / 180;
 
@@ -85,7 +86,7 @@ const HELD = [{ slot: 2, from: -86 }, { slot: 9, from: 138 }, { slot: 5, from: 1
 export const BoardHjup: React.FC<{ f: number }> = ({ f }) => {
   const c = (id: string) => cue(id).a;
   const a = c("hjup"), co2 = c("hjup-co2"), lag = c("hjup-lag"), sol = c("hjup-sol"), hit = c("hjup-hitar"), ut = c("hjup-ut"), halda = c("hjup-halda"), tag = c("hjup-tag");
-  const k = pop(f, a, 8), fill = lin(f, lag, lag + 14);
+  const k = pop(f, a, 8), fill = lin(f, lag, lag + 14), named = lin(f, tag, tag + 10), throb = named * (0.75 + 0.25 * Math.sin((f - tag) * 0.35));
   const warm = 0.55 * lin(f, hit + 8, hit + 30) + 0.45 * lin(f, halda + 20, halda + 60);
   const sun = { x: 175, y: 420, r: 88 };
   return (
@@ -95,7 +96,8 @@ export const BoardHjup: React.FC<{ f: number }> = ({ f }) => {
         <g transform={`translate(0 ${80 * (1 - k)})`}>
           {/* the clear layer: a pale band between the molecules, unlabelled */}
           {fill > 0 && <g opacity={fill}>
-            <circle cx={E.x} cy={E.y} r={RING} fill="none" stroke="#bfe3ff" strokeWidth={70} opacity={0.22} />
+            {named > 0 && <circle cx={E.x} cy={E.y} r={RING - 20} fill="none" stroke="#ff9a4a" strokeWidth={150} opacity={0.22 * throb} />}
+            <circle cx={E.x} cy={E.y} r={RING} fill="none" stroke={named > 0.5 ? "#ffc98f" : "#bfe3ff"} strokeWidth={70} opacity={0.22 + 0.2 * throb} />
             <circle cx={E.x} cy={E.y} r={RING - 35} fill="none" stroke="#e9f4ff" strokeWidth={4} opacity={0.6} />
             <circle cx={E.x} cy={E.y} r={RING + 35} fill="none" stroke="#e9f4ff" strokeWidth={4} opacity={0.6} />
           </g>}
@@ -131,7 +133,6 @@ export const BoardHjup: React.FC<{ f: number }> = ({ f }) => {
           })}
         </g>
       </svg>
-      <Tag f={f} a={tag} x={540} y={1490} text="GRÓÐURHÚSAÁHRIF" size={70} bg={YEL} rot={-3} />
     </AbsoluteFill>
   );
 };

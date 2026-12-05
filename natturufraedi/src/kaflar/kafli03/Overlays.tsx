@@ -31,9 +31,9 @@ export const SLAMS = {
   "slam-415": { text: "415", top: 150, size: 300, rot: -4 },
   "slam-18": { text: "−18 °C", top: 120, size: 180, rot: -4, col: "#cfeeff", sub: "EINS OG Í FRYSTIKISTU", subSize: 54 },
 };
-/** the bursts by cue id: their words at their sizes (fitted like the slams); the freezer's sits high, clear of the chest */
+/** the bursts by cue id: their words at their sizes (inside the star: burstsFit); the freezer's sits high, clear of the chest */
 export const BURSTS: Record<string, { text: string; size: number; col?: string; cy?: number }> = {
-  "burst-frysti": { text: "FRYSTIKISTA!", size: 108, col: "#2f86c8", cy: 250 },
+  "burst-frysti": { text: "FRYSTIKISTA!", size: 78, col: "#2f86c8", cy: 250 },
 };
 const BADGES = { agust: "ÁGÚST 2019", y2014: "2014", ar: "200 ÁR" }, STAMP = "EKKI JÖKULL";
 /** every string the overlay layer writes (tests/kafli03.story.test.ts checks each glyph is in the embedded faces):

@@ -89,6 +89,14 @@ export function captionsFit(chapter: string, chunks: { text: string; field?: boo
   expect(stale, `listed as too wide, but they fit: ${stale.join("; ")}`).toEqual([]);
 }
 
+/** a Burst's word stays inside its star (shared/overlays/Burst.tsx): the star's yellow fill is 0.78 x its 840 px wide
+ *  outer star, 655 px across its middle, and the word (0.62 em a character, as captionsFit) may take at most 0.9 of
+ *  that, so its letters never stick out past the points (Kafli 03 review, look round 1, I4) */
+export function burstsFit(bursts: { text: string; size: number }[]) {
+  const fill = 0.78 * 2 * 420, wide = bursts.filter((b) => width(b.text, b.size) > 0.9 * fill).map((b) => `${b.text} at ${b.size} px (~${Math.round(width(b.text, b.size))} px)`);
+  expect(wide, `wider than 0.9 of the burst star's fill (${Math.round(0.9 * fill)} px): ${wide.join("; ")}`).toEqual([]);
+}
+
 /** Caption chunks never overlap: each ends at or before the next one starts (captionDefaults' noOverlap) */
 export function captionsNeverOverlap(chunks: { text: string; a: number; b: number }[]) {
   const bad = chunks.flatMap((c, k) => (k + 1 < chunks.length && c.b > chunks[k + 1].a ? [`${c.text} [${c.a}, ${c.b}) / ${chunks[k + 1].text} from ${chunks[k + 1].a}`] : []));

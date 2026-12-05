@@ -54,7 +54,8 @@ export const fxGlint = (p: Pen) => {
 export const fxMist = (p: Pen, seed: number) => {
   const g = p.g;
   for (let k = 0; k < 9; k++) {
-    const x = 40 + k * 54 + 14 * Math.sin(seed * 3 + k), y = 120 - 18 * Math.sin(seed + k * 1.7), r = 60 + 22 * Math.sin(seed * 2 + k);
+    // (every puff inside the card, its gradient gone to nothing before the card's edge: no hard-edged veils)
+    const x = 100 + k * 39 + 8 * Math.sin(seed * 3 + k), y = 96 - 8 * Math.sin(seed + k * 1.7), r = 54 + 12 * Math.sin(seed * 2 + k);
     const gr = g.createRadialGradient(x, y, 0, x, y, r);
     gr.addColorStop(0, "rgba(255,255,255,0.6)"); gr.addColorStop(1, "rgba(255,255,255,0)");
     g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill();

@@ -13,8 +13,13 @@ import { cue } from "../cues";
 
 /** the strings this board writes (the glyph check) */
 export const LABELS = ["OK"];
+/** how far the map pushes in toward Ok on row 10 (the map is 900 px wide so that, pushed 0.12 about Ok, all of
+ *  Iceland stays in frame: the West Fjords and Snæfellsnes, and the East Fjords) */
+export const PUSH = 0.12;
 
 const LAND = "#8fb35a", LAND_L = "#a9c46c", SNOW = "#eef4fb", GREY = "#8d8a86";
+/** the map's width (px) and the glaciers' size factor (their rx, ry below are at a 960 px width) */
+const MAP_W = 900, GS = MAP_W / 960;
 /** the glaciers (lon, lat of the middle, rx, ry in px at the map's 960 px width, tilt in degrees), in the order they
  *  fade on row 11: the small ones first, Vatnajökull last */
 const GLACIERS: [string, number, number, number, number, number][] = [
@@ -37,30 +42,38 @@ const blob = (x: number, y: number, rx: number, ry: number, rot: number, seed: n
   return pathOf(pts, true);
 };
 
+const P = proj(MAP_W, 84, 490);
+/** the coast in board px (unscaled) */
+export const coastPx = () => ICELAND_COAST.map(P);
+/** the map's scale about (ox, oy) at frame f: its pop in, then on row 10 a slow push toward Ok, easing back out as all
+ *  the glaciers start to go */
+export const kortView = (f: number) => {
+  const a = cue("kort").a, okA = cue("kort-ok").a, all = cue("kort-allir").a, ok = P(OK);
+  const k = pop(f, a, 9), push = PUSH * ease(f, okA - 4, okA + 26) * (1 - ease(f, all - 10, all + 24)), to = Math.min(1, (push / PUSH) * 1.2);
+  return { k, push, scale: (0.82 + 0.18 * k) * (1 + push), ox: 540 + (ok[0] - 540) * to, oy: 820 + (ok[1] - 820) * to };
+};
+
 export const BoardKort: React.FC<{ f: number }> = ({ f }) => {
-  const a = cue("kort").a, okA = cue("kort-ok").a, all = cue("kort-allir").a, end = cue("badge-200").a;
-  const P = proj(960, 60, 470), coast = ICELAND_COAST.map(P), ok = P(OK);
-  const k = pop(f, a, 9);
-  // a slow push toward Ok on row 10, easing back out as all the glaciers start to go
-  const push = 0.3 * ease(f, okA - 4, okA + 26) * (1 - ease(f, all - 10, all + 24));
+  const okA = cue("kort-ok").a, all = cue("kort-allir").a, end = cue("badge-200").a;
+  const coast = coastPx(), ok = P(OK), v = kortView(f), k = v.k;
   const grey = lin(f, okA, okA + 8), ping = (f - okA) % 26;
+  const zoom = { transform: `scale(${v.scale})`, transformOrigin: `${v.ox}px ${v.oy}px` };
   // row 11: each glacier fades over 12 frames, the next starting 9 frames on, the last gone as the badge lands
   const step = Math.max(6, Math.min(9, (end - all - 12) / (GLACIERS.length - 1)));
   const gone = (i: number) => lin(f, all + 4 + i * step, all + 16 + i * step);
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
-      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5),
-        transform: `scale(${(0.82 + 0.18 * k) * (1 + push)})`, transformOrigin: `${540 + (ok[0] - 540) * Math.min(1, push * 4)}px ${820 + (ok[1] - 820) * Math.min(1, push * 4)}px` }}>
+      <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5), ...zoom }}>
         {[0, 1, 2, 3, 4, 5, 6].map((i) => <path key={i} d={`M 0 ${400 + i * 150} q 90 -16 180 0 t 180 0 t 180 0 t 180 0 t 180 0 t 180 0`} fill="none" stroke="#2c3f75" strokeWidth={5} />)}
         <path d={pathOf(coast.map(([x, y]) => [x + 10, y + 14]), true)} fill={INK} opacity={0.5} />
         <path d={pathOf(coast, true)} fill={LAND} />
         <defs><clipPath id="k3coast"><path d={pathOf(coast, true)} /></clipPath></defs>
         {/* the highland, a paler middle */}
-        <path d={blob(560, 760, 300, 150, -4, 3)} fill={LAND_L} opacity={0.7} clipPath="url(#k3coast)" />
+        <path d={blob(84 + 470 * GS, 490 + 270 * GS, 300 * GS, 150 * GS, -4, 3)} fill={LAND_L} opacity={0.7} clipPath="url(#k3coast)" />
         <path d={pathOf(coast, true)} fill="none" stroke={INK} strokeWidth={12} strokeLinejoin="round" />
         {/* the glaciers: white, then each fading to a dashed grey ghost */}
         {GLACIERS.map(([name, lon, lat, rx, ry, rot], i) => {
-          const [x, y] = P([lon, lat]), g = gone(i), d = blob(x, y, rx, ry, rot, i);
+          const [x, y] = P([lon, lat]), g = gone(i), d = blob(x, y, rx * GS, ry * GS, rot, i);
           return <g key={name}>
             <path d={d} fill={GREY} opacity={0.55 * g} />
             <path d={d} fill={SNOW} opacity={1 - g} stroke={INK} strokeWidth={6} strokeLinejoin="round" strokeOpacity={1 - g} />
@@ -68,11 +81,12 @@ export const BoardKort: React.FC<{ f: number }> = ({ f }) => {
           </g>;
         })}
         {/* Ok: white until "byrjunin", then grey (the first to go) */}
-        <path d={blob(ok[0], ok[1], 8, 7, 0, 9)} fill={grey < 1 ? SNOW : GREY} stroke={INK} strokeWidth={5} />
-        {grey > 0 && <path d={blob(ok[0], ok[1], 8, 7, 0, 9)} fill={GREY} opacity={grey} stroke={INK} strokeWidth={5} />}
+        <path d={blob(ok[0], ok[1], 8 * GS, 7 * GS, 0, 9)} fill={grey < 1 ? SNOW : GREY} stroke={INK} strokeWidth={5} />
+        {grey > 0 && <path d={blob(ok[0], ok[1], 8 * GS, 7 * GS, 0, 9)} fill={GREY} opacity={grey} stroke={INK} strokeWidth={5} />}
         {f >= okA && ping >= 0 && <circle cx={ok[0]} cy={ok[1]} r={16 + ping * 2.4} fill="none" stroke={YEL} strokeWidth={8} opacity={Math.max(0, 1 - ping / 26) * (1 - gone(0))} />}
       </svg>
-      <Tag f={f} a={okA + 3} x={ok[0] - 60} y={ok[1] + 90} text="OK" size={50} bg={YEL} rot={-4} />
+      {/* (in the map's own push, so it stays on Ok) */}
+      <div style={{ position: "absolute", inset: 0, ...zoom }}><Tag f={f} a={okA + 3} x={ok[0] - 60} y={ok[1] + 90} text="OK" size={50} bg={YEL} rot={-4} /></div>
     </AbsoluteFill>
   );
 };

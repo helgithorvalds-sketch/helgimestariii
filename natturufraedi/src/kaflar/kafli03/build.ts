@@ -55,7 +55,7 @@ export function buildOk(o: { seed: number }): THREE.Group {
   lake.name = "lake"; lake.receiveShadow = true;
   g.add(lake);
   // boulders, inked by their facets
-  const b = new Batch(), rock = mat("boulder", () => ({ map: rp(boulderTex()) }));
+  const b = new Batch(), rock = mat("boulder2", () => ({ map: rp(boulderTex()), color: BOULDER_TINT }));
   const drop = (x: number, z: number, r: number, i: number) => b.add(boulder(r, seed * 1000 + i).translate(x, okHeight(x, z) - 0.25 * r, z), rock);
   let i = 0;
   for (let k = 0; k < 70; k++, i++) { const a = hh(i, seed) * 6.283, d = 2.6 + 26 * hh(i, seed + 1) ** 0.7; drop(STONE.at[0] + Math.cos(a) * d, STONE.at[2] + Math.sin(a) * d, 0.12 + 0.4 * hh(i, seed + 2) ** 2, i); }
@@ -81,6 +81,8 @@ export function buildOk(o: { seed: number }): THREE.Group {
  *  fading to its mean with distance (the daylight pack's DAYLIGHT_FADE) */
 const okGround = () => { const m = mat("rubble", () => ({ vertexColors: true, map: rp(rubbleTex()) })); return m.userData.macro ? m : ((m.userData.macro = true), withMacro(m, rp(okMacroTex()), "k03okMacro", 300, 83, { fade: DAYLIGHT_FADE })); };
 
+/** the boulders' tint over their basalt texture: their sunlit facets land a light grey, not a white chunk (look round 1) */
+export const BOULDER_TINT = "#d0d0d4";
 /** a faceted boulder of radius r (an icosphere, jittered and squat), its flat facets give the ink its edges */
 const boulder = (r: number, s: number) => {
   const geo = new THREE.IcosahedronGeometry(r, 1), p = geo.attributes.position as THREE.BufferAttribute, v = new THREE.Vector3();
@@ -95,19 +97,24 @@ const boulder = (r: number, s: number) => {
 };
 
 // ---------------- the ice cap (rows 7-9) ----------------
-const SNOW = C("#f4f7fa"), FIRN = C("#dde7ef"), BLUEI = C("#a9cbe3"), GREY = C("#686b71"), GRIME = C("#46474d");
+// (the snow's albedo sits under 0.85, so the low sun models the dome instead of clipping it white: look round 1, I6)
+const SNOW = C("#c2ccd6"), FIRN = C("#a2b1bf"), BLUEI = C("#a9cbe3"), GREY = C("#686b71"), GRIME = C("#46474d");
 /** the cap's material: vertex colours over the crevasses, and (its own program) a per-vertex thickness: where there is
  *  no ice the fragment is dropped, so the patches' edges follow the ice's own contour, not the grid */
 const iceCapMat = () => {
   // (no crevasse map: planar on the dome's flanks it streaked; the low sun and the ink model the dome instead)
-  const m = mat("icecap3", () => ({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
+  const m = mat("icecap5", () => ({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }));
   if (m.userData.iceT) return m;
   m.userData.iceT = true;
   const prev = m.onBeforeCompile, k0 = m.customProgramCacheKey.bind(m);
   m.onBeforeCompile = (sh, rr) => {
     prev(sh, rr);
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute float iceT; varying float vIceT;").replace("#include <begin_vertex>", "#include <begin_vertex>\nvIceT = iceT;");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vIceT;").replace("void main() {", "void main() {\n  if (vIceT < 0.15) discard;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying float vIceT;").replace("void main() {", "void main() {\n  if (vIceT < 0.15) discard;")
+      // the ink round the contour (look round 1): near-black, after the light (and fogged like the ink pass's lines),
+      // within about 1.5 px of the cut wherever the ice thins to nothing, so the patches' near edges (which slope into
+      // the rubble: no depth step for the ink pass) read drawn, not blurred
+      .replace("#include <opaque_fragment>", "#include <opaque_fragment>\n  { float iw = fwidth(vIceT); gl_FragColor.rgb = mix(gl_FragColor.rgb, vec3(0.012, 0.012, 0.014), 0.9 * (1.0 - smoothstep(0.15 + 0.5 * iw, 0.15 + 1.5 * iw, vIceT))); }");
   };
   m.customProgramCacheKey = () => k0() + "|iceT";
   return m;
@@ -120,8 +127,9 @@ export function buildIceCap(_o: { seed: number }): THREE.Mesh {
   const base = new Float32Array(nv);
   const at = (k: number) => k === 0 ? [ICE.cx, ICE.cz] : (() => { const i = 1 + Math.floor((k - 1) / ICE_NA), j = (k - 1) % ICE_NA, a = (j / ICE_NA) * Math.PI * 2; return [ICE.cx + Math.cos(a) * ICE_RINGS[i], ICE.cz + Math.sin(a) * ICE_RINGS[i]]; })();
   // (each vertex keeps the ground under it and the smooth bed the ice lies on: the ice fills the gullies)
-  const bed = new Float32Array(nv);
-  for (let k = 0; k < nv; k++) { const [x, z] = at(k); base[k] = okHeight(x, z); bed[k] = Math.max(base[k], okBed(x, z)); pos.set([x, base[k] - 4, z], k * 3); uv.set([x / 250, z / 250], k * 2); }
+  // (and the smooth bed itself: thick ice rides it, so the rubble's lumps never print through the dome as a quilt)
+  const bed = new Float32Array(nv), smooth = new Float32Array(nv);
+  for (let k = 0; k < nv; k++) { const [x, z] = at(k); base[k] = okHeight(x, z); smooth[k] = okBed(x, z); bed[k] = Math.max(base[k], smooth[k]); pos.set([x, base[k] - 4, z], k * 3); uv.set([x / 250, z / 250], k * 2); }
   const idx: number[] = [];
   for (let j = 0; j < ICE_NA; j++) idx.push(0, 1 + ((j + 1) % ICE_NA), 1 + j);
   for (let i = 1; i < ICE_RINGS.length - 1; i++) for (let j = 0; j < ICE_NA; j++) {
@@ -135,14 +143,14 @@ export function buildIceCap(_o: { seed: number }): THREE.Mesh {
   const m = new THREE.Mesh(geo, iceCapMat());
   // (it casts no shadow: the grid's flat, sunk parts would stripe the ground under it)
   m.name = "icecap"; m.castShadow = false; m.receiveShadow = true; m.matrixAutoUpdate = false; m.frustumCulled = false;
-  m.userData = { base, bed, at, k: -1 };
+  m.userData = { base, bed, smooth, at, k: -1 };
   return m;
 }
 /** pose the cap at size k: each vertex on the ground plus the ice's thickness (just under it where there is none, and
- *  dropped there by the shader); thick ice white, the low margin wall blue, the thin ice and the last patches (k <= 0.1)
+ *  dropped there by the shader, its contour inked); thick ice white, the low margin wall blue, the thin ice and the last patches (k <= 0.1)
  *  grey with a dark gritty rim, white only in their thickest middles */
 export function setIceCap(m: THREE.Mesh, k: number) {
-  const u = m.userData as { base: Float32Array; bed: Float32Array; at: (k: number) => number[]; k: number };
+  const u = m.userData as { base: Float32Array; bed: Float32Array; smooth: Float32Array; at: (k: number) => number[]; k: number };
   const kq = Math.round(k * 400) / 400;
   if (u.k === kq) return;
   u.k = kq;
@@ -150,8 +158,11 @@ export function setIceCap(m: THREE.Mesh, k: number) {
   const old = 1 - sm(0.1, 0.3, kq); // the last patches: old grey ice
   for (let i = 0; i < p.count; i++) {
     const [x, z] = u.at(i), t = iceThick(x, z, kq);
-    p.setY(i, t > 0 ? u.bed[i] + t : u.base[i] - 0.5); it.setX(i, t);
-    c.copy(SNOW).lerp(FIRN, 0.25 + 0.25 * noise(x * 0.05, z * 0.05)).lerp(GREY, Math.min(1, 0.92 * old * (1 - 0.5 * sm(5, 12, t)) + 0.4 * sm(14, 3, t) * (1 - old)));
+    // (thick ice on the smooth bed, thin ice on the ground under it; no ice just under the rubble: the cut at iceT 0.15,
+    // and its ink, stand above it)
+    p.setY(i, t > 0 ? Math.max(u.base[i] + Math.min(t, 1), u.smooth[i] + t) : u.base[i] - 0.05); it.setX(i, t);
+    // (firn in broad wind-laid bands over the snow, so the dome has tone to model, not one flat white)
+    c.copy(SNOW).lerp(FIRN, Math.max(0, Math.min(1, 0.3 + 0.2 * noise(x * 0.05, z * 0.05) + 0.3 * noise(x * 0.6, z * 0.6)))).lerp(GREY, Math.min(1, 0.92 * old * (1 - 0.3 * sm(5, 12, t)) + 0.4 * sm(14, 3, t) * (1 - old)));
     c.lerp(GRIME, 0.75 * sm(1.6, 0.3, t)); // the dark gritty rim: the patch's edge reads inked
     col.setXYZ(i, c.r, c.g, c.b);
   }
@@ -227,8 +238,8 @@ export function buildEdge(o: { seed: number }): THREE.Group {
   const gy = (x: number, z: number) => okHeight(ex + x, ez + z) - ey + 0.04 * noise(x * 9 + s, z * 9);
   const pos: number[] = [], col: number[] = [], uv: number[] = [], idx: number[] = [], c = new THREE.Color();
   // cool white on top with grit bands (a touch blue, so the warm grade never turns it cream), a bright lit lip, the
-  // front face translucent blue with vertical runnels, deep blue under the undercut
-  const TOP = C("#e4eef6"), GRIT = C("#a9abae"), LIPC = C("#ffffff"), FACE = C("#c4dbe9"), RUN = C("#88abc6"), UNDER = C("#3d6183");
+  // front face translucent blue with vertical melt streaks, a darker wet foot band, deep blue under the undercut
+  const TOP = C("#e4eef6"), GRIT = C("#a9abae"), LIPC = C("#ffffff"), FACE = C("#c4dbe9"), RUN = C("#88abc6"), STREAK = C("#5f86aa"), UNDER = C("#3d6183");
   for (let i = 0; i <= NX; i++) {
     const x = -2.4 + (4.8 * i) / NX, t = lipTaper(x), f = lipFront(x, s), runnel = sm(0.55, 0.95, Math.sin(x * 26 + 3 * Math.sin(x * 7)));
     LIP.forEach(([z0, y0], j) => {
@@ -236,7 +247,8 @@ export function buildEdge(o: { seed: number }): THREE.Group {
       pos.push(ex + x, ey + y, ez + z); uv.push(x / 3, (j < 6 ? z : y) / 3);
       if (j < 5) c.copy(TOP).lerp(GRIT, 0.45 * sm(0.55, 0.85, 0.5 + 0.5 * Math.sin(z * 9 + 2 * Math.sin(x * 1.3 + s))));
       else if (j === 5) c.copy(LIPC);
-      else if (j < 8) c.copy(FACE).lerp(RUN, 0.65 * runnel);
+      else if (j === 6) c.copy(FACE).lerp(STREAK, 0.85 * runnel);
+      else if (j === 7) c.copy(RUN).lerp(UNDER, 0.3 + 0.25 * runnel);
       else c.copy(RUN).lerp(UNDER, (j - 7) / 3);
       col.push(c.r, c.g, c.b);
     });
@@ -290,7 +302,7 @@ export function buildEdge(o: { seed: number }): THREE.Group {
   }
   const fg = new THREE.BufferGeometry(); fg.setAttribute("position", new THREE.Float32BufferAttribute(fp, 3)); fg.setAttribute("uv", new THREE.Float32BufferAttribute(fu, 2));
   fg.setIndex(fi); fg.computeVertexNormals();
-  const foam = new THREE.Mesh(fg, mat("trickleFoam", () => ({ map: trickleFoamTex(), transparent: true, opacity: 0.5, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })));
+  const foam = new THREE.Mesh(fg, mat("trickleFoam2", () => ({ map: trickleFoamTex(), transparent: true, opacity: 0.8, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -8 })));
   foam.name = "trickleFoam"; foam.receiveShadow = true; foam.layers.set(NOINK); g.add(foam);
   // wet pebbles, and a few bigger stones the ice is letting go of
   const b = new Batch(), peb = mat("pebble", () => ({ map: rp(boulderTex()), color: "#8a8a92" }));

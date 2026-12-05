@@ -17,8 +17,11 @@ import { Earth, Stars } from "./earth";
 /** the strings this board writes (the glyph check) */
 export const LABELS = ["ÞÚ = JÖRÐIN", "SÆNGIN = LOFTTEGUNDIRNAR", "+ KOLTVÍOXÍÐ"];
 
-/** the duvet covers, as in her room (shared/sets/herbergi-paint.ts): hers coral with cream dots, the spare mustard */
-const COVERS = [{ base: "#d9776a", dot: "#f6e6d2" }, { base: "#e2b448", dot: "#f4ead2" }];
+/** the duvet covers, as in her room (shared/sets/herbergi-paint.ts): hers coral with cream dots and yellow stars, the
+ *  spare mustard */
+const COVERS = [{ base: "#d9776a", dot: "#f6e6d2", star: "#f3d27a" }, { base: "#e2b448", dot: "#f4ead2", star: "#f4ead2" }];
+/** a five-point star of radius r at (x, y) (her cover's motif) */
+const star = (x: number, y: number, r: number) => Array.from({ length: 10 }, (_, k) => { const a = (k / 10) * Math.PI * 2 - Math.PI / 2, R = k % 2 ? r * 0.42 : r; return `${k ? "L" : "M"} ${(x + Math.cos(a) * R).toFixed(1)} ${(y + Math.sin(a) * R).toFixed(1)}`; }).join(" ") + " Z";
 /** where the Earth sits once it has the board to itself (row 24, and rows 25-26 start from it) */
 export const EARTH_SOLO = { x: 540, y: 900, r: 228 };
 /** the two halves of row 23: her panel on the left, the Earth's on the right, an arrow's width apart */
@@ -26,23 +29,23 @@ const PL = { x: 30, y: 330, w: 450, h: 670 }, PR = { x: 600, y: 330, w: 450, h: 
 
 /** a duvet ring round a centre: a quilted band from r0 to r1 in cover v, stitched every 30 degrees */
 const QuiltRing: React.FC<{ r0: number; r1: number; v: number }> = ({ r0, r1, v }) => {
-  const { base, dot } = COVERS[v], rm = (r0 + r1) / 2;
+  const { base, dot, star: st } = COVERS[v], rm = (r0 + r1) / 2;
   return (
     <g>
       <circle r={rm} fill="none" stroke={INK} strokeWidth={r1 - r0 + 12} />
       <circle r={rm} fill="none" stroke={base} strokeWidth={r1 - r0} />
       {Array.from({ length: 12 }, (_, i) => { const t = (i / 12) * Math.PI * 2; return <line key={i} x1={Math.cos(t) * (r0 + 4)} y1={Math.sin(t) * (r0 + 4)} x2={Math.cos(t) * (r1 - 4)} y2={Math.sin(t) * (r1 - 4)} stroke={INK} strokeWidth={3} opacity={0.45} />; })}
-      {Array.from({ length: 24 }, (_, i) => { const t = ((i + 0.5) / 24) * Math.PI * 2; return <circle key={i} cx={Math.cos(t) * rm} cy={Math.sin(t) * rm} r={(r1 - r0) * 0.12} fill={dot} />; })}
+      {Array.from({ length: 24 }, (_, i) => { const t = ((i + 0.5) / 24) * Math.PI * 2, x = Math.cos(t) * rm, y = Math.sin(t) * rm; return i % 2 ? <path key={i} d={star(x, y, (r1 - r0) * 0.22)} fill={st} /> : <circle key={i} cx={x} cy={y} r={(r1 - r0) * 0.12} fill={dot} />; })}
     </g>
   );
 };
 /** a duvet over someone sitting (local: her chin at 0, 0; w wide at the foot, h down): a soft bell in cover v */
 const DuvetBell: React.FC<{ w: number; h: number; v: number }> = ({ w, h, v }) => {
-  const { base, dot } = COVERS[v], d = `M ${-w * 0.2} 0 Q 0 -22 ${w * 0.2} 0 Q ${w * 0.46} ${h * 0.25} ${w * 0.5} ${h} L ${-w * 0.5} ${h} Q ${-w * 0.46} ${h * 0.25} ${-w * 0.2} 0 Z`;
+  const { base, dot, star: st } = COVERS[v], d = `M ${-w * 0.2} 0 Q 0 -22 ${w * 0.2} 0 Q ${w * 0.46} ${h * 0.25} ${w * 0.5} ${h} L ${-w * 0.5} ${h} Q ${-w * 0.46} ${h * 0.25} ${-w * 0.2} 0 Z`;
   return (
     <g>
       <path d={d} fill={base} stroke={INK} strokeWidth={9} strokeLinejoin="round" />
-      {Array.from({ length: 14 }, (_, i) => { const y = h * (0.2 + 0.75 * ((i * 0.37) % 1)), x = (((i * 0.61) % 1) - 0.5) * w * (0.35 + 0.55 * (y / h)); return <circle key={i} cx={x} cy={y} r={7} fill={dot} />; })}
+      {Array.from({ length: 14 }, (_, i) => { const y = h * (0.2 + 0.75 * ((i * 0.37) % 1)), x = (((i * 0.61) % 1) - 0.5) * w * (0.35 + 0.55 * (y / h)); return i % 2 ? <path key={i} d={star(x, y, 13)} fill={st} /> : <circle key={i} cx={x} cy={y} r={7} fill={dot} />; })}
       <path d={`M ${-w * 0.3} ${h * 0.45} Q 0 ${h * 0.4} ${w * 0.3} ${h * 0.45}`} fill="none" stroke={INK} strokeWidth={4} opacity={0.4} />
     </g>
   );

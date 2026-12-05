@@ -12,15 +12,19 @@ import os from "node:os";
 import path from "node:path";
 import * as THREE from "three";
 import words from "../src/kaflar/kafli03/words.json";
-import { build as buildStory, SHOTS, TOTAL, TAIL, is3D, FPS, TL, camAt, stateAt, XFADE, LAST_SENTENCE } from "../src/kaflar/kafli03/story";
-import { build as buildCues, CUES, CAPTIONS, CAPTION_ANCHORS, captions, PAUSE_Q, FIELDS } from "../src/kaflar/kafli03/cues";
+import { build as buildStory, SHOTS, TOTAL, TAIL, is3D, FPS, TL, camAt, stateAt, dofAt, XFADE, LAST_SENTENCE, onPlaque, hikerAt, HERB_AT, type V3 } from "../src/kaflar/kafli03/story";
+import { BED } from "../src/shared/sets/herbergi";
+import { build as buildCues, CUES, CAPTIONS, CAPTION_ANCHORS, captions, PAUSE_Q, FIELDS, cue } from "../src/kaflar/kafli03/cues";
 import { captionTop, SLAMS, BURSTS, OVERLAY_TEXTS } from "../src/kaflar/kafli03/Overlays";
 import { odometer } from "../src/kaflar/kafli03/boards/odometer";
 import { ppmAt } from "../src/kaflar/kafli03/boards/sameindir";
 import { tempAt } from "../src/kaflar/kafli03/boards/frost";
 import { FONT_FACES } from "../src/fonts-data";
 import { frameOf, wordAt, type Word } from "../src/shared/timing";
-import { anchorsMatchSnapshot, captionsFit, captionsNeverOverlap, maxTotal, shiftedFixture } from "./helpers/chapter";
+import { anchorsMatchSnapshot, burstsFit, captionsFit, captionsNeverOverlap, maxTotal, shiftedFixture } from "./helpers/chapter";
+import { LABELS as HJUP_LABELS } from "../src/kaflar/kafli03/boards/hjup";
+import { PUSH as KORT_PUSH, kortView, coastPx } from "../src/kaflar/kafli03/boards/kort";
+import { COCOON } from "../src/kaflar/kafli03/props";
 import { fakeCanvas } from "./helpers/canvas";
 import { expectPerDrawSafe } from "./helpers/perDraw";
 import PIPELINE from "../pipeline.json";
@@ -311,4 +315,92 @@ describe("kafli03 per-draw safety on the real timeline", () => {
       expectPerDrawSafe(A.root, `xfade ${id}: out`); expectPerDrawSafe(Bw.root, `xfade ${id}: in`);
     }
   }, 240000);
+});
+
+// ---------------- look round 1 (task-3.2-review-1.md) ----------------
+/** where a world point lands in the 1080 x 1920 frame at frame f (the shot's camera, no kick) */
+const project = (f: number, p: V3) => {
+  const s = camAt(SHOTS.find((x) => f >= x.a && f < x.b)!.id, f), c = new THREE.PerspectiveCamera(s.fov ?? 40, 1080 / 1920, 0.01, 1e5);
+  c.position.set(...s.pos); c.lookAt(new THREE.Vector3(...s.look)); c.updateMatrixWorld(); c.updateProjectionMatrix();
+  const v = new THREE.Vector3(...p).project(c);
+  return { x: (v.x + 1) * 540, y: (1 - v.y) * 960 };
+};
+const framesOf = (r: number, step = 3) => { const s = rowShot(r), out: number[] = []; for (let f = s.a; f < s.b; f += step) out.push(f); out.push(s.b - 1); return out; };
+/** the plaque's lines (paint.ts layout, measured in DejaVu Serif): the last sentence spans u -0.56..0.56 between
+ *  v 0.635 (its first line's cap height) and 0.735 (its second baseline); the engraved text ends at v 0.89 (under the
+ *  ppm line's baseline at 0.86) */
+const LAST_BOX: V3[] = [[-0.56, 0.635, 0], [0.56, 0.635, 0], [-0.56, 0.735, 0], [0.56, 0.735, 0]];
+const TEXT_END = 0.89;
+
+describe("kafli03 look round 1", () => {
+  it("I1: the film's last frames show the whole lit last sentence, no word cut (inside x 60-1020)", () => {
+    for (const f of [TOTAL - 3, TOTAL - 1]) for (const [u, v] of LAST_BOX) {
+      const q = project(f, onPlaque(u, v, 0));
+      expect(q.x, `frame ${f} u ${u} v ${v}`).toBeGreaterThanOrEqual(60); expect(q.x).toBeLessThanOrEqual(1020);
+      expect(q.y).toBeGreaterThan(200); expect(q.y).toBeLessThan(1380);
+    }
+  });
+  it("I2: the ppm counter rests on 280 ('áttatíu') for 8 frames, units digit still, before it rolls back up to 415", () => {
+    const at280 = cue("ppm-280").a;
+    for (let f = at280; f <= at280 + 8; f++) expect(ppmAt(f), `frame ${f}`).toBe(280);
+    expect(ppmAt(cue("ppm-aftur").a)).toBe(415);
+  });
+  it("I3: row 1 focuses on the leader (the subject), who stands right of centre, the line running back diagonally", () => {
+    const s = rowShot(1), mid = Math.floor((s.a + s.b) / 2), lead = hikerAt(0, mid / FPS).at, foc = dofAt(mid).focus!(mid);
+    expect(Math.hypot(foc[0] - lead[0], foc[2] - lead[2]), "focus on the leader").toBeLessThan(1.2);
+    for (const f of [s.a, mid, s.b - 1]) {
+      const h0 = hikerAt(0, f / FPS).at, h3 = hikerAt(3, f / FPS).at, p0 = project(f, [h0[0], h0[1] + 1.0, h0[2]]), p3 = project(f, [h3[0], h3[1] + 1.0, h3[2]]);
+      expect(p0.x, `frame ${f}: the leader in frame`).toBeGreaterThan(540); expect(p0.x).toBeLessThan(980);
+      expect(p0.x - p3.x, `frame ${f}: the line runs back on a diagonal`).toBeGreaterThan(250);
+    }
+  });
+  it("I4: every burst's word fits inside its star", () => {
+    burstsFit(Object.values(BURSTS));
+  });
+  it("I5: row 28 keeps both kids' heads in frame; row 21 acts 'skríður undir og stingur höfðinu út' (her head up out of the duvet over its first 14 frames)", () => {
+    const W3 = (l: V3): V3 => [HERB_AT[0] + l[0], HERB_AT[1] + l[1], HERB_AT[2] + l[2]];
+    const chin = W3([-1.02, BED.top + COCOON.h + 0.03, -1.52]), kari = W3([0.02, 1.0, -0.96]);
+    for (const f of framesOf(28, 6)) for (const [p, dx] of [[chin, 0.17], [kari, 0.17]] as [V3, number][]) for (const sx of [-1, 1]) {
+      const q = project(f, [p[0] + sx * dx, p[1] + 0.2, p[2]]);
+      expect(q.x, `frame ${f}`).toBeGreaterThan(30); expect(q.x).toBeLessThan(1050);
+    }
+    const s21 = rowShot(21), r = s21.ramps?.burrow;
+    expect(r, "row 21 ramps 'burrow' on its word").toBeDefined();
+    expect(r![1] - r![0]).toBeGreaterThanOrEqual(12); expect(r![1] - r![0]).toBeLessThanOrEqual(16);
+    expect(stateAt(s21.id, s21.a).burrow).toBe(1);
+    expect(stateAt(s21.id, r![1]).burrow).toBe(0);
+    for (const s of SHOTS) if (s.row !== 21) expect(stateAt(s.id, s.a).burrow, `row ${s.row}`).toBe(0);
+  });
+  it("rows 5, 6, 30 and 31: the caption band (y 1390-1500) never lies over the plaque's engraved lines", () => {
+    for (const r of [5, 6, 30, 31]) for (const f of framesOf(r)) {
+      const end = project(f, onPlaque(0, TEXT_END, 0)), top = project(f, onPlaque(0, 0.06, 0));
+      expect(end.y <= 1385 || top.y >= 1505, `row ${r} frame ${f}: the text ends at y ${Math.round(end.y)}`).toBe(true);
+    }
+  });
+  it("row 29: the daylight rule's shallowest focus (cInf 10, on the lip), so the near pebbles soften and the eye goes to the water and the lip", () => {
+    // (shared/look/lensblur.ts: blur = cInf x (1 - focus / d), so a near pebble's blur grows with cInf, not with less of it)
+    const s = rowShot(29);
+    expect(dofAt(s.a + 10).cInf).toBeGreaterThanOrEqual(9.5);
+  });
+  it("row 2: once the lens has risen, it is on the near rubble (focus 90-140 m off, cInf <= 7), so the scree in the lower half reads as stones, not a smear", () => {
+    const s = rowShot(2), f = s.b - 2, foc = dofAt(f).focus!(f), cam = camAt(s.id, f).pos;
+    const d = Math.hypot(foc[0] - cam[0], foc[1] - cam[1], foc[2] - cam[2]);
+    expect(d).toBeGreaterThanOrEqual(90); expect(d).toBeLessThanOrEqual(140);
+    expect(dofAt(f).cInf).toBeLessThanOrEqual(7);
+  });
+  it("rows 10-11: the whole of Iceland stays in frame through the push toward Ok (its coast inside x 24-1050, y 300-1560 on every frame: its 12 px ink and drop shadow too), and the push still reads (>= 0.08)", () => {
+    const pts = coastPx();
+    let most = 0;
+    for (const r of [10, 11]) for (const f of framesOf(r, 1)) {
+      const v = kortView(f); most = Math.max(most, v.push);
+      const xs = pts.map(([x]) => v.ox + (x - v.ox) * v.scale), ys = pts.map(([, y]) => v.oy + (y - v.oy) * v.scale);
+      expect(Math.min(...xs), `frame ${f}: the west`).toBeGreaterThanOrEqual(24); expect(Math.max(...xs), `frame ${f}: the east`).toBeLessThanOrEqual(1050);
+      expect(Math.min(...ys), `frame ${f}: the north`).toBeGreaterThanOrEqual(300); expect(Math.max(...ys), `frame ${f}: the south`).toBeLessThanOrEqual(1560);
+    }
+    expect(most).toBeGreaterThanOrEqual(0.08);
+  });
+  it("row 10: the map pushes in by at most 0.15, so the West Fjords and Snæfellsnes stay in frame; row 20 drops the tag that repeated its caption", () => {
+    expect(KORT_PUSH).toBeLessThanOrEqual(0.15);
+    expect(HJUP_LABELS).not.toContain("GRÓÐURHÚSAÁHRIF");
+  });
 });

@@ -21,9 +21,17 @@ import { CO2, Air } from "./earth";
 export const LABELS = ["MILLJÓN", "ppm", "CO₂", "280 → 415", "0123456789"];
 
 const smooth = Easing.inOut(Easing.sin);
+/** frames the counter rests on 280 after "áttatíu" (the board's beat: 280, still), before it rolls back up */
+export const HOLD_280 = 9;
+/** an even roll: speeding up over the first share r of the way and slowing over the last, steady between (its top
+ *  speed only 1 / (1 - r) of the average, so a long count stays readable) */
+const trap = (u: number, r = 0.2) => {
+  const v = 1 / (1 - r), x = Math.max(0, Math.min(1, u));
+  return x < r ? (0.5 * v * x * x) / r : x > 1 - r ? 1 - (0.5 * v * (1 - x) * (1 - x)) / r : 0.5 * v * r + v * (x - r);
+};
 /** the ppm counter's value at frame f (an odometer's value: whole numbers at rest): 0 until "fjögur", 415 on "fimmtán",
- *  back to 280 on "áttatíu", 415 again at the cut to row 15 ("þeim"), then from "fjölgar" one more every 7 frames
- *  (each step rolls over 4) */
+ *  back to 280 on "áttatíu" (resting there HOLD_280 frames), 415 again at the cut to row 15 ("þeim"), then from
+ *  "fjölgar" one more every 7 frames (each step rolls over 4) */
 export const ppmAt = (f: number): number => {
   const c = (id: string) => cue(id).a;
   const up = c("ppm-count"), at415 = c("ppm-415"), back = c("ppm-back"), at280 = c("ppm-280"), again = c("ppm-aftur"), more = c("ppm-fjolgar");
@@ -31,7 +39,8 @@ export const ppmAt = (f: number): number => {
   if (f < at415) return 415 * interpolate(f, [up, at415], [0, 1], { ...cl, easing: Easing.out(Easing.cubic) });
   if (f < back) return 415;
   if (f < at280) return interpolate(f, [back, at280], [415, 280], { ...cl, easing: smooth });
-  if (f < again) return interpolate(f, [at280, again], [280, 415], { ...cl, easing: smooth });
+  if (f <= at280 + HOLD_280) return 280;
+  if (f < again) return 280 + 135 * trap((f - at280 - HOLD_280) / (again - at280 - HOLD_280));
   if (f < more) return 415;
   const t = f - more, n = Math.floor(t / 7), r = Math.min(1, (t - n * 7) / 4);
   return 415 + n + smooth(r);
@@ -87,7 +96,7 @@ export const BoardPpm: React.FC<{ f: number }> = ({ f }) => {
   // the sea fills in a quick wave, left to right, by "milljón" + 10
   const fill = (i: number) => pop(f, a + 2 + ((i % COLS) / COLS) * (mil + 10 - a - 8), 6);
   // the forward roll: 3 chimneys and 3 cars pop along the bottom between 280 and 415
-  const stuff = Array.from({ length: 6 }, (_, i) => ({ i, at: at280 + 2 + i * Math.max(3, (again - at280 - 6) / 6), x: 430 + i * 105 }));
+  const stuff = Array.from({ length: 6 }, (_, i) => ({ i, at: at280 + HOLD_280 + i * Math.max(2, (again - at280 - HOLD_280 - 4) / 6), x: 430 + i * 105 }));
   const cntK = pop(f, cnt, 7);
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>

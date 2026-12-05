@@ -215,11 +215,12 @@ export const GRADE_CLEARDAY: GradeParams = {
   tintS: [0.014, -0.002], tintM: [0, 0], tintH: [-0.007, 0.005],
   vig: [0.14, 0.44],
 };
-// A warm day (August): the gold in the highlights (and a little in the mids), blue-violet shadows, a little more S.
+// A warm day (August): the gold in the highlights (and a little in the mids), cool shadows, a little more S. (Its
+// shadow tint halved, the Kafli 3.1 review's fallback: grey scree's shade read violet-navy; only Kafli 03 uses it.)
 export const GRADE_WARMDAY: GradeParams = {
   ky: [0, 0.094, 0.265, 0.585, 0.835, 0.945, 1],
   sat: [1.0, 1.08, 1.05],
-  tintS: [0.016, -0.002], tintM: [-0.004, 0.004], tintH: [-0.016, 0.012],
+  tintS: [0.008, -0.001], tintM: [-0.004, 0.004], tintH: [-0.016, 0.012],
   vig: [0.16, 0.42],
 };
 // A mist: a soft curve (no deep blacks in the fog), a little less colour, a cool shadow tint.

@@ -97,7 +97,7 @@ const arrows = (c: Ctx) => {
     const a = arrowAt(i, c.t), fade = Math.min(1, a.u / 0.12, (1 - a.u) / 0.12), op = q(c.st.arrows * fade, 20);
     if (op <= 0.02) continue;
     const dx = a.dir[0], dz = a.dir[1], dy = -0.08, sx = dx * c.cam.right.x + dz * c.cam.right.z, sy = dx * c.up.x + dy * c.up.y + dz * c.up.z;
-    c.out.fx.push({ key: "arrow", cw: 256, ch: 512, draw: fxArrow, x: a.at[0], y: a.at[1], z: a.at[2], w: 95, h: 190, rot: Math.atan2(sy, sx) - Math.PI / 2, mode: op > 0.98 ? "cut" : "soft", opacity: op });
+    c.out.fx.push({ key: "arrow", cw: 256, ch: 512, draw: fxArrow, x: a.at[0], y: a.at[1], z: a.at[2], w: 210, h: 420, rot: Math.atan2(sy, sx) - Math.PI / 2, mode: op > 0.98 ? "cut" : "soft", opacity: op });
   }
 };
 /** the melting edge: drops running off its lip and falling, glints on the wet ice */
@@ -125,6 +125,9 @@ export const BUNDLE_AT: V3 = [0.07, 0.74, -1.18];
 export const BUNDLE_ROT: [number, number, number] = [0, -0.16, 0.06]; // (square to his card as row 28 sees it)
 export const SPOTS = { soleyBed: [-0.58, BED.top, -1.3] as V3, cocoon: [-1.02, BED.top, -1.52] as V3, kariStand: [0.32, 0, -0.42] as V3, kariPile: [0.02, 0, -0.96] as V3 };
 export const KID_SCALE = 0.95;
+/** how far down in the duvet Sóley starts row 21 (m): her face hidden, the top of her head showing */
+export const BURROW = 0.24;
+const smooth01 = (x: number) => { const t = Math.max(0, Math.min(1, x)); return t * t * (3 - 2 * t); };
 const W = (l: V3): V3 => [HERB_AT[0] + l[0], HERB_AT[1] + l[1], HERB_AT[2] + l[2]];
 /** the plaque's photo on Sóley's tablet: a sky band, grey rubble, the dark stone, and the copper plaque big on it
  *  (over 40 % of the screen) with its lines and its bright bottom line, 415 ppm */
@@ -158,7 +161,8 @@ const room = (c: Ctx, s: ShotDef) => {
   const row = s.row ?? 12, w = FACES(row, c.st.k, c.st.late), ls = lidAt(c.f, 21), lk = lidAt(c.f, 34), cocoon = row >= 21;
   // Sóley: on the bed's edge (with the tablet), or in the cocoon (her chin at its collar)
   // (a seated card's chin is 0.555 x scale over its foot: in the cocoon it sits just under the duvet's collar)
-  const sp = W(cocoon ? SPOTS.cocoon : SPOTS.soleyBed), y = cocoon ? sp[1] + COCOON.h - 0.555 * KID_SCALE + 0.03 : sp[1] - 0.095 * KID_SCALE;
+  // (row 21: she starts down in it, BURROW m, and comes up till her head is out)
+  const sp = W(cocoon ? SPOTS.cocoon : SPOTS.soleyBed), y = cocoon ? sp[1] + COCOON.h - 0.555 * KID_SCALE + 0.03 - BURROW * smooth01(c.st.burrow) : sp[1] - 0.095 * KID_SCALE;
   const th = c.st.thermal, look = w.soleyLook ?? 0;
   const drawS = (pp: Pen, light: number) => drawSoley(pp, w.soley, { mode: "sit", facing: look ? (look > 0 ? 1 : -1) : 0, look, lookY: w.soleyY ?? 0, light, blink: ls, ...(w.tablet ? { prop: "tablet" as const, screen: plaquePhoto } : {}) });
   c.out.places.push(card(c.cam, "soley", { e: w.soley, b: ls, l: look, y: w.soleyY ?? 0, tab: !!w.tablet, th }, (pp, light) => (th ? thermal(pp, (q2) => drawS(q2, light)) : drawS(pp, light)), sp[0], y, sp[2], KID_SCALE));

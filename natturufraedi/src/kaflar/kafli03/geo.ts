@@ -233,6 +233,8 @@ export type ShotDef = {
   lit?: [number, number]; words?: [number, number];
   /** how many duvets Sóley is wrapped in (row 28 piles them on; 1 otherwise) */
   duvets?: [number, number];
+  /** how far down in the duvet Sóley is (1 under it, 0 her head out: row 21 "skríður undir og stingur höfðinu út") */
+  burrow?: [number, number];
   /** the thermal camera's view (row 22) */
   thermal?: boolean;
   /** fog on the mountain (0 clear .. 1 thick mist, row 1) */
@@ -247,7 +249,7 @@ export type ShotDef = {
   swap?: number;
 };
 /** the world changes a shot ramps */
-export type Ramp = "ice" | "arrows" | "walk" | "press" | "lit" | "duvets";
+export type Ramp = "ice" | "arrows" | "walk" | "press" | "lit" | "duvets" | "burrow";
 
 /** the default key per scene and set: outdoors from beside or behind the lens's shoulder (az 100-130, el 22-32: what
  *  faces the lens is lit, the shade an accent; Kafli 2's look lessons); in the room the lamp's side. A shot's own
@@ -270,6 +272,6 @@ export const stateOf = (s: ShotDef, f: number) => {
   const words = s.wordsAt ? s.wordsAt.reduce((a, w) => a + clamp01((f - w) / WORD_FADE), 0) : s.words ? s.words[0] + (s.words[1] - s.words[0]) * k : 0;
   return {
     k, ice: lerp("ice", s.ice), arrows: lerp("arrows", s.arrows), walk: lerp("walk", s.walk), press: lerp("press", s.press), lit: lerp("lit", s.lit), words,
-    duvets: Math.round(lerp("duvets", s.duvets, 1)), thermal: s.thermal ?? false, mist: s.mist ?? 0, late: s.swap === undefined || f >= s.swap,
+    duvets: Math.round(lerp("duvets", s.duvets, 1)), burrow: lerp("burrow", s.burrow), thermal: s.thermal ?? false, mist: s.mist ?? 0, late: s.swap === undefined || f >= s.swap,
   };
 };
