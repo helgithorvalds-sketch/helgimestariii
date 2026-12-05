@@ -142,7 +142,7 @@ export class World {
     if (w === "bad") setBad(this.sets.get("bad")!, { lamp: 1, mist: Math.min(0.92, Math.max(0, (st.steam - 0.45) * 1.8)) });
     if (w === "eldhus") setEldhus(this.sets.get("eldhus")!, { lamp: 1 });
     for (const [k, m] of Object.entries(this.pipes)) { m.visible = w === "kort" && s.pipe === k; if (m.visible) setPipe(m, st.pipe); }
-    for (const t of ["town", "townStreet"]) { const g = this.sets.get(t); if (g) setTown(g, { warm: s.row === 7 ? 2.6 : 1.2 }); }
+    for (const t of ["town", "townStreet"]) { const g = this.sets.get(t); if (g) setTown(g, { warm: 1.2 + 1.4 * st.glow }); } // (row 7: up on "sjötíu")
     let bike: THREE.Object3D | undefined;
     if (w === "brekka") {
       bike = this.sets.get("bike")!;

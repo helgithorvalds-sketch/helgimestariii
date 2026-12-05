@@ -1,9 +1,9 @@
-// Kafli 4's world (Recipe W, Task 4.1): the sampler timeline covers every 3D scene of the Skotlisti (one 20-frame shot
-// per row whose world differs, in its light), every set builder is deterministic for a fixed seed, and the world's
-// contract behaves as the Skotlisti needs: Reykjavík 1930 with about seventy warm houses round Austurbæjarskóli and
-// coal smoke from every other chimney, the 1930 pipe from Þvottalaugar to the school and the 1943 one from Reykir, the
-// long hill Sóley rides down, the reservoir, the 400 m shaft beside five stacked Hallgrímskirkjur that fall short of
-// its top, and who looks how in each row.
+// Kafli 4's world (Recipe W, Task 4.1; the real timeline since Task 4.2): every 3D scene of the Skotlisti has its
+// shots (each row the world must stage, in its light), every set builder is deterministic for a fixed seed, and the
+// world's contract behaves as the Skotlisti needs: Reykjavík 1930 with about seventy warm houses round
+// Austurbæjarskóli and coal smoke from every other chimney, the 1930 pipe from Þvottalaugar to the school and the 1943
+// one from Reykir, the long hill Sóley rides down, the reservoir, the 400 m shaft beside five stacked
+// Hallgrímskirkjur that fall short of its top, and who looks how in each row.
 import { describe, it, expect, beforeAll } from "vitest";
 import fs from "node:fs";
 import path from "node:path";
@@ -25,34 +25,27 @@ const skotlistiScenes = () => {
 };
 const row = (r: number) => SHOTS.filter((s) => s.row === r);
 
-describe("kafli04 sampler timeline", () => {
-  it("shots are contiguous from 0 to TOTAL, numbered 1..n, 20 frames each", () => {
-    expect(SHOTS[0].a).toBe(0);
-    SHOTS.forEach((s, i) => {
-      expect(s.id).toBe(i + 1);
-      expect(s.b - s.a).toBe(20);
-      if (i) expect(s.a).toBe(SHOTS[i - 1].b);
-    });
-    expect(SHOTS[SHOTS.length - 1].b).toBe(TOTAL);
-  });
-  it("every 3D scene of the Skotlisti has a shot, and it is 3D; bord is the only flat one", () => {
+describe("kafli04 real timeline: the world's side", () => {
+  it("every 3D scene of the Skotlisti has its shots, and they are 3D; bord is the only flat one", () => {
     const scenes = skotlistiScenes();
     expect(scenes.sort()).toEqual(["bad", "baer", "bord", "brekka", "eldhus", "laugar", "skoli", "virkjun"]);
-    for (const sc of scenes.filter((x) => x !== "bord")) {
-      const s = SHOTS.find((x) => x.scene === sc);
-      expect(s, `no sampler shot for ${sc}`).toBeDefined();
-      expect(is3D(s!.id), sc).toBe(true);
+    for (const sc of scenes) {
+      const s = SHOTS.filter((x) => x.scene === sc);
+      expect(s.length, `no shot for ${sc}`).toBeGreaterThan(0);
+      for (const x of s) expect(is3D(x.id), `${sc} shot ${x.id}`).toBe(sc !== "bord");
     }
-    expect(SHOTS.every((s) => s.scene !== "bord")).toBe(true);
+    expect(SHOTS[SHOTS.length - 1].b).toBe(TOTAL);
   });
-  it("every row whose world differs has a shot (the sub-sets too: the maps, the street, the cut and the hall)", () => {
+  it("the rows whose world differs stage it (the sub-sets too: the maps, the town from the air, its street, the cut and the hall)", () => {
     const rows = SHOTS.map((s) => s.row);
     for (const r of [1, 2, 3, 4, 5, 6, 7, 8, 9, 11, 15, 18, 19, 20, 24, 26, 27, 28, 30, 31, 32]) expect(rows, `row ${r}`).toContain(r);
     expect(row(5)[0].set).toBe("kort"); expect(row(9)[0].set).toBe("kort");
-    expect(row(8).map((s) => s.set).sort()).toEqual(["gata", "loft"]);   // the smoke from the air, and the street
+    expect(row(7)[0].set).toBe("loft"); expect(row(8)[0].set).toBe("gata"); // the town from the air; the smoke in its street
     expect(row(24)[0].set).toBe("lon"); expect(row(26)[0].set).toBe("sneid"); expect(row(27)[0].set).toBe("sneid"); expect(row(28)[0].set).toBe("salur");
     expect(row(5)[0].pipe).toBe("1930"); expect(row(9)[0].pipe).toBe("1943");
     expect(row(27)[0].churches![1]).toBe(5);
+    expect(row(8)[0].smoke![1]).toBeGreaterThan(0.8);
+    expect(row(20)[0].ride).toEqual([1, 1]);
   });
   it("lights: the 1930 scenes in the new warm-sepia 1930 light, today's outdoors in the clear day, the rooms in daylight, the hall in its own warm light", () => {
     for (const s of SHOTS) {
@@ -182,5 +175,5 @@ describe("kafli04 world contract", () => {
 
 describeDaylightChapter({
   nn: "04", story: async () => (await import("../src/kaflar/kafli04/story")) as never, world: async () => (await import("../src/kaflar/kafli04/world")) as never,
-  indoor: (s) => s.scene === "bad" || s.scene === "eldhus" || s.scene === "skoli" || s.set === "salur", aerial: [5, 7, 9, 24],
+  indoor: (s) => s.scene === "bad" || s.scene === "eldhus" || s.scene === "skoli" || s.set === "salur" || s.scene === "bord", aerial: [5, 7, 9, 24],
 });
