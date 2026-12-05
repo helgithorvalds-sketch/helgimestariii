@@ -35,6 +35,8 @@ export const onRoad = (s: number, f: number, r: number, u: number): V3 => {
 const rvk = (x: number, z: number, h: number): V3 => [x, Math.max(0, landH(x, z)) + h, z];
 /** the bathroom's window (its middle), the kitchen's (over the sink) */
 const BAD_WIN = B([-1.4, 1.72, 0.6]), ELDHUS_WIN = E([0.05, 1.55, -1.6]);
+/** the classroom's middle window, behind the kids (skoli.ts ROOM.x0, WINDOWS.z[1], between its sill and head) */
+const SKOLI_WIN = K([-3.6, 1.95, 0.3]);
 
 /** the key's azimuth (shared/look/rig.ts shotSun: degrees from the shot's mean heading) from the window's side (M9):
  *  toward the window from the shot's look point, kept 55-140 degrees off the heading so a face is never in full
@@ -71,7 +73,7 @@ export function build(W: Word[]): Timeline {
     { row: 3, at: ["reykjavík", 0], scene: "laugar", light: "fortid" },
     { row: 4, at: ["heitt", 0], scene: "laugar", light: "fortid" },
     { row: 5, at: ["er", 0], scene: "laugar", set: "kort", pipe: "1930", light: "fortid", draw: [0.08, 1], ramps: { draw: [F("leitt"), A("í", 1, 6)] } },
-    { row: 6, at: ["í", 1], scene: "skoli", light: "fortid" },
+    { row: 6, at: ["í", 1], scene: "skoli", light: "fortid", glow: [0, 1], ramps: { glow: [A("austurbæjarskóla", 0), A("austurbæjarskóla", 0) + 12] } },
     // the town from the air: the warm seventy come up on "sjötíu"; the smoky street; the 1943 pipe out to Reykir
     { row: 7, at: ["en", 0], scene: "baer", set: "loft", light: "fortid", glow: [0.25, 1], ramps: { glow: [F("sjotiu"), F("sjotiu") + 14] } },
     { row: 8, at: ["og", 2], scene: "baer", set: "gata", light: "fortid", smoke: [0.45, 0.95], ramps: { smoke: [F("kolareykur"), F("baenum") + 6] } },
@@ -125,24 +127,29 @@ export function build(W: Word[]): Timeline {
   const ride = (s: ShotDef) => (f: number) => stateOf(s, f).ride;
 
   // ---- cameras ----
-  // 1: three-quarter from the room's side: her head and shoulders big, her hand in the stream in the right third
+  // 1: three-quarter from the room's side, back a step: her whole face, her hand up in the stream and the shower head
   const s1 = sh(1);
-  const C1 = (f: number) => dolly(B([-0.55, 1.15, 0.75]), B([0.45, 1.2, -0.8]), pushK(f, s1.a, 0.0025), { fov: 42 });
-  // 2: three-quarter from his right: his nose and the stream share the right third
+  const C1 = (f: number) => dolly(B([-0.95, 1.2, 1.35]), B([0.45, 1.15, -0.8]), pushK(f, s1.a, 0.0025), { fov: 42 });
+  // 2: three-quarter from his right, back a step: his head whole, the tap and its hot stream beside him, the smell
+  //    rising off it to his nose
   const s2 = sh(2);
-  const C2 = (f: number) => dolly(E([0.85, 1.25, -0.2]), E([0.0, 1.15, -1.0]), pushK(f, s2.a, 0.003), { fov: 40 });
+  const C2 = (f: number) => dolly(E([1.45, 1.3, 0.35]), E([0.05, 1.2, -1.05]), pushK(f, s2.a, 0.003), { fov: 40 });
   // 3: from up by the pool, looking down the stream: its steam columns lined up along the turquoise water through the
   //    middle of the frame, the women at their tubs on its bank (an establishing shot; across the stream the narrow
   //    upright frame held no steam at all)
   const s3 = sh(3);
-  const C3 = (f: number) => dolly(atLaugar(-4, 9, 3.2), atLaugar(17, -2, 0.4), pushK(f, s3.a, 0.002), { fov: 44 });
+  //    (a third closer to the women and tilted down: the sky under a fifth of the frame; turned a little south so the
+  //    far women stand whole inside the right edge, the nearest woman in focus)
+  const C3 = (f: number) => dolly(atLaugar(1.5, 7.1, 2.9), atLaugar(17, -0.8, -1.2), pushK(f, s3.a, 0.002), { fov: 46 });
   // 4: close on a woman at her tub, the steaming stream behind her
   const s4 = sh(4), w4 = WOMEN[1];
-  const C4 = (f: number) => dolly(atLaugar(10.1, 7.9, 1.8), atLaugar(13.4, 2.4, 0.25), pushK(f, s4.a, 0.002), { fov: 42 }); // (back a step and tilted down: her tub and cloth above the captions)
+  const C4 = (f: number) => dolly(atLaugar(10.1, 7.9, 2.1), atLaugar(13.4, 2.4, -0.1), pushK(f, s4.a, 0.002), { fov: 42 }); // (back a step and tilted down: her tub and cloth above the captions)
   // 5: the map from beyond the springs, looking along the line to the school: the springs' steam in the lower middle
   //    (above the captions), the school's glow in the upper third
   const s5 = sh(5), u5 = [LAUGAR[0] - SCHOOL[0], LAUGAR[2] - SCHOOL[2]], n5 = Math.hypot(u5[0], u5[1]), d5: [number, number] = [u5[0] / n5, u5[1] / n5];
-  const C5 = (f: number) => zoom(rvk(LAUGAR[0] + d5[0] * 1530, LAUGAR[2] + d5[1] * 1530 + 300, 1500), rvk(LAUGAR[0] - d5[0] * 390, LAUGAR[2] - d5[1] * 390, 0), 48, pushK(f, s5.a, 0.002));
+  //    (lower and tighter, fov 38: the line from the springs below the captions to the school in the top fifth, the
+  //    town over it; the school's end pulses as the line arrives, cast.ts)
+  const C5 = (f: number) => zoom(rvk(LAUGAR[0] + d5[0] * 1400, LAUGAR[2] + d5[1] * 1400 + 250, 1150), rvk(LAUGAR[0] - d5[0] * 750, LAUGAR[2] - d5[1] * 750, 0), 38, pushK(f, s5.a, 0.002));
   // 6: about 20 degrees down onto the radiator's top: the palms on it, the faces in the upper half, all three whole
   //    (back far enough that the outer two are not cut by the frame's sides)
   const s6 = sh(6);
@@ -153,11 +160,12 @@ export function build(W: Word[]): Timeline {
   // 8: low on the street, a little up: the nearest cougher big in the middle, two more down the street, the chimneys
   //    smoking into the smog over them
   const s8 = sh(8);
-  const C8 = (f: number) => dolly(at(streetAt(STREET.x0 + 76.2, 0.6), [0, 1.0, 0]), at(streetAt(STREET.x0 + 120, -0.2), [0, 4.6, 0]), pushK(f, s8.a, 0.002), { fov: 44 });
-  // 9: the 1943 map from high and far south-west, looking along the line: the town and its glow bottom-left, Reykir's
-  //    steam top-right, the line growing between them; no sky
+  const C8 = (f: number) => dolly(at(streetAt(STREET.x0 + 76.2, 0.6), [0, 1.0, 0]), at(streetAt(STREET.x0 + 120, -0.2), [0, 4.6, 0]), pushK(f, s8.a, 0.0005), { fov: 44 }); // (a slow push: at 0.002 the lens reached the near cougher's head)
+  // 9: the 1943 map from high over the bay to the south-west, looking up the line: the town and the tanks' glow at the
+  //    bottom left, Reykir's steam right of the badge at the top, the line growing between them through the frame's
+  //    height (the bay a quarter of the frame, not half; at 11.5 km up the haze took the town); no sky
   const s9 = sh(9);
-  const C9 = (f: number) => zoom(rvk(-6000, 8000, 7000), rvk(2290, -180, 0), 38, pushK(f, s9.a, 0.0015));
+  const C9 = (f: number) => zoom(rvk(-5000, 6500, 7000), rvk(5000, -1500, 0), 44, pushK(f, s9.a, 0.0015));
   // 11: a little below her face, looking up past it to the shower head (her face in the middle, the head in the top
   //     third, the steam cropped at the top edge)
   const s11 = sh(11);
@@ -189,19 +197,21 @@ export function build(W: Word[]): Timeline {
   // 26: the cut: the reservoir at the top left, the shaft falling to the hall; 27: the same lens panning right onto the
   //     churches as they stack (one move across the cut)
   const s26 = sh(26), s27 = sh(27);
-  const C26 = (f: number) => zoom(Sn([-60, -270, 960]), Sn([-150, -315, 0]), 47, pushK(f, s26.a, 0.0012)); // (low enough that the hall clears the captions)
+  const C26 = (f: number) => zoom(Sn([-250, -320, 960]), Sn([-250, -320, 0]), 48, pushK(f, s26.a, 0.0012)); // (square on: the lake a third of the width at the top left, the hall clear of the captions)
   const C27 = (f: number) => zoom(Sn([-40, -270, 960]), Sn([(SHAFT.x + CHURCH_X) / 2 + 10, -315, 0]), 47, pushK(f, s27.a, 0.0012));
   // 28: from high at the hall's end, down onto the open wheel turning in its pit (the middle of the frame), the hall,
   //     its generators and the cables with their pulses beyond it in the top third
   const s28 = sh(28);
   const C28 = (f: number) => dolly(Sa([-13, 9.5, -7]), Sa([3, -1.2, 0.8]), pushK(f, s28.a, 0.0015), { fov: 50 });
-  // 30: the window and the mirror against the rose wall, the steam rolling from the shower out of the window
+  // 30: across the room to the left wall: the mirror (fogging) the subject, right of the middle, the open window's near
+  //     half at the left, the steam rolling from the shower past the mirror and out of the window (a slow push: the
+  //     mirror stays whole)
   const s30 = sh(30);
-  const C30 = (f: number) => dolly(B([1.2, 1.2, 1.7]), B([-1.3, 1.6, 0.0]), pushK(f, s30.a, 0.002), { fov: 50 });
-  // 31: the two of them at the sink: her hand on the lever, the new stream in the middle; 32: the same lens creeping on
-  //     into the two laughing faces (one move across the cut)
+  const C30 = (f: number) => dolly(B([1.4, 1.4, 1.95]), B([-1.4, 1.32, -0.25]), pushK(f, s30.a, 0.001), { fov: 56 }); // (tilted down off the ceiling lamp)
+  // 31: the two of them at the sink: her hand on the lever, the new stream in the middle, both faces whole; 32: its own
+  //     lens, closer on the two laughing faces (the pair steps in on the cut, cast.ts, so the lens cuts with them)
   const s31 = sh(31), s32 = sh(32);
-  const C31 = (f: number) => dolly(E([0.12, 1.25, 1.95]), E([0.12, 1.05, -0.9]), pushK(f, s31.a, 0.0012), { fov: 54 });
+  const C31 = (f: number) => dolly(E([-0.1, 1.3, 2.05]), E([0.1, 1.05, -0.9]), pushK(f, s31.a, 0.0006), { fov: 54 });
   const C32 = (f: number) => dolly(E([0.12, 1.25, 1.75]), E([0.12, 1.15, -0.7]), pushK(f, s32.a, 0.0012), { fov: 54 });
 
   const one = (s: ShotDef, c: (f: number) => Shot): [number, Key[]] => [s.id, [{ f: s.a, s: c }]];
@@ -212,12 +222,13 @@ export function build(W: Word[]): Timeline {
     one(s19, C19), one(s20, C20), one(s24, C24), one(s26, C26),
     [s27.id, [{ f: s27.a, s: C26 }, { f: s27.a + 2, dur: 26, s: C27 }]],
     one(s28, C28), one(s30, C30), one(s31, C31),
-    [s32.id, [{ f: s32.a, s: C31 }, { f: s32.a + 2, dur: 22, s: C32 }]],
+    one(s32, C32),
   ]);
 
   // ---- the key from the window's side in the rooms that show it (M9) ----
   const camOf = (s: ShotDef) => (f: number) => { const ks = CAMS[s.id]; let c = ks[0].s(f); for (const k of ks) if (f >= k.f) c = k.s(f); return c; };
-  for (const s of SHOTS.filter((x) => x.scene === "bad" || x.scene === "eldhus")) s.sunAz = windowAz(camOf(s), s.a, s.b, s.scene === "bad" ? BAD_WIN : ELDHUS_WIN);
+  const WIN_OF: Partial<Record<string, V3>> = { bad: BAD_WIN, eldhus: ELDHUS_WIN, skoli: SKOLI_WIN };
+  for (const s of SHOTS.filter((x) => WIN_OF[x.scene])) s.sunAz = windowAz(camOf(s), s.a, s.b, WIN_OF[s.scene]!);
 
   // ---- lens: every outdoor shot on its subject (daylightDof: cInf 6-10, the aerials a tilt-shift of about 6), the
   // rooms' close-ups on the face (cInf 6) ----
@@ -226,7 +237,7 @@ export function build(W: Word[]): Timeline {
   const DOF: Dof[] = [
     { f: s1.a, cInf: 6, focus: () => B(face([0.12, 0, -0.5])) },                                             // her face
     { f: s2.a, cInf: 6, focus: () => E([0.1, 1.3, -0.77]) },                                                  // his nose
-    daylightDof(s3.a, () => atLaugar(12.6, 3.05, 1.0), "ground", 7),                                          // the women at their tubs
+    daylightDof(s3.a, () => atLaugar(7.6, 3.4, 1.0), "ground", 7),                                           // the near women at their tubs
     daylightDof(s4.a, () => atLaugar(w4[0], w4[1], 1.4), "ground", 7),                                        // her face
     daylightDof(s5.a, look(C5), "aerial", 6),                                                                 // the line's middle
     { f: s6.a, cInf: 6, focus: () => K([-3.12, 1.3, 0.3]) },                                                  // the faces
@@ -243,7 +254,7 @@ export function build(W: Word[]): Timeline {
     daylightDof(s26.a, () => Sn([SHAFT.x, -315, 0]), "ground", 6),                                           // the shaft
     daylightDof(s27.a, () => Sn([(SHAFT.x + CHURCH_X) / 2, -315, 0]), "ground", 6),
     { f: s28.a, cInf: 6, focus: () => Sa([0, -1.2, 0]) },                                                     // the wheel
-    { f: s30.a, cInf: 6, focus: () => B([1.45, 1.45, -0.7]) },                                                // the mirror
+    { f: s30.a, cInf: 6, focus: () => B([-1.38, 1.47, -0.7]) },                                               // the mirror
     { f: s31.a, cInf: 6, focus: () => E([-0.1, 1.12, -0.8]) },                                                // her face and the tap
     { f: s32.a, cInf: 6, focus: () => E([0.13, 1.3, -0.62]) },                                                // between them
   ];

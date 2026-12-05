@@ -14,7 +14,7 @@ import os from "node:os";
 import path from "node:path";
 import * as THREE from "three";
 import words from "../src/kaflar/kafli04/words.json";
-import { build as buildStory, SHOTS, TOTAL, TAIL, is3D, FPS, TL, camAt, stateAt, XFADE } from "../src/kaflar/kafli04/story";
+import { build as buildStory, SHOTS, TOTAL, TAIL, is3D, FPS, TL, camAt, stateAt, XFADE, STREET, streetAt } from "../src/kaflar/kafli04/story";
 import { build as buildCues, CUES, CAPTIONS, CAPTION_ANCHORS, captions, PAUSE_Q, FIELDS } from "../src/kaflar/kafli04/cues";
 import { captionTop, SLAMS, BURSTS, OVERLAY_TEXTS } from "../src/kaflar/kafli04/Overlays";
 import { FONT_FACES } from "../src/fonts-data";
@@ -92,8 +92,12 @@ describe("kafli04 timeline", () => {
     const board = SHOTS.find((s) => !is3D(s.id))!;
     expect(() => camAt(board.id, board.a)).toThrow();
   });
-  it("rooms with the window in frame take their key from the window's side (M9): the bathroom and the kitchen set a sunAz per shot", () => {
-    for (const s of SHOTS.filter((x) => x.scene === "bad" || x.scene === "eldhus")) expect(s.sunAz, `row ${s.row}`).toBeDefined();
+  it("rooms with the window in frame take their key from the window's side (M9): the bathroom, the kitchen and the classroom set a sunAz per shot", () => {
+    for (const s of SHOTS.filter((x) => x.scene === "bad" || x.scene === "eldhus" || x.scene === "skoli")) expect(s.sunAz, `row ${s.row}`).toBeDefined();
+  });
+  it("row 8's push never drives the lens into a cougher: at least 2 m from each head, every frame (look round 1, I2)", () => {
+    const s8 = SHOTS.find((x) => x.row === 8)!, heads = ([[81.5, 0.25], [87, 1.35], [90, 0.85]] as const).map(([dx, a]) => { const p = streetAt(STREET.x0 + dx, a); return [p[0], p[1] + 1.45, p[2]]; });
+    for (let f = s8.a; f < s8.b; f++) { const c = camAt(s8.id, f).pos; for (const h of heads) expect(Math.hypot(c[0] - h[0], c[1] - h[1], c[2] - h[2]), `frame ${f}`).toBeGreaterThanOrEqual(2); }
   });
   it("every story beat, flash and kick lands 0-3 frames before its word", () => {
     const { BEATS, FLASHES, KICKS } = buildStory(W);
@@ -270,7 +274,7 @@ describe("kafli04 anchors, caption fit, glyphs and shots.json", () => {
       return [...new Set(texts.join("").toUpperCase() + texts.join(""))].filter((ch) => ch.trim() && !faces.some((f) => covers(f.unicodeRange, ch.codePointAt(0)!)));
     };
     expect(OVERLAY_TEXTS.display.length).toBeGreaterThan(15);
-    for (const s of ["≈ 70 HÚS", "STÖÐUORKA", "HREYFIORKA", "RAFORKA", "VARMI", "→", "="]) expect(OVERLAY_TEXTS.display.join(" "), s).toContain(s);
+    for (const s of ["≈ 70 HÚS", "STÖÐUORKA", "HREYFIORKA", "RAFORKA", "VARMI", "="]) expect(OVERLAY_TEXTS.display.join(" "), s).toContain(s);
     expect(missing("Plus Jakarta Sans", [...OVERLAY_TEXTS.display, ...CAPTIONS.map((c) => c.text)])).toEqual([]);
     expect(missing("Inter", OVERLAY_TEXTS.sub)).toEqual([]);
   });

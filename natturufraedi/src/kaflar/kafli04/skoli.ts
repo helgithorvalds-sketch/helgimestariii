@@ -19,7 +19,8 @@ export const WINDOWS = { z: [-1.9, 0.3, 2.5], w: 1.3, y0: 0.98, y1: 2.95 };
 export const RADIATOR = { x: ROOM.x0 + 0.95, z0: WINDOWS.z[1] - 0.66, z1: WINDOWS.z[1] + 0.66, y0: 0.14, top: 0.8 };
 const WALL_RAD = ROOM.x0 + 0.24;
 /** where the three kids stand, between the radiator and the window, facing the room (card feet) */
-export const KIDS_AT: V3[] = [[ROOM.x0 + 0.45, 0, WINDOWS.z[1] - 0.42], [ROOM.x0 + 0.5, 0, WINDOWS.z[1] + 0.02], [ROOM.x0 + 0.45, 0, WINDOWS.z[1] + 0.45]];
+//  (close behind it, so their palms reach its top)
+export const KIDS_AT: V3[] = [[ROOM.x0 + 0.62, 0, WINDOWS.z[1] - 0.42], [ROOM.x0 + 0.66, 0, WINDOWS.z[1] + 0.02], [ROOM.x0 + 0.62, 0, WINDOWS.z[1] + 0.45]];
 
 const M = (n: string, make: () => THREE.MeshLambertMaterialParameters) => kmat(key("04", "skoli:" + n), make);
 /** Reykjavík through the classroom's window in November 1930 (1024 x 768): grey and red roofs and chimneys going down
@@ -76,7 +77,9 @@ export function buildSkoli(o: { seed: number }): THREE.Group {
   const ironHot = M("ironHot", () => ({ color: "#9a8678", emissive: new THREE.Color(0.62, 0.2, 0.05), emissiveIntensity: 0.55 }));
   const radiator = (wz: number, name: string, fx: number) => { // cast-iron columns on two feet, a valve and its pipe
     const grp = new THREE.Group(), rb = new Batch(), R = { ...RADIATOR, x: fx }, len = R.z1 - R.z0, iron = name === "radiator" ? ironHot : ironCold; grp.name = name;
-    for (let z = -len / 2; z < len / 2 - 0.02; z += 0.062) rb.add(roundBox(0.16, R.top - R.y0, 0.05, 0.022, 3).translate(R.x - 0.08, (R.top + R.y0) / 2, wz + z + 0.03), iron);
+    // (fewer, thinner columns with a dark core behind them: the gaps read as depth, not as a picket fence)
+    for (let z = -len / 2; z < len / 2 - 0.02; z += 0.078) rb.add(roundBox(0.16, R.top - R.y0, 0.04, 0.018, 3).translate(R.x - 0.08, (R.top + R.y0) / 2, wz + z + 0.039), iron);
+    rb.add(box(V(R.x - 0.13, R.y0 + 0.05, wz - len / 2), V(R.x - 0.11, R.top - 0.06, wz + len / 2)), M("ironCore", () => ({ color: "#3e3834" })));
     rb.add(box(V(R.x - 0.15, R.y0 + 0.04, wz - len / 2), V(R.x - 0.01, R.y0 + 0.09, wz + len / 2)), ironD);
     rb.add(box(V(R.x - 0.15, R.top - 0.1, wz - len / 2), V(R.x - 0.01, R.top - 0.05, wz + len / 2)), ironD);
     rb.add(new THREE.CylinderGeometry(0.02, 0.02, R.y0 + 0.2, 8).translate(R.x - 0.08, (R.y0 + 0.2) / 2, wz - len / 2 - 0.08), ironD);

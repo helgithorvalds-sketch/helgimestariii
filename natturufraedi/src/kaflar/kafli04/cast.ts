@@ -12,7 +12,7 @@ import { bodyFront, Outfit, SKINS, Pen, Expr, type FrontOpts } from "../../share
 import { fxGlow, fxSteam } from "../../shared/look/fx";
 import { fxPuff, fxSteamCol, fxSteamWisp } from "../../shared/look/fx-world";
 import { SPOTS, TAP_MOUTH, TAP_LEVER, COUNTER, SINK } from "../../shared/sets/eldhus";
-import { fxStream, fxStink, fxShimmer, fxThermo, fxSparkle, fxBreath, fxSmog, fxRush, towelOn, handOver, fxSmokeCol, fxCloth, fxSpeed } from "./fx";
+import { fxStream, fxStink, fxShimmer, fxThermo, fxSparkle, fxBreath, fxSmog, fxRush, fxRing, towelOn, handOver, fxSmokeCol, fxCloth, fxSpeed } from "./fx";
 import { ShotDef, stateAt, FACES, FPS, BAD_AT, ELDHUS_AT, SKOLI_AT, SALUR_AT, SNEID_AT, LAUGAR, REYKIR, SCHOOL, OSKJUHLID, WOMEN, WORKERS, TUBS, POOL, streamAt, atLaugar, townPlan, STREET, streetAt, landH, SHAFT, type V3 } from "./story";
 import { SHOWER_HEAD, SHOWER, SOLEY_AT, ROOM as BAD_ROOM, WIN } from "./bad";
 import { KIDS_AT, RADIATOR } from "./skoli";
@@ -22,6 +22,7 @@ import { chimneyTop } from "./reykjavik";
 type St = ReturnType<typeof stateAt>;
 type Ctx = { cam: CamInfo; up: THREE.Vector3; t: number; f: number; out: Stage; contact: [number, number, number]; st: St; bike?: THREE.Object3D };
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
+const sm01 = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 export const KID_SCALE = 0.95;
 
 // (facePts, a teen card's face points, moved to shared/cast/cards.ts on its first reuse, Kafli 5)
@@ -30,7 +31,7 @@ const bath = (c: Ctx, s: ShotDef) => {
   const W = (p: V3) => add(BAD_AT, p), fc = FACES(s.row!), [hx, hy, hz] = SHOWER_HEAD, floor = SHOWER.tray;
   // the stream: from the head down to the tray, a little fanned; a splash where it lands
   const ph = q((c.t * 2.2) % 1, 10);
-  c.out.fx.push({ key: `stream${ph}`, cw: 128, ch: 512, draw: (p) => fxStream(p, ph, 1.6), x: BAD_AT[0] + hx, y: BAD_AT[1] + (hy + floor) / 2, z: BAD_AT[2] + hz + 0.05, w: 0.34, h: hy - floor, upright: true, mode: "soft", opacity: 0.95 });
+  c.out.fx.push({ key: `stream${ph}`, cw: 128, ch: 512, draw: (p) => fxStream(p, ph, 1.6), x: BAD_AT[0] + hx, y: BAD_AT[1] + (hy + floor) / 2, z: BAD_AT[2] + hz + 0.05, w: 0.34, h: hy - floor, upright: true, mode: "soft", tint: [0.86, 0.9, 0.96], opacity: 0.74 });
   // the steam: puffs rising round the shower, and (row 30) spreading through the room and out of the window
   const k = c.st.steam, n = Math.round(8 + 22 * k);
   for (let i = 0; i < n; i++) {
@@ -38,13 +39,16 @@ const bath = (c: Ctx, s: ShotDef) => {
     const sx = hx + (hh(i, 1) - 0.5) * 0.7, sz = hz + 0.45 + (hh(i, 3) - 0.5) * 0.6;
     const tx = BAD_ROOM.x0 - 0.6, tz = (WIN.z0 + WIN.z1) / 2, x = sx + (tx - sx) * spread, z = sz + (tz - sz) * spread, y = 0.6 + 1.7 * u * (1 - spread) + (WIN.y0 + 0.2) * spread + 0.2 * Math.sin(i);
     const sz2 = 0.5 + 0.8 * hh(i, 4) + 0.6 * spread;
-    c.out.fx.push({ key: `steam${i % 3}`, cw: 256, ch: 256, draw: (p) => fxSteam(p, (i % 3) * 0.3), x: BAD_AT[0] + x, y: BAD_AT[1] + y, z: BAD_AT[2] + z, w: sz2, h: sz2, mode: "soft", opacity: (0.72 + 0.25 * k) * Math.sin(Math.PI * Math.min(1, u * 1.2 + 0.1)) });
+    c.out.fx.push({ key: `steam${i % 3}`, cw: 256, ch: 256, draw: (p) => fxSteam(p, (i % 3) * 0.3), x: BAD_AT[0] + x, y: BAD_AT[1] + y, z: BAD_AT[2] + z, w: sz2, h: sz2, mode: "soft", tint: [0.84, 0.85, 0.89], opacity: (0.72 + 0.25 * k) * Math.sin(Math.PI * Math.min(1, u * 1.2 + 0.1)) });
   }
   // inked cartoon clouds of steam under the ceiling, rolling toward the open window as it spreads (row 30)
-  for (let i = 0; i < Math.round(2 + 7 * k); i++) {
-    const u = (c.t * 0.04 + hh(i, 21)) % 1, sp = Math.min(1, k * (0.3 + 0.9 * hh(i, 22))), x = hx - 0.3 + (BAD_ROOM.x0 - 0.2 - hx) * sp + 0.3 * u, y = 1.75 + 0.45 * hh(i, 23) + 0.15 * u, z = hz + 0.5 + ((WIN.z0 + WIN.z1) / 2 - hz - 0.5) * sp + 0.4 * (hh(i, 24) - 0.5);
-    const r = 0.45 + 0.5 * hh(i, 25) + 0.4 * sp;
-    c.out.fx.push({ key: `bpuff${i % 4}`, cw: 256, ch: 224, draw: (pp) => fxPuff(pp, 1, i % 4, 6), x: BAD_AT[0] + x, y: BAD_AT[1] + y, z: BAD_AT[2] + z, w: r, h: r * 0.875, mode: "soft", opacity: 0.55 + 0.35 * k });
+  // (see-through, so the window and the fogging mirror stay the subject: at 0.55-0.9 they hid both at luma 0.95); once
+  // the steam spreads (k > 0.6) each puff runs on out through the open window and thins away beyond it
+  for (let i = 0; i < Math.round(2 + 5 * k); i++) {
+    const u = (c.t * 0.04 + hh(i, 21)) % 1, sp = Math.min(1, k * (0.3 + 0.9 * hh(i, 22))), out = k > 0.6 ? Math.max(0, (c.t * 0.12 + hh(i, 26)) % 1.4 - 0.4) * sm01((k - 0.6) / 0.3) : 0;
+    const x = hx - 0.3 + (BAD_ROOM.x0 - 0.2 - hx) * sp + 0.3 * u - 1.4 * out, y = 1.75 + 0.45 * hh(i, 23) + 0.15 * u - (1.75 + 0.45 * hh(i, 23) - (WIN.y0 + WIN.y1) / 2) * Math.min(1, out * 2), z = hz + 0.5 + ((WIN.z0 + WIN.z1) / 2 - hz - 0.5) * Math.max(sp, Math.min(1, out * 3)) + 0.4 * (hh(i, 24) - 0.5) * (1 - Math.min(1, out * 2));
+    const r = 0.35 + 0.35 * hh(i, 25) + 0.3 * sp;
+    c.out.fx.push({ key: `bpuff${i % 4}`, cw: 256, ch: 224, draw: (pp) => fxPuff(pp, 1, i % 4, 6), x: BAD_AT[0] + x, y: BAD_AT[1] + y, z: BAD_AT[2] + z, w: r, h: r * 0.875, mode: "soft", tint: [0.8, 0.8, 0.85], opacity: (0.3 + 0.15 * k) * (1 - Math.min(1, out)) });
   }
   if (!fc.soley) return;
   // Sóley at the shower: her hand under the stream (1) or holding her nose (11), the towel on her other shoulder
@@ -67,12 +71,14 @@ const kitchen = (c: Ctx, s: ShotDef) => {
   const W = (p: V3) => add(ELDHUS_AT, p), fc = FACES(s.row!), on = c.st.tap > 0.05, ph = q((c.t * 2.4) % 1, 10);
   const bottom = COUNTER.top - SINK.depth, [mx, my, mz] = TAP_MOUTH;
   if (on) {
-    c.out.fx.push({ key: `tap${ph}`, cw: 128, ch: 512, draw: (p) => fxStream(p, ph, 0.7), x: ELDHUS_AT[0] + mx, y: ELDHUS_AT[1] + (my + bottom) / 2, z: ELDHUS_AT[2] + mz, w: 0.1, h: my - bottom, upright: true, mode: "soft", opacity: 0.95 });
-    for (let i = 0; i < 5; i++) { const u = (c.t * 0.25 + i / 5) % 1, sz = 0.25 + 0.25 * u; c.out.fx.push({ key: `kwisp${i % 3}`, cw: 128, ch: 320, draw: (p) => fxSteamWisp(p, i % 3), x: ELDHUS_AT[0] + mx + (hh(i, 1) - 0.5) * 0.3, y: ELDHUS_AT[1] + COUNTER.top + 0.1 + 0.35 * u, z: ELDHUS_AT[2] + mz + 0.05, w: sz * 0.5, h: sz * 1.2, mode: "soft", opacity: 0.8 * Math.sin(Math.PI * u) }); }
+    const full = s.row === 31; // (row 31: the new hot stream gushing into the sink, the shot's point; wider, more steam)
+    c.out.fx.push({ key: `tap${ph}`, cw: 128, ch: 512, draw: (p) => fxStream(p, ph, full ? 1.1 : 0.7), x: ELDHUS_AT[0] + mx, y: ELDHUS_AT[1] + (my + bottom) / 2, z: ELDHUS_AT[2] + mz, w: full ? 0.16 : 0.1, h: my - bottom, upright: true, mode: "soft", opacity: 0.95 });
+    for (let i = 0; i < (full ? 8 : 5); i++) { const u = (c.t * 0.25 + i / 5) % 1, sz = 0.25 + 0.25 * u; c.out.fx.push({ key: `kwisp${i % 3}`, cw: 128, ch: 320, draw: (p) => fxSteamWisp(p, i % 3), x: ELDHUS_AT[0] + mx + (hh(i, 1) - 0.5) * 0.3, y: ELDHUS_AT[1] + COUNTER.top + 0.1 + 0.35 * u, z: ELDHUS_AT[2] + mz + 0.05, w: sz * 0.5, h: sz * 1.2, mode: "soft", opacity: 0.8 * Math.sin(Math.PI * u) }); }
   }
   const people: { who: "kari" | "soley"; at: V3; e: Expr }[] = [];
   const twin = !!fc.soley;
-  const pair = s.row === 32 ? [-0.2, 0.44] : [-0.24, 0.5]; // (close enough that both faces fit the upright frame)
+  // (row 31 wide apart, the new stream between them; row 32 close, both laughing faces filling the frame)
+  const pair = s.row === 32 ? [-0.2, 0.44] : [-0.34, 0.6];
   if (fc.kari) people.push({ who: "kari", at: W(twin ? [pair[1], 0, -0.62] : fc.sniff ? [SPOTS.sink[0] + 0.05, 0, SPOTS.sink[2] - 0.15] : SPOTS.sink), e: fc.kari });
   if (fc.soley) people.push({ who: "soley", at: W([pair[0], 0, -0.62]), e: fc.soley });
   for (const pp of people) {
@@ -85,7 +91,8 @@ const kitchen = (c: Ctx, s: ShotDef) => {
     // the magician: one hand still on the tap's lever (off), the other raised beside his face, two fingertips up at his
     // mouth, the breath going over them
     const lever = pp.who === "kari" && fc.blow ? handOn(c.cam, pp.at, KID_SCALE, W(TAP_LEVER)) : null, blowing = !!lever && c.st.late;
-    if (lever) reach = blowing ? [lever, { side: (-lever.side) as -1 | 1, to: [P.mouth[0] - lever.side * 24 * P.u, P.mouth[1] - 2 * P.u] }] : [lever];
+    // (the hand's centre just below and beside the mouth: its two fingers rise 17 u from it to the lips)
+    if (lever) reach = blowing ? [lever, { side: (-lever.side) as -1 | 1, to: [P.mouth[0] - lever.side * 12 * P.u, P.mouth[1] + 15 * P.u] }] : [lever];
     if (pp.who === "soley" && fc.hand === "tap") { reach = [handOn(c.cam, pp.at, KID_SCALE, W(TAP_LEVER))]; lookY = 0.5; }
     const draw = pp.who === "kari" ? drawKari : drawSoley;
     c.out.places.push(card(c.cam, pp.who, { e: pp.e, l: lid, r: reach, fac, tilt, lookY, ...head }, (pen, light) => {
@@ -93,9 +100,15 @@ const kitchen = (c: Ctx, s: ShotDef) => {
       if (blowing) { const r = reach![1], u = P.u; handOver(pen, KARI.jacket, seed, fac, r.side, r.to); for (const dx of [-3, 4]) { pen.stroke([[r.to[0] + dx * u, r.to[1] - 2 * u], [r.to[0] + dx * u * 1.3, r.to[1] - 17 * u]], 7.5 * u, "#241726"); pen.stroke([[r.to[0] + dx * u, r.to[1] - 2 * u], [r.to[0] + dx * u * 1.3, r.to[1] - 17 * u]], 4.2 * u, "#f5c9a0"); } }
     }, pp.at[0], pp.at[1], pp.at[2], KID_SCALE));
     blob(c.out, pp.at[0], pp.at[1], pp.at[2], c.contact, KID_SCALE);
-    if (fc.sniff || s.row === 32) { const nz = fromCard(c.cam, pp.at, KID_SCALE, [P.nose[0] + fac * 46 * P.u, P.nose[1] - 30 * P.u], 0.2), ps = q((c.t * 0.8) % 1, 8); c.out.fx.push({ key: `stink${ps}`, cw: 256, ch: 256, draw: (p) => fxStink(p, ps), x: nz[0], y: nz[1], z: nz[2], w: 0.2, h: 0.2, mode: "cut" }); }
+    if (s.row === 32) { const nz = fromCard(c.cam, pp.at, KID_SCALE, [P.nose[0] + fac * 46 * P.u, P.nose[1] - 30 * P.u], 0.2), ps = q((c.t * 0.8) % 1, 8); c.out.fx.push({ key: `stink${ps}`, cw: 256, ch: 256, draw: (p) => fxStink(p, ps), x: nz[0], y: nz[1], z: nz[2], w: 0.2, h: 0.2, mode: "cut" }); }
+    if (fc.sniff) { // the smell rising off the hot stream toward his nose: a quarter of the way from the stream, drawn a
+      // step toward the lens so his head card never hides it (at 0.4 of the way it sat behind his head)
+      const nz = fromCard(c.cam, pp.at, KID_SCALE, [P.nose[0], P.nose[1]], 0), st = W([mx, my - 0.12, mz]), ps = q((c.t * 0.8) % 1, 8), k2 = 0.25;
+      const sp = [st[0] + (nz[0] - st[0]) * k2, st[1] + (nz[1] - st[1]) * k2, st[2] + (nz[2] - st[2]) * k2], tc = [c.cam.pos.x - sp[0], c.cam.pos.y - sp[1], c.cam.pos.z - sp[2]], tn = Math.hypot(tc[0], tc[1], tc[2]);
+      c.out.fx.push({ key: `stink${ps}`, cw: 256, ch: 256, draw: (p) => fxStink(p, ps), x: sp[0] + (0.3 * tc[0]) / tn, y: sp[1] + (0.3 * tc[1]) / tn, z: sp[2] + (0.3 * tc[2]) / tn, w: 0.18, h: 0.18, mode: "cut" });
+    }
     if (blowing) {
-      const m = fromCard(c.cam, pp.at, KID_SCALE, [P.mouth[0] - lever.side * 26 * P.u, P.mouth[1] - 26 * P.u], 0.2);
+      const m = fromCard(c.cam, pp.at, KID_SCALE, [P.mouth[0] - lever.side * 16 * P.u, P.mouth[1] - 8 * P.u], 0.2); // (the puff off the fingertips)
       c.out.fx.push({ key: "breath", cw: 128, ch: 96, draw: fxBreath, x: m[0], y: m[1], z: m[2], w: 0.12, h: 0.09, mode: "cut" });
       for (let i = 0; i < 4; i++) { const sp = fromCard(c.cam, pp.at, KID_SCALE, [P.mouth[0] + (40 + 30 * hh(i, 1)) * P.u * (i % 2 ? 1 : -0.6), P.mouth[1] - (30 + 50 * hh(i, 2)) * P.u], 0.25), tw = 0.5 + 0.5 * Math.sin(c.t * 7 + i * 2); c.out.fx.push({ key: "sparkle", cw: 128, ch: 128, draw: fxSparkle, x: sp[0], y: sp[1], z: sp[2], w: 0.05 + 0.04 * tw, h: 0.05 + 0.04 * tw, mode: "cut" }); }
     }
@@ -117,9 +130,11 @@ const WORKERS_1930: Outfit[] = [
 const laugar = (c: Ctx, s: ShotDef) => {
   const fc = FACES(s.row!);
   WOMEN.forEach(([x, z], i) => {
-    const at = atLaugar(x, z), o = WOMEN_1930[i % 4], tub = TUBS[[0, 1, 2, 4][i]] ?? TUBS[0], tp = atLaugar(tub[0] - 0.12, tub[1] - 0.1, 0.3), fac = facingTo(c.cam, at, tp), lid = lidAt(c.f, 80 + i);
+    // rinsing: each woman dips her cloth in the tub and lifts it out, a 26-frame cycle, each on her own phase
+    const dip = 0.5 - 0.5 * Math.cos((c.t / (26 / FPS)) * 2 * Math.PI + i * 1.9), tub = TUBS[[0, 1, 2, 4][i]] ?? TUBS[0];
+    const at = atLaugar(x, z), o = WOMEN_1930[i % 4], tp = atLaugar(tub[0] - 0.12, tub[1] - 0.1, 0.3 + 0.24 * dip), fac = facingTo(c.cam, at, atLaugar(tub[0] - 0.12, tub[1] - 0.1, 0.3)), lid = lidAt(c.f, 80 + i);
     const hand = handOn(c.cam, at, 1, tp);
-    c.out.fx.push({ key: "cloth", cw: 128, ch: 96, draw: fxCloth, x: tp[0], y: tp[1] + 0.06, z: tp[2], w: 0.32, h: 0.24, mode: "cut" }); // the wet cloth in her hand
+    c.out.fx.push({ key: "cloth", cw: 128, ch: 96, draw: fxCloth, x: tp[0], y: tp[1] + 0.06 - 0.1 * dip, z: tp[2], w: 0.32, h: 0.24 + 0.14 * dip, mode: "cut" }); // the wet cloth in her hand, hanging longer as it lifts
     c.out.places.push(card(c.cam, `woman${i}`, { fac, lid, h: hand }, (pp, light) => bodyFront(pp, o, { mode: "stand", expr: fc.women ?? "neutral", seed: 90 + i, light, facing: fac, look: fac, lookY: 1.2, blink: lid, reach: [hand], tilt: -fac * 8 }), at[0], at[1], at[2], 1));
     blob(c.out, at[0], at[1], at[2], c.contact, 1);
   });
@@ -140,7 +155,11 @@ const laugar = (c: Ctx, s: ShotDef) => {
 // ---------------- 1930: the map shots' ends, the classroom, the town ----------------
 const kort = (c: Ctx, s: ShotDef) => {
   const big = s.pipe === "1943", a = big ? REYKIR : LAUGAR, b = big ? OSKJUHLID : SCHOOL, w = big ? 420 : 90;
-  for (const [p, k] of [[a, 1.4], [b, 1]] as const) c.out.fx.push({ key: "glow", cw: 256, ch: 256, draw: fxGlow, x: p[0], y: Math.max(0, p[1]) + w * 0.2, z: p[2], w: w * k, h: w * k, mode: "add", tint: [1.4, 0.7, 0.25], opacity: 0.9 });
+  // the line's end, the shot's point (the school; the tanks on Öskjuhlíð): pulse rings open out on the ground there
+  // from the start, marking where the line is going, and its glow swells as the line arrives
+  const arr = sm01((c.st.pipe - 0.88) / 0.12), rw = w * (big ? 3 : 7);
+  for (const [p, k] of [[a, 1.4], [b, 1 + 1.4 * arr]] as const) c.out.fx.push({ key: "glow", cw: 256, ch: 256, draw: fxGlow, x: p[0], y: Math.max(0, p[1]) + w * 0.2, z: p[2], w: w * k, h: w * k, mode: "add", tint: [1.4, 0.7, 0.25], opacity: 0.9 });
+  for (let j = 0; j < 2; j++) { const ph = q((c.t * 1.1 + j / 2) % 1, 8); c.out.fx.push({ key: `ring${ph}`, cw: 256, ch: 256, draw: (pp) => fxRing(pp, ph), x: b[0], y: Math.max(0, landH(b[0], b[2])) + 3, z: b[2], w: rw, h: rw, flat: true, rot: 0, mode: "soft", opacity: 0.6 + 0.4 * arr }); }
   for (let i = 0; i < 5; i++) c.out.fx.push({ key: `ksteam${i % 4}`, cw: 128, ch: 320, draw: (pp) => fxSteamCol(pp, i % 4), x: a[0] + (hh(i, 1) - 0.5) * w * 0.6, y: Math.max(0, a[1]) + w * 0.55, z: a[2] + (hh(i, 2) - 0.5) * w * 0.4, w: w * 0.45, h: w * 1.1, mode: "soft", opacity: 0.8, upright: true });
 };
 const KIDS_1930: Outfit[] = [
@@ -152,12 +171,17 @@ const skoli = (c: Ctx, s: ShotDef) => {
   const W = (p: V3) => add(SKOLI_AT, p), fc = FACES(s.row!), R = RADIATOR;
   KIDS_AT.forEach((l, i) => {
     const at = W(l), o = KIDS_1930[i], lid = lidAt(c.f, 60 + i), h1 = handOn(c.cam, at, 0.92, W([R.x - 0.1, R.top + 0.01, l[2] - 0.13])), h2 = handOn(c.cam, at, 0.92, W([R.x - 0.1, R.top + 0.01, l[2] + 0.13]));
-    c.out.places.push(card(c.cam, `kid${i}`, { lid, h1, h2 }, (pp, light) => bodyFront(pp, o, { mode: "stand", expr: fc.kids ?? "relief", seed: 140 + i, light, facing: 0, look: 0, lookY: 0.3, blink: lid, reach: [h1, h2] }), at[0], at[1], at[2], 0.92));
+    const expr: Expr = c.st.glow > 0.5 ? "relief_open" : fc.kids ?? "relief"; // (they beam as the warmth comes up on "Austurbæjarskóla")
+    c.out.places.push(card(c.cam, `kid${i}`, { lid, h1, h2, expr }, (pp, light) => bodyFront(pp, o, { mode: "stand", expr, seed: 140 + i, light, facing: 0, look: 0, lookY: 0.3, blink: lid, reach: [h1, h2] }), at[0], at[1], at[2], 0.92));
+    // the warmth on each face
+    const fg = W([l[0] + 0.05, 1.32, l[2]]);
+    c.out.fx.push({ key: "glow", cw: 256, ch: 256, draw: fxGlow, x: fg[0], y: fg[1], z: fg[2], w: 0.55, h: 0.55, mode: "add", tint: [0.9, 0.5, 0.18], opacity: 0.45 * c.st.glow });
     blob(c.out, at[0], at[1], at[2], c.contact, 0.92);
   });
-  for (let i = 0; i < 3; i++) { const ps = q((c.t * 0.7 + i / 3) % 1, 8), p = W([R.x + 0.12, R.top + 0.07, R.z0 + 0.22 + i * 0.44]); c.out.fx.push({ key: `shim${ps}`, cw: 256, ch: 256, draw: (pp) => fxShimmer(pp, ps), x: p[0], y: p[1], z: p[2], w: 0.3, h: 0.14, mode: "soft", opacity: 0.5 }); }
+  const gl = 0.35 + 0.65 * c.st.glow; // (the heat comes up on "Austurbæjarskóla": the shot's glow ramp)
+  for (let i = 0; i < 3; i++) { const ps = q((c.t * 0.7 + i / 3) % 1, 8), p = W([R.x + 0.12, R.top + 0.07 + 0.06 * c.st.glow, R.z0 + 0.22 + i * 0.44]); c.out.fx.push({ key: `shim${ps}`, cw: 256, ch: 256, draw: (pp) => fxShimmer(pp, ps), x: p[0], y: p[1], z: p[2], w: 0.3, h: 0.14 + 0.12 * c.st.glow, mode: "soft", opacity: 0.5 * gl + 0.2 }); }
   const g0 = W([R.x - 0.1, R.top - 0.2, (R.z0 + R.z1) / 2]);
-  c.out.fx.push({ key: "glow", cw: 256, ch: 256, draw: fxGlow, x: g0[0], y: g0[1], z: g0[2], w: 1.9, h: 1.3, mode: "add", tint: [0.85, 0.45, 0.16], opacity: 0.7 });
+  c.out.fx.push({ key: "glow", cw: 256, ch: 256, draw: fxGlow, x: g0[0], y: g0[1], z: g0[2], w: 1.9, h: 1.3, mode: "add", tint: [0.85, 0.45, 0.16], opacity: 0.75 * gl });
 };
 /** the town's houses (built once) */
 let TOWN: ReturnType<typeof townPlan> | null = null;
@@ -229,7 +253,7 @@ const brekka = (c: Ctx, s: ShotDef) => {
   if (heat > 0.3) for (let i = 0; i < 2; i++) { const ps = q((c.t * 1.1 + i / 2) % 1, 8); c.out.fx.push({ key: `shim${ps}`, cw: 256, ch: 256, draw: (pp) => fxShimmer(pp, ps), x: cal[0], y: cal[1] + 0.16 + 0.05 * i, z: cal[2], w: 0.3, h: 0.32, mode: "soft", opacity: Math.min(1, (heat - 0.3) * 1.6) }); }
   if (!fc.onBike) {
     const th = W([1.42, 0, 0.5]), lv = q(heat, 20); // (ahead of the front wheel on the lens side: clear of the wheel in row 20, O4)
-    c.out.fx.push({ key: `thermo${lv}`, cw: 128, ch: 512, draw: (pp) => fxThermo(pp, lv), x: th[0], y: th[1] + 0.42, z: th[2], w: 0.2, h: 0.8, mode: "cut", upright: true });
+    c.out.fx.push({ key: `thermo${lv}`, cw: 128, ch: 512, draw: (pp) => fxThermo(pp, lv), x: th[0], y: th[1] + 0.8, z: th[2], w: 0.2, h: 0.8, mode: "cut", upright: true }); // (its bulb above the frame's foot, O4)
   }
 };
 

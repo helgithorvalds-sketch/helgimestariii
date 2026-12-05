@@ -33,16 +33,17 @@ export function buildLaugar(o: { seed: number }): THREE.Group {
   if (!gm.userData.macro) { gm.userData.macro = true; withMacro(gm, rp(meadowMacro()), "k04laugarMeadow", 300, 83, { fade: DAYLIGHT_FADE }); }
   const ground = new THREE.Mesh(geo, gm); ground.name = "ground"; ground.receiveShadow = true; g.add(ground);
   // the hot water: the pool (pale steaming blue-green) and the stream, a ribbon in its channel
-  // (a light turquoise that survives the sepia, paler at its rims where it meets the bank)
+  // (a grey-teal that still reads as warm water through the sepia, with darker ripple bands along it and paler rims
+  // where it meets the bank: #5cc0dc rendered a plastic turquoise, (121, 201, 204) at luma 0.72)
   const water = mat("hotWater2", () => ({ color: "#ffffff", vertexColors: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
-  const HOT = C("#5cc0dc"), RIM = C("#e6f6f8");
+  const HOT = C("#5e98a0"), DEEP = C("#4a7f88"), RIM = C("#b8c6c4");
   const pool = new THREE.CircleGeometry(POOL.r - 0.05, 40).rotateX(-Math.PI / 2).translate(0, POOL_WATER_Y, 0), pc: number[] = [], pp = pool.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i < pp.count; i++) { const k = sm(POOL.r * 0.6, POOL.r, Math.hypot(pp.getX(i), pp.getZ(i))), cc = HOT.clone().lerp(RIM, k); pc.push(cc.r, cc.g, cc.b); }
   pool.setAttribute("color", new THREE.Float32BufferAttribute(pc, 3)); b.add(pool, water);
   const sp: number[] = [], sc: number[] = [], si: number[] = [];
   for (let k = 0; k <= 100; k++) {
     const t = k / 100, [x, z] = streamAt(t), [x1, z1] = streamAt(Math.max(0, t - 0.01)), [x2, z2] = streamAt(Math.min(1, t + 0.01)), dx = x2 - x1, dz = z2 - z1, l = Math.hypot(dx, dz) || 1, w = 0.95 + 0.3 * t;
-    for (const s of [-1, -0.6, 0.6, 1]) { const px = x - (dz / l) * s * w, pz = z + (dx / l) * s * w, cc = Math.abs(s) > 0.9 ? RIM : HOT; sp.push(px, streamWaterY(t), pz); sc.push(cc.r, cc.g, cc.b); }
+    for (const s of [-1, -0.6, 0.6, 1]) { const px = x - (dz / l) * s * w, pz = z + (dx / l) * s * w, cc = Math.abs(s) > 0.9 ? RIM : k % 4 === (s < 0 ? 0 : 2) ? DEEP : HOT; sp.push(px, streamWaterY(t), pz); sc.push(cc.r, cc.g, cc.b); }
     if (k) { const a = (k - 1) * 4; for (let e = 0; e < 3; e++) si.push(a + e, a + e + 1, a + 4 + e, a + e + 1, a + 5 + e, a + 4 + e); } // (wound to face up)
   }
   const sg = new THREE.BufferGeometry(); sg.setAttribute("position", new THREE.Float32BufferAttribute(sp, 3)); sg.setAttribute("color", new THREE.Float32BufferAttribute(sc, 3)); sg.setIndex(si); sg.computeVertexNormals();

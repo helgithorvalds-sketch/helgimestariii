@@ -188,7 +188,7 @@ export const bikeAt = (s: number, t: number) => ({ at: roadAt(s), spin: (s * ROA
 // ---------------- the reservoir, the shaft, the churches (virkjun.ts) ----------------
 /** the reservoir's surface in the cut's frame (m), the shaft's top and bottom (400 m: Fljótsdalsstöð's fall), its x */
 export const LAKE_Y = -6;
-export const SHAFT = { x: -190, top: -30, bottom: -430, r: 9 };
+export const SHAFT = { x: -190, top: -30, bottom: -430, r: 18 };
 /** Hallgrímskirkja's height; the top of n of them stacked on the hall's floor beside the shaft */
 export const CHURCH_H = 74.5;
 export const churchTop = (n: number) => SHAFT.bottom + n * CHURCH_H;

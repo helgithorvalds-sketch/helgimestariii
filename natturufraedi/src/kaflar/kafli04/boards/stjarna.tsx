@@ -2,8 +2,8 @@
 // every part popped in on its cue). Content stays inside y 300-1560 (the captions sit at 1610).
 //   BoardStjarna (row 16) a glowing yellow star, the energy: on "orka" a pink eraser swoops in and scrubs at it, and it
 //                         shines on; on "aldrei" the eraser gives up and flies off, crumbs everywhere, the star unhurt
-//   BoardForm    (row 17) the star changes form: a bolt on "skiptir", an arrow, then on "form" a heat wave; the three
-//                         forms ring it as it settles
+//   BoardForm    (row 17) the star changes form: a bolt on "skiptir", an arrow, then on "form" a heat wave; each
+//                         form flies out to its place round the middle as the next one comes in
 import React from "react";
 import { AbsoluteFill, Easing, interpolate } from "remotion";
 import { INK, YEL, cl, ease, lin } from "../../../shared/overlays/util";
@@ -106,18 +106,20 @@ export const BoardForm: React.FC<{ f: number }> = ({ f }) => {
   const marks = [a, sk, Math.round((sk + fm) / 2), fm];
   let i = 0; while (i + 1 < marks.length && f >= marks[i + 1]) i++;
   const into = i ? ease(f, marks[i], marks[i] + 7) : 1, prev = FORMS[Math.max(0, i - 1)];
-  // as the heat wave settles, the three forms ring the middle
-  const ring = ease(f, fm + 8, fm + 18), r = 220 * (1 - 0.35 * ring);
-  const spots: [number, number][] = [[-310, -330], [310, -330], [0, 380]];
+  // each form, as the next one takes the middle, flies out to its place round it (the star to the top left on
+  // "skiptir", the bolt to the top right, the arrow below on "form"), so the board fills as the forms pile up; the heat
+  // wave settles a little smaller in the middle at the end
+  const ring = ease(f, fm + 6, fm + 16), r = 300 * (1 - 0.2 * ring);
+  const spots: [number, number][] = [[-330, -420], [330, -420], [0, 500]];
   return (
     <AbsoluteFill style={{ background: BOARD_BG, overflow: "hidden" }}>
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
         <GlowDefs />
-        {i > 0 && into < 1 && <g transform={`translate(${C[0]} ${C[1]}) scale(${1 - into}) rotate(${90 * into})`}><Form kind={prev} r={220} f={f} /></g>}
+        {FORMS.slice(0, i).map((kd, j) => {
+          const t = ease(f, marks[j + 1], marks[j + 1] + 8), out = 1 - lin(f, end - 4, end);
+          return <g key={kd} transform={`translate(${C[0] + spots[j][0] * t} ${C[1] + spots[j][1] * t}) scale(${2 - 1.35 * t}) rotate(${-25 * Math.sin(Math.PI * t)})`} opacity={out}><Form kind={kd} r={150} f={f} /></g>;
+        })}
         <g transform={`translate(${C[0]} ${C[1]}) scale(${i ? into : k}) rotate(${i ? -90 * (1 - into) : 0})`}><Form kind={FORMS[i]} r={r} f={f} /></g>
-        {ring > 0 && (["bolt", "arrow", "star"] as const).map((kd, j) => (
-          <g key={kd} transform={`translate(${C[0] + spots[j][0] * ring} ${C[1] + spots[j][1] * ring}) scale(${clamp01(ring) * 0.55})`} opacity={1 - lin(f, end - 4, end)}><Form kind={kd} r={150} f={f} /></g>
-        ))}
       </svg>
     </AbsoluteFill>
   );

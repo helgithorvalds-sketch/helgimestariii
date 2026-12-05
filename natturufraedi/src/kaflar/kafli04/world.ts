@@ -12,6 +12,7 @@ import { V } from "../../shared/kit/batch";
 import { LIGHTS, LOOK, type LightPreset, type WorldLook } from "../../shared/look/lights";
 import { applyLook, skyDome, cloudCard, shotSun, lightRig, aimSun, placeClouds, type CloudSpot } from "../../shared/look/rig";
 import { NOINK } from "../../shared/look/ink";
+import { CARD_GAIN } from "../../shared/look/cardshade";
 import { Cards, CamInfo } from "../../shared/cast/cards";
 import { buildEldhus, setEldhus } from "../../shared/sets/eldhus";
 import { SHOTS, ShotDef, camAt, stateAt, SEED, keyOf, BAD_AT, ELDHUS_AT, SKOLI_AT, BREKKA_AT, LON_AT, SNEID_AT, SALUR_AT, PIPE_1930, PIPE_1943, bikeAt, ROAD, STREET } from "./story";
@@ -29,6 +30,8 @@ const where = (s: ShotDef): Where => (s.set === "kort" || s.set === "loft" || s.
 /** the farthest land the world draws (m): the 1930 land's outer ring, the highland's */
 export const HORIZON = 26000;
 /** no weather here; the rooms and the machine hall are indoors (the daylight haze rule is not theirs) */
+/** the rooms' exposure under the day's preset: [the world's lit, the faces' card gain] */
+const ROOM_EXPOSURE: Partial<Record<Where, [number, number]>> = { bad: [0.78, 0.84], eldhus: [0.85, 0.87] };
 export const WEATHER: readonly Where[] = [], INDOOR: readonly Where[] = ["bad", "eldhus", "skoli", "salur"];
 /** fog distances (m) per set: outdoors the sky's horizon colour, full only at the horizon (or the set's far clip) */
 export const FOG: Record<Where, [number, number]> = {
@@ -95,7 +98,14 @@ export class World {
     const at = (o: THREE.Object3D, p: number[]) => { o.position.set(p[0], p[1], p[2]); return o; };
     switch (name) {
       case "bad": g = at(buildBad({ seed: SEED }), BAD_AT); break;
-      case "eldhus": g = at(buildEldhus({ seed: SEED, marks: false, stove: false, table: "tomt", view: "vetur" }), ELDHUS_AT); break;
+      case "eldhus": {
+        g = at(buildEldhus({ seed: SEED, marks: false, stove: false, table: "tomt", view: "vetur" }), ELDHUS_AT);
+        // (this chapter's kitchen: the winter view two steps down, under the faces: at full it sat at luma 0.93-0.94, at
+        // 0.78 at 0.88; the view's material is this build's own, so no other chapter's kitchen changes)
+        const v = g.getObjectByName("view") as THREE.Mesh | undefined;
+        if (v) (v.material as THREE.MeshBasicMaterial).color.setScalar(0.68);
+        break;
+      }
       case "skoli": g = at(buildSkoli({ seed: SEED }), SKOLI_AT); break;
       case "land": g = buildLand({ seed: SEED }); break;
       case "townStreet": g = buildTown({ seed: SEED, lod: { near: [STREET.x0 + 90, STREET.z], r: 420 } }); break;
@@ -157,7 +167,10 @@ export class World {
     lightRig(L, this.hemi, this.sun);
     const Rr = inside ? (w === "salur" ? 40 : 5) : w === "kort" ? 3000 : w === "loft" ? 1400 : w === "lon" ? 1500 : w === "sneid" ? 700 : THREE.MathUtils.clamp(dist * 1.2 + 6, 4, 60);
     aimSun(this.sun, L, focus, sunDir, Rr);
-    const fog = FOG[w], dim = st.sun, lit = dim < 1 ? { ...L, lit: L.lit.map((v) => v * dim) as [number, number, number] } : L, sm = smokeLook(lit, K, st.smoke);
+    // (the rooms a step under the day's exposure, the world and the faces both: at the day's own the tiles, the windows
+    // and the faces sat at p95 luma 0.90-0.93, over the pilot's rooms; this chapter's copy of the preset only)
+    const ex = ROOM_EXPOSURE[w] ?? [1, 1], dim = st.sun * ex[0];
+    const fog = FOG[w], lit = dim < 1 ? { ...L, lit: L.lit.map((v) => v * dim) as [number, number, number], ...(ex[1] < 1 ? { charGain: (L.charGain ?? CARD_GAIN) * ex[1] } : {}) } : L, sm = smokeLook(lit, K, st.smoke);
     applyLook(sm.L, sm.K, { sky: this.skyMat, fog: this.fog, fogRange: fog, scene, ...(FAR_INK[w] ? { ink: FAR_INK[w] } : {}) });
     this.sky.position.copy(cam.position); this.sky.visible = !inside;
     scene.fog = this.fog; scene.background = null;

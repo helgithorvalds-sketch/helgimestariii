@@ -66,7 +66,7 @@ export function buildBrekka(o: { seed: number }): THREE.Group {
   // ---- lamp posts on the downhill verge, birches on the hill ----
   const post = mat("post", () => ({ color: "#5a5f6a" })), lampG = mat("lampHead", () => ({ color: "#f4f0e6" }));
   for (let d = 15; d < L; d += 38) { const p = across(d, H + 1.4); b.add(new THREE.CylinderGeometry(0.06, 0.08, 6, 8).translate(p[0], p[1] + 3, p[2]), post); b.add(roundBox(0.7, 0.12, 0.25, 0.05, 3).translate(p[0] - ROAD_DIR[1] * -0.3, p[1] + 6, p[2]), lampG); }
-  const bark = mat("birch", () => ({ color: "#e9e4da" })), leaves = [mat("leafA", () => ({ color: "#5b7744" })), mat("leafB", () => ({ color: "#728a50" }))];
+  const bark = mat("birch", () => ({ color: "#e9e4da" })), leaves = [mat("leafA", () => ({ color: "#626a58" })), mat("leafB", () => ({ color: "#6f7660" }))]; // (olive greys, like the grass: #5b7744 rendered lime, S 0.71)
   const tree = (x: number, z: number, k: number, sc: number) => {
     const y = brekkaH(x, z, s) - 0.3;
     b.add(new THREE.CylinderGeometry(0.08 * sc, 0.13 * sc, 3.2 * sc, 6).translate(x, y + 1.6 * sc, z), bark);

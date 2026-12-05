@@ -30,8 +30,9 @@ type Glow = { lamp: number; mist: number };
 export function buildBad(o: { seed: number }): THREE.Group {
   const g = new THREE.Group(), b = new Batch(), b0 = new Batch(), { x0, x1, z0, z1, h } = ROOM, S = SHOWER;
   g.name = "bad"; g.userData.glow = { lamp: 1, mist: 0 } as Glow;
-  const tile = M("tile", () => ({ map: rp(wallTileTex()), color: "#a9ddd0" })), tileW = M("tileB", () => ({ map: rp(wallTileTex()), color: "#8fb6dc" }));
-  const paint = M("paintRose", () => ({ map: rp(paintTex()), color: "#cf9a82" })), white = M("white", () => ({ color: "#f6f4ee" }));
+  // (the tiles a shade down: at #a9ddd0 / #8fb6dc the room's key put them at p95 luma 0.90-0.91, brighter than her face)
+  const tile = M("tile", () => ({ map: rp(wallTileTex()), color: "#91c0b4" })), tileW = M("tileB", () => ({ map: rp(wallTileTex()), color: "#7a9cc0" }));
+  const paint = M("paintRose", () => ({ map: rp(paintTex()), color: "#cf9a82" })), white = M("white", () => ({ color: "#e2e0da" })); // (the tray and basin a shade down with the tiles)
   const chrome = M("chrome", () => ({ color: "#e2e6ee" }));
   const TH = 1.3; // tiles to shoulder height, paint above
   // ---- floor, ceiling; walls: tiles below, paint above; the shower corner tiled to the ceiling ----
@@ -100,7 +101,7 @@ export function buildBad(o: { seed: number }): THREE.Group {
   wb.add(new THREE.CylinderGeometry(0.05, 0.04, 0.09, 12).translate(x0 + 0.08, W.y0 + 0.02, W.z1 - 0.1), M("pot", () => ({ color: "#c86a3e" })));
   for (let i = 0; i < 5; i++) { const a = (i / 5) * 6.283 + o.seed; wb.add(new THREE.SphereGeometry(0.04, 8, 6).scale(1, 0.5, 2).rotateX(-0.7).rotateY(a).translate(x0 + 0.08 + 0.03 * Math.sin(a), W.y0 + 0.11, W.z1 - 0.1 + 0.03 * Math.cos(a)), M("leaf", () => ({ color: "#4f8a4a" }))); }
   wb.build(win);
-  const view = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.7).rotateY(Math.PI / 2), new THREE.MeshBasicMaterial({ map: viewTex("vetur"), fog: false }));
+  const view = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 2.7).rotateY(Math.PI / 2), new THREE.MeshBasicMaterial({ map: viewTex("vetur"), fog: false, color: new THREE.Color(0.8, 0.8, 0.8) })); // (the winter day outside a step down, under the faces)
   view.name = "view"; view.position.set(x0 - 1.3, (W.y0 + W.y1) / 2 + 0.2, (W.z0 + W.z1) / 2); win.add(view); g.add(win);
   // ---- the towel rail and towels on the back wall, the bath mat, the laundry basket ----
   const tw = new THREE.Group(), tb = new Batch(); tw.name = "towels";

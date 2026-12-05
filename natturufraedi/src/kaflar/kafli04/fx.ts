@@ -48,6 +48,13 @@ export const fxThermo = (p: Pen, k: number) => {
 };
 // (fxSparkle, the magician's sparkle, moved to shared/look/fx.ts on its first reuse, Kafli 6: re-exported here)
 export { fxSparkle } from "../../shared/look/fx";
+/** a pulse ring (256 x 256), laid flat on the map at a line's end: a warm orange ring with an ink rim, opening out
+ *  and thinning with its phase ph (0..1) */
+export const fxRing = (p: Pen, ph: number) => {
+  const g = p.g, r = 30 + 90 * ph, w = 20 * (1 - 0.6 * ph);
+  g.lineWidth = w + 8; g.strokeStyle = `rgba(42,36,40,${0.85 * (1 - ph)})`; g.beginPath(); g.arc(128, 128, r, 0, 6.2832); g.stroke();
+  g.lineWidth = w; g.strokeStyle = `rgba(255,150,60,${1 - ph})`; g.beginPath(); g.arc(128, 128, r, 0, 6.2832); g.stroke();
+};
 /** a little puff of breath (128 x 96): three soft white lobes with a thin ink line */
 export const fxBreath = (p: Pen) => {
   for (const [x, y, r] of [[40, 52, 22], [66, 40, 26], [92, 54, 20]] as const) p.ell(x, y, r, r * 0.85, "#f6f8fb", 4);

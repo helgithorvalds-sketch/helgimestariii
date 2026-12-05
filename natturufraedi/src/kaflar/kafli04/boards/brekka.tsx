@@ -45,9 +45,11 @@ export const BoardMetrar: React.FC<{ f: number }> = ({ f }) => {
   // her ride: still at the top, then rolling down from "leiðinni" (speeding up), slowing to the foot from "bremsurnar"
   const roll = interpolate(f, [nidur, br], [0, 0.82], { ...cl, easing: Easing.in(Easing.quad) });
   const stop = interpolate(f, [br, va + 6], [0, 1], { ...cl, easing: Easing.out(Easing.quad) });
-  const u = roll + 0.18 * stop;
+  const u = roll + 0.1 * stop; // (she stops a little short of the foot: at its very foot the bigger rider was cut by the frame's right edge)
   // the meters: stöðuorka fills on its word; it drains into hreyfiorka as she rolls; the brakes turn that into varmi
-  const sum = ease(f, st, st + 10), pe = sum * (1 - roll / 0.82), heat = sum * stop, ke = Math.max(0, sum - pe - heat);
+  // (stöðuorka starts filling as she is named at the top, "brekkunni", and is full on its word: an empty board waited
+  // for most of row 21)
+  const sum = ease(f, st - 22, st + 4), pe = sum * (1 - roll / 0.82), heat = sum * stop, ke = Math.max(0, sum - pe - heat);
   const [rx, ry] = onHill(u), hot = Math.min(1, stop * 1.4);
   const bars: [number, number, string][] = [[160, pe, PE], [420, ke, KE], [680, heat, HEAT]];
   return (
@@ -57,7 +59,9 @@ export const BoardMetrar: React.FC<{ f: number }> = ({ f }) => {
           <Hill />
           {/* speed lines behind her as she rolls; the heat off her brake as she slows */}
           {roll > 0.05 && stop < 0.6 && [0, 1, 2].map((i) => <line key={i} x1={rx - 80 - i * 24} y1={ry - 50 - i * 40} x2={rx - 170 - i * 24} y2={ry - 50 - i * 40 - 92} stroke="#ffffff" strokeOpacity={0.7 * (1 - stop)} strokeWidth={8} strokeLinecap="round" transform={`rotate(${SLOPE} ${rx} ${ry})`} />)}
-          <Rider x={rx} y={ry} s={0.95} tilt={SLOPE * (u > 0.02 && u < 0.98 ? 1 : u >= 0.98 ? 0.2 : 0.4)} spin={u * 40} hot={hot} />
+          {/* "efst": a yellow ring pulses round her at the top until the meter is full */}
+          {f < st + 8 && <circle cx={rx} cy={ry - 90} r={130 + 12 * Math.sin(f * 0.3)} fill="none" stroke={YEL} strokeWidth={10} strokeDasharray="28 18" opacity={ease(f, a + 2, a + 10) * (1 - ease(f, st, st + 8))} />}
+          <Rider x={rx} y={ry} s={1.3} tilt={SLOPE * (u > 0.02 && u < 0.98 ? 1 : u >= 0.98 ? 0.2 : 0.4)} spin={u * 40} hot={hot} />
           {hot > 0.2 && <HeatWave x={rx - 60} y={ry - 90} h={80} ph={f * 0.05} k={hot} />}
         </g>
         <g opacity={Math.min(1, mk * 1.5)} transform={`translate(0 ${30 * (1 - mk)})`}>
@@ -71,9 +75,10 @@ export const BoardMetrar: React.FC<{ f: number }> = ({ f }) => {
           </g>
         </g>
       </svg>
-      <Tag f={f} a={st} x={160} y={1500} text="STÖÐUORKA" size={30} bg={YEL} />
-      <Tag f={f} a={hr} x={420} y={1500} text="HREYFIORKA" size={30} />
-      <Tag f={f} a={va} x={680} y={1500} text="VARMI" size={30} />
+      {/* (the middle one a step lower: in one row at this size HREYFIORKA covered the end of STÖÐUORKA) */}
+      <Tag f={f} a={st} x={178} y={1480} text="STÖÐUORKA" size={44} bg={YEL} />
+      <Tag f={f} a={hr} x={430} y={1562} text="HREYFIORKA" size={44} />
+      <Tag f={f} a={va} x={690} y={1480} text="VARMI" size={44} />
     </AbsoluteFill>
   );
 };

@@ -40,7 +40,7 @@ export const lonH = (x: number, z: number, seed = 4) => {
 const SHORE = C("#c8bfaa");
 /** the canyon's walls below the plateau: a warm olive-grey tuff (a neutral grey's shade under the clear sky's fill
  *  rendered violet, (61, 55, 70); this albedo's shade renders near-neutral) */
-const TUFF = C("#7a786a");
+const TUFF = C("#7a786a"), SHADE_TUFF = C("#86804e");
 /** the highland's tint: grey gravel in broad fields, darker on the slopes, sparse moss; a light band of washed sand
  *  and pebbles where the land meets the reservoir; the lake's bed below it; snow patches high up */
 export const lonCol = (x: number, z: number, y: number, sl: number, s: number, c: THREE.Color) => {
@@ -59,7 +59,15 @@ export function buildLon(o: { seed: number }): THREE.Group {
   for (let i = 0; i < p.count; i++) { const r = rr(i), k = r > 0 ? (26000 * (r / 26000) ** 2.4) / r : 0, x = p.getX(i) * k, z = p.getZ(i) * k - 1500; p.setXYZ(i, x, lonH(x, z, s), z); }
   geo.computeVertexNormals();
   const n = geo.attributes.normal as THREE.BufferAttribute, col = geo.attributes.color as THREE.BufferAttribute, c = new THREE.Color();
-  for (let i = 0; i < p.count; i++) { lonCol(p.getX(i), p.getZ(i), p.getY(i), 1 - n.getY(i), s, c); col.setXYZ(i, c.r, c.g, c.b); }
+  // (the canyon's west wall, facing east (+x), stands in the shade on row 24's lens: under the sky's blue fill a grey
+  // tuff there rendered violet, hue 273; a warm ochre-olive albedo on that face alone shades to a brown, and the sunlit
+  // east wall keeps its calmer tuff)
+  for (let i = 0; i < p.count; i++) {
+    const y = p.getY(i), sl = 1 - n.getY(i);
+    lonCol(p.getX(i), p.getZ(i), y, sl, s, c);
+    c.lerp(SHADE_TUFF, 0.85 * sm(0.08, 0.4, n.getX(i)) * sm(40, -10, y) * sm(0.12, 0.3, sl));
+    col.setXYZ(i, c.r, c.g, c.b);
+  }
   const gm = mat("highland", () => ({ vertexColors: true, map: rp(gravelTex()) }));
   if (!gm.userData.macro) { gm.userData.macro = true; withMacro(gm, rp(highlandMacro()), "k04highland", 300, 83, { fade: DAYLIGHT_FADE }); }
   (geo.attributes.uv as THREE.BufferAttribute).array.forEach((_, i, a) => { if (i % 2 === 0) { (a as Float32Array)[i] = p.getX(i / 2) / 3; (a as Float32Array)[i + 1] = p.getZ(i / 2) / 3; } });
@@ -74,7 +82,19 @@ export function buildLon(o: { seed: number }): THREE.Group {
   // the dam: a rockfill bank across the canyon, its downstream face to the lens, a concrete crest with its road
   const face = mat("damRockfill", () => ({ map: rp(rockfillTex()), color: "#c2beb6" })), W0 = 140, W1 = 720, H = LON.crest - LON.canyon, run = 1.4 * H;
   b.add(quad(V(-W0, LON.canyon, run), V(W0, LON.canyon, run), V(W1 / 2, LON.crest, 6), V(-W1 / 2, LON.crest, 6), W1 / 40, Math.hypot(run, H) / 40), face);
-  for (let k = 1; k < 4; k++) { const t = k / 4, y = LON.crest - H * t, z = 6 + run * t, w = W1 / 2 + (W0 - W1 / 2) * t; b.add(box(V(-w, y - 0.6, z - 4), V(w, y + 0.4, z + 4)), mat("berm", () => ({ color: "#8a8680" }))); } // its berms
+  for (let k = 1; k < 4; k++) { const t = k / 4, y = LON.crest - H * t, z = 6 + run * t, w = W1 / 2 + (W0 - W1 / 2) * t; b.add(box(V(-w, y - 0.6, z - 4), V(w, y + 0.4, z + 4)), mat("berm2", () => ({ color: "#625e58" }))); } // its berms (dark lines across the face)
+  // the spillway down the face's east side: a concrete chute with white water foaming down it, a stilling basin at the
+  // toe; the scale and the work of the dam at a glance from the air
+  const fp = (x: number, t: number, up: number): THREE.Vector3 => V(x, LON.crest - H * t + up, 6 + run * t + 0.7 * up);
+  /** a strip down the face: x0..x1 at the crest, b0..b1 at the toe, `up` m proud of the face (wound to face the lens) */
+  const chute = (x0: number, x1: number, b0: number, b1: number, up: number, m: THREE.Material) => b.add(quad(fp(b0, 1, up), fp(b1, 1, up), fp(x1, 0, up), fp(x0, 0, up)), m);
+  // (inside the canyon walls' cover on row 24's lens: at the face's east edge the wall hid it)
+  chute(155, 205, 50, 85, 1.2, mat("spillway", () => ({ color: "#b4b0a6" })));
+  chute(166, 194, 58, 77, 1.6, mat("spillFoam", () => ({ map: rp(rippleTex()), color: "#dfe6e8" })));
+  b.add(box(V(35, LON.canyon - 1, run - 10), V(100, LON.canyon + 1.5, run + 40)), mat("spillway", () => ({ color: "#b4b0a6" })));
+  b.add(quad(V(43, LON.canyon + 1.6, run + 34), V(92, LON.canyon + 1.6, run + 34), V(92, LON.canyon + 1.6, run - 4), V(43, LON.canyon + 1.6, run - 4)), mat("spillFoam", () => ({ map: rp(rippleTex()), color: "#dfe6e8" })));
+  // white railing posts along the crest's lake side, every 12 m
+  for (let x = -W1 / 2 + 6; x < W1 / 2; x += 12) b.add(box(V(x - 0.15, LON.crest + 1.6, -7.6), V(x + 0.15, LON.crest + 3.6, -7.3)), mat("railPost", () => ({ color: "#ecebe6" })));
   b.add(box(V(-W1 / 2, LON.crest, -8), V(W1 / 2, LON.crest + 1.6, 6), 20), mat("crest", () => ({ map: rp(damTex()), color: "#dedcd6" })));
   b.add(box(V(-W1 / 2, LON.crest + 1.6, -8), V(W1 / 2, LON.crest + 2.8, -7), 20), mat("crest", () => ({ map: rp(damTex()), color: "#dedcd6" })));
   b.add(quad(V(-W1 / 2, LON.crest + 1.62, 5), V(W1 / 2, LON.crest + 1.62, 5), V(W1 / 2, LON.crest + 1.62, -6), V(-W1 / 2, LON.crest + 1.62, -6)), mat("crestRoad", () => ({ color: "#4a4a50" })));
@@ -86,8 +106,15 @@ export function buildLon(o: { seed: number }): THREE.Group {
   tb.build(truck); truck.position.set(-90, LON.crest + 1.6, -1); g.add(truck);
   b.add(quad(V(-W1 / 2, LON.crest + 1.64, -0.6), V(W1 / 2, LON.crest + 1.64, -0.6), V(W1 / 2, LON.crest + 1.64, -0.2), V(-W1 / 2, LON.crest + 1.64, -0.2)), mat("roadLine", () => ({ color: "#f2f0ea" })));
   // Brúarjökull's white dome far to the north, and Snæfell's snowy peak to the west
-  // (the dome a shade off white: at #eef2f6 it rendered at luma 0.92 under the clear day's key, at #d6dde6 0.89)
-  const ice = polarHill(9000, 30, 120, (r) => 820 * Math.max(0, 1 - (r / 9000) ** 2) ** 0.6 - 40, (x, z, y, sl, r) => C("#bec7d2").lerp(C("#a6b6c8"), sm(0.6, 0.95, r / 9000) * 0.6 + sm(0.02, 0.1, sl) * 0.3));
+  // (the dome a shade off white: at #eef2f6 it rendered at luma 0.92 under the clear day's key, at #d6dde6 0.89, and
+  // at #bec7d2 a plain band of white haze along the horizon; dark medial moraines run down it, crevasse fields grey its
+  // flanks and a brown moraine rims its margin)
+  const ice = polarHill(9000, 30, 120, (r) => 820 * Math.max(0, 1 - (r / 9000) ** 2) ** 0.6 - 40, (x, z, y, sl, r) => {
+    const k = r / 9000, a = Math.atan2(z, x), c = C("#b2bcc8").lerp(C("#96a6b8"), sm(0.6, 0.95, k) * 0.6 + sm(0.02, 0.1, sl) * 0.3);
+    c.lerp(C("#8a9aae"), 0.6 * sm(0.55, 0.7, vnoise(x, z, 1 / 900)) * sm(0.3, 0.5, k));            // crevasse fields
+    c.lerp(C("#6e6a64"), 0.75 * sm(0.88, 0.97, Math.abs(Math.sin(a * 2.5 + 0.4))) * sm(0.35, 0.55, k)); // medial moraines
+    return c.lerp(C("#7e766a"), 0.8 * sm(0.84, 0.95, k));                                              // the margin's moraine
+  });
   const glacier = new THREE.Mesh(ice, mat("glacier", () => ({ vertexColors: true }))); glacier.position.set(1500, lonH(1500, -19000, s) - 10, -19000); glacier.name = "glacier"; g.add(glacier);
   const pk = polarHill(5000, 30, 90, (r, a) => 1250 * Math.max(0, 1 - r / 5000) ** 1.4 * (1 + 0.08 * Math.sin(a * 3)), (x, z, y) => C("#6f6a66").lerp(C("#f2f4f6"), sm(500, 700, y)));
   const peak = new THREE.Mesh(pk, mat("snaefell", () => ({ vertexColors: true }))); peak.position.set(-10500, lonH(-10500, -12000, s) - 20, -12000); peak.name = "snaefell"; g.add(peak);

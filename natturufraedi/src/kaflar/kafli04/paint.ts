@@ -119,18 +119,23 @@ export const damTex = () => ctex(K("damFace"), 512, 512, (g, r) => {
   for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${r() > 0.5 ? "255,255,250" : "110,110,104"},0.08)`; g.beginPath(); g.ellipse(r() * 512, r() * 512, 30 + r() * 60, 10 + r() * 30, 0, 0, 7); g.fill(); }
   g.fillStyle = "rgba(60,60,66,0.45)"; for (let x = 0; x < 512; x += 128) g.fillRect(x, 0, 3, 512); for (let y = 0; y < 512; y += 128) g.fillRect(0, y, 512, 3);
 });
-/** the cut's layered basalt (512 x 1024 over the face's width x height in metres: kx, ky px per m): lava flows in dark
- *  grey-browns with thin red scoria between them and ink lines; the deeper, the darker */
+/** the cut face's basalt (512 x 1024 over w x h m): four broad lava flows in three tones, broad enough to read on a phone
+ *  (about 230 m each), each with a red scoria parting and an ink line on its wavy top, faint columnar joints inside it,
+ *  and the whole darkening with depth */
 export const basaltTex = (w: number, h: number) => ctex(K(`basalt${w}x${h}`), 512, 1024, (g) => {
-  const flows = ["#6a625c", "#5d5651", "#736a62", "#58514c", "#675f58", "#4f4945"], ky = 1024 / h;
-  let y = 0, i = 0;
-  while (y < 1024) {
-    const th = (14 + 12 * Math.abs(Math.sin(i * 7.1))) * ky, top = (x: number) => y + 0.8 * ky * (Math.sin(x * 0.02 + i) + 0.5 * Math.sin(x * 0.07 - 2 * i));
-    g.fillStyle = flows[i % flows.length]; g.beginPath(); g.moveTo(0, top(0)); for (let x = 0; x <= 512; x += 16) g.lineTo(x, top(x)); g.lineTo(512, 1024); g.lineTo(0, 1024); g.closePath(); g.fill();
-    g.strokeStyle = "rgba(150,70,50,0.5)"; g.lineWidth = 2.2; g.beginPath(); for (let x = 0; x <= 512; x += 16) g.lineTo(x, top(x) + 2); g.stroke();
-    g.strokeStyle = INK; g.lineWidth = 1.3; g.beginPath(); for (let x = 0; x <= 512; x += 16) g.lineTo(x, top(x)); g.stroke();
-    y += th; i++;
-  }
+  const flows = ["#6c6158", "#7c6452", "#585049", "#6f665d"], th = [0.21, 0.27, 0.25, 0.27], ky = 1024 / h;
+  let y = 0;
+  th.forEach((t, i) => {
+    const top = (x: number) => y + (i ? 3 * ky * (Math.sin(x * 0.012 + i * 1.7) + 0.4 * Math.sin(x * 0.05 - i)) : 0), hb = t * 1024;
+    g.fillStyle = flows[i]; g.beginPath(); g.moveTo(0, top(0)); for (let x = 0; x <= 512; x += 8) g.lineTo(x, top(x)); g.lineTo(512, 1024); g.lineTo(0, 1024); g.closePath(); g.fill();
+    g.strokeStyle = "rgba(24,20,22,0.14)"; g.lineWidth = 2;
+    for (let x = 9 + 13 * i; x < 512; x += 26 + 6 * Math.sin(x * 0.3 + i)) { g.beginPath(); g.moveTo(x, top(x) + 10); g.lineTo(x + 3 * Math.sin(x), top(x) + hb - 10); g.stroke(); }
+    if (i) {
+      g.strokeStyle = "rgba(150,72,52,0.75)"; g.lineWidth = 7; g.beginPath(); for (let x = 0; x <= 512; x += 8) g.lineTo(x, top(x) + 4); g.stroke();
+      g.strokeStyle = INK; g.lineWidth = 2.4; g.beginPath(); for (let x = 0; x <= 512; x += 8) g.lineTo(x, top(x)); g.stroke();
+    }
+    y += hb;
+  });
   const dark = g.createLinearGradient(0, 0, 0, 1024); dark.addColorStop(0, "rgba(20,16,20,0)"); dark.addColorStop(1, "rgba(20,16,20,0.35)");
   g.fillStyle = dark; g.fillRect(0, 0, 512, 1024);
 });

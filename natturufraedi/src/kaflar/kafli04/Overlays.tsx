@@ -13,7 +13,7 @@ import { Stamp } from "../../shared/overlays/Stamp";
 import { Badge } from "../../shared/overlays/Badge";
 import { Captions } from "../../shared/overlays/Captions";
 import { FieldCaption } from "../../shared/overlays/FieldCaption";
-import { PenPic, Tag, pop, sh } from "../../shared/overlays/board";
+import { Arrow, PenPic, Tag, pop, sh } from "../../shared/overlays/board";
 import { INK, YEL, lin } from "../../shared/overlays/util";
 import { drawKari } from "../../shared/cast/recurring";
 import type { Expr } from "../../shared/look/toon";
@@ -38,7 +38,7 @@ export const SLAMS = {
 export const BURSTS: Record<string, { text: string; size: number; col?: string; cy?: number }> = {
   "burst-heitar": { text: "HEITAR!", size: 110, cy: 200 },
 };
-const BADGES = { y1930: "1930", y1943: "1943" }, STAMP = "HÆTTULAUS", HALL = ["HREYFIORKA", "→", "RAFORKA"];
+const BADGES = { y1930: "1930", y1943: "1943" }, STAMP = "HÆTTULAUS", HALL = ["HREYFIORKA", "RAFORKA"];
 /** every string the overlay layer writes (tests/kafli04.story.test.ts checks each glyph is in the embedded faces):
  *  `display` in Plus Jakarta Sans (captions, slams, bursts, badges, the stamp, the fields, the hall's tags, the boards'
  *  labels), `sub` in Inter */
@@ -68,8 +68,8 @@ const KariInset: React.FC<{ f: number; id: string; expr: Expr; x: number; y: num
   );
 };
 
-/** the hall (row 28): HREYFIORKA on "hreyfiorkunni", an arrow on to RAFORKA (yellow) as the pulses run out on
- *  "raforku" */
+/** the hall (row 28): HREYFIORKA on "hreyfiorkunni", the boards' drawn arrow (board.tsx) on to RAFORKA (yellow) as
+ *  the pulses run out on "raforku" */
 const HallTags: React.FC<{ f: number }> = ({ f }) => {
   const h = cue("salur-hreyfi"), r = cue("salur-raf");
   if (f < h.a || f >= h.b) return null;
@@ -77,8 +77,10 @@ const HallTags: React.FC<{ f: number }> = ({ f }) => {
   return (
     <div style={{ position: "absolute", inset: 0, opacity: out }}>
       <Tag f={f} a={h.a} x={300} y={300} text={HALL[0]} size={50} rot={-3} />
-      <Tag f={f} a={r.a - 3} x={540} y={410} text={HALL[1]} size={50} bg={YEL} rot={-3} />
-      <Tag f={f} a={r.a} x={790} y={300} text={HALL[2]} size={50} bg={YEL} rot={3} />
+      <svg width={1080} height={1920} viewBox="0 0 1080 1920" style={{ position: "absolute", inset: 0 }}>
+        <Arrow f={f} a={r.a - 3} x0={360} y0={405} x1={720} y1={405} w={26} />
+      </svg>
+      <Tag f={f} a={r.a} x={790} y={300} text={HALL[1]} size={50} bg={YEL} rot={3} />
     </div>
   );
 };
