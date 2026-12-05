@@ -21,8 +21,9 @@ import { CO2, Air } from "./earth";
 export const LABELS = ["MILLJÓN", "ppm", "CO₂", "280 → 415", "0123456789"];
 
 const smooth = Easing.inOut(Easing.sin);
-/** frames the counter rests on 280 after "áttatíu" (the board's beat: 280, still), before it rolls back up */
-export const HOLD_280 = 9;
+/** frames the counter rests on 280 after "áttatíu" (the board's beat: 280, still), through the spoken word (its last
+ *  syllable ends about 1135), before it rolls back up to 415 on "þeim" */
+export const HOLD_280 = 15;
 /** an even roll: speeding up over the first share r of the way and slowing over the last, steady between (its top
  *  speed only 1 / (1 - r) of the average, so a long count stays readable) */
 const trap = (u: number, r = 0.2) => {

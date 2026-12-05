@@ -246,3 +246,24 @@ describe("kafli03 look round 1: the cap, its patches, the warm day's shade and t
     expect(mean(face) - mean(foot)).toBeGreaterThanOrEqual(0.08);
   });
 });
+
+// Task 3.2 look round 2 (task-3.2-review-2.md): the warm day's shade neutral enough that the crater's shade wall reads
+// grey, not violet-navy (rows 3 and 9, N2); the melting lip's streaks sampled finely enough to be clean runnels and its
+// pebbles calmer (row 29, N3)
+describe("kafli03 look round 2", () => {
+  it("N2: the warm day's shade and lift are neutral (shade blue/red <= 1.03, lift blue - red <= 0.01), still on the pack's floor", () => {
+    const { shade, lift } = LIGHTS.warmday;
+    expect(shade[2] / shade[0]).toBeLessThanOrEqual(1.03);
+    expect(lift[2] - lift[0]).toBeLessThanOrEqual(0.01);
+    expect(shade[0]).toBeGreaterThanOrEqual(0.4); expect(shade[2]).toBeGreaterThanOrEqual(0.48);
+  });
+  it("N3: the lip's columns sample its melt streaks (period 2 pi / 26 m) at least 6 times each over its 4.8 m", () => {
+    const ice = B.buildEdge({ seed: SEED }).getObjectByName("edgeIce") as THREE.Mesh, NP = 12;
+    const cols = ice.geometry.getAttribute("position").count / NP - 1;
+    expect(cols).toBeGreaterThanOrEqual(Math.ceil((6 * 4.8) / ((2 * Math.PI) / 26)));
+  });
+  it("N3: the wet pebbles' stones keep to a narrow grey range (<= 50 levels), so the ground under the lip is calm", async () => {
+    const { PEBBLES } = await import("../src/kaflar/kafli03/paint");
+    expect(PEBBLES.stone[1] - PEBBLES.stone[0]).toBeLessThanOrEqual(50);
+  });
+});

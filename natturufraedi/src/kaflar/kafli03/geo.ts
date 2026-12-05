@@ -85,7 +85,8 @@ export const N_ARROWS = 8;
 export const arrowAt = (i: number, t: number) => {
   const a = (i / N_ARROWS) * Math.PI * 2 + 0.35 + 0.2 * (hh(i, 3) - 0.5), u = (0.1 + 0.7 * hh(i, 1) + 0.04 * t) % 1;
   const r = (0.34 + 0.4 * u) * ICE.R, x = ICE.cx + Math.cos(a) * r, z = ICE.cz + Math.sin(a) * r;
-  return { at: [x, okHeight(x, z) + iceThick(x, z, 1) + 12, z] as V3, dir: [Math.cos(a), Math.sin(a)] as [number, number], u };
+  // (170 m up: a 420 m sprite facing the lens keeps its head clear of the dome when it points at the lens)
+  return { at: [x, okHeight(x, z) + iceThick(x, z, 1) + 170, z] as V3, dir: [Math.cos(a), Math.sin(a)] as [number, number], u };
 };
 
 // ---------------- the walk up in the fog (row 1) ----------------

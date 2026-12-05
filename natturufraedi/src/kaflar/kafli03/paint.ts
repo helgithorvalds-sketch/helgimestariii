@@ -48,8 +48,8 @@ export const rubbleTex = () => ctex(K("rubble2"), 1024, 1024, (g, r) => {
  *  gaps, a small wet glint on each */
 /** the wet pebbles' tile: its base (the gaps) and the stones' grey range (0-255); mid greys, so the wet ground round
  *  the lip reads as wet stones in the sun, not near-black (Task 3.2's row 29 still) */
-export const PEBBLES = { base: "#5c5f65", stone: [118, 190] as const };
-export const pebbleTex = () => ctex(K("pebbles2"), 1024, 1024, (g, r) => {
+export const PEBBLES = { base: "#5c5f65", stone: [108, 150] as const }; // (a narrow range: the ground calm, the lip and the water lead)
+export const pebbleTex = () => ctex(K("pebbles3"), 1024, 1024, (g, r) => {
   g.fillStyle = PEBBLES.base; g.fillRect(0, 0, 1024, 1024);
   for (let i = 0; i < 900; i++) {
     const x = r() * 1024, y = r() * 1024, R = 10 + r() * 34 * r(), c = PEBBLES.stone[0] + r() * (PEBBLES.stone[1] - PEBBLES.stone[0]), tone = r();

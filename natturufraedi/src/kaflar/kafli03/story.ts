@@ -127,9 +127,10 @@ export function build(W: Word[]): Timeline {
   const C4 = (f: number) => zoom(at(S, [d4[0] * 7.6, 3.6, d4[2] * 7.6]), at(PLAQUE.at, [n[0] * 0.5, 0.55, n[2] * 0.5]), 36, pushK(f, s4.a, 0.0025));
   // 5: the crane: low on the plaque's face, rising over the stone's top: behind it only grey rubble where the ice lay
   const s5 = sh(5);
-  // (the plaque's text stays above the caption band: C5a looks a little under its middle, C5b down past the stone)
+  // (the plaque's text stays above the caption band: C5a looks a little under its middle; C5b pulls back and up, 6 m
+  // off and over the stone, to end on the lone stone on a bare grey plain to the horizon, sky above: look round 2)
   const C5a = (f: number) => dolly(onPlaque(0, 0.52, 1.3), onPlaque(0, 0.52, 0), pushK(f, s5.a, 0.002), { fov: 46 });
-  const C5b = (f: number) => dolly(onPlaque(0, -1.8, 2.1), [S[0] - n[0] * 25, S[1] - 13, S[2] - n[2] * 25], 1, { fov: 48 });
+  const C5b = (f: number) => dolly(onPlaque(0, -2.9, 6.0), [S[0] - n[0] * 40, S[1] - 6, S[2] - n[2] * 40], 1, { fov: 48 });
   // 6: the plaque's foot, its whole width in frame: the ppm line lights in the middle third
   const s6 = sh(6);
   const C6 = (f: number) => dolly(onPlaque(0, 0.8, 0.62), onPlaque(0, 0.86, 0), pushK(f, s6.a, 0.0018), { fov: 46 });

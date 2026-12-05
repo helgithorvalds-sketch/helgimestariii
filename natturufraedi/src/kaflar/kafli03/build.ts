@@ -234,7 +234,7 @@ export const lipFront = (x: number, s = 3) => ({ z: 0.13 * Math.sin(x * 2.3 + s)
  *  its front face, deep blue under the undercut; its own fine patch of wet rubble round it, wet pebbles, and the
  *  trickle running from under it toward the lens */
 export function buildEdge(o: { seed: number }): THREE.Group {
-  const g = new THREE.Group(), [ex, ey, ez] = EDGE, s = o.seed, NX = 48;
+  const g = new THREE.Group(), [ex, ey, ez] = EDGE, s = o.seed, NX = 192; // (6+ columns per melt streak: clean runnels, no smudges)
   const gy = (x: number, z: number) => okHeight(ex + x, ez + z) - ey + 0.04 * noise(x * 9 + s, z * 9);
   const pos: number[] = [], col: number[] = [], uv: number[] = [], idx: number[] = [], c = new THREE.Color();
   // cool white on top with grit bands (a touch blue, so the warm grade never turns it cream), a bright lit lip, the

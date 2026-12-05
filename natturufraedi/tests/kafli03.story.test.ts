@@ -12,7 +12,7 @@ import os from "node:os";
 import path from "node:path";
 import * as THREE from "three";
 import words from "../src/kaflar/kafli03/words.json";
-import { build as buildStory, SHOTS, TOTAL, TAIL, is3D, FPS, TL, camAt, stateAt, dofAt, XFADE, LAST_SENTENCE, onPlaque, hikerAt, HERB_AT, type V3 } from "../src/kaflar/kafli03/story";
+import { build as buildStory, SHOTS, TOTAL, TAIL, is3D, FPS, TL, camAt, stateAt, dofAt, XFADE, LAST_SENTENCE, onPlaque, hikerAt, HERB_AT, arrowAt, N_ARROWS, okHeight, iceThick, type V3 } from "../src/kaflar/kafli03/story";
 import { BED } from "../src/shared/sets/herbergi";
 import { build as buildCues, CUES, CAPTIONS, CAPTION_ANCHORS, captions, PAUSE_Q, FIELDS, cue } from "../src/kaflar/kafli03/cues";
 import { captionTop, SLAMS, BURSTS, OVERLAY_TEXTS } from "../src/kaflar/kafli03/Overlays";
@@ -164,8 +164,10 @@ describe("kafli03 counters (odometers that land on their words)", () => {
     let prev = 415;
     for (let f = s15.a + 12; f < s15.b; f += 6) { expect(ppmAt(f)).toBeGreaterThanOrEqual(prev); prev = ppmAt(f); }
     expect(ppmAt(s15.b - 1)).toBeGreaterThan(416);
-    // it rolls back through the 300s (no jump): every frame of row 14 within a step of the last
-    for (let f = rowShot(14).a + 1; f < s15.a; f++) expect(Math.abs(ppmAt(f) - ppmAt(f - 1)), `frame ${f}`).toBeLessThan(10);
+    // it rolls back through the 300s (no jump): every frame of row 14 within a step of the last on the way down; the
+    // roll back up after the word is quicker (its tens digit at most 1.5 a frame)
+    const at280 = cue("ppm-280").a;
+    for (let f = rowShot(14).a + 1; f < s15.a; f++) expect(Math.abs(ppmAt(f) - ppmAt(f - 1)), `frame ${f}`).toBeLessThan(f <= at280 ? 10 : 15);
   });
   it("the thermometer plunges to -18 on 'frost' (row 26) and stays there", () => {
     const s26 = rowShot(26), frost = at(W, "frost", 0) - 2;
@@ -340,9 +342,10 @@ describe("kafli03 look round 1", () => {
       expect(q.y).toBeGreaterThan(200); expect(q.y).toBeLessThan(1380);
     }
   });
-  it("I2: the ppm counter rests on 280 ('áttatíu') for 8 frames, units digit still, before it rolls back up to 415", () => {
+  it("I2: the ppm counter rests on 280 while 'áttatíu' is spoken (to about 1135: at280 + 15), units digit still, and is 415 again on 'þeim'", () => {
+    // (look round 2, m1: it left 280 at 1128, mid-word; the word's last syllable ends about 1135)
     const at280 = cue("ppm-280").a;
-    for (let f = at280; f <= at280 + 8; f++) expect(ppmAt(f), `frame ${f}`).toBe(280);
+    for (let f = at280; f <= at280 + 15; f++) expect(ppmAt(f), `frame ${f}`).toBe(280);
     expect(ppmAt(cue("ppm-aftur").a)).toBe(415);
   });
   it("I3: row 1 focuses on the leader (the subject), who stands right of centre, the line running back diagonally", () => {
@@ -402,5 +405,24 @@ describe("kafli03 look round 1", () => {
   it("row 10: the map pushes in by at most 0.15, so the West Fjords and Snæfellsnes stay in frame; row 20 drops the tag that repeated its caption", () => {
     expect(KORT_PUSH).toBeLessThanOrEqual(0.15);
     expect(HJUP_LABELS).not.toContain("GRÓÐURHÚSAÁHRIF");
+  });
+});
+
+// Task 3.2 look round 2 (task-3.2-review-2.md): row 5's crane ends on the lone stone on a bare plain to the horizon
+// (N1); the creep arrows that point at the lens keep their heads clear of the dome (N4)
+describe("kafli03 look round 2", () => {
+  it("N1: row 5's crane ends looking out over the bare plain: at most 15 degrees down, the horizon inside the frame's upper half, the plaque's text still above the caption band", () => {
+    const s = rowShot(5), f = s.b - 1, c = camAt(s.id, f), p = new THREE.Vector3(...c.pos), d = new THREE.Vector3(...c.look).sub(p).normalize();
+    expect((Math.asin(-d.y) * 180) / Math.PI, "pitch down").toBeLessThanOrEqual(15);
+    const h = new THREE.Vector3(d.x, 0, d.z).normalize().multiplyScalar(5000).add(p), cam = new THREE.PerspectiveCamera(c.fov ?? 40, 1080 / 1920, 0.01, 1e5);
+    cam.position.copy(p); cam.lookAt(new THREE.Vector3(...c.look)); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
+    const y = (1 - h.project(cam).y) * 960;
+    expect(y, "the horizon").toBeGreaterThan(60); expect(y).toBeLessThan(960);
+  });
+  it("N4: rows 7-8: every creep arrow's sprite (420 m tall, facing the lens) clears the ice: its anchor at least 0.4 of its height over the thick cap", () => {
+    for (const r of [7, 8]) for (const f of framesOf(r, 6)) for (let i = 0; i < N_ARROWS; i++) {
+      const a = arrowAt(i, f / FPS), [x, , z] = a.at;
+      expect(a.at[1] - 0.4 * 420, `row ${r} frame ${f} arrow ${i}`).toBeGreaterThanOrEqual(okHeight(x, z) + iceThick(x, z, 1));
+    }
   });
 });
