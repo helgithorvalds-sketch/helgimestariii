@@ -22,8 +22,8 @@ The stages are: B handrit · C rödd · D heimur (N.1) · E tímalína (N.2) · 
 |---|---|---|---|---|---|---|---|
 | 01 | Ísland verður til (Heimaey 1973) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ `final/kafli-01.mp4` (a4fc25e) |
 | 02 | Jöklar og ytri öfl (Skeiðarárhlaup 1996) | ✅ | ✅ take 3, pause `sér#1` +0.61 s | ✅ 4114c0e, 1f265c8 | ✅ ff2aad6 (3 look rounds; every shot ≥ 7) | ✅ 5cc7d4b, 9444e89 | ✅ `final/kafli-02.mp4` (picture ff2aad6; regress ff3cf9e) |
-| 03 | Gróðurhúsaáhrif (Okjökull 2019) | ✅ | ✅ take 2, pause `sæng#1` +0.42 s | ✅ 54a849f, edbf06d | 🔧 2c768e3: look round 1 of 3 queued after 4.2 (mean 6.45; 17 rows below 7; `task-3.2-review-1.md`) | — | — |
-| 04 | Orka: jarðhiti og vatnsafl | ✅ | ✅ | ✅ 34ffe90 | ▶ running | — | — |
+| 03 | Gróðurhúsaáhrif (Okjökull 2019) | ✅ | ✅ take 2, pause `sæng#1` +0.42 s | ✅ 54a849f, edbf06d | 🔧 2c768e3: look round 1 of 3 running (mean 6.45; 17 rows below 7; `task-3.2-review-1.md`) | — | — |
+| 04 | Orka: jarðhiti og vatnsafl | ✅ | ✅ | ✅ 34ffe90, 227b7db | 🔍 78e932b, look round 1 | — | — |
 | 05 | Rafmagn, segulmagn, norðurljós | ✅ | ✅ take 1, pause `sjái#0`, TOTAL 2958 (cap 3000) | ✅ 43ef3bb | ▶ | — | — |
 | 06 | Efnin (Carbfix, Hellisheiði) | ✅ | ✅ | ✅ cab1502 | ▶ | — | — |
 | 07 | Hafið og lífríki (pysjur, Vestmannaeyjar) | ✅ | ✅ take 4, pause `sig#0`, TOTAL 2947 (cap 3000) | ✅ aa73959, 24069f0 | ▶ | — | — |
@@ -31,7 +31,7 @@ The stages are: B handrit · C rödd · D heimur (N.1) · E tímalína (N.2) · 
 | 09 | Líkaminn, kynþroski, erfðir | ✅ | ✅ take 4, pause `spil#1`, TOTAL 2778 (cap 3000); 31 shots | — | — | — | — |
 | 10 | Sólkerfið, tunglið, árstíðir | ✅ | ✅ | — | — | — | — |
 
-**Order of work** (the single implementer seat): timelines 04 (running), 06, 05 and 07; worlds 08, 09 and
+**Order of work** (the single implementer seat): timelines 06, 05 and 07 (03 and 04 in look rounds); worlds 08, 09 and
 10; then their timelines. Fix rounds slot in as reviews return. Each chapter goes on to sound (a parallel lane,
 Ruling 33), render and delivery as soon as its timeline passes.
 
