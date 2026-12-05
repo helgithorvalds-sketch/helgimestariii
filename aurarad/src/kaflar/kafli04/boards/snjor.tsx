@@ -82,11 +82,11 @@ export const BoardFotur: React.FC<{ f: number; row: number }> = ({ f, row }) => 
         {!one && pop(f, vi, 9) > 0 && <g opacity={1 - lin(f, sa + 8, sa + 14)}><Pour x={RX} y={Y} w={280 * pop(f, vi, 9)} tip={tipR * (1 - merge)} side={-1} tx={BX + 40} ty={BY - r + 10} col={RED} text="11,5 %" pouring={tipR > 0.4 && merge === 0} f={f} /></g>}
         {one && <Pour x={BX} y={Y} w={330 * pop(f, sa + 12, 9)} tip={tipOne} side={1} tx={BX + 20} ty={BY - r + 10} col="#6a4a9a" text="15,5 %" pouring={tipOne > 0.4} f={f} />}
       </svg>
-      {row === 16 && <Tag f={f} a={thu} x={260} y={470} text="ÞÚ" size={58} />}
-      {row === 16 && <Tag f={f} a={vi + 2} x={760} y={470} text="VINNUVEITANDINN" size={46} />}
+      {row === 16 && <Tag f={f} a={thu} x={260} y={430} text="ÞÚ" size={58} />}
+      {row === 16 && <Tag f={f} a={vi + 2} x={760} y={430} text="VINNUVEITANDINN" size={46} />}
       {/* the two shares, each on its number, under its owner */}
-      {row === 16 && <Tag f={f} a={thu} x={260} y={570} text="4 %" size={54} bg={YEL} />}
-      {row === 16 && <Tag f={f} a={el} x={760} y={570} text="11,5 %" size={54} bg={YEL} />}
+      {row === 16 && <Tag f={f} a={thu} x={260} y={530} text="4 %" size={54} bg={YEL} />}
+      {row === 16 && <Tag f={f} a={el} x={760} y={530} text="11,5 %" size={54} bg={YEL} />}
       {row >= 17 && <Tag f={f} a={sa} x={540} y={1500} text="SAMTALS" size={56} bg={YEL} />}
     </AbsoluteFill>
   );

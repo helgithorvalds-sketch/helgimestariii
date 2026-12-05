@@ -1,8 +1,9 @@
 // Kafli 4's boards on the funds' size (rows 9-11), in the pilot's board style. Content inside y 420-1560 (the slams own
 // the top in rows 9 and 10, the captions sit at 1610).
-//   BoardTurn  (row 9)   a tower of banknote bundles growing up to just under the slam: the funds' 8.878 ma. kr.
+//   BoardTurn  (row 9)   a tower of banknote bundles growing up to just under the slam: the funds' ≈ 9.000
+//                       milljarðar króna ("næstum níu þúsund milljarða")
 //   BoardMann  (row 10)  the tower parts into rows of little people, each with a bundle; Kári, shocked, in an inset
-//   BoardSulur (row 11)  the funds as a share of the economy: Denmark's bar, then Iceland's rising beside it
+//   BoardSulur (row 11)  the funds as a share of the economy: the biggest bar, then Iceland's rising beside it
 import React from "react";
 import { AbsoluteFill, Easing, interpolate } from "remotion";
 import { INK, YEL, cl, lin } from "../../../shared/overlays/util";
@@ -13,7 +14,7 @@ import { cue } from "../cues";
 import { Fig, FIG_COLS, MONEY, MONEY_D, PAPER, NAVY_L, RED, BLUE } from "./icons";
 
 /** the strings these boards write (the glyph check) */
-export const LABELS = ["LÍFEYRISSJÓÐIRNIR", "ÍSLAND", "DANMÖRK", "MIÐAÐ VIÐ STÆRÐ ÞJÓÐARINNAR", "EITT STÆRSTA Í HEIMI"];
+export const LABELS = ["LÍFEYRISSJÓÐIRNIR", "ÍSLAND", "MIÐAÐ VIÐ STÆRÐ ÞJÓÐARINNAR", "EITT STÆRSTA Í HEIMI"];
 
 /** a bundle of banknotes seen from the side (w x h), its paper band */
 const Bundle: React.FC<{ w: number; h: number }> = ({ w, h }) => (
@@ -79,7 +80,7 @@ export const BoardMann: React.FC<{ f: number }> = ({ f }) => {
 
 // ---------------- row 11: among the biggest in the world ----------------
 const BARS = [
-  { h: 780, col: RED, label: "DANMÖRK" },
+  { h: 780, col: RED },
   { h: 720, col: BLUE, label: "ÍSLAND" },
   { h: 470, col: NAVY_L }, { h: 360, col: NAVY_L }, { h: 250, col: NAVY_L }, { h: 170, col: NAVY_L },
 ];
@@ -102,8 +103,7 @@ export const BoardSulur: React.FC<{ f: number }> = ({ f }) => {
         {star > 0 && <rect x={xOf(1) - BW / 2 - 14} y={BBASE - BARS[1].h - 14} width={BW + 28} height={BARS[1].h + 14} rx={16} fill="none" stroke={YEL} strokeWidth={10} opacity={star * (0.6 + 0.4 * Math.sin(f / 5))} />}
       </svg>
       <Tag f={f} a={a + 4} x={540} y={470} text="MIÐAÐ VIÐ STÆRÐ ÞJÓÐARINNAR" size={42} />
-      {/* the two named bars carry their names, upright along them */}
-      <Tag f={f} a={ad + 10} x={xOf(0)} y={BBASE - BARS[0].h / 2} text="DANMÖRK" size={42} rot={-90} />
+      {/* Iceland's bar carries its name, upright along it (the other countries go unnamed, as in the narration) */}
       <Tag f={f} a={is + 14} x={xOf(1)} y={BBASE - BARS[1].h / 2} text="ÍSLAND" size={46} bg={YEL} rot={-90} />
       <Tag f={f} a={he + 2} x={680} y={760} text="EITT STÆRSTA Í HEIMI" size={46} bg={YEL} rot={-3} />
     </AbsoluteFill>

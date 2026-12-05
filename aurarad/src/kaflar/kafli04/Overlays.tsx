@@ -27,7 +27,7 @@ import { SignsOverlay, LABELS as SKILTI } from "./boards/skilti";
 
 /** the slams by cue id (tests/kafli04.story.test.ts checks each text, and that it and its sub fit 1000 px) */
 export const SLAMS = {
-  "slam-8878": { text: "8.878 ma. kr.", top: 210, size: 120, rot: -4, sub: "≈ 9.000 MILLJARÐAR", subSize: 52 },
+  "slam-8878": { text: "≈ 9.000", top: 210, size: 150, rot: -4, sub: "MILLJARÐAR KRÓNA", subSize: 56 },
   "slam-225": { text: "≈ 22,5 milljónir", top: 200, size: 98, rot: -3, sub: "KRÓNA Á HVERN ÍSLENDING", subSize: 48 },
   "slam-155": { text: "15,5 %", top: 190, size: 180, rot: -4, sub: "AF LAUNUNUM", subSize: 56 },
   "slam-1000": { text: "1.000 kr.", top: 220, size: 150, rot: -4 },
@@ -43,7 +43,7 @@ export const BADGES = {
 } as const;
 type BadgeId = keyof typeof BADGES;
 /** the footnote under the 5.600 kr. (row 24), in Inter */
-export const FOOTNOTE = "3,5 % raunávöxtun á föstu verðlagi; ávöxtun er ekki tryggð";
+export const FOOTNOTE = "3,5 % raunávöxtun á núverandi verðlagi; ávöxtun er ekki tryggð";
 /** every string the overlay layer writes (tests/kafli04.story.test.ts checks each glyph is in the embedded faces):
  *  `display` in Plus Jakarta Sans (captions, slams, badges, the fields, the boards' tags), `sub` in Inter */
 export const OVERLAY_TEXTS = {
@@ -71,14 +71,15 @@ const Footnote: React.FC<{ f: number }> = ({ f }) => {
   const k = ease(f, c.a + 6, c.a + 14), out = lin(f, c.b - 5, c.b);
   return (
     <div style={{ position: "absolute", left: 0, right: 0, top: 1700, display: "flex", justifyContent: "center", opacity: k * (1 - out) }}>
-      <div style={{ background: "rgba(13,20,48,0.78)", border: `5px solid ${INK}`, borderRadius: 18, padding: "10px 24px", fontFamily: SANS, fontWeight: 700, fontSize: 34, color: "#fff" }}>{FOOTNOTE}</div>
+      <div style={{ maxWidth: 960, boxSizing: "border-box", textAlign: "center", background: "rgba(13,20,48,0.78)", border: `5px solid ${INK}`, borderRadius: 18, padding: "10px 24px", fontFamily: SANS, fontWeight: 700, fontSize: 28, lineHeight: 1.25, color: "#fff" }}>{FOOTNOTE}</div>
     </div>
   );
 };
 
-/** on the hill, a soft dark ellipse behind the caption band, so white words keep their edge on white snow */
-const SnowShade: React.FC<{ top: number }> = ({ top }) => (
-  <div style={{ position: "absolute", left: 0, right: 0, top: top - 60, height: 280, background: "radial-gradient(ellipse 62% 46% at 50% 50%, rgba(20,26,56,0.42), rgba(20,26,56,0) 100%)" }} />
+/** on the 3D shots, a soft dark ellipse behind the caption band, so white words keep their edge on white snow and
+ *  yellow ones on Amma's yellow sofa (darker in the living room, where the sofa sits right behind the band) */
+const SnowShade: React.FC<{ top: number; a: number }> = ({ top, a }) => (
+  <div style={{ position: "absolute", left: 0, right: 0, top: top - 60, height: 280, background: `radial-gradient(ellipse 62% 46% at 50% 50%, rgba(20,26,56,${a}), rgba(20,26,56,0) 100%)` }} />
 );
 
 /** caption top (px): lower on the boards, so the diagrams keep the middle of the frame */
@@ -118,7 +119,7 @@ export const Overlays: React.FC = () => {
       {(Object.keys(BADGES) as BadgeId[]).map((id) => <BadgeAt key={id} f={f} id={id} />)}
       {(Object.keys(SLAMS) as SlamId[]).map((id) => <SlamAt key={id} f={f} id={id} />)}
       <Footnote f={f} />
-      {s.scene === "brekka" && <SnowShade top={top} />}
+      {s.scene !== "bord" && <SnowShade top={top} a={s.scene === "stofa" ? 0.82 : 0.42} />}
       {row === 18 && <SignsOverlay signs={stateAt(s.id, f).signs} />}
       {field ? <FieldCaption f={f} c={field} top={top} fit={960} /> : <Captions f={f} chunks={CAPTIONS} top={top} fit={960} />}
     </AbsoluteFill>

@@ -159,7 +159,7 @@ describe("kafli04 cues and captions", () => {
   it("the Skotlisti's slams land on their words: 8.878 ma. kr., ≈ 22,5 milljónir, 15,5 %, 1.000 kr., ≈ 5.600 kr.", () => {
     const c = (id: string) => CUES.find((x) => x.id === id)!;
     const want: Record<string, [string, number, string]> = {
-      "slam-8878": ["níu", 0, "8.878 ma. kr."], "slam-225": ["tuttugu", 0, "≈ 22,5 milljónir"], "slam-155": ["fimmtán", 0, "15,5 %"],
+      "slam-8878": ["níu", 0, "≈ 9.000"], "slam-225": ["tuttugu", 0, "≈ 22,5 milljónir"], "slam-155": ["fimmtán", 0, "15,5 %"],
       "slam-1000": ["þúsund", 1, "1.000 kr."], "slam-5600": ["fimm", 0, "≈ 5.600 kr."],
     };
     expect(Object.keys(SLAMS).sort()).toEqual(Object.keys(want).sort());
@@ -168,8 +168,8 @@ describe("kafli04 cues and captions", () => {
       expect(SLAMS[id as keyof typeof SLAMS].text, id).toBe(text);
     }
     expect(SLAMS["slam-225"].sub).toBe("KRÓNA Á HVERN ÍSLENDING");
-    expect(SLAMS["slam-8878"].sub).toBe("≈ 9.000 MILLJARÐAR");
-    expect(FOOTNOTE).toBe("3,5 % raunávöxtun á föstu verðlagi; ávöxtun er ekki tryggð");
+    expect(SLAMS["slam-8878"].sub).toBe("MILLJARÐAR KRÓNA");
+    expect(FOOTNOTE).toBe("3,5 % raunávöxtun á núverandi verðlagi; ávöxtun er ekki tryggð");
   });
   it("the badges: 40+ ÁR (3), 1. HVERS MÁNAÐAR (4), the ball's sum at 27 then 47 on the hill (23); none repeats a caption", () => {
     const rows: Record<string, number> = { "badge-40": 3, "badge-1": 4, "badge-1400": 23, "badge-2800": 23 };

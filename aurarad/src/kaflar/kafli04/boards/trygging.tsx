@@ -47,7 +47,7 @@ const UX = 540, UY = 700, UR = 400, BASE = 1350;
 const PEOPLE = Array.from({ length: 7 }, (_, i) => ({ x: 120 + i * 140, col: FIG_COLS[i], hair: ["#5a3b2a", "#e0b25a", "#2a1f1a", "#a8552a", "#5a3b2a", "#2a1f1a", "#e0b25a"][i] }));
 export const BoardSamtrygging: React.FC<{ f: number; row: number }> = ({ f, row }) => {
   const a = cue("samtr").a, ur = cue("samtr-regnhlif").a, fo = cue("samtr-folk").a, hv = cue("samtr-hver").a;
-  const k = pop(f, a, 9), ku = row > 28 ? 1 : pop(f, ur - 6, 10);
+  const k = pop(f, a - 9, 9), ku = row > 28 ? 1 : pop(f, a - 10, 10); // the umbrella is up from the first frame
   const hold = row > 28 ? 1 : lin(f, hv, hv + 10);
   // row 29: the one in the middle is hurt (a crutch); an envelope flies to them from the umbrella's handle
   // row 30: two children in the middle instead; an envelope to them

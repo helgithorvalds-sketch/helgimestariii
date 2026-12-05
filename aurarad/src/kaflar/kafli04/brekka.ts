@@ -9,6 +9,7 @@ import * as THREE from "three";
 import { Batch, kmat, box, quad, V, rp, C } from "../../shared/kit/batch";
 import { gradedPolarGround } from "../../shared/kit/terrain";
 import { hh, sm, vnoise } from "../../shared/math";
+import { NOINK } from "../../shared/look/ink";
 import { akey, brekkaH, ballAt, ballR, ballTurn, signAt, AGE_SIGNS, ESJA, GENERATIONS, RUN, SLOPE } from "./geo";
 import { snowTex, ballTex, ageSignTex } from "./paint";
 
@@ -100,21 +101,23 @@ export function buildBrekka(o: BrekkaOpts): THREE.Group {
   });
   b.build(g);
   // ---- the snowballs and their tracks (this World's own) ----
-  const ballM = mat("ballMat", () => ({ map: ballTex() })), trackM = mat("track", () => ({ color: "#bccde8", map: rp(snowTex()) }));
+  const ballM = mat("ballMat", () => ({ map: ballTex() })), trackM = mat("track", () => ({ color: "#e2e9f4", map: rp(snowTex()), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   const mkBall = (name: string, x: number) => {
     const sg = new THREE.SphereGeometry(1, 48, 32), p = sg.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) { const v = V(p.getX(i), p.getY(i), p.getZ(i)), k = 1 + 0.035 * vnoise(v.x * 3 + v.z * 2, v.y * 3, 1); p.setXYZ(i, v.x * k, v.y * k, v.z * k); }
     sg.computeVertexNormals();
     const ball = new THREE.Mesh(sg, ballM); ball.name = name; ball.castShadow = true; ball.receiveShadow = true; ball.userData.x = x;
-    // its track: a strip down the run behind it, as wide as the ball was at each point, shown down to the ball
+    // its track: a soft groove down the run behind it, half as wide as the ball was at each point, shown down to the
+    // ball (its last pair of corners moved to the ball each pose); on the NOINK layer, so the ink pass draws no lines
+    // along its edges
     const tp: number[] = [], ti: number[] = [], tu: number[] = [];
     for (let i = 0; i <= TRACK_N; i++) {
-      const sh = i / TRACK_N, [cx, , cz] = ballAt(sh, x), w = ballR(sh) * 0.75;
+      const sh = i / TRACK_N, [cx, , cz] = ballAt(sh, x), w = ballR(sh) * 0.5;
       for (const sd of [-1, 1]) { const px = cx + sd * w; tp.push(px, brekkaH(px, cz) + 0.03, cz); tu.push(px / 6, cz / 6); }
       if (i) { const a = (i - 1) * 2; ti.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
     }
     const tg = new THREE.BufferGeometry(); tg.setAttribute("position", new THREE.Float32BufferAttribute(tp, 3)); tg.setAttribute("uv", new THREE.Float32BufferAttribute(tu, 2)); tg.setIndex(ti); tg.computeVertexNormals();
-    const track = new THREE.Mesh(tg, trackM); track.name = name + "Track"; track.receiveShadow = true;
+    const track = new THREE.Mesh(tg, trackM); track.name = name + "Track"; track.receiveShadow = true; track.userData.base = Float32Array.from(tp); track.layers.set(NOINK);
     return [ball, track] as const;
   };
   const [ball, track] = mkBall("ball", 0); g.add(ball, track);
@@ -129,8 +132,13 @@ export function buildBrekka(o: BrekkaOpts): THREE.Group {
 const poseBall = (ball: THREE.Object3D, track: THREE.Mesh, s: number) => {
   const p = ballAt(s, ball.userData.x as number), r = ballR(s);
   ball.position.set(...p); ball.scale.setScalar(r); ball.rotation.set(ballTurn(s), 0, 0);
-  const n = Math.floor(s * TRACK_N);
-  track.geometry.setDrawRange(0, Math.max(0, n) * 6); track.visible = n > 0;
+  // the strip runs whole segments down to the last before the ball, then one more that ends right under it
+  const n = Math.min(TRACK_N - 1, Math.floor(s * TRACK_N)), pos = track.geometry.attributes.position as THREE.BufferAttribute, base = track.userData.base as Float32Array;
+  (pos.array as Float32Array).set(base);
+  const x = ball.userData.x as number, w = r * 0.5;
+  for (const [k, sd] of [[0, -1], [1, 1]] as const) { const px = x + sd * w; pos.setXYZ((n + 1) * 2 + k, px, brekkaH(px, p[2]) + 0.03, p[2]); }
+  pos.needsUpdate = true;
+  track.geometry.setDrawRange(0, (n + 1) * 6); track.visible = s > 0.002;
 };
 /** the snowball at run share `run` (0 at the top .. 1 at the bottom); the generations' balls shown when `many`; each
  *  age sign up out of the snow by its share of `signs` (default all up) */

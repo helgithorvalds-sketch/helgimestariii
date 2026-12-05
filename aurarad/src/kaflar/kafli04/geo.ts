@@ -163,8 +163,9 @@ export const stateOf = (s: ShotDef, f: number) => {
     const t = s.ball === undefined ? 0 : s.ball >= 1 || s.ball <= 0 ? s.ball : clamp01(s.ball + 0.02 * (k - 0.5));
     run = runK(t);
   }
-  // the signs spring up in row 18 ("Brekkan er tíminn"): before it the hill has none
-  const before = s.row !== undefined && s.row < SIGNS_ROW;
+  // the signs spring up in row 18 ("Brekkan er tíminn"): before it the hill has none; nor where every generation
+  // rolls (row 36: the slope is theirs, and the captions would sit on the 67 sign)
+  const before = (s.row !== undefined && s.row < SIGNS_ROW) || !!s.many;
   const signs = AGE_SIGNS.map((_, i) => (before ? 0 : s.signs && s.ramp ? spring(f, s.ramp[0] + (i * (s.ramp[1] - s.ramp[0])) / AGE_SIGNS.length) : 1));
   return { k, r, run, signs, late: s.swap !== undefined && f >= s.swap };
 };
