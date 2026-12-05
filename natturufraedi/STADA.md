@@ -21,9 +21,9 @@ The stages are: B handrit · C rödd · D heimur (N.1) · E tímalína (N.2) · 
 | # | Topic | B | C | D | E | F | G |
 |---|---|---|---|---|---|---|---|
 | 01 | Ísland verður til (Heimaey 1973) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ `final/kafli-01.mp4` (a4fc25e) |
-| 02 | Jöklar og ytri öfl (Skeiðarárhlaup 1996) | ✅ | ✅ take 3, pause `sér#1` +0.61 s | ✅ 4114c0e, 1f265c8 | ✅ ff2aad6 (3 look rounds; every shot ≥ 7) | 🔍 5cc7d4b | ▶ frozen render of ff2aad6 running |
-| 03 | Gróðurhúsaáhrif (Okjökull 2019) | ✅ | ✅ take 2, pause `sæng#1` +0.42 s | ✅ 54a849f | ▶ | — | — |
-| 04 | Orka: jarðhiti og vatnsafl | ✅ | ✅ | ✅ 34ffe90 | ▶ | — | — |
+| 02 | Jöklar og ytri öfl (Skeiðarárhlaup 1996) | ✅ | ✅ take 3, pause `sér#1` +0.61 s | ✅ 4114c0e, 1f265c8 | ✅ ff2aad6 (3 look rounds; every shot ≥ 7) | ✅ 5cc7d4b, 9444e89 | ✅ `final/kafli-02.mp4` (picture ff2aad6; regress ff3cf9e) |
+| 03 | Gróðurhúsaáhrif (Okjökull 2019) | ✅ | ✅ take 2, pause `sæng#1` +0.42 s | ✅ 54a849f, edbf06d | 🔍 2c768e3, look round 1 | — | — |
+| 04 | Orka: jarðhiti og vatnsafl | ✅ | ✅ | ✅ 34ffe90 | ▶ running | — | — |
 | 05 | Rafmagn, segulmagn, norðurljós | ✅ | ✅ take 1, pause `sjái#0`, TOTAL 2958 (cap 3000) | ✅ 43ef3bb | ▶ | — | — |
 | 06 | Efnin (Carbfix, Hellisheiði) | ✅ | ✅ | ✅ cab1502 | ▶ | — | — |
 | 07 | Hafið og lífríki (pysjur, Vestmannaeyjar) | ✅ | ✅ take 4, pause `sig#0`, TOTAL 2947 (cap 3000) | ✅ aa73959, 24069f0 | ▶ | — | — |
@@ -31,7 +31,7 @@ The stages are: B handrit · C rödd · D heimur (N.1) · E tímalína (N.2) · 
 | 09 | Líkaminn, kynþroski, erfðir | ✅ | ✅ take 4, pause `spil#1`, TOTAL 2778 (cap 3000); 31 shots | — | — | — | — |
 | 10 | Sólkerfið, tunglið, árstíðir | ✅ | ✅ | — | — | — | — |
 
-**Order of work** (the single implementer seat): timelines 03 (running), 04, 06, 05 and 07; worlds 08, 09 and
+**Order of work** (the single implementer seat): timelines 04 (running), 06, 05 and 07; worlds 08, 09 and
 10; then their timelines. Fix rounds slot in as reviews return. Each chapter goes on to sound (a parallel lane,
 Ruling 33), render and delivery as soon as its timeline passes.
 
@@ -72,10 +72,6 @@ None right now.
 
 ## Carried items: the FIRST steps of each chapter's timeline task (E)
 
-- **03:**
-  - Row 29's trickle must flow: a per-draw texture scroll, long overlapping strokes 0.08–0.18 m with a foam head,
-    and fade noise beyond the cap margin, plus k = 1 in the island test.
-  - The bias comment.
 - **04:**
   - **Must:** Kári's sniff-tilt signs (`kafli04/cast.ts:87`).
   - **Optional:** a smoke pall; the lake a step darker.
@@ -108,6 +104,9 @@ None right now.
   - Row 30: the shaded slope reads slate against the lime pilot island. Re-measure after `dim`.
   - Optional: Stórhöfði's basalt has a faint violet cast; move it toward neutral charcoal.
 - **10:** the herbergi house needs a glow option on its lit window for the June night.
+- **Every sound task (F):** a test that encodes the mix as `tools/mux_final.sh` does (AAC 192k) and checks its
+  true peak ≤ −1.0 dBFS (Kafli 02's KRAKK overshot to +0.2 until it was lowered; `task-2.3-review-2.md` N1). Pick
+  bed files from their loud part (Kafli 02's row 18–19 wind plays at −63.5 dBFS, N2; accepted).
 
 ## Where the details are
 
