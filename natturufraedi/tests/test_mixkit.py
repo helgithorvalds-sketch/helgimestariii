@@ -98,6 +98,8 @@ def test_a_pause_pair_may_name_the_questions_shot(k1, meta):
     assert mk.pause_window(dataclasses.replace(k1.CH, pause=("shot:21", "cue:cool-snap")), meta, voice) == want
     with pytest.raises(KeyError, match="shot:99"):
         mk.pause_window(dataclasses.replace(k1.CH, pause=("shot:99", "cool-snap")), meta, voice)
+    with pytest.raises(ValueError, match="a pause anchor is a cue or a shot"):  # a word: side is refused (review M5)
+        mk.pause_window(dataclasses.replace(k1.CH, pause=("word:einu#0", "cool-snap")), meta, voice)
 
 
 def test_the_music_sections_are_the_chosen_takes(tmp_path):

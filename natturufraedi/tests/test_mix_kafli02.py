@@ -3,6 +3,7 @@ effect pinned to a cue, shot or word that exists, the music changing gear on the
 with every effect, through the prediction pause after "sér?", mastered to the Global Constraints (48 kHz, exact
 length, -14 LUFS, <= -1 dBTP) and reproducible byte for byte. The rendered mix is written to a temporary folder,
 never to public/audio/."""
+import dataclasses
 import importlib
 import json
 import os
@@ -65,6 +66,40 @@ def rms_db(x):
 
 def fr(frame):
     return round(frame / FPS * SR)
+
+
+def padded(x, n):
+    """x (mono) cut or zero-padded to n samples"""
+    v = np.zeros(n)
+    v[: min(n, len(x))] = x[:n]
+    return v
+
+
+def frame_rms10(x):
+    """RMS of each 10 ms frame (frame k covers k/100 to (k+1)/100 s)"""
+    w10 = SR // 100
+    k10 = len(x) // w10
+    return np.sqrt((x[: k10 * w10].reshape(k10, w10) ** 2).mean(axis=1))
+
+
+def band(x, lo, hi):
+    """x band-passed to lo..hi Hz (a brick wall in the spectrum of the whole stem)"""
+    spec = np.fft.rfft(x)
+    f = np.fft.rfftfreq(len(x), 1 / SR)
+    spec[(f < lo) | (f > hi)] = 0
+    return np.fft.irfft(spec, len(x))
+
+
+def voiced_words(words, fv):
+    """(word, start, frames) for every word: the 10 ms frames of its span where the voice actually sounds (> -40 dBFS),
+    as the voice-on-top tests measure; a word's span in words.json can hold the silence after it, where an effect may
+    play, so it ends at the next word's start (words with fewer than 3 such frames are skipped)"""
+    for k, w in enumerate(words):
+        end = min(w["end"], words[k + 1]["start"]) if k + 1 < len(words) else w["end"]
+        f = np.arange(round(w["start"] * 100), round(end * 100))
+        f = f[fv[f] > 10 ** (-40 / 20)]
+        if len(f) >= 3:
+            yield w["word"], w["start"], f
 
 
 def shifted(meta, words, frames):
@@ -240,24 +275,26 @@ def test_the_voice_stays_on_top_of_every_word(ch, meta, words, voice):
     """voice on top (spec 7.6): over every spoken word the effects, as mixed, sit at least 3 dB under the voice,
     including the bursts on "hrifsaði", "brýst", "brýtur" and "missir" (their attacks still peak: see the real-hit test)"""
     n = mk.n_samples(meta["total"])
-    sfx = mk.sfx_stem(ch, n, meta, words, voice)
-    v = np.zeros(n)
-    v[: min(n, len(voice))] = voice[:n]
-    w10 = SR // 100  # measured over the 10 ms frames of each word where the voice actually sounds (> -40 dBFS):
-    k10 = n // w10   # a word's span in words.json can hold the silence after it, where an effect may play
-    fv = np.sqrt((v[: k10 * w10].reshape(k10, w10) ** 2).mean(axis=1))
-    fs = np.sqrt((sfx[: k10 * w10].reshape(k10, w10) ** 2).mean(axis=1))
-    loud = []
-    for k, w in enumerate(words):
-        end = min(w["end"], words[k + 1]["start"]) if k + 1 < len(words) else w["end"]
-        f = np.arange(round(w["start"] * 100), round(end * 100))
-        f = f[fv[f] > 10 ** (-40 / 20)]
-        if len(f) < 3:
-            continue
-        over = rms_db(fs[f]) - rms_db(fv[f])
-        if over > -3:
-            loud.append((w["word"], w["start"], round(over, 1)))
+    v = padded(voice, n)
+    fv, fs = frame_rms10(v), frame_rms10(mk.sfx_stem(ch, n, meta, words, voice))
+    loud = [(w, t, round(rms_db(fs[f]) - rms_db(fv[f]), 1)) for w, t, f in voiced_words(words, fv)
+            if rms_db(fs[f]) - rms_db(fv[f]) > -3]
     assert not loud, f"effects within 3 dB of the voice on {loud}"
+
+
+def test_the_beds_leave_the_consonants_clear(ch, meta, words, voice):
+    """the consonant band too (review I1): band-passed to 1-4 kHz, over the same voiced frames as above, the beds as
+    mixed (ducked; the engine's own stem with no hits) sit at most 4 dB over the voice on every word, so the blizzard
+    under "Vindurinn ber snjóinn ... snjórinn sest í skafl" masks no consonant. The hits are exempt, as in the pilot:
+    they land on words by design (the broadband test above keeps their bodies under)"""
+    n = mk.n_samples(meta["total"])
+    v = padded(voice, n)
+    beds = mk.sfx_stem(dataclasses.replace(ch, effects=[]), n, meta, words, voice)
+    fv = frame_rms10(v)  # the frames where the voice sounds, chosen broadband as above
+    bv, bb = frame_rms10(band(v, 1000, 4000)), frame_rms10(band(beds, 1000, 4000))
+    loud = [(w, t, round(rms_db(bb[f]) - rms_db(bv[f]), 1)) for w, t, f in voiced_words(words, fv)
+            if rms_db(bb[f]) - rms_db(bv[f]) > 4]
+    assert not loud, f"beds more than 4 dB over the voice at 1-4 kHz on {loud}"
 
 
 # ---------------- the rendered mix ----------------
@@ -306,6 +343,15 @@ def test_the_mix_is_silent_in_the_prediction_pause(mixed):
         x = np.frombuffer(w.readframes(w.getnframes()), "<i2").reshape(-1, w.getnchannels())[:, 0] / 32768
     a, b = pick["at_sample"] + SR // 20, pick["at_sample"] + pick["samples"] - SR // 20
     assert np.sqrt(np.mean(x[a:b] ** 2)) < 10 ** (-60 / 20)
+
+
+def test_the_mix_ends_in_silence(mixed):
+    """no chop at the final frame (review M2): the button's shimmer fades out by the picture's end, so the last
+    sample of every channel is 0"""
+    with wave.open(str(mixed)) as w:
+        w.setpos(w.getnframes() - 1)
+        last = np.frombuffer(w.readframes(1), "<i2")
+    assert not last.any(), f"the last sample is {last.tolist()}"
 
 
 def test_the_mix_is_deterministic(mixed, tmp_path):

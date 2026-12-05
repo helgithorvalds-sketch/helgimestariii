@@ -20,7 +20,7 @@ RUMBLE, QUAKE, STEAM, WIND = "fs-184313.mp3", "fs-222521.mp3", "fs-365071.mp3", 
 # Kafli 2's (CC0 Freesound HQ previews: the flood, the ice, the bridge, the car, the frost, the rock, the blizzard)
 FLOOD, ICE, CRACKS, BRIDGE = "fs-675579.mp3", "fs-380493.mp3", "fs-342546.mp3", "fs-675486.mp3"
 CAR, FROST, ROCK, STONES, BLIZZARD = "fs-237374.mp3", "fs-452645.mp3", "fs-524312.mp3", "fs-567249.mp3", "fs-679941.mp3"
-ICE_SMASH = (3.52, 6.93, 10.43)  # the ice file's smashes 2-4 (seconds; each lands where it is pinned)
+ICE_SMASH = (3.52, 6.93)  # the ice file's smashes 2-3 (seconds; each lands where it is pinned)
 BRIDGE_TEAR = (6.05, 41.0)  # two wrenches in the girders file, each out of a quieter stretch
 
 # the hits, pinned to the picture
@@ -35,7 +35,7 @@ EFFECTS = [
     fx("shot:3", WOOSH, -13, df=-2),
     fx("cue:badge-nov", POP, -12),
     fx("cue:badge-weeks", POP, -12),
-    fx("cue:badge-weeks", TICK, -15, df=4, until="shot:6", fout=0.03),
+    fx("cue:badge-weeks", TICK, -15, df=4, dur=1.95, fout=0.03),  # the whole clip (2.0 s; shot 6 comes 0.8 s later)
     fx("word:heldur#0", CRACKS, -8, skip=1.30, pin=1.32, dur=1.6, fin=0.01, fout=0.4),  # cracks run through the shelf
     fx("word:lengur#0", CRACKS, -9, skip=3.92, pin=3.94, dur=1.2, fin=0.01, fout=0.3),
     # row 7, "Það brýst fram!": BÚMM with the flash, the ice wall smashes
@@ -49,7 +49,6 @@ EFFECTS = [
     fx("cue:slam-20", POP, -7),
     # rows 10-11: bergs knock together in the flood; the bridge wrenches apart and drops into it; HORFIN
     fx("word:berast#0", ICE, -11, df=-2, skip=ICE_SMASH[1] - 0.03, pin=ICE_SMASH[1], dur=0.9, fin=0.01, fout=0.5),  # the kick
-    fx("word:flaumnum#0", ICE, -16, df=-2, skip=ICE_SMASH[2] - 0.03, pin=ICE_SMASH[2], dur=0.9, fin=0.01, fout=0.5),
     fx("word:gígjukvísl#0", BRIDGE, -10, df=-2, skip=BRIDGE_TEAR[1] - 0.02, pin=BRIDGE_TEAR[1], dur=1.6, fin=0.02, fout=0.6),
     fx("word:hverfur#0", SPLASH, -14, df=-2),
     fx("cue:stamp-horfin", THUMP, -9),
@@ -71,10 +70,10 @@ EFFECTS = [
     fx("cue:rof-carry", WOOSH, -14),
     fx("cue:rof-tag", POP, -9),
     # rows 18-19, the rock: the ice swells the crack on "út"; KRAKK, the flake splits off and tumbles down in pieces
-    fx("word:út#0", CRACKS, -10, skip=4.52, pin=4.54, dur=0.8, fin=0.01, fout=0.3),
-    fx("cue:burst-krakk", ROCK, -6, dur=0.25, fout=0.15),
+    fx("word:út#0", CRACKS, -21, skip=4.52, pin=4.54, dur=0.8, fin=0.01, fout=0.3),
+    fx("cue:burst-krakk", ROCK, -9, dur=0.25, fout=0.15),  # at -6 its limited edge overshoots in AAC (+0.2 dBFS muxed)
     fx("cue:burst-krakk", QUAKE, -18, skip=0.7, dur=1.2, fin=0.01, fout=0.7),
-    fx("cue:burst-krakk", STONES, -13, df=12, skip=0.6, pin=0.65, dur=2.6, fin=0.02, fout=0.8),
+    fx("cue:burst-krakk", STONES, -25, df=12, skip=0.6, pin=0.65, dur=2.6, fin=0.02, fout=0.8),
     # row 21, after the silent pause: MISSIR FARMINN! The hit starts at its peak (swell trimmed) so nothing sounds in
     # the pause; the load sinks
     fx("cue:burst-farm", IMPACT, -5, df=1, skip=0.59, pin=PEAKS[IMPACT], dur=0.35, fout=0.25),
@@ -91,7 +90,7 @@ EFFECTS = [
     fx("cue:likning-skafl", POP, -10),
     # rows 26-29, today: the camera sinks through the road into the layers; the button after the last word
     fx("shot:27", WOOSH, -14, df=8),
-    fx("word:á#4/b", SHIMMER, -13, skip=0.65, pin=PEAKS[SHIMMER]),  # swell trimmed
+    fx("word:á#4/b", SHIMMER, -13, skip=0.65, pin=PEAKS[SHIMMER], until="shot:29/b", fout=0.5),  # swell trimmed; out by the end
 ]
 
 # the ambiences under the words (in this order: the engine sums them as listed)
@@ -121,8 +120,8 @@ BEDS = [
     # row 21: underwater, the load settles
     fx("cue:burst-farm", BUBBLES, -10, df=6, skip=1.5, until="shot:22", fin=0.2, fout=0.3),
     # rows 23-24: the blizzard across the yard, easing in the lee of the house
-    fx("shot:23", BLIZZARD, -9, skip=0.0, until="shot:24", fin=0.4, fout=0.3),
-    fx("shot:24", BLIZZARD, -15, skip=3.2, until="shot:25", fin=0.3, fout=0.6),  # on through the loop file
+    fx("shot:23", BLIZZARD, -19, skip=0.0, until="shot:24", fin=0.4, fout=0.3),
+    fx("shot:24", BLIZZARD, -23, skip=3.2, until="shot:25", fin=0.3, fout=0.6),  # on through the loop file
     fx("shot:23", WIND, -14, skip=20.0, until="shot:25", fin=0.5, fout=0.6),
     # rows 26-29, today: on the road over the sandur, the layers under it, in the car, the aerial
     fx("shot:26", CAR, -2, skip=45.0, until="shot:27", fin=0.3, fout=0.3),

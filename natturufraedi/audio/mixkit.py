@@ -235,6 +235,8 @@ def pause_window(ch: Chapter, meta: dict, voice: np.ndarray) -> tuple | None:
         return None
     hover, snap = ch.pause
     ref = lambda k: k if ":" in k else f"cue:{k}"
+    if any(ref(k).startswith("word:") for k in ch.pause):
+        raise ValueError("a pause anchor is a cue or a shot")
     a, b = fr(anchor_frame(ref(hover), meta, [])), fr(anchor_frame(ref(snap), meta, []))
     w = SR // 100
     quiet = frame_rms(voice[a:b], w) < db(-40)
