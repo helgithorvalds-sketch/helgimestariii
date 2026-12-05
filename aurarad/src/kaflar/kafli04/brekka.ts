@@ -25,7 +25,7 @@ const TRACK_U = [-1, -0.45, 0, 0.45, 1] as const, TRACK_A = [0, 0.45, 0.75, 0.45
 const TRACK_RGB = [0.42, 0.52, 0.7] as const, TRACK_W = 0.55;
 /** the contact shade under each ball: its rings' radii (per unit of ball radius), the alpha at its centre and each
  *  ring, its colour (the shadow's blue-grey, linear) and its segments round */
-const CONTACT_RAD = [0.5, 0.85, 1.05, 1.25] as const, CONTACT_A = [0.8, 0.7, 0.55, 0.22, 0] as const, CONTACT_RGB = [0.42, 0.46, 0.62] as const, CONTACT_SEG = 32;
+const CONTACT_RAD = [0.5, 0.85, 1.05, 1.25] as const, CONTACT_A = [0.95, 0.9, 0.78, 0.35, 0] as const, CONTACT_RGB = [0.3, 0.34, 0.5] as const, CONTACT_SEG = 32;
 
 export const snowCol = (x: number, z: number, y: number, slope: number, c: THREE.Color) => {
   const v = vnoise(x, z, 1 / 40), d = Math.hypot(x, z + 60);
@@ -49,8 +49,9 @@ export function buildBrekka(o: BrekkaOpts): THREE.Group {
   const g = new THREE.Group(), b = new Batch(), s = o.seed;
   g.name = "brekka";
   // ---- the ground: the slope, the plateau, the run-out ----
-  // (the polar mesh's centre sits behind the run-out, out of every lens: at its centre the rings show on the snow)
-  const geo = gradedPolarGround({ centre: [0, 60], rMax: 7000, step: [1.0, 0.02], na: 400, uvScale: 6, height: (x, z) => brekkaH(x, z), colour: snowCol });
+  // (the polar mesh's centre sits behind the run-out, out of every lens: at its centre the rings show on the snow; 402
+  // sectors, so the run down x = 0 falls between two radial lines, not along one: no seam under the ball)
+  const geo = gradedPolarGround({ centre: [0, 60], rMax: 7000, step: [1.0, 0.02], na: 402, uvScale: 6, height: (x, z) => brekkaH(x, z), colour: snowCol });
   const gm = mat("snow", () => ({ vertexColors: true, map: rp(snowTex()) }));
   const ground = new THREE.Mesh(geo, gm); ground.name = "ground"; ground.receiveShadow = true; ground.matrixAutoUpdate = false; g.add(ground);
   // ---- Esja: a heightfield ridge, flat-topped with gentle notches, its face toward the hill ----
@@ -164,7 +165,7 @@ const poseBall = (ball: THREE.Object3D, track: THREE.Mesh, s: number) => {
   // the contact shade laid on the snow under the ball, out to 1.25 r (the snow just in front of the ball's silhouette lies
   // 0.7-0.85 r out from its foot, for the lenses' 10-20 degrees down)
   const contact = ball.userData.contact as THREE.Mesh, cpos = contact.geometry.attributes.position as THREE.BufferAttribute, cb = contact.userData.base as Float32Array;
-  for (let k = 0; k < cpos.count; k++) { const px = p[0] + cb[k * 3] * r, pz = p[2] + cb[k * 3 + 2] * r; cpos.setXYZ(k, px, brekkaH(px, pz) + 0.04, pz); }
+  for (let k = 0; k < cpos.count; k++) { const px = p[0] + cb[k * 3] * r, pz = p[2] + cb[k * 3 + 2] * r; cpos.setXYZ(k, px, brekkaH(px, pz) + 0.02, pz); }
   cpos.needsUpdate = true; contact.geometry.computeBoundingSphere();
 };
 /** the snowball at run share `run` (0 at the top .. 1 at the bottom); the generations' balls shown when `many`; each

@@ -113,9 +113,10 @@ const stofa = (c: C4) => {
 const brekka = (c: C4) => {
   if (!c.w.mittens) return;
   // the mittens cupping the little ball: a card a hand's breadth in front of it, toward the lens; patting it round
+  // (its centre a quarter of the ball low, so the cuffs clear the snow)
   const p = ballAt(c.st.run), r = ballR(c.st.run), to = new THREE.Vector3(c.cam.pos.x - p[0], 0, c.cam.pos.z - p[2]).normalize();
   const pat = 0.04 * Math.sin(c.f * 0.5) * r;
-  c.out.fx.push({ key: "mittens", cw: 512, ch: 384, draw: fxMittens, x: p[0] + to.x * r * 0.9, y: p[1] - r * 0.4 + pat, z: p[2] + to.z * r * 0.9, w: r * 3.0, h: r * 2.25, mode: "cut" });
+  c.out.fx.push({ key: "mittens", cw: 512, ch: 384, draw: fxMittens, x: p[0] + to.x * r * 0.9, y: p[1] - r * 0.25 + pat, z: p[2] + to.z * r * 0.9, w: r * 3.0, h: r * 2.25, mode: "cut" });
 };
 
 /** everything on stage for shot s at frame f */

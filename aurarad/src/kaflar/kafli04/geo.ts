@@ -55,10 +55,12 @@ export const ballTurn = (s: number) => {
   for (let i = 0; i < n; i++) { const u = ((i + 0.5) / n) * s; a += (L * s / n) / ballR(u); }
   return a;
 };
-/** the age signs along the run (the slope is the time): at run share s, on the lens's right of the run */
+/** the age signs along the run (the slope is the time): at run share s, on the lens's right of the run, `side` m out
+ *  from the ball's edge (27 and 47 further out, so row 23's lens sees each in frame on its word and passing to the
+ *  right of the ball, not on top of it) */
 export const AGE_SIGNS = [
-  { text: "17 ÁRA", s: 0.0, side: 0.9 }, { text: "27 ÁRA", s: 0.3, side: 1.2 },
-  { text: "47 ÁRA", s: 0.62, side: 1.5 }, { text: "67 ÁRA", s: 1.0, side: 1.4 },
+  { text: "17 ÁRA", s: 0.0, side: 0.9 }, { text: "27 ÁRA", s: 0.3, side: 2.0 },
+  { text: "47 ÁRA", s: 0.62, side: 5.1 }, { text: "67 ÁRA", s: 1.0, side: 1.4 },
 ] as const;
 export const signAt = (i: number): V3 => { const S = AGE_SIGNS[i], z = RUN.z0 + (RUN.z1 - RUN.z0) * S.s, x = S.side + ballR(S.s); return [x, brekkaH(x, z), z]; };
 /** the generations' balls in the wide shot (row 36): their run offsets across the slope and how far down they are;
