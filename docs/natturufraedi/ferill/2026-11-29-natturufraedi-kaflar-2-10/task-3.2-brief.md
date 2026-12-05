@@ -19,7 +19,7 @@
 
 - [ ] **Step 1: Write the failing tests.** These are pilot Task 7's tests with chapter N's values, using
   `tests/helpers/chapter.ts` (`shiftedFixture`, `anchorsMatchSnapshot`, `captionsFit`):
-  - contiguity and `1800 ≤ TOTAL ≤ 2700`;
+  - contiguity and `1800 ≤ TOTAL ≤` the chapter cap from `pipeline.json` (`maxTotal` 2700, or `maxTotalBy` for 05, 07, 09);
   - cue `0 ≤ lead ≤ 3`;
   - scenes within the set;
   - board caption top 1610;
@@ -81,6 +81,7 @@
   - Every board follows `kafli01/boards.tsx`: navy BOARD_BG, Tag/Arrow/PenPic, pop, caption top 1610. One file per board family, ≤ 400 lines.
 - **The Skotlisti** in `handrit/kafli-03.md` ("Á skjá", "Persóna – tilfinning", "Yfirlag") is the shot list. The script text is final. Logged deviations: Sóley `curious` instead of `whistle` in some rows (Rulings 17 and 22).
 - **Housekeeping (Ruling 32), its own small commit:** `tests/test_render_frozen.sh` step 4 ("browser processes left behind") counts every chrome on the machine, so it fails whenever a reviewer renders at the same time. Make it count only the processes the render itself started (its process group or recorded PIDs). Test RED first by starting an unrelated chrome-named sleeper during the check.
+- **Housekeeping (0.2b review minors), same small commit:** M2–M6 in `task-0.2b-review-1.md` (the strict check's chapter source, leftover cap constants, the README's stale pause value, the guard and browser build). Skip any the review marks optional if it would touch voice outputs.
 - **Output.**
   - `out/kafli03/shots.json` via `npx tsx tools/export_shots.ts Kafli03`.
   - Mid-shot stills of every shot at scale 0.5 into `out/k3t/`, plus a sheet.

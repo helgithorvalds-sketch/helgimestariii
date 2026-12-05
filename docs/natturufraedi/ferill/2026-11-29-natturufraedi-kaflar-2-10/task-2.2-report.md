@@ -258,3 +258,57 @@ Re-exported (`out/kafli02/shots.json`, sha256 `85a09931…`). Shots, flash, xfad
 - **Row 24:** the drift is still mostly white on white. It reads as a ridge with a crest and a lee face, but its profile against the wall is not as strong as the review asked.
 - **Minor 6 (rows 11 and 26):** the massif's ink fades with distance, and its gullies barely show at 9 km. It has more tone but still no inked form.
 - **Regress references:** they no longer reproduce on this host (see above). They need re-blessing once the user decides.
+
+# Look round 2
+
+Fixes for `task-2.2-review-2.md` (Ruling 31).
+
+**Commit:** `ab6d673` "Kafli 02: tímalína — útlitsumferð 2", pushed to `claude/amazing-gauss-pxcxzh`.
+
+**Render env:** every render used the pinned env (`REMOTION_GL=swangle`, `REMOTION_BROWSER=/opt/pw-browsers/chromium-1243/chrome-linux64/chrome`, `REMOTION_TMP=/tmp/remotion-tmp`).
+
+**Outputs:**
+- 29 new mid-shot stills: `out/k2t/s_<frame>.jpg`, with the grid at `out/k2t/sheet.jpg`.
+- The round-1 set (stills, sheet and `mot/`): `out/k2t/r1/`.
+- Motion frames: `out/k2t/mot2/`, each row with a `_strip.jpg`:
+  - row 1: frames 5, 20, 31, 45, 60;
+  - row 10: frames 740, 752, 759, 770, 785;
+  - row 17: frames 1390, 1418, 1430, 1445;
+  - row 19: frames 1565, 1575, 1590, 1603, 1620, 1640;
+  - row 24: frames 2015, 2040, 2066, 2090, 2110, 2122;
+  - row 8 (the crown): frames 602, 612, 622.
+
+## Per row, before and after
+
+The "before" scores are review 2's. The "after" scores are my own, against the new stills and motion frames.
+
+| row | still | before | after | what changed |
+|---|---|---|---|---|
+| 1 hook | s_31 | 5.5 | 7 | The reviewer's C1: `zoom([OUTLET.x+100,32,SNOUT.z+330],[OUTLET.x-4,7,SNOUT.z+40],34,…)`, with DOF focus `[OUTLET.x,8,SNOUT.z+10]` at cInf 6. The white snout fills the top third and the arch's dark mouth and breakers cross the middle. Below, the brown torrent carries 4–5 bergs at the lens. It holds through 5 to 60. The grey band, the blown-up breaker cards and the beige torrent are gone. |
+| 8 50.000 tonn | s_581 | 7.5 | 7.5 | The watch group drops 40 px (y 640 → 680) and the slam rises 20 px (top 170 → 150). Through the pulse (612, 622), "Á SEKÚNDU" sits clear of the crown. Only the slam's 2.1× entrance frame (602) still crosses it briefly. |
+| 10 bergs | s_759 | 6.5 | 7 | The C10 look is raised to `[37,-3,SNOUT.z+187]`, about 6° down. The bergs now sit across the middle, with the arch and breakers above them and less blurred near water. The surge on "berast" still shoves them (752–785). |
+| 17 HVAÐAN? | s_1418 | 6.5 | 7 | C17 looks to z −0.68 at fov 46. Her face is whole from 1390 to 1445. The window on the right shows Lómagnúpur, its green talus and the sand. |
+| 19 KRAKK | s_1603 | 6.5 | 7 | `flakeAt` uses `vz = 0.9+0.7·hh(k,21)` and `vx = (hh(k,22)−0.5)·4.0`, so the pieces break at the foot and spread across the talus. Three or four lie side by side from 1620 ("í mola"), all above the caption band. C19b's look y is −4.0. `flake.castShadow = spall <= 0` (`World.update`) removes the lavender patch on the face (1575–1590). |
+| 24 drift | s_2066 | 6.5 | 7 | The reviewer's C24: `zoom(at(SKAFL,[27,1.4,5]),at(SKAFL,[9,2.2,-1]),38,…)`. The lee face turns to the lens as a blue-grey bank under its inked crest, the red gable rises out of it, and by 2110 the boards are buried to about half. Three kinds of ground snow drop out in the lee's calm (wind < 0.6, row 24 only; row 23's s_1960 is byte-identical to before): the ground `haze` cards, the `kof` ground bands, and the drift-crest plumes. Those last two were still veiling the wall in my first pass (2066–2122). |
+
+The other rows were not touched. The sheet matches review 2's descriptions for rows 2, 7, 11 and 20, and HERO is unchanged.
+
+## kmat: the cache key now includes `lift`
+- **RED first:** I added the test "a key asked for with two shade lifts gives two materials, each its own lift (whichever came first never wins)" to `tests/batch.test.ts`. It failed on the old `kmat` with `expected MeshLambertMaterial … not to be MeshLambertMaterial` (Object.is).
+- **The fix:** `kmat` caches by `key` when `lift === 1`, and by `` `${key}|lift${lift.toFixed(3)}` `` otherwise. The default path is the same lookup as before. The test then passes. It also checks the program keys (`twoTone5_2.200`, `twoTone5_1.000`) and that repeated calls return the cached material for each lift.
+- **Regress, alone, with the pinned env, on the final tree:** 11/11 byte-identical.
+
+## Other checks
+- `out/kafli02/shots.json` is re-exported and unchanged (sha256 `85a09931…`).
+- `python3 tools/still_check.py out/k2t/s_*.jpg` exits 0.
+
+## Tests
+- `npx vitest run`: 38 files, 386 tests passed.
+- `npx tsc --noEmit` and `npx tsc --noEmit -p tests`: clean.
+- `python3 -m pytest -q`: 167 passed.
+
+## Not fixed
+- **Row 19's blue shadow on the talus** (review 2, Minor 7; optional). I tried the talus at shade lift 0.4 and rendered it. The shadow went darker but stayed blue: (22, 24, 38) against the olive talus at (58, 60, 49). That is because dark shade picks up a blue cast in this light whatever the material's lift, so I reverted the change. It is small: a puddle beside the pieces.
+- **Row 8's entrance frame:** at 602 the slam's 2.1× entrance still crosses the crown for a few frames. It is clear from the moment the slam settles.
+- **Row 24's gable:** the ridge plumes, at the calm's 0.55 opacity, still pale its top. The wall and the drift below read clearly.
+- **Review 2's other optional minors are not taken:** the greener grass (Minor 4) and the bergs touching in row 10 (Minor 5).

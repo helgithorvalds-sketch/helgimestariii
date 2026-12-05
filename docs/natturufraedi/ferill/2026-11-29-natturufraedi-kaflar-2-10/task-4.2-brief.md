@@ -18,7 +18,7 @@
 
 - [ ] **Step 1: Write the failing tests.** These are pilot Task 7's tests with chapter N's values, using
   `tests/helpers/chapter.ts` (`shiftedFixture`, `anchorsMatchSnapshot`, `captionsFit`):
-  - contiguity and `1800 ≤ TOTAL ≤ 2700`;
+  - contiguity and `1800 ≤ TOTAL ≤` the chapter cap from `pipeline.json` (`maxTotal` 2700, or `maxTotalBy` for 05, 07, 09);
   - cue `0 ≤ lead ≤ 3`;
   - scenes within the set;
   - board caption top 1610;
@@ -85,7 +85,8 @@
   - `out/kafli04/shots.json` via `npx tsx tools/export_shots.ts Kafli04`.
   - Mid-shot stills of every shot at scale 0.5 into `out/k4t/`, plus a sheet.
   - `python3 tools/still_check.py out/k4t/*.jpg` exits 0.
-  - `tools/regress.sh` is 11/11 byte-identical on your final commit, run when nothing else renders, with its outputs kept. If a ref differs, re-run it alone before you believe it.
+  - `tools/regress.sh` is byte-identical for every ref in `tools/regress.txt` (14 today: GeysirShort, Kafli01 and Kafli02) on your final commit, run when nothing else renders (`pgrep -f 'render_chunks|remotion'` is empty; the controller's frozen chapter renders run in the background, so wait for one to finish), with its outputs kept. If a ref differs, re-run it alone before you believe it.
   - If you touch anything under `src/shared/`, `cmp` a few stills of other chapters against a clean export.
-- **Concurrency.** You are the only implementer running. A read-only reviewer may be working from an export, and it won't touch the tree. `git add` your own paths only. Commit and push only to `claude/amazing-gauss-pxcxzh`. Leave `.claude/`, `docs/` and `natturufraedi/STADA.md` alone. Write no model names in any file or commit.
+- **Housekeeping, its own small commit ("Tiltekt: vafraprófun í render_chunks og bridge-stills"):** `tools/render_chunks.sh` and `scripts/bridge-stills.mjs` refuse to run (exit 2, the same message) when `REMOTION_BROWSER` is unset, not an executable file, or not the README Toolchain's build, exactly as `tools/render_frozen.sh:37-48` and `tools/regress.sh` do (Ruling 30). Move the check into one shared helper if that is cleaner, and add a test for the refusal.
+- **Concurrency.** You are the only implementer running. A read-only reviewer may be working from an export, and it won't touch the tree. A sound task (another chapter's music and mix, Ruling 33) may run at the same time on disjoint paths (`audio/`, `hljod/`, `public/audio/`, its `tests/test_mix_kafliNN.py`); never touch those, and never `git add -A`. A frozen render of another chapter may be running in the background from its own worktree. `git add` your own paths only. Commit and push only to `claude/amazing-gauss-pxcxzh`. Leave `.claude/`, `docs/` and `natturufraedi/STADA.md` alone. Write no model names in any file or commit.
 - **Report.** Write it to `.superpowers/sdd/2026-11-29-natturufraedi-kaflar-2-10/task-4.2-report.md`, including a per-shot self-score table (shot | rows | still | self /10 | what would lift it) and every Skotlisti deviation.

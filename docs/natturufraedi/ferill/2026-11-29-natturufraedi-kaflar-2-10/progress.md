@@ -227,3 +227,65 @@ Ruling 29: the user tells us to finish while Q1 (05/07 length) is still unanswer
 - test_render_frozen.sh step 4 must count only processes the render started (its own process group/PIDs); housekeeping item for the next implementer task that touches tools/ (added to 3.2's brief).
 - Controller updates the skill's caps (per-chapter `maxTotalBy`).
 - Next: resume 2.2 for look round 2 (Ruling 31) now; dispatch a fresh text reviewer for 0.2b in parallel; send the three voice.mp3 to the user with the by-ear list (gate c, non-blocking per the user's "Finish this").
+- 2026-12-04 Task 0.2b review (fresh reviewer, export 742c6c6, no paid calls/renders): Approved, 0 Critical/Important. Cap per chapter only (30 tests RED on old tools); picks byte-reproducible, STT 99.1/99.6/99.1 %, pause 1.00 s on the pipeline gauge (07 0.86 s by a stricter gate, same as approved 08); guard exits 2 before rendering. Icelandic of restored lines natural; 09 comparison honest. 07: Kári's line clear ("Nei, Kári" follows), Sóley's "Bíddu… af hverju?" mildly ambiguous by ear, Skotlisti clear. Minors M1 (5th take with "spyr Sóley" only ~50 % odds; Ruling 32 stands), M2–M6 → 3.2 housekeeping; tpl/recipeT.md cap fixed by controller. By-ear additions: 07 pause 80.1–81.1 s, untagged lines 31.2/56.1 s, "Þannig að" 21.0 s; 09 restored 11.7–15.6/54.7 s; 05 73.6 s "bægir".
+Task 0.2b: complete.
+
+## 2026-12-04 Task 2.2 look round 2 hand-back: DONE, ab6d673 (on a8a44b0), pushed
+- Self: rows 1, 10, 17, 19, 24 → 7 (review 2's tested numbers); row 24 also drops kóf ground bands + crest plumes below wind 0.6 (row 23 still byte-identical); row 8 watch y 680, slam top 150 (entrance frames at 602 still cross the crown briefly). kmat cache keyed by lift (RED test first; default path unchanged; regress 11/11 alone, pinned env). Stills out/k2t (r1 kept), mot2 strips for rows 1/8/10/17/19/24, still_check 0, shots.json unchanged 85a09931, vitest 386, tsc ×2, pytest 167.
+- Not fixed: row 19 blue talus shadow (lift 0.4 tried, reverted); row 8 slam entrance; row 24 gable top slightly paled by 0.55 plumes; optional minors.
+- Next: scoped re-review (resume the round-2 reviewer for a consistent scale, told to score from fresh renders, adversarially); Task 3.2 dispatched now to a fresh implementer (seat free).
+- 2026-12-04 Task 2.2 round-2 re-review: resumed reviewer (export ab6d673, fresh renders, adversarial; output task-2.2-review-3.md). Task 3.2 dispatched (fresh implementer; base ab6d673; brief task-3.2-brief.md).
+- 2026-12-04 Task 2.3 (Kafli 02 sound) brief written; dispatch after 3.2 hands back (or earlier if the seat frees).
+Ruling 33: sound tasks (N.3) may run in parallel with one picture implementer. Their paths are disjoint (audio/, hljod/kafliNN/, public/audio/, tests/test_mix_kafliNN.py), they render no video, and they commit with a pathspec (`git commit -- <own paths>`) so nothing another agent staged is swept in. They run their own tests plus test_mix_kafli01.py, not the render tests (test_render_frozen.sh step 4 counts every chrome, a known flake until 3.2's housekeeping lands). Still never two picture implementers at once. Cost if wrong: an index.lock retry, or a test re-run.
+- 2026-12-04 Task 2.3 dispatched in parallel with 3.2 (Ruling 33; fresh implementer; brief task-2.3-brief.md).
+
+## 2026-12-04 USER chose "Halda gæðunum" (keep quality: ≥ 7 per shot, up to 3 look rounds) when asked about speed.
+## Task 2.2 review 3 (resumed reviewer, export ab6d673): LOOK GATE NOT PASSED by one row — mean 7.05; row 10 at 6.5 (near berg fills the left 30–55 % as flat planes, hides the arch). Exact fix tested by the reviewer: C10 lens x 34 → 44 (tests 45/45). Rows 1, 17, 19, 24 at 7, row 8 7.5; 23 untouched mids + 11 motion frames byte-identical; all 29 stills pinned-env; kmat lift test RED on old cache, default byte-identical (regress 11/11). For sound: flake breaks 1595; wind drops at the 2007 cut. For render: render_chunks.sh and bridge-stills.mjs lack regress.sh's browser guard.
+Ruling 34 (controller): look round 3 = the reviewer's single tested number. The picture seat is busy (3.2), the paths are disjoint, and the change is one already-verified constant, so the controller applied it: ff2aad6 (pathspec commit, kafli02/story.ts only). Verified: Kafli 02 vitest 60/60; row 10 rendered at 740/759/770/785 with the pinned env, the near berg out of frame, bergs and arch across the middle (scratchpad r10x44/strip.jpg). Task 2.2: complete (look gate passed, mean ≈ 7.07, every row ≥ 7). Browser guard for render_chunks.sh/bridge-stills.mjs → housekeeping for the next tools-touching task. Next: start the Kafli 02 frozen render (controller, Recipe R) from a separate clean worktree, since 3.2's tree is dirty.
+- 2026-12-04 19:31 UTC Kafli 02 frozen render started by the controller (Recipe R) from a separate clean worktree /tmp/k02rw at ff2aad6 (render_frozen refuses the live tree while 3.2's src is dirty) → out/kafli02, render.pid 17408; watcher in background. Runs alongside 3.2 (picture) and 2.3 (sound): stills will be slower; no regress while it runs.
+
+## 2026-12-04 Task 2.3 hand-back: DONE_WITH_CONCERNS, 5cc7d4b, pushed (pathspec commit, 18 files)
+- Music take 1 chosen (gear change E minor → G major at 32.5 s vs 32.53 planned; reveal brightest, sting ~59.0 s vs 58.47; callback D major; take 1 fades from ~78.8 s, so callback_loop repeats one bar 75.761 s/2.396 s, xfade 0.5995 s). Take 2 kept (pilot pattern). Credits 24,660 → 26,800 (2 × 1,070; cap reached). Counter was 17,222 at 0.2b's end: ~7.4k more spent outside the pipeline meanwhile.
+- 9 new CC0 Freesound SFX (manifest + credits); 55 hits + 24 beds. mixkit: pause-pair sides may be full `cue:`/`shot:` anchors (bare id = cue; Kafli 01 byte-identical test passes); Kafli 02 pause = ("shot:20", "burst-farm").
+- −14.1 LUFS, −1.4 dBTP, 4,110,400 samples, second run byte-identical (88dcf036…), pause 57.333–58.467 s exactly zero, check_music passes, SFX ≥ 3.9 dB under the voice on every word. Tests 59 (mixkit 9, mix 01 16, music 12, mix 02 22), RED first.
+- Concerns: music's own flood brass hit ~2.9 s late (19.1 s vs SFX 16.29 s), both takes; loop seams near 78.16/80.55/82.95/85.35 s; music ~1 dB hotter vs voice than Kafli 01; car bed under "Bíddu... vatn er mjúkt!".
+- Review dispatched (fresh reviewer; package review-ff2aad6..5cc7d4b.diff; measurement-based listening checks).
+
+- 2026-12-04 controller: STADA.md updated (02: E ✅ ff2aad6, F 🔍 5cc7d4b, G frozen render running), commit 3bd13c9 (pathspec). Briefs 4.2 and 6.2 and tpl/common.md: the concurrency line now names the parallel sound lane (Ruling 33) and background frozen renders; regress runs "for every ref in tools/regress.txt" after `pgrep -f 'render_chunks|remotion'` is empty. 4.2 carries the housekeeping: the Ruling 30 browser guard in render_chunks.sh and bridge-stills.mjs, with a test.
+
+- 2026-12-05 After the rate-limit reset, 3.2 and the 2.3 review were resumed via SendMessage.
+- Kafli 02 frozen render done: `out/kafli02/picture.mp4` = Kafli02 at ff2aad6, 2569 frames; worktree /tmp/k02rw removed.
+- Candidate mux (mix at 5cc7d4b) in scratch: 32.2 MB, −14.2 LUFS.
+  - The AAC peak is **−0.4 dBFS**, against Kafli 01's −1.4. Asked the sound fix round to look at the ceiling.
+  - Picture QA: no black or white frames. Frozen 991–1005 is a board hold under "Málið er nefnilega" (Kafli 01 has 6 such spans). The 40 flagged pops are caption and board builds, viewed in a frame strip, and match the pilot's count.
+- **Task 2.3 review 1: Needs fixes.**
+  - I1, Important: the BLIZZARD beds mask the consonants of the analogy at 1–4 kHz. Fix: −19/−23, plus a 1–4 kHz beds guard test.
+  - Minors M1–M6; the flood hit needs no fix.
+  - Fix round 1 was sent to the same sound implementer: I1, M1, M2, M5 and M6. M3 and M4 are accepted, and noted as "check by ear" for the user.
+
+## 2026-12-05 Task 3.2 hand-back: DONE_WITH_CONCERNS, 2c768e3 (and edbf06d, e5a1664), pushed
+- 31 shots, TOTAL 2623, pause 2153–2183. Self mean 7.03; rows 2, 3, 5 and 31 sit on the line.
+- vitest 416 / pytest 195 / tsc clean / still_check 0 / regress 11/11.
+- Shared changes: an opt-in `Stamp` `size` prop; the pilot coast moved to `shared/kit/iceland.ts`.
+- It noticed the sound lane's commits in the same tree (Ruling 33, as designed; its pathspec commit sat cleanly on top).
+- Review package: `review-ab6d673..2c768e3-k03.diff` (Kafli 02 src and sound paths excluded) and `review-3.2-commits.txt`. Fresh reviewer dispatched → `task-3.2-review-1.md`.
+
+## 2026-12-05 Task 2.3 fix round 1: 9444e89
+- I1, M1, M2, M5 and M6 are done.
+- ROCK on KRAKK was lowered −6 → −9 (chapter data only): the AAC peak went from +0.2 to −1.4 dBFS.
+- 61 tests pass; −14.1 LUFS, −1.4 dBTP; deterministic; Kafli 01 byte-identical.
+- Scoped fresh re-review dispatched → `task-2.3-review-2.md`.
+- Candidate final muxed in scratch: 32.15 MB; QA −14.1 LUFS, peak −1.4.
+
+## 2026-12-05 Kafli 02 blessed into regress (ff3cf9e)
+- Frames 377, 1206 and 2068 rendered at HEAD are byte-identical to the same frames rendered from an export of ff2aad6, the commit the film was rendered from.
+- regress now has 14 refs. The 4.2 brief is updated.
+- Task 4.2 dispatched (fresh implementer, base ff3cf9e) while 3.2 and 2.3 are in review.
+
+## 2026-12-05 Task 2.3 re-review: APPROVED (task-2.3-review-2.md)
+- New minors: N1 (no test guards the AAC peak; 0.38 dB margin at 24.98 s) and N2 (the row 18–19 wind plays at −63.5 dBFS; predates the round).
+- Both are carried to every future sound task via STADA.md.
+
+## 2026-12-05 Kafli 02 DELIVERED: final/kafli-02.mp4 (6cc2711), sent to the user
+- Picture ff2aad6, sound 9444e89, 32.15 MB, 85.63 s, −14.1 LUFS, peak −1.4 dBFS.
+- STADA updated: 02 ✅ through G; 03 E 🔍; 04 E running.
