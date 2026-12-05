@@ -23,6 +23,9 @@ const TRACK_N = 80;
  *  half-width per unit of ball radius */
 const TRACK_U = [-1, -0.45, 0, 0.45, 1] as const, TRACK_A = [0, 0.45, 0.75, 0.45, 0] as const, TRACK_K = TRACK_U.length;
 const TRACK_RGB = [0.42, 0.52, 0.7] as const, TRACK_W = 0.55;
+/** the contact shade under each ball: its rings' radii (per unit of ball radius), the alpha at its centre and each
+ *  ring, its colour (the shadow's blue-grey, linear) and its segments round */
+const CONTACT_RAD = [0.5, 0.85, 1.05, 1.25] as const, CONTACT_A = [0.8, 0.7, 0.55, 0.22, 0] as const, CONTACT_RGB = [0.42, 0.46, 0.62] as const, CONTACT_SEG = 32;
 
 export const snowCol = (x: number, z: number, y: number, slope: number, c: THREE.Color) => {
   const v = vnoise(x, z, 1 / 40), d = Math.hypot(x, z + 60);
@@ -125,11 +128,23 @@ export function buildBrekka(o: BrekkaOpts): THREE.Group {
     const tg = new THREE.BufferGeometry(); tg.setAttribute("position", new THREE.Float32BufferAttribute(tp, 3)); tg.setAttribute("uv", new THREE.Float32BufferAttribute(tu, 2));
     tg.setAttribute("color", new THREE.Float32BufferAttribute(tc, 4)); tg.setIndex(ti); tg.computeVertexNormals();
     const track = new THREE.Mesh(tg, trackM); track.name = name + "Track"; track.receiveShadow = true; track.userData.base = Float32Array.from(tp); track.layers.set(NOINK);
-    return [ball, track] as const;
+    // its contact shade: a soft blue-grey disc on the snow under it (CONTACT_RAD rings out to 1.25 r, darkest at the
+    // foot, gone at the rim), laid onto the slope each pose, so its foot reads as grounded in its shadow (NOINK, unlit)
+    const cp: number[] = [0, 0, 0], cc: number[] = [...CONTACT_RGB, CONTACT_A[0]], ci: number[] = [];
+    CONTACT_RAD.forEach((rr, k) => { for (let j = 0; j < CONTACT_SEG; j++) { const a = (j / CONTACT_SEG) * Math.PI * 2; cp.push(Math.cos(a) * rr, 0, Math.sin(a) * rr); cc.push(...CONTACT_RGB, CONTACT_A[k + 1]); } });
+    for (let j = 0; j < CONTACT_SEG; j++) { const j1 = (j + 1) % CONTACT_SEG; ci.push(0, 1 + j1, 1 + j); }
+    for (let k = 0; k < CONTACT_RAD.length - 1; k++) for (let j = 0; j < CONTACT_SEG; j++) {
+      const j1 = (j + 1) % CONTACT_SEG, a = 1 + k * CONTACT_SEG + j, b = 1 + k * CONTACT_SEG + j1, c = a + CONTACT_SEG, d = b + CONTACT_SEG; ci.push(a, b, c, b, d, c);
+    }
+    const cg = new THREE.BufferGeometry(); cg.setAttribute("position", new THREE.Float32BufferAttribute(cp, 3)); cg.setAttribute("color", new THREE.Float32BufferAttribute(cc, 4)); cg.setIndex(ci);
+    const contact = new THREE.Mesh(cg, contactM); contact.name = name + "Contact"; contact.userData.base = Float32Array.from(cp); contact.layers.set(NOINK); contact.renderOrder = 1; contact.frustumCulled = false;
+    ball.userData.contact = contact;
+    return [ball, track, contact] as const;
   };
-  const [ball, track] = mkBall("ball", 0); g.add(ball, track);
+  const contactM = new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4, fog: false });
+  const [ball, track, contact] = mkBall("ball", 0); g.add(ball, track, contact);
   const many = new THREE.Group(); many.name = "balls";
-  GENERATIONS.forEach((G, i) => { const [bl, tr] = mkBall("gen" + i, G.x); many.add(bl, tr); });
+  GENERATIONS.forEach((G, i) => { const [bl, tr, co] = mkBall("gen" + i, G.x); many.add(bl, tr, co); });
   g.add(many);
   setBrekka(g, 0, false);
   return g;
@@ -146,6 +161,11 @@ const poseBall = (ball: THREE.Object3D, track: THREE.Mesh, s: number) => {
   TRACK_U.forEach((u, j) => { const px = x + u * w; pos.setXYZ((n + 1) * TRACK_K + j, px, brekkaH(px, p[2]) + 0.03, p[2]); });
   pos.needsUpdate = true;
   track.geometry.setDrawRange(0, (n + 1) * (TRACK_K - 1) * 6); track.visible = s > 0.002;
+  // the contact shade laid on the snow under the ball, out to 1.25 r (the snow just in front of the ball's silhouette lies
+  // 0.7-0.85 r out from its foot, for the lenses' 10-20 degrees down)
+  const contact = ball.userData.contact as THREE.Mesh, cpos = contact.geometry.attributes.position as THREE.BufferAttribute, cb = contact.userData.base as Float32Array;
+  for (let k = 0; k < cpos.count; k++) { const px = p[0] + cb[k * 3] * r, pz = p[2] + cb[k * 3 + 2] * r; cpos.setXYZ(k, px, brekkaH(px, pz) + 0.04, pz); }
+  cpos.needsUpdate = true; contact.geometry.computeBoundingSphere();
 };
 /** the snowball at run share `run` (0 at the top .. 1 at the bottom); the generations' balls shown when `many`; each
  *  age sign up out of the snow by its share of `signs` (default all up) */

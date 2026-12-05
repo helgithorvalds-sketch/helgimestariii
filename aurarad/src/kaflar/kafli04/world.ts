@@ -14,7 +14,7 @@ import { NOINK } from "../../shared/look/ink";
 import { Cards, CamInfo } from "../../shared/cast/cards";
 import { buildStofa } from "../../shared/sets/stofa";
 import { buildStofaExtra } from "../kafli02/stofa-extra";
-import { SHOTS, ShotDef, camAt, stateAt, keyOf, whereOf, SEED, STOFA_AT, akey, HORIZON, type Where } from "./story";
+import { SHOTS, ShotDef, camAt, stateAt, keyOf, whereOf, SEED, STOFA_AT, akey, HORIZON, ballR, type Where } from "./story";
 import { buildBrekka, setBrekka } from "./brekka";
 import { stage } from "./cast";
 
@@ -97,10 +97,14 @@ export class World {
     lightRig(L, this.hemi, this.sun);
     const R = inside ? 6 : THREE.MathUtils.clamp(dist * 1.6 + 8, 8, 40);
     aimSun(this.sun, L, focus, sunDir, R);
-    // close on the snowball (rows 13-14): the preset's depth bias (~0.3 m over the shadow camera's 1100 m) lit a ring of
-    // snow round the ball's foot inside its own shadow, leaving a crescent that read as a fin; a tenth of it keeps the
-    // shadow whole under the ball (normalBias still keeps the snow clean)
-    if (w === "brekka" && (s.row === 13 || s.row === 14)) this.sun.shadow.bias = L.bias * 0.1;
+    // on the hill the balls are small (0.12-2.4 m): the shadow camera's 1100 m depth range made the preset's depth bias
+    // ~0.3 m, and normalBias (scaled by R) up to 0.05 m, which lit a band of snow between each ball's foot and its
+    // shadow (the balls hovered). Its depth range here hugs the focus (the sun is 900 m out: rig.ts aimSun), and the
+    // normal offset is held to the ball's size
+    if (w === "brekka") {
+      const sc = this.sun.shadow.camera; sc.near = 900 - 3 * R; sc.far = 900 + 3 * R; sc.updateProjectionMatrix();
+      this.sun.shadow.normalBias = Math.min(this.sun.shadow.normalBias, Math.max(0.006, 0.04 * ballR(st.run)));
+    }
     const Lk = s.dim === undefined ? L : { ...L, lit: L.lit.map((v) => v * s.dim!) as [number, number, number], shade: L.shade.map((v) => v * (0.5 + 0.5 * s.dim!)) as [number, number, number] };
     if (s.dim !== undefined) { this.sun.intensity *= s.dim; this.hemi.intensity *= s.dim; }
     applyLook(Lk, K, { sky: this.skyMat, fog: this.fog, fogRange: FOG[w], scene, ...(FAR_INK[w] ? { ink: FAR_INK[w] } : {}) });

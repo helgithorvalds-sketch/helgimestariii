@@ -28,8 +28,9 @@ describe("kafli04 timeline's 3D shots", () => {
     for (const s of D3) {
       expect(s.light).toBe(s.scene === "brekka" ? "clearday" : "day"); expect(lightOf(s)).toBe(s.light);
       const k = keyOf(s); expect(Math.abs(k.az)).toBeGreaterThanOrEqual(100); expect(Math.abs(k.az)).toBeLessThanOrEqual(130);
-      // the close shots of the ball (rows 13-14) take a higher sun, so its shadow stays under it instead of a fin beside it
-      if (s.scene === "brekka") { expect(k.el).toBeGreaterThanOrEqual(18); expect(k.el).toBeLessThanOrEqual(s.row === 13 || s.row === 14 ? 50 : 32); }
+      // the close shots of the ball (rows 13-14) take a higher sun, so its shadow stays under it instead of a fin beside it;
+      // row 23 too, so the signs it passes throw no long wedges into the frame
+      if (s.scene === "brekka") { expect(k.el).toBeGreaterThanOrEqual(18); expect(k.el).toBeLessThanOrEqual([13, 14, 23].includes(s.row ?? 0) ? 50 : 32); }
     }
   });
 });

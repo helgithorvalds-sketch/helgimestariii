@@ -65,7 +65,7 @@ export function build(W: Word[]): Timeline {
     { row: 21, at: ["skoðum", 1], scene: "bord" },
     { row: 22, at: ["lífeyrissjóðir", 0], scene: "bord" },
     // the ball passes the 27 sign on "tíu" and the 47 sign on "þrjátíu", rolling on at that speed
-    { row: 23, at: ["eftir", 1], scene: "brekka", ramp: [B("tiu"), B("thrjatiu")], run: [0.3, 0.62], ease: "lin" },
+    { row: 23, at: ["eftir", 1], scene: "brekka", ramp: [B("tiu"), B("thrjatiu")], run: [0.3, 0.62], ease: "lin", sunEl: 42 }, // shorter sign shadows: at 22 the passed signs threw long hard wedges into the frame
     { row: 24, at: ["og", 14], scene: "brekka", run: [0.86, 1], ease: "out" },
     { row: 25, at: ["þannig", 0], scene: "stofa" },
     { row: 26, at: ["einmitt", 0], scene: "stofa", swap: B("lengur") },
