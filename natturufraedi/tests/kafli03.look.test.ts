@@ -98,6 +98,21 @@ describe("kafli03 look round 2", () => {
 // away from the lip) and reads continuous (long, overlapping, rounded strokes with only a few short breaks, never
 // beads), with a faint foam head under the lip; the ice cap has no ice past its margin at any size (no stray island
 // at k = 1).
+describe("kafli03 Task 3.2 look: the melting edge's ground (row 29)", () => {
+  it("the wet pebbles round the lip read as wet grey stones, not near-black: the tile's base and stones are mid greys, the ground's tint >= 0.75 off the trickle and >= 0.55 on it", async () => {
+    const P = await import("../src/kaflar/kafli03/paint");
+    const lum = (h: string) => srgbLuma(new THREE.Color(h));
+    expect(lum(P.PEBBLES.base)).toBeGreaterThanOrEqual(0.3);
+    expect(P.PEBBLES.stone[0] / 255).toBeGreaterThanOrEqual(0.42);
+    const g = B.buildEdge({ seed: SEED }).getObjectByName("edgeGround") as THREE.Mesh;
+    const col = g.geometry.getAttribute("color"), y = new THREE.Color();
+    let lo = Infinity, hi = 0;
+    for (let i = 0; i < col.count; i++) { y.setRGB(col.getX(i), col.getY(i), col.getZ(i)); const l = srgbLuma(y); lo = Math.min(lo, l); hi = Math.max(hi, l); }
+    expect(hi).toBeGreaterThanOrEqual(0.75);
+    expect(lo).toBeGreaterThanOrEqual(0.55);
+  });
+});
+
 describe("kafli03 Task 3.2 first steps", () => {
   it("no ice beyond the cap's margin (r > 1.02 R) at any size, so the thick cap (k = 1) leaves no stray island off its edge", () => {
     for (const k of [1, 0.9, 0.6, 0.45, 0.07]) {

@@ -1,135 +1,210 @@
-// Timeline of Kafli 3 (Okjökull 2019), the world sampler (Recipe W): a 20-frame shot per row of the Skotlisti
-// (handrit/kafli-03.md) whose world elements differ, in its light: on Ok the hikers in the fog (1), the summit with
-// Langjökull far off (3), the ceremony (4), the ice cap before (7) and its last patches (9), the melting edge (29);
-// the plaque on its stone (5, 6, 31); Sóley's room (12, 16, 21, 22 thermal, 28). Task 3.2 replaces this with the real
-// timeline from the narration's words (shared/timeline.ts), keeping the world's contract (geo.ts, re-exported here).
-// Cameras use the shared grammar (shared/camera.ts): every hold creeps in. Ok and its plaque are in the daylight pack
-// (Task 0.3: the warm day, the mist on the slope, depth of field on every outdoor shot, a low key on the aerials).
-import { cameras, dolly, pushK, zoom, type Key } from "../../shared/camera";
-import { lookups, type Dof, type Timeline as ChapterTimeline } from "../../shared/timeline";
+// Timeline of Kafli 3 (Okjökull 2019): the Skotlisti (handrit/kafli-03.md) as shots timed to the narration's word onsets
+// (words.json), the world's ramps and the faces on their words, story beats, white flashes, and the cameras in the
+// shared camera grammar (shared/camera.ts: hard cuts on the word, smootherstep glides, every hold creeps in, kicks on
+// impacts), each 3D shot with its own lens key (the daylight pack: depth of field on every outdoor shot, a tilt-shift on
+// the aerials over Ok's flat shield, which take a low key). Nothing here is typed in as a frame number: build(words)
+// derives every boundary, beat, ramp and camera key from a word (shared/timeline.ts: frameOf(wordAt(words, word, nth))
+// - lead), so a re-timed narration re-times the film. 3D shots render Ok, its plaque, the melting edge and Sóley's
+// room; "bord" shots are flat explainer boards (Overlays.tsx, boards/) with no 3D layer. The world's contract (Ok, the
+// ice cap, the ceremony, the plaque, the room's faces, ShotDef, stateOf) lives in geo.ts and is re-exported from here.
+import words from "./words.json";
+import { type Word } from "../../shared/timing";
+import { at, cameras, dolly, pushK, zoom, type Key, type Shot } from "../../shared/camera";
+import { anchors, lookups, shotsOf, type Beat, type Dof, type Timeline as ChapterTimeline } from "../../shared/timeline";
 import { daylightDof } from "../../shared/look/rig";
-import { ShotDef, stateOf, V3, STONE, PLAQUE, EDGE, HERB_AT, hikePath, ICE, okHeight } from "./geo";
+import { ShotDef, stateOf, V3, STONE, PLAQUE, EDGE, HERB_AT, hikePath, ICE, CRATER, okHeight, HIKE } from "./geo";
 export * from "./geo";
+export { TAIL } from "../../shared/timeline";
 
-type Row = Omit<ShotDef, "id" | "a" | "b">;
+type Row = Omit<ShotDef, "id" | "a" | "b"> & { at?: [string, number] };
 export type Timeline = ChapterTimeline<ShotDef>;
-/** frames per sampler shot */
-export const SAMPLE = 20;
 
-const add = (p: V3, d: V3): V3 => [p[0] + d[0], p[1] + d[1], p[2] + d[2]];
 /** a point in Sóley's room (the shared set's frame) in the world */
-const R = (l: V3): V3 => add(HERB_AT, l);
-/** a point on the plaque: u across (-1..1), v down its face (0 top .. 1 bottom), d m out in front of it */
-const onPlaque = (u: number, v: number, d: number): V3 => {
+const R = (l: V3): V3 => at(HERB_AT, l);
+/** a point on the plaque: u across (-1 left .. 1 right, seen from in front), v down its face (0 top .. 1 bottom), d m out
+ *  in front of it */
+export const onPlaque = (u: number, v: number, d: number): V3 => {
   const [nx, , nz] = PLAQUE.n, rx = nz, rz = -nx; // the face's right, seen from in front
   return [PLAQUE.at[0] + rx * u * PLAQUE.w / 2 + nx * d, PLAQUE.at[1] + PLAQUE.h * (0.5 - v), PLAQUE.at[2] + rz * u * PLAQUE.w / 2 + nz * d];
 };
+/** a point h m above Ok's ground at (x, z) */
+const eye = (x: number, z: number, h: number): V3 => [x, okHeight(x, z) + h, z];
 
-export function build(): Timeline {
-  // the aerials over Ok's flat shield (3, 7, 9) take a low key (el 16), so its gullies and brow model
+/** the whole timeline from a word list (seconds): shots, beats, ramps, flashes, cameras, lens, kicks */
+export function build(W: Word[]): Timeline {
+  const { A, beat, TOTAL } = anchors(W);
+  const BEATS: Record<string, Beat> = {
+    jokul: beat("jökul"), agust: beat("ágúst"), skjold: beat("skjöld"), fjogur: beat("fjögur"), fimmtan: beat("fimmtán"),
+    skridur: beat("skríður"), okjokull: beat("okjökull"), ekki: beat("ekki"), talan: beat("talan"), saengin: beat("sængin"),
+    heldur: beat("heldur"), frysti: beat("frystikista"), frost: beat("frost"), thykka: beat("þykka"), bradna: beat("bráðna"),
+    adeins: beat("aðeins"), eitthvad: beat("eitthvað"),
+  };
+  const B = (k: string) => BEATS[k].f;
+  // the last sentence's words, each lit on its spoken word (row 31)
+  const LAST: [string, number][] = [["aðeins", 0], ["þú", 1], ["veist", 0], ["hvort", 0], ["við", 1], ["gerðum", 0], ["eitthvað", 0]];
+
+  // ---- the Skotlisti, row by row (one shot each); a ramp runs its world change over the words that speak it ----
   const ROWS: Row[] = [
-    // 1: a line of people in dark coats walks up the grey rubble slope in the fog
+    // the hook: the line of hikers in the fog; the camera rises over the top: rubble and a few snow patches, no glacier
     { row: 1, scene: "ok", light: "mist", mist: 1 },
-    // 3: wide over Ok's top: the crater and its lake, the stone with its ring of people, Langjökull white far off
-    { row: 3, scene: "ok", light: "warmday", sunEl: 16, crowd: true },
-    // 4: about a hundred people in a ring round the big stone; two kids carry the copper plaque to it
-    { row: 4, scene: "ok", light: "warmday", walk: [0.55, 0.66], crowd: true },
-    // 4, later: at the stone, the plaque turned to its face and pressed onto it, their hands on its edges
-    { row: 4, scene: "ok", light: "warmday", walk: [1, 1], press: [0.45, 0.62], crowd: true },
-    // 7: Ok before: a thick white ice cap on its top; arrows show the ice creeping out under its own weight
-    { row: 7, scene: "ok", light: "warmday", ice: [1, 1], arrows: [1, 1], sunEl: 16 },
-    // 8: the ice thins fast (time-lapse): mid-way, its margin pulled back, the arrows fading
-    { row: 8, scene: "ok", light: "warmday", ice: [0.45, 0.35], arrows: [0.6, 0.4], sunEl: 16 },
-    // 9: a few grey patches of ice left on the rubble
-    { row: 9, scene: "ok", light: "warmday", ice: [0.07, 0.065], sunEl: 16 },
-    // 29: a melting edge of ice; water drips off it and runs away
-    { row: 29, scene: "ok", set: "jadar", light: "warmday" },
-    // 5: over the stone and its plaque: behind it only grey rubble where the ice lay
-    { row: 5, scene: "skjoldur", light: "warmday" },
-    // 6: close on the plaque: its bottom line, 415 ppm, lights up
-    { row: 6, scene: "skjoldur", light: "warmday", lit: [0.3, 1] },
-    // 31: the last sentence's words light up one by one
-    { row: 31, scene: "skjoldur", light: "warmday", words: [3, 4.6] },
-    // 12: today: Sóley on her bed with her tablet and the plaque's photo
-    { row: 12, scene: "herbergi", light: "evening" },
-    // 16: Kári points up at the ceiling, sure of himself
-    { row: 16, scene: "herbergi", light: "evening" },
-    // 21: Sóley crawls under her thick duvet and pokes her head out
-    { row: 21, scene: "herbergi", light: "evening" },
-    // 22: the thermal camera: she glows under the duvet, the heat leaking out slowly
-    { row: 22, scene: "herbergi", light: "evening", thermal: true },
-    // 28: wrapped in her duvet, sweating, while Kári piles on more and more
-    { row: 28, scene: "herbergi", light: "evening", duvets: [3, 4] },
+    { row: 2, at: ["fyrir", 0], scene: "ok", light: "warmday", ice: [0.07, 0.07] },
+    // 2019: the summit from the air, Langjökull far off; the ceremony: the ring, the two kids pressing the plaque on
+    { row: 3, at: ["fjallið", 0], scene: "ok", light: "warmday", sunEl: 16, crowd: true, ice: [0.07, 0.07] },
+    { row: 4, at: ["krakkar", 0], scene: "ok", light: "warmday", crowd: true, walk: [0.72, 1], press: [0, 1],
+      ramps: { walk: [A("krakkar", 0, 2), B("skjold")], press: [B("skjold"), B("skjold") + 10] } },
+    // the stone with the bare rubble behind it; its plaque, the ppm line lit on its number
+    { row: 5, at: ["þar", 0], scene: "skjoldur", light: "warmday" },
+    { row: 6, at: ["neðst", 0], scene: "skjoldur", light: "warmday", lit: [0, 1], ramps: { lit: [B("fjogur"), B("fimmtan")] } },
+    // before: the thick cap creeping; it thins (time-lapse) and the arrows go; a few grey patches are left
+    { row: 7, at: ["jökull", 0], scene: "ok", light: "warmday", sunEl: 16, ice: [1, 1], arrows: [1, 1] },
+    { row: 8, at: ["en", 0], scene: "ok", light: "warmday", sunEl: 16, ice: [1, 0.12], arrows: [1, 0],
+      ramps: { ice: [B("okjokull"), A("hann", 0, 8)], arrows: [B("okjokull"), A("þunnur", 0, 2)] } },
+    { row: 9, at: ["hann", 0], scene: "ok", light: "warmday", sunEl: 16, ice: [0.075, 0.065] },
+    // the map: Ok goes grey, then every glacier fades
+    { row: 10, at: ["en", 1], scene: "bord", light: "day" },
+    { row: 11, at: ["talið", 0], scene: "bord", light: "day" },
+    // today: Sóley and the plaque's photo; "hvað þýðir talan?" (forvitin on "talan")
+    { row: 12, at: ["bíddu", 0], scene: "herbergi", light: "evening", swap: B("talan") },
+    // the molecules, the counter back to 280 and on past 415
+    { row: 13, at: ["af", 0], scene: "bord", light: "day" },
+    { row: 14, at: ["áður", 0], scene: "bord", light: "day" },
+    { row: 15, at: ["þeim", 0], scene: "bord", light: "day" },
+    // Kári: the ozone hole?
+    { row: 16, at: ["er", 3], scene: "herbergi", light: "evening" },
+    // the ozone layer; the greenhouse: sunlight in, heat out, held and sent back
+    { row: 17, at: ["nei", 0], scene: "bord", light: "day" },
+    { row: 18, at: ["málið", 0], scene: "bord", light: "day" },
+    { row: 19, at: ["sólin", 0], scene: "bord", light: "day" },
+    { row: 20, at: ["en", 3], scene: "bord", light: "day" },
+    // the duvet: Sóley under it; the thermal camera
+    { row: 21, at: ["þær", 1], scene: "herbergi", light: "evening" },
+    { row: 22, at: ["sængin", 1], scene: "herbergi", light: "evening", thermal: true },
+    // the likeness; the duvet pulled off (the pause); the freezer; -18
+    { row: 23, at: ["jörðin", 1], scene: "bord", light: "day" },
+    { row: 24, at: ["hvað", 1], scene: "bord", light: "day" },
+    { row: 25, at: ["hún", 1], scene: "bord", light: "day" },
+    { row: 26, at: ["átján", 0], scene: "bord", light: "day" },
+    // the duvet is good; but Kári piles them on ("of þykka": the next one, and his laugh)
+    { row: 27, at: ["sængin", 3], scene: "herbergi", light: "evening" },
+    { row: 28, at: ["en", 4], scene: "herbergi", light: "evening", duvets: [3, 4], ramps: { duvets: [B("thykka"), B("thykka") + 1] }, swap: B("thykka") },
+    // the melting edge; the plaque's last sentence, lit word by word
+    { row: 29, at: ["og", 9], scene: "ok", set: "jadar", light: "warmday" },
+    { row: 30, at: ["síðasta", 0], scene: "skjoldur", light: "warmday" },
+    { row: 31, at: ["aðeins", 0], scene: "skjoldur", light: "warmday", wordsAt: LAST.map(([w, n]) => A(w, n, 2)) },
   ];
-  const SHOTS: ShotDef[] = ROWS.map((r, i) => ({ ...r, id: i + 1, a: i * SAMPLE, b: (i + 1) * SAMPLE }));
-  const TOTAL = SHOTS.length * SAMPLE;
-  const sh = (row: number) => SHOTS.find((s) => s.row === row)!, press = SHOTS.find((s) => s.row === 4 && s.press)!;
-  /** a shot's camera in C: its row's, or (row 4 at the press) 40 */
-  const camOf = (s: ShotDef) => (s.press ? 40 : s.row!);
+  const SHOTS: ShotDef[] = shotsOf(ROWS, A, TOTAL);
+  const sh = (row: number) => SHOTS.find((s) => s.row === row)!;
+
+  /** crossfades (frames): 2019's plaque into the cap as it was; the thaw into its last patches; Sóley into the thermal
+   *  view; the edge's water into the plaque */
+  const XFADE: Record<number, number> = { [sh(7).id]: 12, [sh(9).id]: 12, [sh(22).id]: 10, [sh(30).id]: 12 };
+  /** white flash: the Earth freezing over (row 25) */
+  const FLASHES = [B("frysti")];
+  /** impact kicks (frame, gain): the slam on "jökul", the plaque pressed on, the extra duvet landing */
+  const KICKS: [number, number][] = [[B("jokul"), 0.8], [B("skjold"), 0.5], [B("thykka"), 0.6]];
 
   // ---- cameras ----
-  const S = STONE.at, th = 2.42, left: V3 = [Math.sin(th), 0, -Math.cos(th)], n = PLAQUE.n;
-  /** a point h m above Ok's ground at (x, z) */
-  const eye = (x: number, z: number, h: number): V3 => [x, okHeight(x, z) + h, z];
-  const hk = hikePath(276.5), hk2 = hikePath(255);
-  const C: Record<number, (f: number) => ReturnType<typeof zoom>> = {
-    // 1: low on the slope just above the leader, looking down the line: they climb toward us out of the mist, the
-    //    near ones' heads against it, the far ones fading where the slope falls away into it
-    1: (f) => zoom(eye(hk[0] + left[0] * 1.0, hk[2] + left[2] * 1.0, 1.05), add(hk2, [0, 1.7, 0]), 38, pushK(f, sh(1).a, 0.002), { roll: 0.06 }),
-    // 3: high from the south-west over the top: the crater and its lake, the stone and its ring, Langjökull beyond
-    3: (f) => zoom([-640, 330, 640], [170, -40, -230], 40, pushK(f, sh(3).a, 0.0015)),
-    // 4: inside the ring, north-west of the stone, up on a rock: the stone big at the left, the two kids coming at us
-    //    with the plaque between them, the ring's far side behind them
-    4: (f) => zoom(eye(S[0] - 2.9, S[2] - 1.9, 3.3), add(S, [2.0, 0.55, 2.15]), 38, pushK(f, sh(4).a, 0.002)),
-    // 7 / 9: from the air, far to the south-west: the cap (or its patches) on the top, the dark flanks under it
-    7: (f) => zoom([ICE.cx - 2300, 1250, ICE.cz + 2600], [ICE.cx + 60, -30, ICE.cz - 80], 46, pushK(f, sh(7).a, 0.0015)),
-    8: (f) => zoom([ICE.cx - 2300, 1250, ICE.cz + 2600], [ICE.cx + 60, -30, ICE.cz - 80], 46, pushK(f, sh(8).a, 0.0015)),
-    9: (f) => zoom([ICE.cx - 2300, 1250, ICE.cz + 2600], [ICE.cx + 60, -30, ICE.cz - 80], 46, pushK(f, sh(9).a, 0.0015)),
-    // 4 at the press: south-east of the stone's face, the kids either side pressing the plaque onto it
-    40: (f) => dolly(add(PLAQUE.at, [n[0] * 3.4 + 0.7, 0.45, n[2] * 3.4]), add(PLAQUE.at, [n[0] * 0.3, -0.15, n[2] * 0.3]), pushK(f, press.a, 0.003), { fov: 42 }),
-    // 29: low and close on the lip: the drips off it, the trickle running toward us
-    29: (f) => dolly(add(EDGE, [0.5, 0.78, 1.95]), add(EDGE, [-0.1, 0.22, 0.3]), pushK(f, sh(29).a, 0.003), { fov: 42 }),
-    // 5: risen over the stone: its top and the plaque low in the frame, the bare rubble beyond where the ice lay
-    5: (f) => zoom(onPlaque(0, -1.4, 1.6), [S[0] - n[0] * 30, S[1] - 4, S[2] - n[2] * 30], 50, pushK(f, sh(5).a, 0.002)),
-    // 6: close on the plaque's foot: the date and 415 ppm
-    6: (f) => dolly(onPlaque(0, 0.84, 0.62), onPlaque(0, 0.86, 0), pushK(f, sh(6).a, 0.003), { fov: 40 }),
-    // 31: close on the last sentence
-    31: (f) => dolly(onPlaque(0, 0.69, 0.8), onPlaque(0, 0.7, 0), pushK(f, sh(31).a, 0.002), { fov: 40 }),
-    // 12: from the room's front: Sóley on her bed's edge left of middle, the bedside lamp and its warm pool right of her
-    12: (f) => dolly(R([-0.2, 1.0, 0.7]), R([-0.36, 0.86, -1.5]), pushK(f, sh(12).a, 0.003), { fov: 44 }), // (the lamp and its pool on the wall right of her)
-    // 16: low in the room, looking up at Kári: the ceiling and its lamp over him, the dusk window behind
-    16: (f) => dolly(R([0.02, 0.55, 0.95]), R([0.3, 1.38, -0.45]), pushK(f, sh(16).a, 0.003), { fov: 50 }),
-    // 21 / 22: Sóley in her duvet, her head poking out
-    21: (f) => dolly(R([-0.55, 1.2, 0.2]), R([-1.0, 0.92, -1.5]), pushK(f, sh(21).a, 0.003), { fov: 40 }),
-    22: (f) => dolly(R([-0.55, 1.2, 0.2]), R([-1.0, 0.92, -1.5]), pushK(f, sh(22).a, 0.003), { fov: 40 }),
-    // 28: back in the room: the pile of duvets on the bed, Kári by it with another bundle
-    28: (f) => dolly(R([-0.38, 1.2, 1.5]), R([-0.28, 0.88, -1.2]), pushK(f, sh(28).a, 0.003), { fov: 46 }), // (Kári and both ends of his bundle in frame)
-  };
-  const CAMS: Record<number, Key[]> = Object.fromEntries(SHOTS.map((s) => [s.id, [{ f: s.a, s: C[camOf(s)] }]]));
-  // ---- lens: every shot (the daylight pack outdoors: simplify with depth of field, not fog; aerials a tilt-shift) ----
-  const look = (row: number) => (f: number) => C[row](f).look;
+  const S = STONE.at, n = PLAQUE.n, th = HIKE.th, left: V3 = [Math.sin(th), 0, -Math.cos(th)];
+  // 1: in the fog, eye-high a metre to the side of the path 7 m above the leader, looking down the line: it climbs
+  //    toward us, the leader right of centre about 30 % of the frame's height, the rest stacking up behind into the
+  //    mist (the hikers' cards are front views, so the lens is up-slope of them; a 9:16 frame is only ~23 degrees wide,
+  //    so the lens keeps close to the line)
+  const s1 = sh(1), lead = HIKE.s0 + HIKE.speed * 1.3, c1 = hikePath(lead + 7), l1 = hikePath(lead - 10);
+  const C1 = (f: number) => zoom(eye(c1[0] + left[0] * 1.0, c1[2] + left[2] * 1.0, 1.5), at(l1, [0, 1.0, 0]), 40, pushK(f, s1.a, 0.0018));
+  // 2: on the crown's south-west edge, low over the rubble toward a hollow with a snow patch, rising and tilting down:
+  //    the top bare, a few grey snow patches, no glacier
+  const s2 = sh(2);
+  const C2a = (f: number) => zoom(eye(-480, 130, 2.5), eye(-330, -40, 1.5), 44, pushK(f, s2.a, 0.001));
+  const C2b = (f: number) => zoom(eye(-500, 150, 95), eye(-300, -110, 0), 44, pushK(f, s2.a, 0.001));
+  // 3: 140 m over the crown's south-west edge, looking north-east over the crater and its lake to Langjökull
+  const s3 = sh(3);
+  const C3 = (f: number) => zoom(eye(-350, 380, 140), eye(CRATER.x, CRATER.z, 0), 40, pushK(f, s3.a, 0.0012));
+  // 4: a high three-quarter from outside the ring on the kids' side, south-east of the stone: the kids carry the
+  //    plaque in and press it onto the stone's face; the ring an arc behind them
+  const s4 = sh(4), d4: V3 = [0.62, 0, 0.79];
+  const C4 = (f: number) => zoom(at(S, [d4[0] * 7.6, 3.6, d4[2] * 7.6]), at(PLAQUE.at, [n[0] * 0.5, -0.25, n[2] * 0.5]), 36, pushK(f, s4.a, 0.0025));
+  // 5: the crane: low on the plaque's face, rising over the stone's top: behind it only grey rubble where the ice lay
+  const s5 = sh(5);
+  const C5a = (f: number) => dolly(onPlaque(0, 0.45, 1.3), onPlaque(0, 0.45, 0), pushK(f, s5.a, 0.002), { fov: 46 });
+  const C5b = (f: number) => dolly(onPlaque(0, -1.8, 2.1), [S[0] - n[0] * 25, S[1] - 3, S[2] - n[2] * 25], 1, { fov: 48 }); // (the horizon ~30 % down)
+  // 6: the plaque's foot, its whole width in frame: the ppm line lights in the middle third
+  const s6 = sh(6);
+  const C6 = (f: number) => dolly(onPlaque(0, 0.78, 1.0), onPlaque(0, 0.8, 0), pushK(f, s6.a, 0.0018), { fov: 50 });
+  // 7-8: from the air, 4.2 km south-west and 2.7 km up (33 degrees down, so Langjökull stays above the frame): the
+  //      thick cap centred on Ok's dark flanks, then the thaw in place (one creeping camera across the cut)
+  const s7 = sh(7);
+  const C7 = (f: number) => zoom([ICE.cx - 2960, 2720, ICE.cz + 2960], [ICE.cx + 40, -40, ICE.cz - 40], 52, pushK(f, s7.a, 0.0009));
+  // 9: closer and lower: the last grey patches on the crown, the crater's lake
+  const s9 = sh(9);
+  const C9 = (f: number) => zoom([ICE.cx - 900, 560, ICE.cz + 900], [ICE.cx + 40, -60, ICE.cz - 60], 40, pushK(f, s9.a, 0.0012));
+  // 12: Sóley on her bed's edge with her tablet, the lamp's warm pool in the right third
+  const s12 = sh(12);
+  const C12 = (f: number) => dolly(R([0.05, 1.0, 0.75]), R([-0.52, 0.9, -1.4]), pushK(f, s12.a, 0.0025), { fov: 40 });
+  // 16: low, up at Kári pointing at the ceiling lamp
+  const s16 = sh(16);
+  const C16 = (f: number) => dolly(R([0.0, 0.42, 1.15]), R([0.3, 1.42, -0.45]), pushK(f, s16.a, 0.0025), { fov: 54 });
+  // 21-22: Sóley's head out of the duvet, close; the thermal view the same framing, pushing on
+  const s21 = sh(21);
+  const C21 = (f: number) => dolly(R([-0.6, 1.2, 0.05]), R([-1.0, 0.98, -1.5]), pushK(f, s21.a, 0.0022), { fov: 40 });
+  // 27: snug in the duvet: a little wider, from the lamp's side
+  const s27 = sh(27);
+  const C27 = (f: number) => dolly(R([-0.25, 1.15, 0.1]), R([-1.02, 0.95, -1.52]), pushK(f, s27.a, 0.0025), { fov: 44 });
+  // 28: both of them: Sóley in her pile, Kári in the right third with the next one
+  const s28 = sh(28);
+  const C28 = (f: number) => dolly(R([-0.34, 1.22, 1.9]), R([-0.3, 0.88, -1.2]), pushK(f, s28.a, 0.0025), { fov: 46 });
+  // 29: low past the trickle's end, 6 m from the lip (0.7 m over the ground there, which rises 1.2 m from the lip),
+  //     looking back up it to the dripping lip in the upper third: the water an S from the bottom edge up to the lip
+  const s29 = sh(29), c29x = EDGE[0] + 0.9, c29z = EDGE[2] + 6.0;
+  const C29 = (f: number) => dolly([c29x, okHeight(c29x, c29z) + 0.7, c29z], at(EDGE, [0.3, -0.05, 1.4]), pushK(f, s29.a, 0.003), { fov: 34 });
+  // 30: down the plaque from its title to the last sentence
+  const s30 = sh(30);
+  const C30a = (f: number) => dolly(onPlaque(0, 0.2, 0.9), onPlaque(0, 0.2, 0), 1, { fov: 40 });
+  const C30b = (f: number) => dolly(onPlaque(0, 0.7, 0.9), onPlaque(0, 0.7, 0), pushK(f, s30.a + 40, 0.002), { fov: 40 });
+  // 31: the last sentence, pushing in; it ends centred on "eitthvað"
+  const s31 = sh(31);
+  const C31 = (f: number) => dolly(onPlaque(0, 0.7, 0.85), onPlaque(0, 0.7, 0), pushK(f, s31.a, 0.002), { fov: 40 });
+  const C31b = (f: number) => dolly(onPlaque(0.42, 0.725, 0.34), onPlaque(0.42, 0.725, 0), 1, { fov: 40 });
+
+  const one = (s: ShotDef, c: (f: number) => Shot): [number, Key[]] => [s.id, [{ f: s.a, s: c }]];
+  const CAMS: Record<number, Key[]> = Object.fromEntries([
+    one(s1, C1),
+    [s2.id, [{ f: s2.a, s: C2a }, { f: s2.a + 3, dur: 22, s: C2b }]],
+    one(s3, C3), one(s4, C4),
+    [s5.id, [{ f: s5.a, s: C5a }, { f: s5.a + 3, dur: 36, s: C5b }]],
+    one(s6, C6), one(s7, C7), one(sh(8), C7), one(s9, C9),
+    one(s12, C12), one(s16, C16), one(s21, C21), one(sh(22), C21), one(s27, C27), one(s28, C28), one(s29, C29),
+    [s30.id, [{ f: s30.a, s: C30a }, { f: s30.a + 4, dur: 44, s: C30b }]],
+    [s31.id, [{ f: s31.a, s: C31 }, { f: B("eitthvad") - 34, dur: 40, s: C31b }]],
+  ]);
+
+  // ---- lens: every outdoor shot on its subject (daylightDof: cInf 6-10, the aerials a tilt-shift of about 6), the
+  // room's close-ups on the face ----
+  const look = (c: (f: number) => Shot) => (f: number) => c(f).look as V3;
   const DOF: Dof[] = [
-    daylightDof(sh(1).a, () => add(hk, [0, 1.3, 0]), "ground", 7),          // the leader and the line behind him
-    daylightDof(sh(3).a, look(3), "aerial"),
-    daylightDof(sh(4).a, () => add(S, [2.0, 1.0, 2.2])),                     // the kids and the plaque
-    daylightDof(press.a, () => PLAQUE.at),                                     // the plaque between their hands
-    daylightDof(sh(7).a, look(7), "aerial"),
-    daylightDof(sh(8).a, look(8), "aerial"),
-    daylightDof(sh(9).a, look(9), "aerial"),
-    daylightDof(sh(29).a, () => add(EDGE, [-0.1, 0.34, 0.05]), "ground", 7), // the lip
-    daylightDof(sh(5).a, () => onPlaque(0, 0.2, 0)),                         // the stone and its plaque
-    daylightDof(sh(6).a, () => onPlaque(0, 0.86, 0), "ground", 7),
-    daylightDof(sh(31).a, () => onPlaque(0, 0.7, 0), "ground", 7),
-    { f: sh(12).a, cInf: 7, focus: () => R([-0.58, 1.0, -1.3]) },
-    { f: sh(16).a, cInf: 6, focus: () => R([0.32, 1.3, -0.42]) },
-    { f: sh(21).a, cInf: 7, focus: () => R([-1.02, 0.95, -1.52]) },
-    { f: sh(28).a, cInf: 5, focus: () => R([-0.6, 0.95, -1.3]) },
+    daylightDof(s1.a, () => at(hikePath(lead - 1.5 * HIKE.gap), [0, 1.3, 0]), "ground", 7),               // hikers 2-3
+    daylightDof(s2.a, look(C2b), "ground", 7),
+    daylightDof(s3.a, () => eye(CRATER.x - 120, CRATER.z + 110, 0), "aerial", 5.5),                           // the crater's rim
+    daylightDof(s4.a, () => PLAQUE.at, "ground", 7),                                                          // the plaque between their hands
+    daylightDof(s5.a, () => onPlaque(0, 0.3, 0), "ground", 7),                                                // the stone and its plaque
+    daylightDof(s6.a, () => onPlaque(0, 0.86, 0), "ground", 7),
+    daylightDof(s7.a, look(C7), "aerial", 6),
+    daylightDof(sh(8).a, look(C7), "aerial", 6),
+    daylightDof(s9.a, look(C9), "aerial", 6),
+    { f: s12.a, cInf: 7, focus: () => R([-0.58, 1.0, -1.3]) },                                                // Sóley
+    { f: s16.a, cInf: 6, focus: () => R([0.32, 1.3, -0.42]) },                                                // Kári
+    { f: s21.a, cInf: 7, focus: () => R([-1.02, 0.95, -1.52]) },                                              // her face
+    { f: sh(22).a, cInf: 6, focus: () => R([-1.02, 0.95, -1.52]) },
+    { f: s27.a, cInf: 7, focus: () => R([-1.02, 0.95, -1.52]) },
+    { f: s28.a, cInf: 5, focus: () => R([-0.6, 0.95, -1.3]) },
+    daylightDof(s29.a, () => at(EDGE, [0.05, 0.3, 0.0]), "ground", 7),                                      // the lip and its drips
+    daylightDof(s30.a, look(C30b), "ground", 7),
+    daylightDof(s31.a, () => onPlaque(0.2, 0.7, 0), "ground", 7),
   ];
-  return { SHOTS, TOTAL, XFADE: {}, FLASHES: [], BEATS: {}, CAMS, DOF, KICKS: [] };
+  return { SHOTS, TOTAL, XFADE, FLASHES, BEATS, CAMS, DOF, KICKS };
 }
 
-// ---------------- the sampler ----------------
-export const TL = build();
+// ---------------- the film, from the recorded narration ----------------
+export const TL = build(words as Word[]);
 export const { SHOTS, TOTAL, XFADE, FLASHES, BEATS } = TL;
 export const { shotAt, layersAt, dofAt } = lookups(TL);
 export const { camAt, kickAt } = cameras(TL.CAMS, TL.KICKS);

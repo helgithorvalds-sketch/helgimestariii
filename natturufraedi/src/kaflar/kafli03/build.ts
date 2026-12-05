@@ -255,7 +255,7 @@ export function buildEdge(o: { seed: number }): THREE.Group {
   for (let k = 0; k <= N; k++) for (let i = 0; i <= N; i++) {
     const x = -4 + (8 * i) / N, z = -3 + (9 * k) / N, wet = Math.max(Math.exp(-((x - 0.2) ** 2) / 2.5 - ((z - 1.2) ** 2) / 5) * sm(-0.6, 0.2, z), Math.exp(-(((x - trickleX(Math.max(0, z + 0.3) / TRICKLE.len, s)) / 0.16) ** 2)) * sm(-0.4, 0, z));
     gp.push(ex + x, ey + gy(x, z) - 0.01, ez + z); gu.push(x / 0.9, z / 0.9);
-    c.copy(SCREE).lerp(PALE, 0.25).multiplyScalar(1.15 - 0.55 * wet); gc.push(c.r, c.g, c.b);
+    c.copy(SCREE).lerp(PALE, 0.25).multiplyScalar(1.4 - 0.55 * wet); gc.push(c.r, c.g, c.b);
   }
   for (let k = 0; k < N; k++) for (let i = 0; i < N; i++) { const a = k * (N + 1) + i, b = a + 1, cc = a + N + 1, d = cc + 1; gi.push(a, cc, b, b, cc, d); }
   const gg = new THREE.BufferGeometry();

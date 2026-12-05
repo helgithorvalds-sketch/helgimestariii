@@ -182,7 +182,7 @@ export class World {
     (this.plaqueFace.userData as { lit: number; words: number }).words = Math.round(st.words * 4) / 4;
     this.herb.visible = inside;
     if (inside) {
-      const row = s.row ?? 12, fc = FACES(row, st.k), n = row >= 21 ? Math.max(1, Math.min(5, st.duvets)) : 0;
+      const row = s.row ?? 12, fc = FACES(row, st.k, st.late), n = row >= 21 ? Math.max(1, Math.min(5, st.duvets)) : 0;
       this.cocoons.forEach((cc, i) => (cc.visible = i + 1 === n));
       this.room.getObjectByName("duvet")!.visible = n === 0; // her duvet is round her
       this.bundle.visible = !!fc.carry;

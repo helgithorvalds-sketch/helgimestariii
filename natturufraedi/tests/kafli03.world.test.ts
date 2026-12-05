@@ -1,5 +1,5 @@
-// Kafli 3's world (Recipe W, Task 3.1): the sampler timeline covers every 3D scene of the Skotlisti (one 20-frame
-// shot per row the world must stage, in its light), every set builder is deterministic for a fixed seed, and the
+// Kafli 3's world (Recipe W, Task 3.1; the real timeline since Task 3.2): every 3D scene of the Skotlisti has its shots
+// (each row the world must stage, in its light), every set builder is deterministic for a fixed seed, and the
 // world's contract (Ok's ice cap thinning to a few patches, the hikers on the slope, the ring of people round the
 // stone, the two kids carrying the plaque to it, the plaque's words, the duvets piling up) behaves as the Skotlisti
 // needs.
@@ -23,40 +23,31 @@ const skotlistiScenes = () => {
   return [...new Set(ids)];
 };
 
-describe("kafli03 sampler timeline", () => {
-  it("shots are contiguous from 0 to TOTAL, numbered 1..n, 20 frames each", () => {
-    expect(SHOTS[0].a).toBe(0);
-    SHOTS.forEach((s, i) => {
-      expect(s.id).toBe(i + 1);
-      expect(s.b - s.a).toBe(20);
-      if (i) expect(s.a).toBe(SHOTS[i - 1].b);
-    });
-    expect(SHOTS[SHOTS.length - 1].b).toBe(TOTAL);
-  });
-  it("every 3D scene of the Skotlisti has a shot, and it is 3D; bord is the only flat one", () => {
+describe("kafli03 real timeline: the world's side", () => {
+  it("every 3D scene of the Skotlisti has its shots, and they are 3D; bord is the only flat one", () => {
     const scenes = skotlistiScenes();
     expect(scenes.sort()).toEqual(["bord", "herbergi", "ok", "skjoldur"]);
-    for (const sc of scenes.filter((x) => x !== "bord")) {
-      const s = SHOTS.find((x) => x.scene === sc);
-      expect(s, `no sampler shot for ${sc}`).toBeDefined();
-      expect(is3D(s!.id), sc).toBe(true);
+    for (const sc of scenes) {
+      const s = SHOTS.filter((x) => x.scene === sc);
+      expect(s.length, `no shot for ${sc}`).toBeGreaterThan(0);
+      for (const x of s) expect(is3D(x.id), `${sc} shot ${x.id}`).toBe(sc !== "bord");
     }
-    expect(SHOTS.every((s) => s.scene !== "bord")).toBe(true);
+    expect(SHOTS[SHOTS.length - 1].b).toBe(TOTAL);
   });
-  it("the rows whose world elements differ each have a shot: the hikers (1), the summit (3), the ceremony (4) and its press, the stone (5), the plaque (6, 31), the ice cap (7), thinning (8) and its patches (9), the room (12, 16, 21, 22, 28), the melting edge (29)", () => {
-    const rows = SHOTS.map((s) => s.row);
-    for (const r of [1, 3, 4, 5, 6, 7, 8, 9, 12, 16, 21, 22, 28, 29, 31]) expect(rows, `row ${r}`).toContain(r);
-    const thaw = SHOTS.find((s) => s.row === 8)!;
-    expect(thaw.ice![0]).toBeGreaterThan(0.25); expect(thaw.ice![1]).toBeLessThan(0.55); // mid-thaw
-    expect(thaw.arrows![1]).toBeGreaterThan(0.2); expect(thaw.arrows![1]).toBeLessThan(0.8);
-    const press = SHOTS.find((s) => s.row === 4 && (s.press?.[1] ?? 0) > 0)!;
-    expect(press, "row 4 at the press").toBeDefined();
-    expect(press.walk![0]).toBe(1);
-    expect(SHOTS.find((s) => s.row === 7)!.ice![0]).toBe(1);
-    expect(SHOTS.find((s) => s.row === 9)!.ice![1]).toBeLessThan(0.15);
-    expect(SHOTS.find((s) => s.row === 22)!.thermal).toBe(true);
-    expect(SHOTS.find((s) => s.row === 29)!.set).toBe("jadar");
-    expect(SHOTS.find((s) => s.row === 1)!.mist).toBeGreaterThan(0);
+  it("the rows whose world elements differ stage them: the hikers in the mist (1), the press (4), the cap whole (7), thinning with its arrows fading (8), its patches (9), the thermal view (22), the melting edge (29)", () => {
+    const row = (r: number) => SHOTS.find((s) => s.row === r)!;
+    const thaw = row(8);
+    expect(thaw.ice![0]).toBe(1); expect(thaw.ice![1]).toBeLessThan(0.2); // from whole to thin over the shot
+    expect(thaw.arrows).toEqual([1, 0]);
+    expect(thaw.ramps?.ice, "the thinning rides its words").toBeDefined();
+    const press = row(4);
+    expect(press.press![1]).toBe(1);
+    expect(press.walk![1]).toBe(1);
+    expect(row(7).ice![0]).toBe(1);
+    expect(row(9).ice![1]).toBeLessThan(0.15);
+    expect(row(22).thermal).toBe(true);
+    expect(row(29).set).toBe("jadar");
+    expect(row(1).mist).toBeGreaterThan(0);
   });
   it("lights: the daylight pack's warm day on Ok and its plaque (the mist on the slope, row 1), the interior evening in the room", () => {
     for (const s of SHOTS) {
@@ -283,7 +274,7 @@ describe("kafli03 world contract", () => {
 
 describeDaylightChapter({
   nn: "03", story: async () => (await import("../src/kaflar/kafli03/story")) as never, world: async () => (await import("../src/kaflar/kafli03/world")) as never,
-  indoor: (s) => s.scene === "herbergi", aerial: [3, 7, 8, 9],
+  indoor: (s) => s.scene === "herbergi" || s.scene === "bord", aerial: [3, 7, 8, 9],
 });
 describe("kafli03 mist (row 1)", () => {
   it("the mist light, its fog thick: the slope and the line's far end dissolve, the ink with them (no mist wall)", async () => {

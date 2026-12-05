@@ -155,7 +155,7 @@ const thermal = (p: Pen, draw: (p: Pen) => void) => {
   layer([[0, "rgba(255,246,192,0.95)"], [0.55, "rgba(255,230,120,0.5)"], [1, "rgba(255,200,80,0)"]], "screen", m.a * 120);
 };
 const room = (c: Ctx, s: ShotDef) => {
-  const row = s.row ?? 12, w = FACES(row, c.st.k), ls = lidAt(c.f, 21), lk = lidAt(c.f, 34), cocoon = row >= 21;
+  const row = s.row ?? 12, w = FACES(row, c.st.k, c.st.late), ls = lidAt(c.f, 21), lk = lidAt(c.f, 34), cocoon = row >= 21;
   // Sóley: on the bed's edge (with the tablet), or in the cocoon (her chin at its collar)
   // (a seated card's chin is 0.555 x scale over its foot: in the cocoon it sits just under the duvet's collar)
   const sp = W(cocoon ? SPOTS.cocoon : SPOTS.soleyBed), y = cocoon ? sp[1] + COCOON.h - 0.555 * KID_SCALE + 0.03 : sp[1] - 0.095 * KID_SCALE;

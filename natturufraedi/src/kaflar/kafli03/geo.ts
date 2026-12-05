@@ -193,17 +193,20 @@ export const HERB_AT: V3 = [30000, 0, 30000];
 
 // ---------------- the room: who looks how (Task 3.2 times the changes to the words) ----------------
 export type Faces = { soley: Expr; kari?: Expr; tablet?: boolean; point?: boolean; carry?: boolean; soleyLook?: number; kariLook?: number; soleyY?: number; sweat?: boolean };
-/** who is in the room and how they look for Skotlisti row `row`, k = 0..1 through the shot */
-export const FACES = (row: number, k: number): Faces => {
+/** who is in the room and how they look for Skotlisti row `row`, k = 0..1 through the shot; `late` = after the shot's
+ *  face change (its swap word, story.ts; a shot without one is all "late") */
+export const FACES = (row: number, k: number, late = true): Faces => {
   switch (row) {
-    // "Bíddu... hvað þýðir talan?": forvitin (the Skotlisti's `whistle` has shut dash eyes and reads sleepy on her tablet;
-    // `curious` keeps its round "o" mouth with open eyes and raised inner brows, as Kafli 2's row 17 did)
-    case 12: return { soley: "curious", tablet: true, soleyY: 0.5 };
+    // "Bíddu... hvað þýðir talan?": reading her tablet, then forvitin on "talan" (the Skotlisti's `whistle` has shut dash
+    // eyes and reads sleepy on her tablet; `curious` keeps its round "o" mouth with open eyes and raised inner brows, as
+    // Kafli 2's row 17 did)
+    case 12: return late ? { soley: "curious", tablet: true, soleyY: 0.5 } : { soley: "smile", tablet: true, soleyY: 1 };
     case 16: return { soley: "smile", kari: "grin", point: true, soleyLook: 1, kariLook: -1 }; // sure of himself, pointing up
     case 21: return { soley: "smile_closed" };
     case 22: return { soley: "smile_closed" };
     case 27: return { soley: "relief" };
-    case 28: return { soley: "pained", kari: "laugh", carry: true, sweat: true, soleyLook: 1, kariLook: -1 };
+    // sweating and cross under the pile; Kári grins as he brings another, and laughs as it goes on ("of þykka")
+    case 28: return { soley: "pained", kari: late ? "laugh" : "grin", carry: true, sweat: true, soleyLook: 1, kariLook: -1 };
     default: return { soley: "smile" };
   }
 };
@@ -236,7 +239,15 @@ export type ShotDef = {
   mist?: number;
   /** fog distances x this (the wide shots see further) */
   clear?: number;
+  /** the frames [f0, f1] each ramp runs over (story.build: each on its word); a ramp without one runs over the shot */
+  ramps?: Partial<Record<Ramp, [number, number]>>;
+  /** the frame each word of the last sentence lights on (row 31: its spoken word) */
+  wordsAt?: number[];
+  /** the frame the faces change (FACES' `late`) */
+  swap?: number;
 };
+/** the world changes a shot ramps */
+export type Ramp = "ice" | "arrows" | "walk" | "press" | "lit" | "duvets";
 
 /** the default key per scene and set: outdoors from beside or behind the lens's shoulder (az 100-130, el 22-32: what
  *  faces the lens is lit, the shade an accent; Kafli 2's look lessons); in the room the lamp's side. A shot's own
@@ -249,12 +260,16 @@ export const keyOf = (s: ShotDef) => {
   return s.sunAz === undefined && s.sunEl === undefined ? k : { az: s.sunAz ?? k.az, el: s.sunEl ?? k.el };
 };
 
+/** frames a word of the last sentence takes to light up fully (row 31) */
+export const WORD_FADE = 4;
 /** story state of shot s at frame f */
 export const stateOf = (s: ShotDef, f: number) => {
   const n = Math.max(1, s.b - s.a - 1), k = clamp01((f - s.a) / n);
-  const lerp = (r?: [number, number], d = 0) => (r ? r[0] + (r[1] - r[0]) * k : d);
+  const kOf = (c: Ramp) => { const r = s.ramps?.[c]; return r ? clamp01((f - r[0]) / Math.max(1, r[1] - r[0])) : k; };
+  const lerp = (c: Ramp, r?: [number, number], d = 0) => (r ? r[0] + (r[1] - r[0]) * kOf(c) : d);
+  const words = s.wordsAt ? s.wordsAt.reduce((a, w) => a + clamp01((f - w) / WORD_FADE), 0) : s.words ? s.words[0] + (s.words[1] - s.words[0]) * k : 0;
   return {
-    k, ice: lerp(s.ice), arrows: lerp(s.arrows), walk: lerp(s.walk), press: lerp(s.press), lit: lerp(s.lit), words: lerp(s.words),
-    duvets: Math.round(lerp(s.duvets, 1)), thermal: s.thermal ?? false, mist: s.mist ?? 0,
+    k, ice: lerp("ice", s.ice), arrows: lerp("arrows", s.arrows), walk: lerp("walk", s.walk), press: lerp("press", s.press), lit: lerp("lit", s.lit), words,
+    duvets: Math.round(lerp("duvets", s.duvets, 1)), thermal: s.thermal ?? false, mist: s.mist ?? 0, late: s.swap === undefined || f >= s.swap,
   };
 };

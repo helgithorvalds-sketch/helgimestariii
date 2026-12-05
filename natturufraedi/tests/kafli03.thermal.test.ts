@@ -6,7 +6,7 @@ import { describe, it, expect, beforeAll } from "vitest";
 import * as THREE from "three";
 import { fakeCanvas } from "./helpers/canvas";
 import { expectPerDrawSafe } from "./helpers/perDraw";
-import { SHOTS } from "../src/kaflar/kafli03/story";
+import { SHOTS, is3D } from "../src/kaflar/kafli03/story";
 
 type W = { root: THREE.Object3D; update(id: number, f: number, cam: THREE.PerspectiveCamera, scene: THREE.Scene): THREE.Vector3 };
 let A: W, B: W;
@@ -73,6 +73,6 @@ describe("kafli03 thermal view across a crossfade (two Worlds, shared materials)
 describe("kafli03 the per-draw guard (Task 5.1 review 1, I1): no per-draw material shared with an unhooked mesh in a World", () => {
   it("posed on every shot (the thermal row 22 among them), every mesh of a material that some mesh sets per draw is hooked", () => {
     const W = new (A.constructor as new () => W)(), cam = new THREE.PerspectiveCamera(), sc = new THREE.Scene();
-    for (const s of SHOTS) { W.update(s.id, s.a + 10, cam, sc); expectPerDrawSafe(W.root, `row ${s.row}`); }
+    for (const s of SHOTS.filter((x) => is3D(x.id))) { W.update(s.id, s.a + 10, cam, sc); expectPerDrawSafe(W.root, `row ${s.row}`); }
   }, 120000);
 });

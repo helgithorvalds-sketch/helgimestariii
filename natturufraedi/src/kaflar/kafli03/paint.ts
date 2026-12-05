@@ -46,10 +46,13 @@ export const rubbleTex = () => ctex(K("rubble2"), 1024, 1024, (g, r) => {
 
 /** wet pebbles at the melting edge (1024 x 1024, a 0.9 m tile): rounded stones of mixed grey packed close, dark wet
  *  gaps, a small wet glint on each */
-export const pebbleTex = () => ctex(K("pebbles"), 1024, 1024, (g, r) => {
-  g.fillStyle = "#3e4045"; g.fillRect(0, 0, 1024, 1024);
+/** the wet pebbles' tile: its base (the gaps) and the stones' grey range (0-255); mid greys, so the wet ground round
+ *  the lip reads as wet stones in the sun, not near-black (Task 3.2's row 29 still) */
+export const PEBBLES = { base: "#5c5f65", stone: [118, 190] as const };
+export const pebbleTex = () => ctex(K("pebbles2"), 1024, 1024, (g, r) => {
+  g.fillStyle = PEBBLES.base; g.fillRect(0, 0, 1024, 1024);
   for (let i = 0; i < 900; i++) {
-    const x = r() * 1024, y = r() * 1024, R = 10 + r() * 34 * r(), c = 95 + r() * 80, tone = r();
+    const x = r() * 1024, y = r() * 1024, R = 10 + r() * 34 * r(), c = PEBBLES.stone[0] + r() * (PEBBLES.stone[1] - PEBBLES.stone[0]), tone = r();
     wrap((ox, oy) => {
       g.fillStyle = tone > 0.93 ? `rgb(${c + 12},${c - 2},${c - 8})` : `rgb(${c},${c + 2},${c + 8})`;
       g.beginPath(); g.ellipse(x + ox, y + oy, R, R * (0.6 + 0.3 * tone), tone * 3, 0, 7); g.fill();

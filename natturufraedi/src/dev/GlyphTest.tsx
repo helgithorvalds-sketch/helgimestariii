@@ -10,8 +10,8 @@ import "../fonts";
 
 export const GLYPH_FRAMES = 60;
 const SIGNS = "CO₂ 280 → 415 ≈ 2 °C m²";
-/** the boards' signs (Kafli 2: 1× 2× 64×, VINDUR = FLÓÐ) */
-const BOARD_SIGNS = [{ text: "2× 64× = ≈", a: 0, b: GLYPH_FRAMES, hl: false }];
+/** the boards' signs (Kafli 2: 1× 2× 64×, VINDUR = FLÓÐ; Kafli 3: −18 °C, ppm, + KOLTVÍOXÍÐ) */
+const BOARD_SIGNS = [{ text: "2× 64× = ≈ −18 ppm +", a: 0, b: GLYPH_FRAMES, hl: false }];
 const LETTERS = [{ text: "ÞÉTTING ÐÆÖÁ ÍÚÝÓ", a: 0, b: GLYPH_FRAMES, hl: false }];
 const SIGN_CHUNKS = [{ text: SIGNS, a: 0, b: GLYPH_FRAMES, hl: true }];
 
