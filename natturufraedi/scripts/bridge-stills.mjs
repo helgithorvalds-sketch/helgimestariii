@@ -1,9 +1,14 @@
 // usage: COMP=<Comp> node scripts/bridge-stills.mjs <outPrefix> <frame,frame,...> [scale=0.5]   -> <outPrefix><frame>.jpg
 // Bundles once, then renders each frame as a jpeg (quality 88). COMP defaults to GeysirShort.
 // Env: REMOTION_GL (default swangle: CPU WebGL, as render_chunks.sh; on a machine with a GPU, angle), REMOTION_BROWSER
-// (the browser executable), REMOTION_TMP (the bundle temp folder). BRIDGE_ENTRY=src/sandboxes/<name>/index.tsx renders
-// a sandbox copy instead of the main project entry.
+// (the browser executable: unset, not an executable file or another build than the README Toolchain's, it refuses with
+// exit 2 before it bundles or renders anything, tools/browser_guard.sh, Ruling 30), REMOTION_TMP (the bundle temp
+// folder). BRIDGE_ENTRY=src/sandboxes/<name>/index.tsx renders a sandbox copy instead of the main project entry.
 import fs from "node:fs";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
+const guard = spawnSync("bash", [fileURLToPath(new URL("../tools/browser_guard.sh", import.meta.url)), "bridge-stills"], { stdio: "inherit" });
+if (guard.status !== 0) process.exit(guard.status ?? 2);
 if (process.env.REMOTION_TMP) { fs.mkdirSync(process.env.REMOTION_TMP, { recursive: true }); process.env.TEMP = process.env.TMP = process.env.REMOTION_TMP; }
 import { bundle } from "@remotion/bundler";
 import { renderStill, selectComposition } from "@remotion/renderer";

@@ -28,9 +28,11 @@
 #   render again. (Deleting chunk files, as before, still re-renders exactly those when nothing else changed.)
 # - Joined with ffmpeg -f concat -c copy; picture.mp4 must decode to TOTAL frames or the script fails.
 #
-# Env (Ruling 5, CPU-only container): REMOTION_GL (default swangle), REMOTION_BROWSER (browser executable),
-# REMOTION_TMP (bundle temp dir). RENDER_CHUNKS_TILE_CHECK: the tile checker to run instead of tools/tile_check.py (a
-# test seam). KEEP: comma-separated chunk names to re-use although render.json does not match.
+# Env (Ruling 5, CPU-only container): REMOTION_GL (default swangle), REMOTION_BROWSER (browser executable; unset, not
+# an executable file or another build than the README Toolchain's, it refuses with exit 2 before it renders anything:
+# tools/browser_guard.sh, Ruling 30), REMOTION_TMP (bundle temp dir). RENDER_CHUNKS_TILE_CHECK: the tile checker to
+# run instead of tools/tile_check.py (a test seam). KEEP: comma-separated chunk names to re-use although render.json
+# does not match.
 set -euo pipefail
 
 usage="usage: render_chunks.sh <comp> <outdir> [chunk=300]"
@@ -38,6 +40,8 @@ comp=${1:?$usage}
 outdir=${2:?$usage}
 chunk=${3:-300}
 [[ $chunk =~ ^[1-9][0-9]*$ ]] || { echo "chunk must be a positive integer: $chunk" >&2; exit 2; }
+# the render env's browser (Ruling 30): refused (exit 2) before anything is rendered, as regress.sh and render_frozen.sh
+bash "$(dirname "${BASH_SOURCE[0]}")/browser_guard.sh" render_chunks || exit $?
 
 missing=()
 for tool in ffprobe ffmpeg python3 flock; do command -v "$tool" > /dev/null || missing+=("$tool"); done

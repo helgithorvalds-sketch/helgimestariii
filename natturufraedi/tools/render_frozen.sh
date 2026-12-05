@@ -13,7 +13,8 @@
 #      would differ from the stills and references made with this one);
 #    - when the render's sources have uncommitted changes, tracked or untracked: src/, public/ (but public/audio/),
 #      package-lock.json, pipeline.json and remotion.config.ts, the files render_chunks.sh hashes, and the render tools
-#      the worktree runs, tools/render_chunks.sh and tools/tile_check.py (an edit to them here would not be used);
+#      the worktree runs, tools/render_chunks.sh, tools/tile_check.py and tools/browser_guard.sh (an edit to them here
+#      would not be used);
 #    - when another frozen render holds <outdir> (its .frozen.lock, taken here and held to the end of the run, so a
 #      second one never writes render.pid or touches the folder, whatever commit or composition it renders), when
 #      another render holds it (render_chunks.sh's .render.lock), or one is rendering this commit of <Comp>.
@@ -34,25 +35,14 @@ comp=${1:?$usage}
 outdir=${2:?$usage}
 chunk=${3:-300}
 
-browser=${REMOTION_BROWSER:-}
-if [[ ! -f $browser || ! -x $browser ]]; then
-  echo "render_frozen: REMOTION_BROWSER (${browser:-unset}) is not an executable file. Set the render env first" \
-    "(README, Toolchain): with another browser the film would not match its stills." >&2
-  exit 2
-fi
-build="Chrome for Testing 158.0.8127.36"  # the README Toolchain's browser, Playwright's Chromium build 1243
-if ! "$browser" --version 2> /dev/null | grep -qF "$build"; then
-  echo "render_frozen: REMOTION_BROWSER ($browser) is not $build (it says: $("$browser" --version 2> /dev/null | head -1))." \
-    "Set the render env first (README, Toolchain): with another build the film would not match its stills." >&2
-  exit 2
-fi
+bash "$(dirname "${BASH_SOURCE[0]}")/browser_guard.sh" render_frozen || exit $?  # the render env's browser (Ruling 30)
 mkdir -p "$outdir"
 outdir=$(cd "$outdir" && pwd)
 cd "$(dirname "$0")/.."
 here=$(pwd)
 
 dirty=$(git status --porcelain --untracked-files=all -- \
-  src public ':(exclude)public/audio' package-lock.json pipeline.json remotion.config.ts tools/render_chunks.sh tools/tile_check.py)
+  src public ':(exclude)public/audio' package-lock.json pipeline.json remotion.config.ts tools/render_chunks.sh tools/tile_check.py tools/browser_guard.sh)
 if [[ -n $dirty ]]; then
   printf 'render_frozen: the sources have uncommitted changes; commit them first (the render uses HEAD only):\n%s\n' \
     "$dirty" >&2

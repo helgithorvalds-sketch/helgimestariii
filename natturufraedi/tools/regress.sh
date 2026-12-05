@@ -29,18 +29,7 @@ case $# in
   2) [[ $1 == --bless ]] || { echo "$usage" >&2; exit 2; }; bless=$2 ;;
   *) echo "$usage" >&2; exit 2 ;;
 esac
-browser=${REMOTION_BROWSER:-}
-if [[ ! -f $browser || ! -x $browser ]]; then
-  echo "regress: REMOTION_BROWSER (${browser:-unset}) is not an executable file. Set the render env first (README," \
-    "Toolchain); without the browser the references were made with, every still would differ." >&2
-  exit 2
-fi
-build="Chrome for Testing 158.0.8127.36"  # the README Toolchain's browser, Playwright's Chromium build 1243
-if ! "$browser" --version 2> /dev/null | grep -qF "$build"; then
-  echo "regress: REMOTION_BROWSER ($browser) is not $build (it says: $("$browser" --version 2> /dev/null | head -1))." \
-    "Set the render env first (README, Toolchain); another build would differ from every reference." >&2
-  exit 2
-fi
+bash tools/browser_guard.sh regress || exit $?  # the render env's browser (Ruling 30)
 
 [[ -f $list ]] || { echo "regress: no list $list" >&2; exit 2; }
 mapfile -t lines < <(grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' "$list")
