@@ -5,7 +5,7 @@ Fylgir skillinu `natturufraedi-kafli` (A Efni → B Handrit → C Rödd → D He
 
 | Kafli | Titill | A | B | C | D | E | F | G |
 |---|---|---|---|---|---|---|---|---|
-| 01 | Við borgum skatta | ✔ | ✔ (b) | ✔ upptaka 2 (c) | ✔ | ✔ (3 yfirferðir) | ✔ −14,1 LUFS | myndvinnsla í gangi |
+| 01 | Við borgum skatta | ✔ | ✔ (b) | ✔ upptaka 2 (c) | ✔ | ✔ (3 yfirferðir) | ✔ −14,1 LUFS | ✔ final/kafli-01.mp4 (QA ✔, afhent) |
 | 02 | Hvað færðu útborgað? | ✔ | ✔ (b) | ✔ upptaka 2 (c) | ✔ | ✔ (3 yfirferðir) | ✔ −14,1 LUFS | ✔ final/kafli-02.mp4 (QA ✔, afhent) |
 | 03 | Uppsafnaður persónuafsláttur | ✔ | ✔ (b) | ✔ upptaka 2 (c) | ✔ | ✔ (2 yfirferðir) | ✔ −14,1 LUFS | ✔ final/kafli-03.mp4 (QA ✔, afhent) |
 | 04 | Af hverju borgum við í lífeyrissjóð? | ✔ | ✔ (b) | ✔ upptaka 2 (c) | ✔ | ✔ (7 yfirferðir) | ✔ −14,1 LUFS | myndvinnsla í gangi |
