@@ -260,7 +260,7 @@ describe("kafli04 shifted fixture (+1.0 s)", () => {
       if (s.ramp) expect(b.ramp, `shot ${s.id} ramp`).toEqual(s.ramp.map((f) => f + 30));
       if (s.swap !== undefined) expect(b.swap, `shot ${s.id} swap`).toBe(s.swap + 30);
     });
-    expect(A.SHOTS.filter((s) => s.ramp).length).toBe(5);
+    expect(A.SHOTS.filter((s) => s.ramp).length).toBe(6);
     expect(A.SHOTS.filter((s) => s.swap !== undefined).length).toBe(4);
   });
 });

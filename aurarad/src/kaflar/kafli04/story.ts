@@ -12,7 +12,7 @@ import { type Word } from "../../shared/timing";
 import { at, cameras, dolly, pushK, type Key, type Shot } from "../../shared/camera";
 import { anchors, lookups, shotsOf, type Beat, type Dof, type Timeline as ChapterTimeline } from "../../shared/timeline";
 import { daylightDof } from "../../shared/look/rig";
-import { ShotDef, lightOf, stateOf, ROOM_SPOTS, VASE, inRoom, ballAt, ballR, GENERATIONS, type V3 } from "./geo";
+import { ShotDef, lightOf, stateOf, ROOM_SPOTS, VASE, inRoom, ballAt, ballR, GENERATIONS, MANY_END, type V3 } from "./geo";
 export * from "./geo";
 export { TAIL } from "../../shared/timeline";
 
@@ -35,6 +35,7 @@ export function build(W: Word[]): Timeline {
     tiu: beat("tíu", 0),               // row 23: "eftir tíu ár": the ball passes the 27 sign
     thrjatiu: beat("þrjátíu", 0),      // row 23: "eftir þrjátíu ár": the 47 sign
     sjo: beat("sjö", 0),               // row 24: "sextíu og sjö ára": it stops by the 67 sign
+    sjalf: beat("sjálf", 0),           // row 36: "hver kynslóð fyrir sig sjálf": every generation's ball comes to rest
     lengur: beat("lengur", 1),         // row 26: "því lengur ...": Kári grins
     brosir: beat("brosir", 0),         // row 39: "Hún brosir": Kári smiles with her
   };
@@ -78,7 +79,7 @@ export function build(W: Word[]): Timeline {
     { row: 33, at: ["ástæðan", 0], scene: "bord" },
     { row: 34, at: ["eftir", 3], scene: "bord" },
     { row: 35, at: ["ef", 2], scene: "bord" },
-    { row: 36, at: ["þess", 0], scene: "brekka", ball: 0.91, many: true },
+    { row: 36, at: ["þess", 0], scene: "brekka", run: [MANY_END - 0.07, MANY_END], ease: "out", many: true, sunEl: 48 }, // every generation rolls; a higher sun keeps the off-frame posts' shadows out
     { row: 37, at: ["svo", 0], scene: "bord" },
     { row: 38, at: ["þú", 8], scene: "bord" },
     { row: 39, at: ["og", 23], scene: "stofa", swap: B("brosir") },
@@ -87,6 +88,8 @@ export function build(W: Word[]): Timeline {
   const sh = (row: number) => SHOTS.find((s) => s.row === row)!;
   // row 24 comes to rest by the 67 sign on "sjö": its ramp from its own cut
   { const s = sh(24); s.ramp = [s.a, B("sjo")]; }
+  // row 36: every generation's ball rolls from the cut, coming to rest on "sjálf"
+  { const s = sh(36); s.ramp = [s.a, B("sjalf")]; }
   /** no crossfades: every cut lands on its word; no flashes or kicks (a calm, teaching chapter) */
   const XFADE: Record<number, number> = {};
   const FLASHES: number[] = [];

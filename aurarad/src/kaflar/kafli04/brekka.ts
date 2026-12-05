@@ -10,7 +10,7 @@ import { Batch, kmat, box, quad, V, rp, C } from "../../shared/kit/batch";
 import { gradedPolarGround } from "../../shared/kit/terrain";
 import { hh, sm, vnoise } from "../../shared/math";
 import { NOINK } from "../../shared/look/ink";
-import { akey, brekkaH, ballAt, ballR, ballTurn, signAt, AGE_SIGNS, ESJA, GENERATIONS, RUN, SLOPE } from "./geo";
+import { akey, brekkaH, ballAt, ballR, ballTurn, signAt, AGE_SIGNS, ESJA, GENERATIONS, MANY_END, RUN, SLOPE } from "./geo";
 import { snowTex, ballTex, ageSignTex } from "./paint";
 
 const mat = (name: string, make: () => THREE.MeshLambertMaterialParameters) => kmat(akey(name), make);
@@ -91,8 +91,8 @@ export function buildBrekka(o: BrekkaOpts): THREE.Group {
   }
   for (let k = 0; k < 70; k++) { const x = -260 + 520 * hh(k, s + 5), z = -150 - 500 * hh(k, s + 6); if (Math.abs(x) < 30 && z > -260) continue; tree(x, z, 4 + 4 * hh(k, s + 7)); }
   // ---- a few rocks through the snow, a row of fence posts down the left side ----
-  const rock = mat("rock", () => ({ color: "#4f5866" }));
-  for (let k = 0; k < 14; k++) { const x = (k % 2 ? 1 : -1) * (9 + 9 * hh(k, s + 8)), z = -10 - 115 * hh(k, s + 9); b.add(new THREE.IcosahedronGeometry(0.4 + 0.5 * hh(k, 3), 0).scale(1.3, 0.55, 1).translate(x, brekkaH(x, z) + 0.05, z), rock); }
+  const rock = mat("rock", () => ({ color: "#7a8494" })); // a mid blue-grey, rounded and proud of the snow: darker and flatter, from row 36's high lens they read as holes
+  for (let k = 0; k < 14; k++) { const x = (k % 2 ? 1 : -1) * (9 + 9 * hh(k, s + 8)), z = -10 - 115 * hh(k, s + 9); b.add(new THREE.IcosahedronGeometry(0.4 + 0.5 * hh(k, 3), 0).scale(1.2, 0.9, 1).translate(x, brekkaH(x, z) + 0.12, z), rock); }
   const post = mat("post", () => ({ color: "#6b4a35" }));
   for (let z = 6; z > SLOPE.zTop - 10; z -= 6) { const x = -11.5; b.add(new THREE.CylinderGeometry(0.06, 0.07, 1.1, 6).translate(x, brekkaH(x, z) + 0.45, z), post); }
   // ---- the age signs on their posts along the run: each its own group, its origin at its foot, so a shot can
@@ -175,6 +175,8 @@ export function setBrekka(g: THREE.Object3D, run: number, many: boolean, signs: 
   poseBall(g.getObjectByName("ball")!, g.getObjectByName("ballTrack") as THREE.Mesh, run);
   const m = g.getObjectByName("balls")!;
   m.visible = many;
-  if (many) GENERATIONS.forEach((G, i) => poseBall(m.getObjectByName("gen" + i)!, m.getObjectByName("gen" + i + "Track") as THREE.Mesh, G.s));
+  // every generation rolls with the main ball, each the same way short of where it comes to rest (GENERATIONS' s at
+  // MANY_END)
+  if (many) GENERATIONS.forEach((G, i) => poseBall(m.getObjectByName("gen" + i)!, m.getObjectByName("gen" + i + "Track") as THREE.Mesh, G.s - (MANY_END - run)));
 }
 export { RUN };

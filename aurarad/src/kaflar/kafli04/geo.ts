@@ -65,6 +65,9 @@ export const AGE_SIGNS = [
 export const signAt = (i: number): V3 => { const S = AGE_SIGNS[i], z = RUN.z0 + (RUN.z1 - RUN.z0) * S.s, x = S.side + ballR(S.s); return [x, brekkaH(x, z), z]; };
 /** the generations' balls in the wide shot (row 36): their run offsets across the slope and how far down they are;
  *  close enough down the slope that they read side by side from one raised lens */
+/** row 36's main ball comes to rest at this run share (where it held before, runK(0.91)), each generation's at its own
+ *  s: they roll there together */
+export const MANY_END = 0.85;
 export const GENERATIONS = [
   { x: -4.6, s: 0.93 }, { x: 4.4, s: 0.78 }, { x: -8.0, s: 0.66 }, { x: 7.6, s: 0.55 },
 ] as const;

@@ -11,7 +11,7 @@ import { expectPerDrawSafe } from "./helpers/perDraw";
 import { describeDaylightChapter } from "./helpers/daylight";
 import { SHOTS, is3D } from "../src/kaflar/kafli04/story";
 import {
-  FACES, keyOf, stateOf, lightOf, akey, ROOM_SPOTS, STOFA_AT, SOFA_SEAT, SIT, RUN, runK, ballR, ballAt, AGE_SIGNS, signAt, GENERATIONS,
+  FACES, keyOf, stateOf, lightOf, akey, ROOM_SPOTS, STOFA_AT, SOFA_SEAT, SIT, RUN, runK, ballR, ballAt, AGE_SIGNS, signAt, GENERATIONS, MANY_END,
   brekkaH, SLOPE, ESJA, HORIZON, type ShotDef,
 } from "../src/kaflar/kafli04/geo";
 
@@ -29,8 +29,8 @@ describe("kafli04 timeline's 3D shots", () => {
       expect(s.light).toBe(s.scene === "brekka" ? "clearday" : "day"); expect(lightOf(s)).toBe(s.light);
       const k = keyOf(s); expect(Math.abs(k.az)).toBeGreaterThanOrEqual(100); expect(Math.abs(k.az)).toBeLessThanOrEqual(130);
       // the close shots of the ball (rows 13-14) take a higher sun, so its shadow stays under it instead of a fin beside it;
-      // row 23 too, so the signs it passes throw no long wedges into the frame
-      if (s.scene === "brekka") { expect(k.el).toBeGreaterThanOrEqual(18); expect(k.el).toBeLessThanOrEqual([13, 14, 23].includes(s.row ?? 0) ? 50 : 32); }
+      // rows 23 and 36 too, so posts and signs out of frame throw no long wedges into it
+      if (s.scene === "brekka") { expect(k.el).toBeGreaterThanOrEqual(18); expect(k.el).toBeLessThanOrEqual([13, 14, 23, 36].includes(s.row ?? 0) ? 50 : 32); }
     }
   });
 });
@@ -76,7 +76,7 @@ describe("kafli04 world contract", () => {
     });
   });
   it("every generation's ball keeps its own run (their balls and tracks never touch)", () => {
-    const runs = [{ x: 0, s: runK(0.91) }, ...GENERATIONS];
+    const runs = [{ x: 0, s: MANY_END }, ...GENERATIONS];
     for (let i = 0; i < runs.length; i++) for (let j = i + 1; j < runs.length; j++) {
       // the one further up (lo) sits beside the other's track there, as wide as that ball was at that point
       const lo = Math.min(runs[i].s, runs[j].s);
@@ -133,7 +133,8 @@ describe("kafli04 world contract", () => {
     const { camAt } = await import("../src/kaflar/kafli04/story");
     const s = SHOTS.find((x) => x.many)!, cam = new THREE.PerspectiveCamera(), c = camAt(s.id, (s.a + s.b) >> 1);
     cam.fov = c.fov; cam.aspect = 1080 / 1920; cam.position.set(...c.pos); cam.lookAt(...c.look); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
-    const runs = [{ x: 0, s: runK(s.ball!) }, ...GENERATIONS].map((g) => ({ p: ballAt(g.s, g.x), r: ballR(g.s) }));
+    const run = stateOf(s, (s.a + s.b) >> 1).run, back = MANY_END - run;
+    const runs = [{ x: 0, s: run }, ...GENERATIONS.map((G) => ({ x: G.x, s: G.s - back }))].map((g) => ({ p: ballAt(g.s, g.x), r: ballR(g.s) }));
     const share = runs.map(({ p, r }) => {
       const t = new THREE.Vector3(p[0], p[1] + r, p[2]).project(cam), b = new THREE.Vector3(p[0], p[1] - r, p[2]).project(cam), m = new THREE.Vector3(...p).project(cam);
       const h = (t.y - b.y) / 2;
