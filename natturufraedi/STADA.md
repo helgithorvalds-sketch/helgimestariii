@@ -22,7 +22,7 @@ The stages are: B handrit · C rödd · D heimur (N.1) · E tímalína (N.2) · 
 |---|---|---|---|---|---|---|---|
 | 01 | Ísland verður til (Heimaey 1973) | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ `final/kafli-01.mp4` (a4fc25e) |
 | 02 | Jöklar og ytri öfl (Skeiðarárhlaup 1996) | ✅ | ✅ take 3, pause `sér#1` +0.61 s | ✅ 4114c0e, 1f265c8 | ✅ ff2aad6 (3 look rounds; every shot ≥ 7) | ✅ 5cc7d4b, 9444e89 | ✅ `final/kafli-02.mp4` (picture ff2aad6; regress ff3cf9e) |
-| 03 | Gróðurhúsaáhrif (Okjökull 2019) | ✅ | ✅ take 2, pause `sæng#1` +0.42 s | ✅ 54a849f, edbf06d | 🔍 2c768e3, look round 1 | — | — |
+| 03 | Gróðurhúsaáhrif (Okjökull 2019) | ✅ | ✅ take 2, pause `sæng#1` +0.42 s | ✅ 54a849f, edbf06d | 🔧 2c768e3: look round 1 of 3 queued after 4.2 (mean 6.45; 17 rows below 7; `task-3.2-review-1.md`) | — | — |
 | 04 | Orka: jarðhiti og vatnsafl | ✅ | ✅ | ✅ 34ffe90 | ▶ running | — | — |
 | 05 | Rafmagn, segulmagn, norðurljós | ✅ | ✅ take 1, pause `sjái#0`, TOTAL 2958 (cap 3000) | ✅ 43ef3bb | ▶ | — | — |
 | 06 | Efnin (Carbfix, Hellisheiði) | ✅ | ✅ | ✅ cab1502 | ▶ | — | — |
