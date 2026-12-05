@@ -38,7 +38,7 @@ export const BoardThrju: React.FC<{ f: number }> = ({ f }) => {
   const kRed = pop(f, fo, 9);
   const ROWS = [
     { at: a - 9, y: 640, tagAt: fo, title: "4 % + 11,5 %", icon: <g><g transform="translate(-60 10)"><Bucket w={110} col={BLUE} /></g>{kRed > 0 && <g transform={`translate(70 0) scale(${kRed})`}><Bucket w={160} col={RED} /></g>}</g> },
-    { at: vx, y: 990, title: "VAXA MEÐ TÍMANUM", icon: <Snowball r={70 + 40 * Math.min(1, Math.max(0, (f - vx) / 40))} turn={(f - vx) * 1.2} /> },
+    { at: vx, y: 990, title: "VAXA MEÐ TÍMANUM", icon: <Snowball r={70 + 25 * Math.min(1, Math.max(0, (f - vx) / 40))} turn={(f - vx) * 1.2} /> },
     { at: cue("thrju-baka").a, y: 1340, title: "TIL BAKA", icon: <Envelope w={230} h={155} /> },
   ];
   return (

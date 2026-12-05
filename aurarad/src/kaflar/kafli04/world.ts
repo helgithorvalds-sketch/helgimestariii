@@ -97,6 +97,10 @@ export class World {
     lightRig(L, this.hemi, this.sun);
     const R = inside ? 6 : THREE.MathUtils.clamp(dist * 1.6 + 8, 8, 40);
     aimSun(this.sun, L, focus, sunDir, R);
+    // close on the snowball (rows 13-14): the preset's depth bias (~0.3 m over the shadow camera's 1100 m) lit a ring of
+    // snow round the ball's foot inside its own shadow, leaving a crescent that read as a fin; a tenth of it keeps the
+    // shadow whole under the ball (normalBias still keeps the snow clean)
+    if (w === "brekka" && (s.row === 13 || s.row === 14)) this.sun.shadow.bias = L.bias * 0.1;
     const Lk = s.dim === undefined ? L : { ...L, lit: L.lit.map((v) => v * s.dim!) as [number, number, number], shade: L.shade.map((v) => v * (0.5 + 0.5 * s.dim!)) as [number, number, number] };
     if (s.dim !== undefined) { this.sun.intensity *= s.dim; this.hemi.intensity *= s.dim; }
     applyLook(Lk, K, { sky: this.skyMat, fog: this.fog, fogRange: FOG[w], scene, ...(FAR_INK[w] ? { ink: FAR_INK[w] } : {}) });

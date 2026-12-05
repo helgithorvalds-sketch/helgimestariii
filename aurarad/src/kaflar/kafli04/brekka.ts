@@ -19,6 +19,10 @@ export type BrekkaOpts = { seed: number };
 const SNOW = C("#e6eefa"), SNOW_BLUE = C("#c9d9f2"), SNOW_FAR = C("#dbe5f4");
 /** the track's segments down the run */
 const TRACK_N = 80;
+/** the track across: each vertex's offset from the centre line (in half-widths), its alpha, the centre's colour, and its
+ *  half-width per unit of ball radius */
+const TRACK_U = [-1, -0.45, 0, 0.45, 1] as const, TRACK_A = [0, 0.45, 0.75, 0.45, 0] as const, TRACK_K = TRACK_U.length;
+const TRACK_RGB = [0.42, 0.52, 0.7] as const, TRACK_W = 0.55;
 
 export const snowCol = (x: number, z: number, y: number, slope: number, c: THREE.Color) => {
   const v = vnoise(x, z, 1 / 40), d = Math.hypot(x, z + 60);
@@ -42,7 +46,8 @@ export function buildBrekka(o: BrekkaOpts): THREE.Group {
   const g = new THREE.Group(), b = new Batch(), s = o.seed;
   g.name = "brekka";
   // ---- the ground: the slope, the plateau, the run-out ----
-  const geo = gradedPolarGround({ centre: [0, -50], rMax: 7000, step: [1.5, 0.03], na: 300, uvScale: 6, height: (x, z) => brekkaH(x, z), colour: snowCol });
+  // (the polar mesh's centre sits behind the run-out, out of every lens: at its centre the rings show on the snow)
+  const geo = gradedPolarGround({ centre: [0, 60], rMax: 7000, step: [1.0, 0.02], na: 400, uvScale: 6, height: (x, z) => brekkaH(x, z), colour: snowCol });
   const gm = mat("snow", () => ({ vertexColors: true, map: rp(snowTex()) }));
   const ground = new THREE.Mesh(geo, gm); ground.name = "ground"; ground.receiveShadow = true; ground.matrixAutoUpdate = false; g.add(ground);
   // ---- Esja: a heightfield ridge, flat-topped with gentle notches, its face toward the hill ----
@@ -101,22 +106,24 @@ export function buildBrekka(o: BrekkaOpts): THREE.Group {
   });
   b.build(g);
   // ---- the snowballs and their tracks (this World's own) ----
-  const ballM = mat("ballMat", () => ({ map: ballTex() })), trackM = mat("track", () => ({ color: "#e2e9f4", map: rp(snowTex()), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
+  const ballM = mat("ballMat", () => ({ map: ballTex() })), trackM = mat("track", () => ({ vertexColors: true, transparent: true, depthWrite: false, map: rp(snowTex()), polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 }));
   const mkBall = (name: string, x: number) => {
     const sg = new THREE.SphereGeometry(1, 48, 32), p = sg.attributes.position as THREE.BufferAttribute;
     for (let i = 0; i < p.count; i++) { const v = V(p.getX(i), p.getY(i), p.getZ(i)), k = 1 + 0.035 * vnoise(v.x * 3 + v.z * 2, v.y * 3, 1); p.setXYZ(i, v.x * k, v.y * k, v.z * k); }
     sg.computeVertexNormals();
     const ball = new THREE.Mesh(sg, ballM); ball.name = name; ball.castShadow = true; ball.receiveShadow = true; ball.userData.x = x;
-    // its track: a soft groove down the run behind it, half as wide as the ball was at each point, shown down to the
-    // ball (its last pair of corners moved to the ball each pose); on the NOINK layer, so the ink pass draws no lines
-    // along its edges
-    const tp: number[] = [], ti: number[] = [], tu: number[] = [];
+    // its track: a soft trough down the run behind it, TRACK_K vertices across (TRACK_U), as wide as the ball was at
+    // each point: a blue-grey centre line fading out to nothing at its edges (vertex alpha), over the ground's own snow
+    // texture (same uv), so the ripples run on through it. Shown down to the ball (its last row of vertices moved under
+    // the ball each pose); on the NOINK layer, so the ink pass draws no lines along it
+    const tp: number[] = [], ti: number[] = [], tu: number[] = [], tc: number[] = [];
     for (let i = 0; i <= TRACK_N; i++) {
-      const sh = i / TRACK_N, [cx, , cz] = ballAt(sh, x), w = ballR(sh) * 0.5;
-      for (const sd of [-1, 1]) { const px = cx + sd * w; tp.push(px, brekkaH(px, cz) + 0.03, cz); tu.push(px / 6, cz / 6); }
-      if (i) { const a = (i - 1) * 2; ti.push(a, a + 2, a + 1, a + 1, a + 2, a + 3); }
+      const sh = i / TRACK_N, [cx, , cz] = ballAt(sh, x), w = ballR(sh) * TRACK_W;
+      TRACK_U.forEach((u, j) => { const px = cx + u * w; tp.push(px, brekkaH(px, cz) + 0.03, cz); tu.push(px / 6, cz / 6); tc.push(...TRACK_RGB, TRACK_A[j]); });
+      if (i) for (let j = 0; j < TRACK_K - 1; j++) { const a = (i - 1) * TRACK_K + j, c = a + TRACK_K; ti.push(a, c, a + 1, a + 1, c, c + 1); }
     }
-    const tg = new THREE.BufferGeometry(); tg.setAttribute("position", new THREE.Float32BufferAttribute(tp, 3)); tg.setAttribute("uv", new THREE.Float32BufferAttribute(tu, 2)); tg.setIndex(ti); tg.computeVertexNormals();
+    const tg = new THREE.BufferGeometry(); tg.setAttribute("position", new THREE.Float32BufferAttribute(tp, 3)); tg.setAttribute("uv", new THREE.Float32BufferAttribute(tu, 2));
+    tg.setAttribute("color", new THREE.Float32BufferAttribute(tc, 4)); tg.setIndex(ti); tg.computeVertexNormals();
     const track = new THREE.Mesh(tg, trackM); track.name = name + "Track"; track.receiveShadow = true; track.userData.base = Float32Array.from(tp); track.layers.set(NOINK);
     return [ball, track] as const;
   };
@@ -135,10 +142,10 @@ const poseBall = (ball: THREE.Object3D, track: THREE.Mesh, s: number) => {
   // the strip runs whole segments down to the last before the ball, then one more that ends right under it
   const n = Math.min(TRACK_N - 1, Math.floor(s * TRACK_N)), pos = track.geometry.attributes.position as THREE.BufferAttribute, base = track.userData.base as Float32Array;
   (pos.array as Float32Array).set(base);
-  const x = ball.userData.x as number, w = r * 0.5;
-  for (const [k, sd] of [[0, -1], [1, 1]] as const) { const px = x + sd * w; pos.setXYZ((n + 1) * 2 + k, px, brekkaH(px, p[2]) + 0.03, p[2]); }
+  const x = ball.userData.x as number, w = r * TRACK_W;
+  TRACK_U.forEach((u, j) => { const px = x + u * w; pos.setXYZ((n + 1) * TRACK_K + j, px, brekkaH(px, p[2]) + 0.03, p[2]); });
   pos.needsUpdate = true;
-  track.geometry.setDrawRange(0, (n + 1) * 6); track.visible = s > 0.002;
+  track.geometry.setDrawRange(0, (n + 1) * (TRACK_K - 1) * 6); track.visible = s > 0.002;
 };
 /** the snowball at run share `run` (0 at the top .. 1 at the bottom); the generations' balls shown when `many`; each
  *  age sign up out of the snow by its share of `signs` (default all up) */

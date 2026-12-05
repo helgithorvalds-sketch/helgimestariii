@@ -54,8 +54,8 @@ export function build(W: Word[]): Timeline {
     { row: 10, at: ["það", 1], scene: "bord" },
     { row: 11, at: ["miðað", 0], scene: "bord" },
     { row: 12, at: ["en", 5], scene: "stofa", swap: B("hvernig") },
-    { row: 13, at: ["ímyndaðu", 0], scene: "brekka", ball: 0 },
-    { row: 14, at: ["en", 6], scene: "brekka", ramp: [B("rullar"), B("festist")], run: [0, 0.6], ease: "in" },
+    { row: 13, at: ["ímyndaðu", 0], scene: "brekka", ball: 0, sunEl: 48 }, // a higher sun on the close ball: the low one cast a fin of shadow beside it
+    { row: 14, at: ["en", 6], scene: "brekka", ramp: [B("rullar"), B("festist")], run: [0, 0.6], ease: "in", sunEl: 48 },
     { row: 15, at: ["lífeyrissjóður", 1], scene: "bord" },
     { row: 16, at: ["þú", 1], scene: "bord" },
     { row: 17, at: ["samtals", 1], scene: "bord" },
@@ -121,7 +121,7 @@ export function build(W: Word[]): Timeline {
     //     carry the two signs' sums)
     23: (f) => { const s = run(23, f), p = ballAt(s), r = ballR(s), d = 2.2 + 4.2 * r; return { pos: at(p, [-0.9 * d, 0.5 * d + 0.3, 1.0 * d]), look: at(p, [0.45 * d, -0.3 * r, -0.5 * d]), fov: 54 }; },
     // 24: the run-out: the huge ball rolls in and stops by the 67 sign
-    24: (f) => dolly(at(ballAt(1), [5.0, -0.2, 23]), at(ballAt(1), [1.5, 0.7, 0]), pushK(f, sh(24).a, 0.0012), { fov: 46 }),
+    24: (f) => dolly(at(ballAt(1), [5.0, -0.2, 23]), at(ballAt(1), [1.2, 0.7, 0]), pushK(f, sh(24).a, 0.0012), { fov: 46 }),
     // 25: close on Kári on the armchair's edge, leaning in with his question (held through the pause)
     25: (f) => dolly(inRoom([0.75, 1.05, 3.635]), inRoom([0, 0.785, 1.43]), pushK(f, sh(25).a, 0.0006), { fov: 46 }),
     // 26: the two of them: Kári in the armchair in front on the right, Amma on the sofa behind him nodding

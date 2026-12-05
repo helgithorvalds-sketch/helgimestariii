@@ -24,11 +24,12 @@ describe("kafli04 timeline's 3D shots", () => {
       [14, "brekka"], [18, "brekka"], [23, "brekka"], [24, "brekka"], [25, "stofa"], [26, "stofa"], [31, "stofa"], [32, "stofa"], [36, "brekka"], [39, "stofa"]]);
     for (const s of SHOTS) expect(is3D(s.id), `row ${s.row}`).toBe(s.scene !== "bord");
   });
-  it("lights: the room by day, the hill the clear day; keys from beside the lens's shoulder, the winter sun low", () => {
+  it("lights: the room by day, the hill the clear day; keys from beside the lens's shoulder, the winter sun low (higher on the close ball)", () => {
     for (const s of D3) {
       expect(s.light).toBe(s.scene === "brekka" ? "clearday" : "day"); expect(lightOf(s)).toBe(s.light);
       const k = keyOf(s); expect(Math.abs(k.az)).toBeGreaterThanOrEqual(100); expect(Math.abs(k.az)).toBeLessThanOrEqual(130);
-      if (s.scene === "brekka") { expect(k.el).toBeGreaterThanOrEqual(18); expect(k.el).toBeLessThanOrEqual(32); }
+      // the close shots of the ball (rows 13-14) take a higher sun, so its shadow stays under it instead of a fin beside it
+      if (s.scene === "brekka") { expect(k.el).toBeGreaterThanOrEqual(18); expect(k.el).toBeLessThanOrEqual(s.row === 13 || s.row === 14 ? 50 : 32); }
     }
   });
 });

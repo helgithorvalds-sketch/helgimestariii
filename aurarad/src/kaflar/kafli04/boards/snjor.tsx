@@ -69,6 +69,7 @@ export const BoardFotur: React.FC<{ f: number; row: number }> = ({ f, row }) => 
   const k = pop(f, a, 9), BX = 540, BY = 1260;
   const tipL = interpolate(f, [thu + 6, thu + 18], [0, 0.55], { ...cl, easing: Easing.inOut(Easing.cubic) });
   const tipR = interpolate(f, [el + 6, el + 18], [0, 0.55], { ...cl, easing: Easing.inOut(Easing.cubic) });
+  // the red bucket is blank until "ellefu" is spoken, then printed "11,5 %" with its tag
   // row 17: the two buckets slide together and become one, which pours on
   const merge = row >= 17 ? interpolate(f, [sa, sa + 16], [0, 1], { ...cl, easing: Easing.inOut(Easing.cubic) }) : 0;
   const one = row >= 17 && f >= sa + 14, tipOne = one ? interpolate(f, [sa + 18, sa + 30], [0, 0.55], cl) : 0;
@@ -79,7 +80,7 @@ export const BoardFotur: React.FC<{ f: number; row: number }> = ({ f, row }) => 
       <svg width={1080} height={1920} style={{ position: "absolute", inset: 0, opacity: Math.min(1, k * 1.5) }}>
         <g transform={`translate(${BX} ${BY + 40 * (1 - k)}) scale(${k})`}><Snowball r={r} turn={(f - a) * 0.5} /></g>
         {!one && pop(f, thu - 4, 9) > 0 && <g opacity={1 - lin(f, sa + 8, sa + 14)}><Pour x={LX} y={Y} w={160 * pop(f, thu - 4, 9)} tip={tipL * (1 - merge)} side={1} tx={BX - 40} ty={BY - r + 10} col={BLUE} text="4 %" pouring={tipL > 0.4 && merge === 0} f={f} /></g>}
-        {!one && pop(f, vi, 9) > 0 && <g opacity={1 - lin(f, sa + 8, sa + 14)}><Pour x={RX} y={Y} w={280 * pop(f, vi, 9)} tip={tipR * (1 - merge)} side={-1} tx={BX + 40} ty={BY - r + 10} col={RED} text="11,5 %" pouring={tipR > 0.4 && merge === 0} f={f} /></g>}
+        {!one && pop(f, vi, 9) > 0 && <g opacity={1 - lin(f, sa + 8, sa + 14)}><Pour x={RX} y={Y} w={280 * pop(f, vi, 9)} tip={tipR * (1 - merge)} side={-1} tx={BX + 40} ty={BY - r + 10} col={RED} text={f >= el ? "11,5 %" : ""} pouring={tipR > 0.4 && merge === 0} f={f} /></g>}
         {one && <Pour x={BX} y={Y} w={330 * pop(f, sa + 12, 9)} tip={tipOne} side={1} tx={BX + 20} ty={BY - r + 10} col="#6a4a9a" text="15,5 %" pouring={tipOne > 0.4} f={f} />}
       </svg>
       {row === 16 && <Tag f={f} a={thu} x={260} y={430} text="ÞÚ" size={58} />}
