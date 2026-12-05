@@ -18,11 +18,12 @@ import { SHAFT, LAKE_Y, CHURCH_H, CHURCH_X, churchTop, type V3 } from "./geo";
 import { highlandMacro, gravelTex, damTex, basaltTex, rockTex, rockfillTex } from "./paint";
 import { ctex } from "../../shared/look/paint";
 import { key } from "../../shared/kit/batch";
-/** soft ripple marks on the lake (512 x 512, an 80 m tile): white over a plain base, thin and sparse */
-const rippleTex = () => ctex(key("04", "ripples"), 512, 512, (g, r) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 70; i++) { const x = r() * 512, y = r() * 512, w = 20 + r() * 50; g.strokeStyle = `rgba(${r() > 0.5 ? "255,255,255" : "150,170,190"},0.6)`; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y - 3, x + w, y); g.stroke(); } });
 import { mat } from "./reykjavik";
 
-const GRAV = C("#8e8a82"), GRAV2 = C("#76726c"), MOSS = C("#7d9a58"), SNOW = C("#f2f4f6"), SAND = C("#6e6a66");
+/** soft ripple marks on the lake (512 x 512, an 80 m tile): white over a plain base, thin and sparse */
+const rippleTex = () => ctex(key("04", "ripples"), 512, 512, (g, r) => { g.fillStyle = "#ffffff"; g.fillRect(0, 0, 512, 512); for (let i = 0; i < 70; i++) { const x = r() * 512, y = r() * 512, w = 20 + r() * 50; g.strokeStyle = `rgba(${r() > 0.5 ? "255,255,255" : "150,170,190"},0.6)`; g.lineWidth = 2; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + w / 2, y - 3, x + w, y); g.stroke(); } });
+
+const GRAV = C("#8e8a82"), GRAV2 = C("#76726c"), MOSS = C("#78845c"), SNOW = C("#f2f4f6"), SAND = C("#6e6a66");
 
 // ---------------- lon: the reservoir and its dam ----------------
 /** the lake's surface (lon frame) and the dam's crest */
@@ -37,12 +38,16 @@ export const lonH = (x: number, z: number, seed = 4) => {
   return h;
 };
 const SHORE = C("#c8bfaa");
+/** the canyon's walls below the plateau: a warm olive-grey tuff (a neutral grey's shade under the clear sky's fill
+ *  rendered violet, (61, 55, 70); this albedo's shade renders near-neutral) */
+const TUFF = C("#7a786a");
 /** the highland's tint: grey gravel in broad fields, darker on the slopes, sparse moss; a light band of washed sand
  *  and pebbles where the land meets the reservoir; the lake's bed below it; snow patches high up */
 export const lonCol = (x: number, z: number, y: number, sl: number, s: number, c: THREE.Color) => {
   const v = vnoise(x + 70 * s, z, 1 / 600);
   c.copy(GRAV).lerp(GRAV2, 0.5 * sm(-0.2, 0.5, v) + 0.5 * sm(0.2, 0.5, sl)).lerp(MOSS, 0.5 * sm(0.3, 0.6, vnoise(x, z - 90 * s, 1 / 900)) * (1 - sm(0.2, 0.4, sl)));
   c.lerp(SAND, sm(LON.lake + 3, LON.lake - 1, y) * (1 - sm(-50, -120, y))).lerp(SNOW, sm(0.62, 0.75, vnoise(x, z, 1 / 1400)) * 0.7 * sm(30, 40, y));
+  c.lerp(TUFF, 0.85 * sm(12, -20, y) * sm(0.15, 0.35, sl));
   return c.lerp(SHORE, 0.8 * sm(LON.lake - 1.5, LON.lake, y) * (1 - sm(LON.lake + 2, LON.lake + 5, y)));
 };
 export function buildLon(o: { seed: number }): THREE.Group {
@@ -60,8 +65,9 @@ export function buildLon(o: { seed: number }): THREE.Group {
   (geo.attributes.uv as THREE.BufferAttribute).array.forEach((_, i, a) => { if (i % 2 === 0) { (a as Float32Array)[i] = p.getX(i / 2) / 3; (a as Float32Array)[i + 1] = p.getZ(i / 2) / 3; } });
   const ground = new THREE.Mesh(geo, gm); ground.name = "ground"; ground.receiveShadow = true; g.add(ground);
   // the lake behind the dam, and the grey glacial river in the canyon below it
-  // (a deeper, less saturated glacial blue with ripple marks: a sheet of plain cyan read as paint)
-  const lake = new THREE.Mesh(new THREE.PlaneGeometry(40000, 20000, 1, 1).rotateX(-Math.PI / 2).translate(0, LON.lake, -10008), mat("lake3", () => ({ color: "#4d86ad", map: rp(rippleTex()) })));
+  // (a milky, grey glacial blue with ripple marks: the clear day's grade lifts a water albedo's saturation a lot;
+  // #4d86ad rendered (52, 154, 200) and #3a6f94 (21, 125, 176), saturation 0.88)
+  const lake = new THREE.Mesh(new THREE.PlaneGeometry(40000, 20000, 1, 1).rotateX(-Math.PI / 2).translate(0, LON.lake, -10008), mat("lake3", () => ({ color: "#68828f", map: rp(rippleTex()) })));
   (lake.geometry.attributes.uv as THREE.BufferAttribute).array.forEach((_, i, a) => { (a as Float32Array)[i] *= i % 2 ? 20000 / 80 : 40000 / 80; });
   lake.name = "lake"; lake.receiveShadow = true; g.add(lake);
   b.add(new THREE.PlaneGeometry(70, 9000).rotateX(-Math.PI / 2).translate(0, LON.canyon + 3, 4800), mat("river", () => ({ color: "#8a9aa2" })));
@@ -80,7 +86,8 @@ export function buildLon(o: { seed: number }): THREE.Group {
   tb.build(truck); truck.position.set(-90, LON.crest + 1.6, -1); g.add(truck);
   b.add(quad(V(-W1 / 2, LON.crest + 1.64, -0.6), V(W1 / 2, LON.crest + 1.64, -0.6), V(W1 / 2, LON.crest + 1.64, -0.2), V(-W1 / 2, LON.crest + 1.64, -0.2)), mat("roadLine", () => ({ color: "#f2f0ea" })));
   // Brúarjökull's white dome far to the north, and Snæfell's snowy peak to the west
-  const ice = polarHill(9000, 30, 120, (r) => 820 * Math.max(0, 1 - (r / 9000) ** 2) ** 0.6 - 40, (x, z, y, sl, r) => C("#eef2f6").lerp(C("#b8c8d8"), sm(0.6, 0.95, r / 9000) * 0.6 + sm(0.02, 0.1, sl) * 0.3));
+  // (the dome a shade off white: at #eef2f6 it rendered at luma 0.92 under the clear day's key, at #d6dde6 0.89)
+  const ice = polarHill(9000, 30, 120, (r) => 820 * Math.max(0, 1 - (r / 9000) ** 2) ** 0.6 - 40, (x, z, y, sl, r) => C("#bec7d2").lerp(C("#a6b6c8"), sm(0.6, 0.95, r / 9000) * 0.6 + sm(0.02, 0.1, sl) * 0.3));
   const glacier = new THREE.Mesh(ice, mat("glacier", () => ({ vertexColors: true }))); glacier.position.set(1500, lonH(1500, -19000, s) - 10, -19000); glacier.name = "glacier"; g.add(glacier);
   const pk = polarHill(5000, 30, 90, (r, a) => 1250 * Math.max(0, 1 - r / 5000) ** 1.4 * (1 + 0.08 * Math.sin(a * 3)), (x, z, y) => C("#6f6a66").lerp(C("#f2f4f6"), sm(500, 700, y)));
   const peak = new THREE.Mesh(pk, mat("snaefell", () => ({ vertexColors: true }))); peak.position.set(-10500, lonH(-10500, -12000, s) - 20, -12000); peak.name = "snaefell"; g.add(peak);
@@ -116,7 +123,7 @@ export function buildSneid(o: { seed: number }): THREE.Group {
   const gm = mat("cutLand", () => ({ vertexColors: true, map: rp(gravelTex()) }));
   if (!gm.userData.macro) { gm.userData.macro = true; withMacro(gm, rp(highlandMacro()), "k04cutLand", 300, 83, { fade: DAYLIGHT_FADE }); }
   const land = new THREE.Mesh(lg, gm); land.name = "land"; land.receiveShadow = true; g.add(land);
-  b.add(new THREE.PlaneGeometry(6000, 9000).rotateX(-Math.PI / 2).translate(CUT.x1 + 3000, CUT.valley - 2, -4500), mat("valley", () => ({ color: "#7d9a58" })));
+  b.add(new THREE.PlaneGeometry(6000, 9000).rotateX(-Math.PI / 2).translate(CUT.x1 + 3000, CUT.valley - 2, -4500), mat("valley", () => ({ color: "#78845c" })));
   // the reservoir: its surface running back, and the water's cut face (deep blue, lighter at the top)
   const water = mat("lakeWater", () => ({ color: "#3f86c2" }));
   b.add(new THREE.PlaneGeometry(CUT.x0 + 330 + 4000, 7000).rotateX(-Math.PI / 2).translate((CUT.x0 - 4000 - 330) / 2, LAKE_Y, -3500), water);

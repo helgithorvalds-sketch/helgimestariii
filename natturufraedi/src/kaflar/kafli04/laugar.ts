@@ -12,7 +12,8 @@ import { LAUGAR, POOL, streamAt, TRENCH, TUBS, laugarH, streamWaterY, POOL_WATER
 import { meadowMacro, grassNearTex } from "./paint";
 import { mat } from "./reykjavik";
 
-const MEAD = C("#8aa465"), LUSH = C("#6f9a50"), MUD = C("#7a6a56"), SPOIL = C("#5a4a3e");
+// (muted: the 1930 grade lifts the meadow's saturation; #8aa465 rendered at 0.56-0.63)
+const MEAD = C("#8e9274"), LUSH = C("#707a62"), MUD = C("#7a6a56"), SPOIL = C("#5a4a3e");
 export function buildLaugar(o: { seed: number }): THREE.Group {
   const g = new THREE.Group(), b = new Batch(), N = 160, pos: number[] = [], col: number[] = [], uv: number[] = [], idx: number[] = [], c = new THREE.Color();
   g.name = "laugar"; g.position.set(LAUGAR[0], LAUGAR[1], LAUGAR[2]);

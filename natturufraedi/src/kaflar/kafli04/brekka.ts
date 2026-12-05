@@ -16,7 +16,9 @@ import { meadowMacro, grassNearTex } from "./paint";
 import { mat } from "./reykjavik";
 import { NOINK } from "../../shared/look/ink";
 
-const G1 = C("#7ba35c"), G2 = C("#5f8a4a"), GARDEN = C("#86aa66"), SHORE = C("#5e5c60"), ROCK = C("#7f7a72"), SNOW = C("#f2f4f6"), FAR = C("#6f8a6a");
+// (muted greys of olive: the clear day's key and grade lift a grass albedo's saturation about 2.5-3 times; #7ba35c
+// rendered lime at saturation 0.74, #7a8268 at 0.55)
+const G1 = C("#7b806f"), G2 = C("#646a5a"), GARDEN = C("#81856f"), SHORE = C("#5e5c60"), ROCK = C("#7f7a72"), SNOW = C("#f2f4f6"), FAR = C("#707870");
 /** the hill's tint: bright summer grass in broad soft fields, the shore dark, the far mountains greener low, grey-brown
  *  high, snow on their tops */
 export const hillCol = (x: number, z: number, y: number, slope: number, seed: number, c: THREE.Color) => {
@@ -40,7 +42,7 @@ export function buildBrekka(o: { seed: number }): THREE.Group {
   const gm = mat("hill", () => ({ vertexColors: true, map: rp(grassNearTex()) }));
   if (!gm.userData.macro) { gm.userData.macro = true; withMacro(gm, rp(meadowMacro()), "k04hill", 300, 83, { fade: DAYLIGHT_FADE }); }
   const ground = new THREE.Mesh(geo, gm); ground.name = "ground"; ground.receiveShadow = true; ground.matrixAutoUpdate = false; g.add(ground);
-  const fjord = new THREE.Mesh(new THREE.PlaneGeometry(2200, 30000).rotateX(-Math.PI / 2).translate(1450, 0, 0), mat("fjord", () => ({ color: "#3f78b0" })));
+  const fjord = new THREE.Mesh(new THREE.PlaneGeometry(2200, 30000).rotateX(-Math.PI / 2).translate(1450, 0, 0), mat("fjord", () => ({ color: "#6a8492" })) /* (muted: #3f78b0 rendered at saturation 0.84) */);
   fjord.name = "fjord"; fjord.receiveShadow = true; g.add(fjord);
   // ---- the road: asphalt with its edge lines, the fine verges either side, the kerbed pavement uphill ----
   const L = ROAD.length, H = ROAD.half, rp2: number[] = [], ru: number[] = [], ri: number[] = [], vp: number[] = [], vc: number[] = [], vu: number[] = [], vi: number[] = [];
@@ -64,7 +66,7 @@ export function buildBrekka(o: { seed: number }): THREE.Group {
   // ---- lamp posts on the downhill verge, birches on the hill ----
   const post = mat("post", () => ({ color: "#5a5f6a" })), lampG = mat("lampHead", () => ({ color: "#f4f0e6" }));
   for (let d = 15; d < L; d += 38) { const p = across(d, H + 1.4); b.add(new THREE.CylinderGeometry(0.06, 0.08, 6, 8).translate(p[0], p[1] + 3, p[2]), post); b.add(roundBox(0.7, 0.12, 0.25, 0.05, 3).translate(p[0] - ROAD_DIR[1] * -0.3, p[1] + 6, p[2]), lampG); }
-  const bark = mat("birch", () => ({ color: "#e9e4da" })), leaves = [mat("leafA", () => ({ color: "#5f9a3e" })), mat("leafB", () => ({ color: "#78ad4a" }))];
+  const bark = mat("birch", () => ({ color: "#e9e4da" })), leaves = [mat("leafA", () => ({ color: "#5b7744" })), mat("leafB", () => ({ color: "#728a50" }))];
   const tree = (x: number, z: number, k: number, sc: number) => {
     const y = brekkaH(x, z, s) - 0.3;
     b.add(new THREE.CylinderGeometry(0.08 * sc, 0.13 * sc, 3.2 * sc, 6).translate(x, y + 1.6 * sc, z), bark);

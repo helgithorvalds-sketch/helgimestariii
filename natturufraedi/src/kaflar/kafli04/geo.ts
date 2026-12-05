@@ -249,7 +249,16 @@ export type ShotDef = {
   tap?: [number, number];
   /** how many Hallgrímskirkjur are stacked beside the shaft (0..5) */
   churches?: [number, number];
+  /** the warm seventy's glow over the town (row 7: their windows and the halo come up on "sjötíu"; 0..1) */
+  glow?: [number, number];
+  /** the frame the shot's second beat starts (stateOf's `late`): Kári blows on his fingers (row 15), the pulses run
+   *  out along the cables (row 28); a shot without one is all "late" */
+  swap?: number;
+  /** the frames [f0, f1] each ramp runs over (story.build: each on its word); a ramp without one runs over the shot */
+  ramps?: Partial<Record<Ramp, [number, number]>>;
 };
+/** the world changes a shot ramps */
+export type Ramp = "draw" | "smoke" | "ride" | "heat" | "steam" | "tap" | "churches" | "glow";
 
 /** the default key per scene and sub-set: outdoors from beside or behind the lens's shoulder (|az| 100-130, el 22-32),
  *  the aerials and maps low (el 14-18) to model the land; indoors from the window's side. A shot's own sunAz / sunEl
@@ -267,11 +276,12 @@ export const keyOf = (s: ShotDef) => {
 /** story state of shot s at frame f */
 export const stateOf = (s: ShotDef, f: number) => {
   const n = Math.max(1, s.b - s.a - 1), k = clamp01((f - s.a) / n);
-  const lerp = (r?: [number, number], d = 0) => (r ? r[0] + (r[1] - r[0]) * k : d);
-  const smoke = lerp(s.smoke);
+  const kOf = (c: Ramp) => { const r = s.ramps?.[c]; return r ? clamp01((f - r[0]) / Math.max(1, r[1] - r[0])) : k; };
+  const lerp = (c: Ramp, r?: [number, number], d = 0) => (r ? r[0] + (r[1] - r[0]) * kOf(c) : d);
+  const smoke = lerp("smoke", s.smoke);
   return {
-    k, smoke, sun: 1 - 0.5 * smooth(smoke), ride: lerp(s.ride), heat: lerp(s.heat), steam: lerp(s.steam), tap: lerp(s.tap, 1),
-    churches: lerp(s.churches), pipe: lerp(s.draw, 1),
+    k, smoke, sun: 1 - 0.5 * smooth(smoke), ride: lerp("ride", s.ride), heat: lerp("heat", s.heat), steam: lerp("steam", s.steam), tap: lerp("tap", s.tap, 1),
+    churches: lerp("churches", s.churches), pipe: lerp("draw", s.draw, 1), glow: lerp("glow", s.glow), late: s.swap === undefined || f >= s.swap,
   };
 };
 /** a point in a set's frame in the world */

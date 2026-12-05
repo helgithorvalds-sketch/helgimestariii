@@ -20,23 +20,25 @@ const MID: [number, number] = [600, -300];
 export const LAND_R = 42000;
 
 const GRASS = C("#82a482"), GRASS2 = C("#6c8c72"), MUD = C("#928e82"), // (a cool green: the sepia warms it to a meadow, not mud)
-  SHORE = C("#5e5c60"), ROCK = C("#7a7670"), SNOW = C("#eef1f4"), FARC = C("#7d8a78");
+  SHORE = C("#7a776e"), ROCK = C("#7a7670"), SNOW = C("#eef1f4"), FARC = C("#7d8a78");
 /** the land's tint: meadows and gardens in broad greens, muddier in the town, a dark stony shore, Esja's slopes greener
  *  low and rocky high with snow on its ridge; thresholds on vnoise (no lattice) */
 export const landCol = (x: number, z: number, y: number, slope: number, seed: number, c: THREE.Color) => {
   const v = vnoise(x + 300 * seed, z, 1 / 700), town = Math.exp(-(((x + 500) / 1700) ** 2) - ((z + 200) / 800) ** 2);
   c.copy(GRASS).lerp(GRASS2, 0.5 * sm(-0.3, 0.5, v)).lerp(MUD, 0.45 * town);
-  c.lerp(SHORE, sm(4, 0.5, y) * (1 - sm(-2, -6, y)));
+  // (a soft stony band, low in contrast and about as wide as the polar grid's cells there: a narrow dark band drawn by
+  // vertex colours read as a saw-tooth along the shore from the air)
+  c.lerp(SHORE, 0.6 * sm(7, 0.5, y) * (1 - sm(-2, -6, y)));
   c.lerp(ROCK, sm(120, 420, y) * 0.8 + sm(0.25, 0.5, slope) * 0.4).lerp(SNOW, sm(560, 760, y + 60 * vnoise(x, z, 1 / 900)));
   c.lerp(FARC, sm(8000, 20000, Math.hypot(x - MID[0], z - MID[1])) * 0.35);
   return c;
 };
 
-/** the land and the sea: one graded polar grid out to LAND_R (rings 15 m apart near the middle, ~3 % of r further
- *  out; shared/kit/terrain.ts) */
+/** the land and the sea: one graded polar grid out to LAND_R (rings 15 m apart near the middle, 1.2 % of r further
+ *  out, so the shores' ramps span several rings and read smooth from the air, not as a saw-tooth; shared/kit/terrain.ts) */
 export function buildLand(o: { seed: number }): THREE.Group {
   const g = new THREE.Group();
-  const geo = gradedPolarGround({ centre: MID, rMax: LAND_R, step: [15, 0.03], na: 420, uvScale: 4, height: landH, colour: (x, z, y, sl, c) => landCol(x, z, y, sl, o.seed, c) });
+  const geo = gradedPolarGround({ centre: MID, rMax: LAND_R, step: [15, 0.012], na: 420, uvScale: 4, height: landH, colour: (x, z, y, sl, c) => landCol(x, z, y, sl, o.seed, c) });
   const m = mat("land", () => ({ vertexColors: true, map: rp(grassNearTex()) }));
   if (!m.userData.macro) { m.userData.macro = true; withMacro(m, rp(meadowMacro()), "k04meadow", 300, 83, { fade: DAYLIGHT_FADE }); }
   const land = new THREE.Mesh(geo, m); land.name = "land"; land.receiveShadow = true; land.matrixAutoUpdate = false; g.add(land);
