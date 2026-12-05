@@ -210,8 +210,25 @@ hasnt "render chunk"
 hasnt "frames, chunks of"
 [ "$(sums)" = "$before" ] || fail "a chunk changed in a locked folder"
 
-echo "== 17. if remotion cannot list the compositions (here: no browser), the script fails loudly, renders nothing"
-if REMOTION_BROWSER=/nonexistent/chrome bash tools/render_chunks.sh GlyphTest "$tmp/nobrowser" 30 > "$tmp/log" 2>&1; then fail "exit 0 without a browser"; fi
+echo "== 17. no browser: the browser guard refuses first (exit 2, saying why), renders nothing"
+code=0; REMOTION_BROWSER=/nonexistent/chrome bash tools/render_chunks.sh GlyphTest "$tmp/nobrowser" 30 > "$tmp/log" 2>&1 || code=$?
+cat "$tmp/log"
+[ "$code" = 2 ] || fail "exit $code without a browser, not 2"
+has "render_chunks: REMOTION_BROWSER"
+hasnt "render chunk"
+[ ! -e "$tmp/nobrowser" ] || [ -z "$(ls -A "$tmp/nobrowser")" ] || fail "the guard's refusal wrote into the folder"
+
+echo "== 17b. if remotion cannot list the compositions (here: a browser that passes the guard's version check but"
+echo "        cannot run), the script fails loudly, renders nothing"
+fake="$tmp/fakebrowser/chrome"; mkdir -p "$(dirname "$fake")"
+cat > "$fake" <<'FAKE'
+#!/usr/bin/env bash
+# answers the guard's version check as the README Toolchain's build; fails everything else (no real browser)
+if [[ ${1:-} == --version ]]; then echo "Chrome for Testing 158.0.8127.36"; exit 0; fi
+exit 1
+FAKE
+chmod +x "$fake"
+if REMOTION_BROWSER="$fake" bash tools/render_chunks.sh GlyphTest "$tmp/fakebrowser-out" 30 > "$tmp/log" 2>&1; then fail "exit 0 with a browser that cannot run"; fi
 has "remotion compositions failed"
 hasnt "render chunk"
 

@@ -40,9 +40,6 @@ comp=${1:?$usage}
 outdir=${2:?$usage}
 chunk=${3:-300}
 [[ $chunk =~ ^[1-9][0-9]*$ ]] || { echo "chunk must be a positive integer: $chunk" >&2; exit 2; }
-# the render env's browser (Ruling 30): refused (exit 2) before anything is rendered, as regress.sh and render_frozen.sh
-bash "$(dirname "${BASH_SOURCE[0]}")/browser_guard.sh" render_chunks || exit $?
-
 missing=()
 for tool in ffprobe ffmpeg python3 flock; do command -v "$tool" > /dev/null || missing+=("$tool"); done
 if ((${#missing[@]})); then echo "render_chunks: preflight: not found: ${missing[*]}" >&2; exit 2; fi
@@ -50,6 +47,9 @@ if ! why=$(python3 -c 'import numpy' 2>&1); then
   echo "render_chunks: preflight: python3 cannot import numpy (the tile check needs it): $(tail -n 1 <<< "$why")" >&2
   exit 2
 fi
+# the render env's browser (Ruling 30): refused (exit 2) before anything is rendered, as regress.sh and render_frozen.sh
+# (after the tools' preflight, so a PATH without them is named as such and not as "dirname: command not found")
+"$BASH" "$(dirname "${BASH_SOURCE[0]}")/browser_guard.sh" render_chunks || exit $?
 
 mkdir -p "$outdir"
 outdir=$(cd "$outdir" && pwd)
