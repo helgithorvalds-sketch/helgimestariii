@@ -1,302 +1,411 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Checkbox } from "@/components/ui/checkbox";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
 import {
-  ArrowLeft, Search, Phone, ChevronDown, ChevronRight, StickyNote, Baby, Check, ExternalLink, User, MapPin, Gift, BadgeCheck, CircleDashed, Info,
+  ArrowLeft, Baby, Search, Phone, Mail, Globe, ExternalLink, PhoneCall, Tag, Check, Download,
+  ChevronDown, ChevronUp, ListChecks, LayoutList, MessageSquareQuote,
 } from "lucide-react";
+import { Company } from "@/types";
+import { fetchCompaniesBySource, addCompany, addCompanies, updateCompany } from "@/services/companyService";
+import { addCallLog } from "@/services/callLogService";
+import { addTask } from "@/services/taskService";
+import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { cn } from "@/lib/utils";
+import { VERD, Flokkur, FlokkurTier, normName, tierFor, verdFor } from "@/data/svifFyrirtaekiSvor";
+import {
+  FORELDRA_SVOR, FORELDRA_FLOKKAR, FORELDRA_GEIRA_ROD, FORELDRA_SVAR_SOURCE, FORELDRA_SVAR_STAGE,
+  ForeldriSvar, flokkId, foreldriSvarFor, foreldriSvarToCompany, matchesForeldriSvar,
+} from "@/data/svifForeldrarSvor";
 import type { ForeldrarFlokkur } from "@/data/svifForeldrarFlokkar";
+import SvifForeldrarPlass from "./SvifForeldrarPlass";
 
 /**
- * Svif foreldrar: fyrirtæki sem gætu keypt pláss í bæklingi fyrir nýbakaða foreldra.
- * Hver röð í `companies` (lead_source = "foreldrabok") er eitt fyrirtæki í einum flokki.
- * Sama fyrirtæki getur verið í mörgum flokkum; hringingar og glósur fylgja fyrirtækinu í alla flokka þess.
- * industry = „G7 · Heilsa barna“, category = „G7-09 · Barnatannlæknar“, address = svæði,
- * pitch = lýsing (lína 1) og svo línur eins og „Afsláttur: …“, „Athugasemd: …“, „Tegund: …“, „Staðfest: já“,
- * „Sími 2: …“, „Sími frá: …“, „Um númer: …“, „Eigandi frá: …“ og „Lykill: …“ (lykill fyrirtækisins, eins í öllum flokkum þess).
- * Upplýsingar um hvern flokk (vandamál foreldra, stig, markaðsyfirlit) eru í src/data/svifForeldrarFlokkar.ts.
+ * Svif foreldrar: svörin við foreldrabæklingnum, sett upp eins og „Flokkar og verð“ á /svif-listi.
+ * Hver flokkur sýnir hverjir sækja um hann, hvað þeir sögðu, verðið og hvernig má skipta honum.
+ *
+ * Svörin sjálf eru í src/data/svifForeldrarSvor.ts. Fyrirtæki sem eru komin í gagnagrunninn
+ * (lead_source = foreldrabok_svar) eru sótt þaðan; hin eru sýnd úr svaralistanum og vistuð sem ein röð
+ * um leið og þú merkir eitthvað á þeim (hringt, off, svar, glósa eða símtal), eða öll í einu með „Flytja inn“.
+ * Allur plássalistinn (1927 pláss) er í flipanum „Öll pláss“.
  */
-const LEAD_SOURCE = "foreldrabok";
 
-interface Row {
-  id: string;
-  name: string;
-  owner: string;
-  phone: string | null;
-  website_url: string | null;
-  ja_url: string | null;
-  industry: string | null;
-  category: string | null;
-  address: string | null;
-  pitch: string | null;
-  notes: string;
-  svif_valid: boolean;
-  last_call_outcome: string | null;
-}
-
-interface Info {
-  desc: string;
-  offer: string;
-  note: string;
-  type: string;
-  verified: boolean;
-  phone2: string;
-  phoneSrc: string;
-  phoneNote: string;
-  ownerSrc: string;
-  key: string;
-}
+const SEED = "seed:";
+const isSeed = (c: Company) => c.id.startsWith(SEED);
 
 const OUTCOMES: { value: string; label: string; cls: string }[] = [
-  { value: "answered", label: "Svaraði", cls: "border-blue-400 text-blue-700 dark:text-blue-300" },
-  { value: "no_answer", label: "Svaraði ekki", cls: "border-amber-400 text-amber-700 dark:text-amber-300" },
-  { value: "interested", label: "Áhugi", cls: "border-emerald-400 text-emerald-700 dark:text-emerald-300" },
-  { value: "rejected", label: "Ekki áhugi", cls: "border-red-400 text-red-700 dark:text-red-300" },
-  { value: "call_again", label: "Hringja aftur", cls: "border-purple-400 text-purple-700 dark:text-purple-300" },
+  { value: "interested", label: "Já", cls: "border-emerald-400 text-emerald-700 dark:text-emerald-300" },
+  { value: "call_again", label: "Spyr", cls: "border-amber-400 text-amber-700 dark:text-amber-300" },
+  { value: "no_answer", label: "Bíður", cls: "border-slate-400 text-slate-700 dark:text-slate-300" },
+  { value: "rejected", label: "Nei", cls: "border-red-400 text-red-700 dark:text-red-300" },
 ];
-const outcomeLabel = (v?: string | null) => OUTCOMES.find((o) => o.value === v)?.label || null;
 
-const STIG_ROD = ["Meðganga", "0–3 mán", "3–12 mán", "1–3 ár", "Allt tímabilið", "Foreldrarnir"];
-const THORF: Record<string, string> = { Allir: "allir foreldrar", Margir: "margir foreldrar", Sumir: "sumir foreldrar" };
+type Stada = "ja" | "spyr" | "bidur" | "nei";
 
-const fold = (s: string) =>
-  (s || "").toLowerCase().replace(/þ/g, "th").replace(/ð/g, "d").replace(/æ/g, "ae").replace(/ö/g, "o")
-    .normalize("NFD").replace(/[̀-ͯ]/g, "");
-
-const NORTH = /akureyri|norðurland|nordurland|húsavík|husavik|siglufj|dalvík|dalvik|ólafsfj|olafsfj/i;
-
-function parsePitch(p: string | null, fallbackKey: string): Info {
-  const info: Info = { desc: "", offer: "", note: "", type: "", verified: false, phone2: "", phoneSrc: "", phoneNote: "", ownerSrc: "", key: fallbackKey };
-  (p || "").split("\n").forEach((line, i) => {
-    if (i === 0) { info.desc = line.trim(); return; }
-    const m = line.match(/^(Afsláttur|Athugasemd|Tegund|Staðfest|Sími 2|Sími frá|Um númer|Eigandi frá|Lykill):\s*(.*)$/);
-    if (!m) return;
-    const v = m[2].trim();
-    if (m[1] === "Afsláttur") info.offer = v;
-    else if (m[1] === "Athugasemd") info.note = v;
-    else if (m[1] === "Tegund") info.type = v;
-    else if (m[1] === "Staðfest") info.verified = v.toLowerCase().startsWith("já");
-    else if (m[1] === "Sími 2") info.phone2 = v;
-    else if (m[1] === "Sími frá") info.phoneSrc = v;
-    else if (m[1] === "Um númer") info.phoneNote = v;
-    else if (m[1] === "Eigandi frá") info.ownerSrc = v;
-    else if (m[1] === "Lykill" && v) info.key = v;
-  });
-  return info;
+function stadaOf(c: Company): Stada {
+  if (c.rejected || c.lastCallOutcome === "rejected") return "nei";
+  if (c.lastCallOutcome === "interested") return "ja";
+  if (c.lastCallOutcome === "call_again") return "spyr";
+  return "bidur";
 }
 
-/** „G7-09 · Barnatannlæknar“ → { id: "G7-09", title: "Barnatannlæknar" } */
-function splitLabel(s: string | null) {
-  const m = (s || "").match(/^([A-Z0-9-]+)\s*·\s*(.*)$/);
-  return m ? { id: m[1], title: m[2] } : { id: "", title: s || "Óflokkað" };
-}
+const STADA_PILL: Record<Stada, { label: string; cls: string }> = {
+  ja: { label: "Já", cls: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300" },
+  spyr: { label: "Spyr", cls: "bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300" },
+  bidur: { label: "Bíður", cls: "bg-muted text-muted-foreground" },
+  nei: { label: "Nei", cls: "bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300" },
+};
 
-const telHref = (p: string) => `tel:+354${p.replace(/\D/g, "")}`;
-const natural = (a: string, b: string) => a.localeCompare(b, "is", { numeric: true });
+/** Grænt: eitt fyrirtæki. Gult: tvö keppa. Rautt: þrjú eða fleiri. Grátt: enginn enn. */
+const TIER_PILL: Record<FlokkurTier, string> = {
+  laus: "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+  einn: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300",
+  tveir: "bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300",
+  margir: "bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-300",
+};
+const TIER_ROW: Record<FlokkurTier, string> = {
+  laus: "border-l-slate-300",
+  einn: "border-l-emerald-500",
+  tveir: "border-l-amber-400",
+  margir: "border-l-red-500",
+};
+
+const kr = (n: number) => n.toLocaleString("is-IS");
+const tel = (p: string) => p.replace(/\s/g, "");
+const host = (url: string) => url.replace(/^https?:\/\//, "").replace(/\/$/, "");
+
+/** Svar sem er ekki komið í gagnagrunninn, sýnt eins og fyrirtæki. */
+const seedCompany = (s: ForeldriSvar): Company => ({
+  ...foreldriSvarToCompany(s),
+  id: SEED + normName(s.name),
+  createdAt: new Date(0).toISOString(),
+});
 
 export default function SvifForeldrar() {
   const navigate = useNavigate();
-  const [rows, setRows] = useState<Row[]>([]);
-  const [flokkar, setFlokkar] = useState<Record<string, ForeldrarFlokkur>>({});
+  const [flipi, setFlipi] = useState<"svor" | "plass">("svor");
+  const [plassOpnad, setPlassOpnad] = useState(false);
+  const [dbRows, setDbRows] = useState<Company[]>([]);
   const [loading, setLoading] = useState(true);
+  const [flokkaInfo, setFlokkaInfo] = useState<Record<string, ForeldrarFlokkur>>({});
   const [search, setSearch] = useState("");
-  const [sector, setSector] = useState("");
-  const [stig, setStig] = useState("");
-  const [onlyPhone, setOnlyPhone] = useState(false);
-  const [onlyNorth, setOnlyNorth] = useState(false);
-  const [onlyOffer, setOnlyOffer] = useState(false);
-  const [onlyVerified, setOnlyVerified] = useState(false);
-  const [onlyChosen, setOnlyChosen] = useState(false);
-  const [openCats, setOpenCats] = useState<Set<string>>(new Set());
-  const [closedSectors, setClosedSectors] = useState<Set<string>>(new Set());
-  const [openNotes, setOpenNotes] = useState<Set<string>>(new Set());
+  const [showFlokkar, setShowFlokkar] = useState(true);
+  const [adeinsMedSvorum, setAdeinsMedSvorum] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [info, setInfo] = useState<{ id: string; flokkur: string } | null>(null);
+  const [noteDraft, setNoteDraft] = useState("");
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  /** Raðir sem verið er að búa til, svo tvísmellur eða glósa búi ekki til tvær. */
+  const creating = useRef<Record<string, Promise<Company | null>>>({});
 
-  const load = async () => {
-    const all: Row[] = [];
-    for (let from = 0; ; from += 1000) {
-      const { data, error } = await supabase
-        .from("companies")
-        .select("id,name,owner,phone,website_url,ja_url,industry,category,address,pitch,notes,svif_valid,last_call_outcome")
-        .eq("lead_source", LEAD_SOURCE)
-        .order("category", { ascending: true })
-        .order("name", { ascending: true })
-        .range(from, from + 999);
-      if (error) {
-        console.error(error);
-        toast.error("Villa við að hlaða listanum");
-        break;
-      }
-      all.push(...((data || []) as unknown as Row[]));
-      if (!data || data.length < 1000) break;
-    }
-    setRows(all);
-    setLoading(false);
-  };
-  useEffect(() => { load(); }, []);
+  // Símtalsgluggi
+  const [callTarget, setCallTarget] = useState<Company | null>(null);
+  const [callName, setCallName] = useState("");
+  const [callPhone, setCallPhone] = useState("");
+  const [callEmail, setCallEmail] = useState("");
+  const [callNote, setCallNote] = useState("");
+  const [callNextDate, setCallNextDate] = useState("");
+  const [callNextTime, setCallNextTime] = useState("");
+  const [callTaskDesc, setCallTaskDesc] = useState("");
+  const [callTaskDate, setCallTaskDate] = useState("");
+  const [callTaskTime, setCallTaskTime] = useState("");
+  const [savingCall, setSavingCall] = useState(false);
 
-  // Flokkaupplýsingarnar eru stór textaskrá; þær hlaðast í sérstökum bút svo aðrar síður þyngist ekki.
+  useEffect(() => {
+    fetchCompaniesBySource(FORELDRA_SVAR_SOURCE).then((list) => {
+      setDbRows(list);
+      setLoading(false);
+    });
+  }, []);
+
+  // Vandamál foreldra í hverjum flokki (stór skrá, hlaðin sér).
   useEffect(() => {
     let alive = true;
-    import("@/data/svifForeldrarFlokkar").then((m) => { if (alive) setFlokkar(m.FLOKKAR); });
+    import("@/data/svifForeldrarFlokkar").then((m) => { if (alive) setFlokkaInfo(m.FLOKKAR); });
     return () => { alive = false; };
   }, []);
 
-  const infoById = useMemo(() => {
-    const m = new Map<string, Info>();
-    rows.forEach((r) => m.set(r.id, parsePitch(r.pitch, "n:" + fold(r.name))));
-    return m;
-  }, [rows]);
-  const infoOf = (r: Row) => infoById.get(r.id) as Info;
-
-  /** Allar raðir sama fyrirtækis (eitt pláss í hverjum flokki) eftir lyklinum. */
-  const idsByKey = useMemo(() => {
-    const m = new Map<string, string[]>();
-    rows.forEach((r) => {
-      const k = (infoById.get(r.id) as Info).key;
-      const list = m.get(k);
-      if (list) list.push(r.id); else m.set(k, [r.id]);
-    });
-    return m;
-  }, [rows, infoById]);
-  const rowById = useMemo(() => new Map(rows.map((r) => [r.id, r])), [rows]);
-  const siblingIds = (r: Row) => idsByKey.get(infoOf(r).key) || [r.id];
-  const flokkurOf = (category: string | null) => flokkar[splitLabel(category).id] as ForeldrarFlokkur | undefined;
-
-  const hasFilter = !!search.trim() || !!sector || !!stig || onlyPhone || onlyNorth || onlyOffer || onlyVerified || onlyChosen;
-
-  const filtered = useMemo(() => {
-    const q = fold(search).trim().split(/\s+/).filter(Boolean);
-    return rows.filter((r) => {
-      const i = infoById.get(r.id) as Info;
-      const f = flokkar[splitLabel(r.category).id];
-      if (sector && r.industry !== sector) return false;
-      if (stig && f?.stig !== stig) return false;
-      if (onlyPhone && !r.phone) return false;
-      if (onlyNorth && !NORTH.test(r.address || "")) return false;
-      if (onlyOffer && !i.offer) return false;
-      if (onlyVerified && !i.verified) return false;
-      if (onlyChosen && !r.svif_valid) return false;
-      if (q.length) {
-        const hay = fold([r.name, r.owner, r.phone, r.category, r.industry, f?.vandamal, i.desc, i.offer, i.note, r.address, r.notes].join(" "));
-        return q.every((t) => hay.includes(t));
-      }
-      return true;
-    });
-  }, [rows, infoById, flokkar, search, sector, stig, onlyPhone, onlyNorth, onlyOffer, onlyVerified, onlyChosen]);
-
-  const sectors = useMemo(
-    () => [...new Set(rows.map((r) => r.industry || "Óflokkað"))].sort(natural),
-    [rows]
+  /** Svörin sem vantar enn í gagnagrunninn. */
+  const missingSvor = useMemo(
+    () => FORELDRA_SVOR.filter((s) => !dbRows.some((c) => matchesForeldriSvar(c, s))),
+    [dbRows]
   );
 
-  const groups = useMemo(() => {
-    const map = new Map<string, Map<string, Row[]>>();
-    for (const r of filtered) {
-      const s = r.industry || "Óflokkað";
-      const c = r.category || "Óflokkað";
-      if (!map.has(s)) map.set(s, new Map());
-      const cm = map.get(s)!;
-      if (!cm.has(c)) cm.set(c, []);
-      cm.get(c)!.push(r);
+  /** Öll fyrirtækin á síðunni: raðir úr gagnagrunninum og svör sem eru ekki komin þangað enn. */
+  const companies = useMemo(() => [...dbRows, ...missingSvor.map(seedCompany)], [dbRows, missingSvor]);
+
+  const counts = useMemo(() => {
+    const n = { ja: 0, spyr: 0, bidur: 0, nei: 0, hringt: 0 };
+    for (const c of companies) {
+      n[stadaOf(c)]++;
+      if (c.isDone) n.hringt++;
     }
-    return [...map.entries()]
-      .sort((a, b) => natural(a[0], b[0]))
-      .map(([s, cm]) => ({
-        sector: s,
-        cats: [...cm.entries()]
-          .sort((a, b) => natural(a[0], b[0]))
-          .map(([c, rs]) => ({
-            category: c,
-            rows: [...rs].sort((a, b) => Number(infoById.get(b.id)?.verified) - Number(infoById.get(a.id)?.verified) || a.name.localeCompare(b.name, "is")),
-          })),
-      }));
-  }, [filtered, infoById]);
+    return n;
+  }, [companies]);
 
-  const catCount = groups.reduce((n, g) => n + g.cats.length, 0);
-  const autoOpen = hasFilter && catCount <= 40;
+  /** Fyrirtæki í hverjum flokki, eftir flokksnúmeri („G7-09“). */
+  const byFlokkur = useMemo(() => {
+    const map = new Map<string, Company[]>();
+    for (const c of companies) {
+      const id = flokkId(c.category);
+      if (!id) continue;
+      map.set(id, [...(map.get(id) || []), c]);
+    }
+    return map;
+  }, [companies]);
 
-  const companies = idsByKey.size;
-  const chosenCount = rows.filter((r) => r.svif_valid).length;
-  const calledCount = useMemo(
-    () => new Set(rows.filter((r) => r.last_call_outcome).map((r) => infoById.get(r.id)?.key)).size,
-    [rows, infoById]
-  );
+  /** Hve mörg sækja um flokkinn, án þeirra sem sögðu nei. Þetta ræður lit og verði. */
+  const countIn = (category?: string) =>
+    (byFlokkur.get(flokkId(category)) || []).filter((c) => stadaOf(c) !== "nei").length;
 
-  const patchMany = (ids: string[], changes: Partial<Row>) => {
-    const set = new Set(ids);
-    setRows((prev) => prev.map((r) => (set.has(r.id) ? { ...r, ...changes } : r)));
+  const matchesSearch = (c: Company, q: string) => {
+    const sv = foreldriSvarFor(c);
+    return [c.name, c.owner, c.phone, c.email, c.category, c.notes, c.pitch, sv?.thjonusta, sv?.person]
+      .some((x) => (x || "").toLowerCase().includes(q));
   };
 
-  const toggleValid = async (r: Row) => {
-    const next = !r.svif_valid;
-    patchMany([r.id], { svif_valid: next });
-    const { error } = await supabase.from("companies").update({ svif_valid: next }).eq("id", r.id);
-    if (error) {
-      patchMany([r.id], { svif_valid: r.svif_valid });
-      toast.error("Villa við vistun");
-    }
-  };
-
-  const setOutcome = async (r: Row, outcome: string) => {
-    const next = r.last_call_outcome === outcome ? null : outcome;
-    const ids = siblingIds(r);
-    patchMany(ids, { last_call_outcome: next });
-    const { error } = await supabase.from("companies").update({ last_call_outcome: next }).in("id", ids);
-    if (error) {
-      patchMany(ids, { last_call_outcome: r.last_call_outcome });
-      return toast.error("Villa við vistun");
-    }
-    if (next) {
-      const { error: cErr } = await supabase.from("communications").insert({
-        company_id: r.id,
-        channel: "símtal",
-        direction: "outbound",
-        subject: `Símtal – ${outcomeLabel(next)}`,
-        body: `Útkoma: ${outcomeLabel(next)}`,
+  /** Flokkakortið: hvert pláss með þeim sem sækja um það, þeim sem bjóða það líka, fjölda og verði. */
+  const flokkayfirlit = useMemo(() => {
+    const known = new Set(FORELDRA_FLOKKAR.map((f) => flokkId(f.undirgeiri)));
+    const extra = [...byFlokkur.keys()]
+      .filter((k) => !known.has(k))
+      .map((k): Flokkur => {
+        const c = byFlokkur.get(k)![0];
+        return { geiri: c.industry || "Annað", undirgeiri: c.category!, lysing: "" };
       });
-      if (cErr) console.error("communications insert", cErr);
-      toast.success(`Skráð: ${outcomeLabel(next)}${ids.length > 1 ? ` (á öll ${ids.length} flokkapláss fyrirtækisins)` : ""}`);
+    const all: Flokkur[] = [...FORELDRA_FLOKKAR, ...extra];
+    const geirar = [...FORELDRA_GEIRA_ROD, ...all.map((f) => f.geiri).filter((g) => !FORELDRA_GEIRA_ROD.includes(g))];
+    const q = search.trim().toLowerCase();
+    const rows = all.map((f) => {
+      const id = flokkId(f.undirgeiri);
+      const list = [...(byFlokkur.get(id) || [])].sort(
+        (a, b) => Number(stadaOf(a) === "nei") - Number(stadaOf(b) === "nei")
+      );
+      const einnig = companies.filter((c) => {
+        if (list.includes(c) || stadaOf(c) === "nei") return false;
+        return !!foreldriSvarFor(c)?.einnig?.some((e) => flokkId(e) === id);
+      });
+      const count = list.filter((c) => stadaOf(c) !== "nei").length;
+      return {
+        ...f,
+        lysing: f.lysing || flokkaInfo[id]?.vandamal || "",
+        companies: list,
+        einnig,
+        count,
+        tier: tierFor(count),
+        verd: verdFor(count),
+      };
+    });
+    const summary = { laus: 0, einn: 0, tveir: 0, margir: 0 };
+    for (const r of rows) summary[r.tier]++;
+    const medSvorum = rows.filter((r) => r.companies.length > 0).length;
+    const visible = rows.filter((r) => {
+      if (adeinsMedSvorum && r.companies.length === 0) return false;
+      if (!q) return true;
+      return r.undirgeiri.toLowerCase().includes(q) || r.lysing.toLowerCase().includes(q) ||
+        [...r.companies, ...r.einnig].some((c) => matchesSearch(c, q));
+    });
+    const groups = geirar
+      .map((geiri) => ({ geiri, rows: visible.filter((r) => r.geiri === geiri) }))
+      .filter((g) => g.rows.length > 0);
+    return { groups, summary, total: rows.length, medSvorum, synilegir: visible.length };
+  }, [byFlokkur, companies, flokkaInfo, search, adeinsMedSvorum]);
+
+  const infoCompany = info ? companies.find((c) => c.id === info.id) || null : null;
+
+  /** Býr til röð í gagnagrunninum fyrir svar sem er bara í svaralistanum. Skilar röðinni. */
+  const ensureRow = (c: Company): Promise<Company | null> => {
+    if (!isSeed(c)) return Promise.resolve(c);
+    if (!creating.current[c.id]) {
+      const s = foreldriSvarFor(c);
+      creating.current[c.id] = (async () => {
+        if (!s) return null;
+        const created = await addCompany(foreldriSvarToCompany(s));
+        if (!created) {
+          delete creating.current[c.id];
+          toast.error("Ekki tókst að vista fyrirtækið");
+          return null;
+        }
+        setDbRows((prev) => [...prev, created]);
+        setInfo((cur) => (cur && cur.id === c.id ? { ...cur, id: created.id } : cur));
+        return created;
+      })();
     }
+    return creating.current[c.id];
   };
 
-  const saveNotes = (r: Row, value: string) => {
-    const key = infoOf(r).key;
-    const ids = siblingIds(r);
-    patchMany(ids, { notes: value });
-    clearTimeout(timers.current[key]);
-    timers.current[key] = setTimeout(async () => {
-      const { error } = await supabase.from("companies").update({ notes: value }).in("id", ids);
+  /** Lítil uppfærsla á einum dálki, með afturköllun ef vistun bregst. */
+  const patch = async (c: Company, fields: Partial<Company>, row: Record<string, unknown>, msg: string) => {
+    const real = await ensureRow(c);
+    if (!real) return false;
+    setDbRows((prev) => prev.map((x) => (x.id === real.id ? { ...x, ...fields } : x)));
+    const { error } = await supabase.from("companies").update(row).eq("id", real.id);
+    if (error) {
+      setDbRows((prev) => prev.map((x) => (x.id === real.id ? real : x)));
+      toast.error("Villa við vistun");
+      return false;
+    }
+    toast.success(msg);
+    return true;
+  };
+
+  const toggleCalled = (c: Company) => {
+    const msg = c.isDone
+      ? `Taka „${c.name}“ af lista yfir hringd fyrirtæki?`
+      : `Ertu búinn að hringja í „${c.name}“?`;
+    if (!window.confirm(msg)) return;
+    return patch(c, { isDone: !c.isDone }, { is_done: !c.isDone },
+      !c.isDone ? `${c.name} merkt sem hringt` : `${c.name} ekki lengur merkt hringt`);
+  };
+
+  const toggleOff = (c: Company) => {
+    const rejected = !c.rejected;
+    if (!window.confirm(rejected ? `Ertu viss um að þú viljir merkja „${c.name}“ sem off?` : `Endurvirkja „${c.name}“?`)) return;
+    const rejectedAt = rejected ? new Date().toISOString() : undefined;
+    return patch(c, { rejected, rejectedAt }, { rejected, rejected_at: rejectedAt || null }, rejected ? "Merkt sem off" : "Endurvirkjað");
+  };
+
+  const setOutcome = (c: Company, outcome: string) => {
+    const next = (c.lastCallOutcome === outcome ? undefined : outcome) as Company["lastCallOutcome"];
+    return patch(c, { lastCallOutcome: next }, { last_call_outcome: next || null },
+      next ? `Svar: ${OUTCOMES.find((o) => o.value === next)?.label}` : "Svarstaða hreinsuð");
+  };
+
+  const saveNotes = (c: Company, value: string) => {
+    setNoteDraft(value);
+    if (!isSeed(c)) setDbRows((prev) => prev.map((x) => (x.id === c.id ? { ...x, notes: value } : x)));
+    clearTimeout(timers.current[c.id]);
+    timers.current[c.id] = setTimeout(async () => {
+      const real = await ensureRow(c);
+      if (!real) return;
+      setDbRows((prev) => prev.map((x) => (x.id === real.id ? { ...x, notes: value } : x)));
+      const { error } = await supabase.from("companies").update({ notes: value }).eq("id", real.id);
       if (error) toast.error("Villa við vistun glósu");
     }, 700);
   };
 
-  const toggleIn = (set: Set<string>, id: string, setter: (s: Set<string>) => void) => {
-    const next = new Set(set);
-    next.has(id) ? next.delete(id) : next.add(id);
-    setter(next);
+  const openInfo = (c: Company, flokkur: string) => {
+    setInfo({ id: c.id, flokkur });
+    setNoteDraft(c.notes || "");
   };
 
-  const clearFilters = () => {
-    setSearch(""); setSector(""); setStig(""); setOnlyPhone(false); setOnlyNorth(false); setOnlyOffer(false); setOnlyVerified(false); setOnlyChosen(false);
+  const handleImport = async () => {
+    if (!missingSvor.length) return;
+    if (!window.confirm(`Vista ${missingSvor.length} svör í gagnagrunninn?`)) return;
+    setImporting(true);
+    try {
+      const created = await addCompanies(missingSvor.map(foreldriSvarToCompany));
+      if (!created) {
+        toast.error("Innflutningur mistókst");
+        return;
+      }
+      setDbRows((prev) => [...prev, ...created]);
+      toast.success(`${created.length} svör flutt inn`);
+    } finally {
+      setImporting(false);
+    }
   };
 
-  const toggles: { label: string; value: boolean; set: (v: boolean) => void }[] = [
-    { label: "Með númeri", value: onlyPhone, set: setOnlyPhone },
-    { label: "Akureyri / Norðurland", value: onlyNorth, set: setOnlyNorth },
-    { label: "Með afslætti", value: onlyOffer, set: setOnlyOffer },
-    { label: "Staðfest á vef", value: onlyVerified, set: setOnlyVerified },
-    { label: "Valin", value: onlyChosen, set: setOnlyChosen },
-  ];
+  const openCall = (c: Company) => {
+    const first = (c.contacts || [])[0];
+    setCallTarget(c);
+    setCallName(first?.name || c.owner || "");
+    setCallPhone(first?.phone || c.phone || "");
+    setCallEmail(first?.email || c.email || "");
+    setCallNote("");
+    if (c.nextCallAt) {
+      const d = new Date(c.nextCallAt);
+      const pad = (n: number) => String(n).padStart(2, "0");
+      setCallNextDate(`${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`);
+      setCallNextTime(`${pad(d.getHours())}:${pad(d.getMinutes())}`);
+    } else {
+      setCallNextDate("");
+      setCallNextTime("09:00");
+    }
+  };
+
+  const closeCall = () => {
+    setCallTarget(null);
+    setCallName(""); setCallPhone(""); setCallEmail(""); setCallNote("");
+    setCallNextDate(""); setCallNextTime("");
+    setCallTaskDesc(""); setCallTaskDate(""); setCallTaskTime("");
+  };
+
+  const handleSaveCall = async () => {
+    if (!callTarget) return;
+    const name = callName.trim();
+    const phone = callPhone.trim();
+    const email = callEmail.trim();
+    const note = callNote.trim();
+    if (!name && !phone && !email && !note && !callTaskDesc.trim()) {
+      toast.error("Skrifaðu eitthvað fyrst");
+      return;
+    }
+    setSavingCall(true);
+    try {
+      const c = await ensureRow(callTarget);
+      if (!c) return;
+      const contacts = c.contacts ? [...c.contacts] : [];
+      if (name || phone || email) {
+        const idx = contacts.findIndex((x) => (phone && x.phone === phone) || (name && x.name === name));
+        if (idx >= 0) {
+          contacts[idx] = { ...contacts[idx], name: name || contacts[idx].name, phone: phone || contacts[idx].phone, email: email || contacts[idx].email };
+        } else {
+          contacts.push({ id: crypto.randomUUID(), name, phone, email: email || undefined });
+        }
+      }
+      const stamp = new Date().toLocaleDateString("is-IS");
+      const mergedNotes = note ? (c.notes ? `${c.notes}\n\n[${stamp}] ${note}` : `[${stamp}] ${note}`) : c.notes;
+      let nextCallAt = c.nextCallAt;
+      if (callNextDate) {
+        const [y, m, d] = callNextDate.split("-").map(Number);
+        const [hh, mm] = (callNextTime || "09:00").split(":").map(Number);
+        nextCallAt = new Date(y, (m || 1) - 1, d || 1, hh || 9, mm || 0).toISOString();
+      }
+      const saved = await updateCompany({
+        ...c,
+        leadSource: FORELDRA_SVAR_SOURCE,
+        stage: FORELDRA_SVAR_STAGE,
+        contacts,
+        owner: c.owner || name,
+        phone: c.phone || phone,
+        email: c.email || email || undefined,
+        notes: mergedNotes,
+        nextCallAt,
+      });
+      if (!saved) {
+        toast.error("Villa við vistun");
+        return;
+      }
+      setDbRows((prev) => prev.map((x) => (x.id === saved.id ? saved : x)));
+      if (info?.id === saved.id || info?.id === callTarget.id) setNoteDraft(saved.notes || "");
+      const callLog = await addCallLog(saved.id, note || "Símtal skráð");
+      if (!callLog) toast.error("Ekki tókst að vista símtalaskrá");
+      const taskDesc = callTaskDesc.trim();
+      if (taskDesc) {
+        let deadline: string | null = null;
+        if (callTaskDate) {
+          const [y, m, d] = callTaskDate.split("-").map(Number);
+          const [hh, mm] = (callTaskTime || "09:00").split(":").map(Number);
+          deadline = new Date(y, (m || 1) - 1, d || 1, hh || 9, mm || 0).toISOString();
+        }
+        const created = await addTask(saved.id, taskDesc, deadline);
+        if (!created) toast.error("Ekki tókst að vista verkefni");
+      }
+      toast.success(taskDesc ? "Símtal og verkefni skráð" : "Símtal skráð");
+      closeCall();
+    } finally {
+      setSavingCall(false);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="sm:sticky sm:top-0 z-20 border-b bg-card/80 backdrop-blur-xl">
+      <header className="border-b bg-card/80 backdrop-blur-xl">
         <div className="max-w-5xl mx-auto px-4 py-4 space-y-3">
           <div className="flex items-center gap-3">
             <Button variant="ghost" size="icon" onClick={() => navigate("/")} aria-label="Til baka">
@@ -307,261 +416,419 @@ export default function SvifForeldrar() {
                 <Baby className="w-6 h-6 text-primary" />
                 SVIF FORELDRAR
               </h1>
-              <p className="text-sm text-muted-foreground">Fyrirtæki fyrir nýbakaða foreldra, flokkuð eftir vandamáli foreldra</p>
+              <p className="text-sm text-muted-foreground">Svörin við foreldrabæklingnum: flokkar, verð og hverjir sækja um</p>
             </div>
           </div>
-
-          <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
-            <span className="px-3 py-1 rounded-full bg-primary/10 text-primary">{chosenCount} valin af {rows.length} plássum</span>
-            <span className="px-3 py-1 rounded-full bg-muted">{companies} fyrirtæki</span>
-            <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">{calledCount} hringd</span>
-          </div>
-
-          <div className="flex flex-col sm:flex-row gap-2">
-            <div className="relative flex-1">
-              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-              <Input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Leita eftir fyrirtæki, eiganda, númeri, flokki, vandamáli, lýsingu…"
-                className="pl-9"
-              />
-            </div>
-            <select
-              value={sector}
-              onChange={(e) => setSector(e.target.value)}
-              className="h-10 rounded-md border bg-background px-3 text-sm sm:max-w-xs"
-              aria-label="Geiri"
+          <div className="flex flex-wrap gap-2">
+            <button
+              onClick={() => setFlipi("svor")}
+              className={cn(
+                "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-bold border",
+                flipi === "svor" ? "bg-foreground text-background border-foreground" : "hover:bg-muted",
+              )}
             >
-              <option value="">Allir geirar</option>
-              {sectors.map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
-            <select
-              value={stig}
-              onChange={(e) => setStig(e.target.value)}
-              className="h-10 rounded-md border bg-background px-3 text-sm sm:max-w-[11rem]"
-              aria-label="Stig"
+              <MessageSquareQuote className="w-4 h-4" />
+              Svör og verð ({FORELDRA_SVOR.length})
+            </button>
+            <button
+              onClick={() => { setFlipi("plass"); setPlassOpnad(true); }}
+              className={cn(
+                "inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-bold border",
+                flipi === "plass" ? "bg-foreground text-background border-foreground" : "text-muted-foreground hover:bg-muted",
+              )}
             >
-              <option value="">Öll stig</option>
-              {STIG_ROD.map((s) => (
-                <option key={s} value={s}>{s}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-            {toggles.map((t) => (
-              <label key={t.label} className="inline-flex items-center gap-2 cursor-pointer select-none">
-                <Checkbox checked={t.value} onCheckedChange={(v) => t.set(v === true)} />
-                {t.label}
-              </label>
-            ))}
-            {hasFilter && (
-              <button onClick={clearFilters} className="text-primary font-semibold hover:underline">Hreinsa síur</button>
-            )}
-            <span className="ml-auto text-muted-foreground">{filtered.length} pláss · {catCount} flokkar</span>
+              <LayoutList className="w-4 h-4" />
+              Öll pláss (1927)
+            </button>
           </div>
         </div>
       </header>
 
-      <main className="max-w-5xl mx-auto px-4 py-6 space-y-6">
-        {loading ? (
-          <p className="text-muted-foreground">Hleð…</p>
-        ) : rows.length === 0 ? (
-          <p className="text-muted-foreground">Engin fyrirtæki hafa verið flutt inn í Svif foreldra ennþá.</p>
-        ) : groups.length === 0 ? (
-          <p className="text-muted-foreground">Ekkert passar við leitina. Prófaðu færri orð eða hreinsaðu síurnar.</p>
-        ) : (
-          groups.map((g) => {
-            const sectorClosed = closedSectors.has(g.sector) && !hasFilter;
-            const sectorRows = g.cats.reduce((n, c) => n + c.rows.length, 0);
-            return (
-              <section key={g.sector} className="space-y-3">
-                <button
-                  onClick={() => toggleIn(closedSectors, g.sector, setClosedSectors)}
-                  className="w-full flex items-center gap-2 text-left"
-                >
-                  {sectorClosed ? <ChevronRight className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
-                  <h2 className="text-xl font-extrabold flex-1">{g.sector}</h2>
-                  <span className="text-sm text-muted-foreground">{g.cats.length} flokkar · {sectorRows} pláss</span>
-                </button>
+      {/* Allur plássalistinn hleðst fyrst þegar flipinn er opnaður og helst svo opinn. */}
+      {plassOpnad && (
+        <div className={cn(flipi !== "plass" && "hidden")}>
+          <SvifForeldrarPlass embedded />
+        </div>
+      )}
 
-                {!sectorClosed && g.cats.map((c) => {
-                  const lab = splitLabel(c.category);
-                  const f = flokkurOf(c.category);
-                  const isOpen = openCats.has(c.category) !== autoOpen;
-                  const chosen = c.rows.filter((r) => r.svif_valid).length;
-                  return (
-                    <div key={c.category} className="rounded-2xl border-2 bg-card shadow-sm overflow-hidden">
-                      <button
-                        onClick={() => toggleIn(openCats, c.category, setOpenCats)}
-                        className="w-full flex items-center gap-2 px-4 py-3 bg-muted/40 hover:bg-muted/60 transition-colors text-left"
-                      >
-                        {isOpen ? <ChevronDown className="w-4 h-4 shrink-0" /> : <ChevronRight className="w-4 h-4 shrink-0" />}
-                        {lab.id && <span className="text-xs font-mono text-muted-foreground shrink-0">{lab.id}</span>}
-                        <div className="flex-1 min-w-0">
-                          <h3 className="font-bold text-base">{lab.title}</h3>
-                          {f?.vandamal && <p className="text-xs text-muted-foreground">{f.vandamal}</p>}
-                        </div>
-                        {f && <span className="hidden sm:inline text-xs px-2 py-0.5 rounded-full bg-muted whitespace-nowrap">{f.stig}</span>}
-                        <span className="text-sm font-bold px-2.5 py-0.5 rounded-full bg-primary/10 text-primary shrink-0">
-                          {chosen}/{c.rows.length}
-                        </span>
-                      </button>
+      {flipi === "svor" && (
+        <main className="max-w-5xl mx-auto px-4 py-6 space-y-4">
+          <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+            <span className={cn("px-3 py-1 rounded-full", STADA_PILL.ja.cls)}>{counts.ja} já</span>
+            <span className={cn("px-3 py-1 rounded-full", STADA_PILL.spyr.cls)}>{counts.spyr} spyrja</span>
+            <span className={cn("px-3 py-1 rounded-full", STADA_PILL.bidur.cls)}>{counts.bidur} bíða</span>
+            <span className={cn("px-3 py-1 rounded-full", STADA_PILL.nei.cls)}>{counts.nei} nei</span>
+            <span className="px-3 py-1 rounded-full bg-emerald-600 text-primary-foreground">{counts.hringt} hringd</span>
+            {!loading && missingSvor.length > 0 && (
+              <Button size="sm" variant="outline" className="ml-auto" onClick={handleImport} disabled={importing}>
+                <Download className="w-4 h-4 mr-1" />
+                {importing ? "Flyt inn…" : `Flytja inn ${missingSvor.length} svör`}
+              </Button>
+            )}
+          </div>
+          {!loading && missingSvor.length > 0 && (
+            <p className="text-xs text-muted-foreground">
+              {missingSvor.length} af {FORELDRA_SVOR.length} svörum eru ekki komin í gagnagrunninn. Þau vistast sjálfkrafa þegar þú merkir þau
+              (hringt, off, svar, glósa eða símtal), eða öll í einu með „Flytja inn“.
+            </p>
+          )}
 
-                      {isOpen && f && (
-                        <div className="px-4 py-3 border-b bg-primary/5 space-y-2 text-sm">
-                          <div className="flex flex-wrap gap-1.5 text-xs font-semibold">
-                            <span className="px-2 py-0.5 rounded-full bg-muted" title="Hvenær á barnsævinni flokkurinn skiptir mestu máli">Stig: {f.stig}</span>
-                            <span className="px-2 py-0.5 rounded-full bg-muted" title="Sterk = er til vegna barna. Miðlungs = allir nota það en foreldrar þurfa meira eða annað. Veik = almennt heimilishald.">
-                              Tengsl við barn: {f.tenging}
+          <div className="relative">
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Leita eftir fyrirtæki, tengilið, númeri eða flokki…"
+              className="pl-9"
+            />
+          </div>
+
+          {/* Flokkar og verð: hvað hver flokkur er, hverjir keppa um hann og hvað það gefur í verði */}
+          <section className="rounded-2xl border-2 border-border bg-card p-4 space-y-4">
+            <div className="flex items-center justify-between gap-3 flex-wrap">
+              <button onClick={() => setShowFlokkar((v) => !v)} className="flex items-center gap-3 text-left flex-wrap">
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-bold shadow-sm bg-foreground text-background">
+                  <Tag className="w-3.5 h-3.5" />
+                  Flokkar og verð
+                </span>
+                <span className="text-xs text-muted-foreground">
+                  {flokkayfirlit.summary.laus} lausir · {flokkayfirlit.summary.einn} með einn · {flokkayfirlit.summary.tveir} með tvo · {flokkayfirlit.summary.margir} með þrjá eða fleiri
+                </span>
+                {showFlokkar ? <ChevronUp className="w-4 h-4 text-muted-foreground" /> : <ChevronDown className="w-4 h-4 text-muted-foreground" />}
+              </button>
+              <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+                <span><span className={cn("font-bold px-2 py-0.5 rounded-full", TIER_PILL.einn)}>Einn</span> {kr(VERD.einn.ein)} kr.</span>
+                <span><span className={cn("font-bold px-2 py-0.5 rounded-full", TIER_PILL.tveir)}>Tveir</span> {kr(VERD.keppni.ein)} kr.</span>
+                <span><span className={cn("font-bold px-2 py-0.5 rounded-full", TIER_PILL.margir)}>3+</span> {kr(VERD.keppni.ein)} kr.</span>
+                <span><span className={cn("font-bold px-2 py-0.5 rounded-full", TIER_PILL.laus)}>Laus</span> selja á {kr(VERD.einn.ein)} kr.</span>
+              </div>
+            </div>
+
+            {showFlokkar && (
+              <div className="space-y-4">
+                <p className="text-xs text-muted-foreground">
+                  Fjöldinn sem ræður verðinu er þeir sem sögðu já, spyrja eða bíða; þeir sem sögðu nei eru yfirstrikaðir og telja ekki. Tvær síður: {kr(VERD.einn.tvaer)} kr. ef einn, {kr(VERD.keppni.tvaer)} kr. ef fleiri.
+                  Hér eru {flokkayfirlit.medSvorum} flokkar með svari og {flokkayfirlit.total - flokkayfirlit.medSvorum} tómir flokkar í sömu geirum sem passa vel; hinir eru í „Öll pláss“.
+                  „Býður þetta líka“ eru fyrirtæki sem sækja um annan flokk en gætu fært sig.
+                </p>
+                <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer select-none">
+                  <input type="checkbox" checked={adeinsMedSvorum} onChange={(e) => setAdeinsMedSvorum(e.target.checked)} />
+                  Aðeins flokkar með svari
+                </label>
+                {flokkayfirlit.groups.length === 0 && (
+                  <p className="text-sm text-muted-foreground">Ekkert passar við leitina.</p>
+                )}
+                {flokkayfirlit.groups.map((g) => (
+                  <div key={g.geiri}>
+                    <h3 className="text-sm font-bold mb-1.5">{g.geiri}</h3>
+                    <div className="space-y-1.5">
+                      {g.rows.map((f) => (
+                        <div key={f.undirgeiri} className={cn("rounded-lg border border-l-4 bg-background px-3 py-2 text-sm", TIER_ROW[f.tier])}>
+                          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                            <span className="font-semibold">{f.undirgeiri}</span>
+                            <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full whitespace-nowrap", TIER_PILL[f.tier])}>
+                              {f.count === 0 ? "Laus" : f.count === 1 ? "1 fyrirtæki" : `${f.count} keppa`} · {kr(f.verd.ein)} kr.
                             </span>
-                            <span className="px-2 py-0.5 rounded-full bg-muted" title="Hve stór hluti foreldra þarf þetta">Þörf: {THORF[f.eftirspurn] || f.eftirspurn}</span>
-                            {f.fair && (
-                              <span className="px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300" title="Fá fyrirtæki fundust í leitinni; gott að kanna fleiri">
-                                Fá fyrirtæki fundin
-                              </span>
-                            )}
+                            {f.lysing && <span className="text-xs text-muted-foreground">{f.lysing}</span>}
                           </div>
-                          {f.markadur && (
-                            <p className="text-muted-foreground"><b className="text-foreground">Markaðurinn:</b> {f.markadur}</p>
-                          )}
+                          <div className="flex flex-wrap gap-1.5 mt-1.5">
+                            {f.companies.length === 0 && f.einnig.length === 0 && (
+                              <span className="text-xs text-muted-foreground">Enginn sækir um. Hægt að selja plássið.</span>
+                            )}
+                            {f.companies.map((c) => {
+                              const s = stadaOf(c);
+                              const sv = foreldriSvarFor(c);
+                              const phone = c.phone || sv?.phone;
+                              // Sjálfvirka línan „Svar 3.12.2026 (tölvupóstur).“ sést þegar í stöðumerkinu.
+                              const notes = (c.notes || "").replace(/^Svar \d{1,2}\.\d{1,2}\.\d{4} \([^)]*\)\.\n?/, "").trim();
+                              if (s === "nei") {
+                                // Nei: yfirstrikað og lítið; opnaðu það til að breyta stöðunni.
+                                return (
+                                  <button
+                                    key={c.id}
+                                    onClick={() => openInfo(c, f.undirgeiri)}
+                                    title={[sv?.thjonusta, sv?.quote].filter(Boolean).join(" · ")}
+                                    className={cn("self-start text-xs rounded-md border px-2 py-1 text-left hover:bg-muted", c.isDone && "ring-2 ring-emerald-500")}
+                                  >
+                                    <span className="line-through text-muted-foreground">{c.name}</span>
+                                    <span className={cn("ml-1.5 text-[10px] font-bold px-1.5 py-px rounded-full", STADA_PILL.nei.cls)}>
+                                      Nei{sv?.date && ` · ${sv.date.replace(/\.\d{4}$/, "")}`}
+                                    </span>
+                                  </button>
+                                );
+                              }
+                              return (
+                                <div key={c.id} className={cn("rounded-md border max-w-full sm:max-w-xs", c.isDone && "ring-2 ring-emerald-500")}>
+                                  <button
+                                    onClick={() => openInfo(c, f.undirgeiri)}
+                                    title={[STADA_PILL[s].label, sv?.thjonusta].filter(Boolean).join(" · ")}
+                                    className="text-xs px-2 py-1 text-left hover:bg-muted w-full block"
+                                  >
+                                    <span className="font-semibold">
+                                      {c.registeredInSvif && <Check className="inline w-3 h-3 mr-0.5 text-emerald-600" />}
+                                      {c.name}
+                                    </span>
+                                    <span className={cn("ml-1.5 text-[10px] font-bold px-1.5 py-px rounded-full", STADA_PILL[s].cls)}>
+                                      {STADA_PILL[s].label}{sv?.date && ` · ${sv.date.replace(/\.\d{4}$/, "")}`}
+                                    </span>
+                                    {sv?.thjonusta && <span className="block text-[11px] text-muted-foreground">{sv.thjonusta}</span>}
+                                    {sv?.quote && (
+                                      <span className="block text-[11px] italic mt-0.5 line-clamp-2">„{sv.quote}“</span>
+                                    )}
+                                  </button>
+                                  <div className="text-[11px] px-2 pb-1 flex flex-wrap gap-x-2">
+                                    {(sv?.person || c.owner) && <span className="font-medium">{sv?.person || c.owner}</span>}
+                                    {phone ? (
+                                      <a href={`tel:${tel(phone)}`} className="text-primary font-semibold">{phone}</a>
+                                    ) : (
+                                      <a href={`mailto:${c.email || sv?.email}`} className="text-primary">{c.email || sv?.email}</a>
+                                    )}
+                                  </div>
+                                  {notes && (
+                                    <p className="text-[11px] px-2 pb-1 whitespace-pre-wrap border-t pt-1">{notes}</p>
+                                  )}
+                                  <button
+                                    onClick={() => toggleCalled(c)}
+                                    className={cn(
+                                      "w-full text-[11px] font-bold px-2 py-0.5 border-t",
+                                      c.isDone ? "bg-emerald-600 text-primary-foreground" : "text-muted-foreground hover:bg-muted",
+                                    )}
+                                  >
+                                    {c.isDone ? "✓ Búið að hringja" : "Merkja hringt"}
+                                  </button>
+                                  <button
+                                    onClick={() => toggleOff(c)}
+                                    className={cn(
+                                      "w-full text-[11px] font-bold px-2 py-0.5 border-t",
+                                      c.rejected ? "bg-muted text-foreground" : "text-muted-foreground hover:bg-muted",
+                                    )}
+                                  >
+                                    {c.rejected ? "Endurvirkja" : "Off"}
+                                  </button>
+                                </div>
+                              );
+                            })}
+                            {f.einnig.map((c) => (
+                              <button
+                                key={"e" + c.id}
+                                onClick={() => openInfo(c, c.category || f.undirgeiri)}
+                                className="text-xs rounded-md border border-dashed px-2 py-1 text-muted-foreground hover:bg-muted text-left"
+                                title={`Sækir um ${c.category}`}
+                              >
+                                {c.name} <span className="opacity-70">býður þetta líka</span>
+                              </button>
+                            ))}
+                          </div>
+                          {f.skipting && <p className="text-xs text-muted-foreground mt-1.5"><span className="font-semibold">Má skipta:</span> {f.skipting}</p>}
+                          {f.note && <p className="text-xs text-muted-foreground mt-1">{f.note}</p>}
                         </div>
-                      )}
-
-                      {isOpen && (
-                        <ul className="divide-y">
-                          {c.rows.map((r) => {
-                            const i = infoOf(r);
-                            const siblingList = siblingIds(r).filter((id) => id !== r.id);
-                            const siblings = siblingList.length;
-                            const siblingTitle = siblingList.map((id) => rowById.get(id)?.category).filter(Boolean).join("\n");
-                            const notesOpen = openNotes.has(r.id);
-                            return (
-                              <li key={r.id} className={cn("px-4 py-3 space-y-2 transition-colors", r.svif_valid && "bg-emerald-50/60 dark:bg-emerald-950/20")}>
-                                <div className="flex items-start gap-3">
-                                  <Checkbox checked={r.svif_valid} onCheckedChange={() => toggleValid(r)} className="mt-1" aria-label="Velja fyrirtæki í þennan flokk" />
-                                  <div className="flex-1 min-w-0 space-y-1">
-                                    <div className="flex flex-wrap items-center gap-2">
-                                      {r.website_url ? (
-                                        <a href={r.website_url} target="_blank" rel="noopener noreferrer" className="font-bold hover:underline inline-flex items-center gap-1">
-                                          {r.name}
-                                          <ExternalLink className="w-3.5 h-3.5 text-muted-foreground" />
-                                        </a>
-                                      ) : (
-                                        <span className="font-bold">{r.name}</span>
-                                      )}
-                                      {i.verified ? (
-                                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 inline-flex items-center gap-1" title="Staðfest á vef fyrirtækisins">
-                                          <BadgeCheck className="w-3 h-3" /> Staðfest
-                                        </span>
-                                      ) : (
-                                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300 inline-flex items-center gap-1" title="Fannst annars staðar; kanna áður en hringt er">
-                                          <CircleDashed className="w-3 h-3" /> Ókannað
-                                        </span>
-                                      )}
-                                      {i.type && <span className="text-xs px-2 py-0.5 rounded-full bg-muted">{i.type}</span>}
-                                      {r.address && (
-                                        <span className="text-xs px-2 py-0.5 rounded-full bg-muted inline-flex items-center gap-1">
-                                          <MapPin className="w-3 h-3" /> {r.address}
-                                        </span>
-                                      )}
-                                      {r.last_call_outcome && (
-                                        <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-muted inline-flex items-center gap-1">
-                                          <Check className="w-3 h-3" /> {outcomeLabel(r.last_call_outcome)}
-                                        </span>
-                                      )}
-                                      {siblings > 0 && (
-                                        <span className="text-xs text-muted-foreground" title={siblingTitle}>
-                                          Líka í {siblings} {siblings === 1 ? "öðrum flokki" : "öðrum flokkum"}
-                                        </span>
-                                      )}
-                                    </div>
-
-                                    <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                                      {r.owner ? (
-                                        <span className="inline-flex items-center gap-1 text-muted-foreground" title={i.ownerSrc ? `Heimild: ${i.ownerSrc}` : undefined}>
-                                          <User className="w-3.5 h-3.5" /> {r.owner}
-                                        </span>
-                                      ) : (
-                                        <span className="inline-flex items-center gap-1 text-muted-foreground/70 italic"><User className="w-3.5 h-3.5" /> eigandi ekki fundinn</span>
-                                      )}
-                                      {r.phone ? (
-                                        <a href={telHref(r.phone)} className="inline-flex items-center gap-1 text-primary font-semibold hover:underline" title={i.phoneSrc ? `Heimild: ${i.phoneSrc}` : undefined}>
-                                          <Phone className="w-3.5 h-3.5" /> {r.phone}
-                                        </a>
-                                      ) : (
-                                        <span className="inline-flex items-center gap-1 text-muted-foreground/70 italic"><Phone className="w-3.5 h-3.5" /> númer ekki fundið</span>
-                                      )}
-                                      {i.phone2 && (
-                                        <a href={telHref(i.phone2)} className="inline-flex items-center gap-1 text-primary hover:underline">
-                                          <Phone className="w-3.5 h-3.5" /> {i.phone2}
-                                        </a>
-                                      )}
-                                      {r.ja_url && (
-                                        <a href={r.ja_url} target="_blank" rel="noopener noreferrer" className="text-xs text-muted-foreground hover:underline self-center">skráning</a>
-                                      )}
-                                    </div>
-
-                                    {i.phoneNote && (
-                                      <p className="text-xs text-muted-foreground flex items-start gap-1.5">
-                                        <Phone className="w-3.5 h-3.5 mt-0.5 shrink-0" /> <span><b className="font-semibold">Um númer:</b> {i.phoneNote}</span>
-                                      </p>
-                                    )}
-                                    {i.desc && <p className="text-sm">{i.desc}</p>}
-                                    {i.offer && (
-                                      <p className="text-sm rounded-lg bg-primary/10 text-primary px-2.5 py-1.5 inline-flex items-start gap-1.5">
-                                        <Gift className="w-4 h-4 mt-0.5 shrink-0" /> <span><b>Afsláttur:</b> {i.offer}</span>
-                                      </p>
-                                    )}
-                                    {i.note && (
-                                      <p className="text-xs text-muted-foreground flex items-start gap-1.5">
-                                        <Info className="w-3.5 h-3.5 mt-0.5 shrink-0" /> <span>{i.note}</span>
-                                      </p>
-                                    )}
-                                  </div>
-                                  <Button variant="ghost" size="icon" onClick={() => toggleIn(openNotes, r.id, setOpenNotes)} aria-label="Glósa">
-                                    <StickyNote className={cn("w-4 h-4", r.notes && "text-primary")} />
-                                  </Button>
-                                </div>
-
-                                <div className="flex flex-wrap gap-1.5 pl-8">
-                                  {OUTCOMES.map((o) => (
-                                    <button
-                                      key={o.value}
-                                      onClick={() => setOutcome(r, o.value)}
-                                      className={cn(
-                                        "text-xs font-bold px-2.5 py-1 rounded-full border-2 transition-all hover:scale-[1.03]",
-                                        o.cls,
-                                        r.last_call_outcome === o.value ? "bg-muted" : "bg-transparent"
-                                      )}
-                                    >
-                                      {o.label}
-                                    </button>
-                                  ))}
-                                </div>
-
-                                {notesOpen && (
-                                  <div className="pl-8">
-                                    <Textarea value={r.notes || ""} onChange={(e) => saveNotes(r, e.target.value)} rows={4} placeholder="Glósa…" className="text-sm" />
-                                    <p className="text-xs text-muted-foreground mt-1">Vistast sjálfkrafa{siblings > 0 ? " og gilda fyrir fyrirtækið í öllum flokkum þess" : ""}</p>
-                                  </div>
-                                )}
-                              </li>
-                            );
-                          })}
-                        </ul>
-                      )}
+                      ))}
                     </div>
-                  );
-                })}
-              </section>
+                  </div>
+                ))}
+              </div>
+            )}
+          </section>
+        </main>
+      )}
+
+      <Dialog open={!!infoCompany} onOpenChange={(o) => { if (!o) setInfo(null); }}>
+        <DialogContent className="sm:max-w-lg max-h-[85vh] overflow-y-auto">
+          {info && infoCompany && (() => {
+            const c = infoCompany;
+            const sv = foreldriSvarFor(c);
+            const s = stadaOf(c);
+            const keppinautar = (byFlokkur.get(flokkId(c.category)) || []).filter((x) => x.id !== c.id);
+            const contacts = (c.contacts || []).filter((p) => p.name || p.phone || p.email);
+            const web = c.websiteUrl || (sv ? `https://${sv.web}` : "");
+            return (
+              <>
+                <DialogHeader>
+                  <DialogTitle className="text-2xl font-black">{c.name}</DialogTitle>
+                </DialogHeader>
+                <div className="space-y-4 text-sm">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className={cn("text-xs font-bold px-2 py-0.5 rounded-full", STADA_PILL[s].cls)}>{STADA_PILL[s].label}</span>
+                    <span className="text-xs font-semibold">{c.category}</span>
+                    {c.category && (
+                      <span className="text-xs text-muted-foreground">
+                        · {kr(verdFor(countIn(c.category)).ein)} kr.{countIn(c.category) > 1 && ` (${countIn(c.category)} keppa)`}
+                      </span>
+                    )}
+                  </div>
+                  {sv?.thjonusta && <p className="text-muted-foreground">{sv.thjonusta}</p>}
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {OUTCOMES.map((o) => (
+                      <button
+                        key={o.value}
+                        onClick={() => setOutcome(c, o.value)}
+                        className={cn(
+                          "text-xs font-bold px-2.5 py-1 rounded-full border-2",
+                          o.cls,
+                          c.lastCallOutcome === o.value ? "bg-muted" : "opacity-60 hover:opacity-100",
+                        )}
+                      >
+                        {o.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="rounded-lg border p-3 space-y-1">
+                    <p className="text-xs font-bold uppercase text-muted-foreground">Tengiliður</p>
+                    <p className="font-bold">{sv?.person || c.owner || "—"}{sv?.title && <span className="font-normal text-muted-foreground"> · {sv.title}</span>}</p>
+                    {(c.phone || sv?.phone) ? (
+                      <a href={`tel:${tel(c.phone || sv?.phone || "")}`} className="flex items-center gap-1.5 text-primary font-semibold">
+                        <Phone className="w-3.5 h-3.5" />{c.phone || sv?.phone}{sv?.phoneNote && <span className="text-xs text-muted-foreground font-normal">({sv.phoneNote})</span>}
+                      </a>
+                    ) : sv?.phoneNote && <p className="text-xs text-muted-foreground">Sími: {sv.phoneNote}</p>}
+                    {sv?.alt && (
+                      <p className="flex items-center gap-1.5">
+                        <Phone className="w-3.5 h-3.5" />
+                        {sv.alt.phone && <a href={`tel:${tel(sv.alt.phone)}`} className="text-primary">{sv.alt.phone}</a>}
+                        <span className="text-xs text-muted-foreground">{sv.alt.name}</span>
+                      </p>
+                    )}
+                    {(c.email || sv?.email) && (
+                      <a href={`mailto:${c.email || sv?.email}`} className="flex items-center gap-1.5 text-primary">
+                        <Mail className="w-3.5 h-3.5" />{c.email || sv?.email}
+                      </a>
+                    )}
+                    {web && (
+                      <a href={web} target="_blank" rel="noreferrer" className="flex items-center gap-1.5 text-primary">
+                        <Globe className="w-3.5 h-3.5" />{host(web)}<ExternalLink className="w-3 h-3" />
+                      </a>
+                    )}
+                  </div>
+
+                  {contacts.length > 1 && (
+                    <div className="rounded-lg border p-3 space-y-1">
+                      <p className="text-xs font-bold uppercase text-muted-foreground">Aðrir tengiliðir</p>
+                      {contacts.map((p) => (
+                        <p key={p.id}>{p.name} {p.phone && <a className="text-primary" href={`tel:${tel(p.phone)}`}>{p.phone}</a>} {p.email && <a className="text-primary" href={`mailto:${p.email}`}>{p.email}</a>}</p>
+                      ))}
+                    </div>
+                  )}
+
+                  {sv?.quote && (
+                    <div className="rounded-lg border p-3 space-y-1 bg-muted/40">
+                      <p className="text-xs font-bold uppercase text-muted-foreground">Svar ({sv.source}) · {sv.date}</p>
+                      <p className="italic whitespace-pre-wrap">„{sv.quote}“</p>
+                    </div>
+                  )}
+                  {sv?.warn && <p className="text-xs font-semibold text-amber-700">⚠ {sv.warn}</p>}
+
+                  <div className="rounded-lg border p-3 space-y-1">
+                    <p className="text-xs font-bold uppercase text-muted-foreground">Keppir við í „{c.category}“</p>
+                    {keppinautar.length === 0 ? <p className="text-muted-foreground">Enginn annar, eina fyrirtækið í flokknum.</p> : keppinautar.map((k) => {
+                      const ks = foreldriSvarFor(k);
+                      return (
+                        <button key={k.id} onClick={() => openInfo(k, info.flokkur)} className="block text-left w-full hover:bg-muted rounded px-1 py-0.5">
+                          <span className={cn("font-semibold", stadaOf(k) === "nei" && "line-through text-muted-foreground")}>{k.name}</span>
+                          {ks?.thjonusta && <span className="block text-xs text-muted-foreground">{ks.thjonusta}</span>}
+                        </button>
+                      );
+                    })}
+                    {sv?.einnig?.length ? (
+                      <p className="text-xs text-muted-foreground pt-1">Gæti líka farið í: {sv.einnig.join(", ")}</p>
+                    ) : null}
+                  </div>
+
+                  <div className="space-y-1">
+                    <p className="text-xs font-bold uppercase text-muted-foreground">Glósur</p>
+                    <Textarea rows={4} value={noteDraft} onChange={(e) => saveNotes(c, e.target.value)} placeholder="Glósa…" />
+                    <p className="text-xs text-muted-foreground">Vistast sjálfkrafa.</p>
+                  </div>
+                </div>
+                <DialogFooter className="gap-2">
+                  <Button variant="outline" onClick={() => toggleCalled(c)}>
+                    {c.isDone ? "✓ Búið að hringja" : "Merkja hringt"}
+                  </Button>
+                  <Button onClick={() => { setInfo(null); openCall(c); }}><PhoneCall className="w-4 h-4 mr-1" />Nýtt símtal</Button>
+                </DialogFooter>
+              </>
             );
-          })
-        )}
-      </main>
+          })()}
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!callTarget} onOpenChange={(o) => { if (!o) closeCall(); }}>
+        <DialogContent className="sm:max-w-md max-h-[85vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Nýtt símtal — {callTarget?.name}</DialogTitle>
+          </DialogHeader>
+          {callTarget && (
+            <div className="rounded-lg border bg-muted/40 p-3 space-y-1.5 text-sm">
+              {callTarget.owner && <p><span className="text-muted-foreground">Svaraði:</span> <span className="font-medium">{callTarget.owner}</span></p>}
+              {callTarget.category && (
+                <p>
+                  <span className="text-muted-foreground">Flokkur:</span> {callTarget.category} · {kr(verdFor(countIn(callTarget.category)).ein)} kr.
+                  {countIn(callTarget.category) > 1 && <span className="text-muted-foreground"> ({countIn(callTarget.category)} keppa)</span>}
+                </p>
+              )}
+              {callTarget.websiteUrl && (
+                <a href={callTarget.websiteUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-primary hover:underline">
+                  <Globe className="w-3.5 h-3.5" />{host(callTarget.websiteUrl)}<ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+              {callTarget.pitch && <p className="text-xs border-l-2 border-indigo-400 pl-2 text-muted-foreground">{callTarget.pitch}</p>}
+            </div>
+          )}
+          <div className="space-y-3">
+            <div className="space-y-1.5">
+              <Label>Nafn</Label>
+              <Input value={callName} onChange={(e) => setCallName(e.target.value)} placeholder="Nafn tengiliðs" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label>Símanúmer</Label>
+                <Input value={callPhone} onChange={(e) => setCallPhone(e.target.value)} placeholder="555 1234" />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Netfang</Label>
+                <Input value={callEmail} onChange={(e) => setCallEmail(e.target.value)} placeholder="nafn@fyrirtaeki.is" />
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Glósa um símtalið</Label>
+              <Textarea rows={4} value={callNote} onChange={(e) => setCallNote(e.target.value)} placeholder="Hvað var sagt?" />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label>Næsta símtal — dagur</Label>
+                <Input type="date" value={callNextDate} onChange={(e) => setCallNextDate(e.target.value)} />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Tími</Label>
+                <Input type="time" value={callNextTime} onChange={(e) => setCallNextTime(e.target.value)} />
+              </div>
+            </div>
+            <div className="rounded-lg border border-blue-200 bg-blue-50/50 dark:bg-blue-950/20 dark:border-blue-800 p-3 space-y-3">
+              <div className="space-y-1.5">
+                <Label className="flex items-center gap-1.5">
+                  <ListChecks className="w-3.5 h-3.5 text-blue-600" />
+                  Verkefni á eftir <span className="text-xs font-normal text-muted-foreground">(valfrjálst)</span>
+                </Label>
+                <Textarea rows={2} value={callTaskDesc} onChange={(e) => setCallTaskDesc(e.target.value)} placeholder="Hvað þarf að gera fyrir fyrirtækið?" />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label>Skiladagur</Label>
+                  <Input type="date" value={callTaskDate} onChange={(e) => setCallTaskDate(e.target.value)} />
+                </div>
+                <div className="space-y-1.5">
+                  <Label>Tími</Label>
+                  <Input type="time" value={callTaskTime} onChange={(e) => setCallTaskTime(e.target.value)} />
+                </div>
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={closeCall}>Hætta</Button>
+            <Button onClick={handleSaveCall} disabled={savingCall}>{savingCall ? "Vista..." : "Vista símtal"}</Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

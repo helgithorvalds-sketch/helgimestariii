@@ -103,18 +103,40 @@ export async function fetchCompanies(): Promise<Company[]> {
   const PAGE = 1000;
   const rows: any[] = [];
   for (let from = 0; ; from += PAGE) {
-    // Raðirnar í „Svif foreldrar“ (lead_source = foreldrabok) hafa sína eigin síðu og eru ekki hlaðnar hér,
+    // Raðirnar í „Svif foreldrar“ (lead_source = foreldrabok, og svörin við foreldrabæklingnum með
+    // lead_source = foreldrabok_svar) hafa sína eigin síðu og eru ekki hlaðnar hér,
     // svo aðrar síður verði ekki hægari og talningar (t.d. á Leads) breytist ekki.
     const { data, error } = await supabase
       .from("companies")
       .select("*")
-      .or("lead_source.is.null,lead_source.neq.foreldrabok")
+      .or("lead_source.is.null,lead_source.not.in.(foreldrabok,foreldrabok_svar)")
       .order("created_at", { ascending: true })
       .range(from, from + PAGE - 1);
 
     if (error) {
       console.error("Error fetching companies:", error);
       return rows.map(rowToCompany);
+    }
+    rows.push(...(data || []));
+    if (!data || data.length < PAGE) break;
+  }
+  return rows.map(rowToCompany);
+}
+
+/** Sækir öll fyrirtæki með tiltekið lead_source (t.d. svörin við foreldrabæklingnum). */
+export async function fetchCompaniesBySource(source: string): Promise<Company[]> {
+  const PAGE = 1000;
+  const rows: any[] = [];
+  for (let from = 0; ; from += PAGE) {
+    const { data, error } = await supabase
+      .from("companies")
+      .select("*")
+      .eq("lead_source", source)
+      .order("created_at", { ascending: true })
+      .range(from, from + PAGE - 1);
+    if (error) {
+      console.error("Error fetching companies by source:", error);
+      break;
     }
     rows.push(...(data || []));
     if (!data || data.length < PAGE) break;
