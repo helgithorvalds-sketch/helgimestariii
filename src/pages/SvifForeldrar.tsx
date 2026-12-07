@@ -22,6 +22,7 @@ import {
   ForeldriSvar, flokkId, foreldriSvarFor, foreldriSvarToCompany, matchesForeldriSvar,
 } from "@/data/svifForeldrarSvor";
 import type { ForeldrarFlokkur } from "@/data/svifForeldrarFlokkar";
+import type { FlokksTillogur } from "@/data/svifForeldrarTillogur";
 import SvifForeldrarPlass from "./SvifForeldrarPlass";
 
 /**
@@ -92,6 +93,8 @@ export default function SvifForeldrar() {
   const [dbRows, setDbRows] = useState<Company[]>([]);
   const [loading, setLoading] = useState(true);
   const [flokkaInfo, setFlokkaInfo] = useState<Record<string, ForeldrarFlokkur>>({});
+  const [tillogur, setTillogur] = useState<Record<string, FlokksTillogur>>({});
+  const [synaTillogur, setSynaTillogur] = useState(true);
   const [search, setSearch] = useState("");
   const [showFlokkar, setShowFlokkar] = useState(true);
   const [adeinsMedSvorum, setAdeinsMedSvorum] = useState(false);
@@ -126,6 +129,7 @@ export default function SvifForeldrar() {
   useEffect(() => {
     let alive = true;
     import("@/data/svifForeldrarFlokkar").then((m) => { if (alive) setFlokkaInfo(m.FLOKKAR); });
+    import("@/data/svifForeldrarTillogur").then((m) => { if (alive) setTillogur(m.TILLOGUR); });
     return () => { alive = false; };
   }, []);
 
@@ -195,6 +199,7 @@ export default function SvifForeldrar() {
         lysing: f.lysing || flokkaInfo[id]?.vandamal || "",
         companies: list,
         einnig,
+        tillogur: count === 0 ? tillogur[id] : undefined,
         count,
         tier: tierFor(count),
         verd: verdFor(count),
@@ -207,13 +212,15 @@ export default function SvifForeldrar() {
       if (adeinsMedSvorum && r.companies.length === 0) return false;
       if (!q) return true;
       return r.undirgeiri.toLowerCase().includes(q) || r.lysing.toLowerCase().includes(q) ||
-        [...r.companies, ...r.einnig].some((c) => matchesSearch(c, q));
+        [...r.companies, ...r.einnig].some((c) => matchesSearch(c, q)) ||
+        !!r.tillogur?.fyrirtaeki.some((t) =>
+          [t.nafn, t.tengilidur, t.simi, t.netfang, t.rok].some((x) => x.toLowerCase().includes(q)));
     });
     const groups = geirar
       .map((geiri) => ({ geiri, rows: visible.filter((r) => r.geiri === geiri) }))
       .filter((g) => g.rows.length > 0);
     return { groups, summary, total: rows.length, medSvorum, synilegir: visible.length };
-  }, [byFlokkur, companies, flokkaInfo, search, adeinsMedSvorum]);
+  }, [byFlokkur, companies, flokkaInfo, tillogur, search, adeinsMedSvorum]);
 
   const infoCompany = info ? companies.find((c) => c.id === info.id) || null : null;
 
@@ -515,6 +522,10 @@ export default function SvifForeldrar() {
                   <input type="checkbox" checked={adeinsMedSvorum} onChange={(e) => setAdeinsMedSvorum(e.target.checked)} />
                   Aðeins flokkar með svari
                 </label>
+                <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer select-none ml-4">
+                  <input type="checkbox" checked={synaTillogur} onChange={(e) => setSynaTillogur(e.target.checked)} />
+                  Sýna tillögur að fyrirtækjum í lausu flokkana
+                </label>
                 {flokkayfirlit.groups.length === 0 && (
                   <p className="text-sm text-muted-foreground">Ekkert passar við leitina.</p>
                 )}
@@ -619,6 +630,57 @@ export default function SvifForeldrar() {
                               </button>
                             ))}
                           </div>
+                          {synaTillogur && f.tillogur && (
+                            <div className="mt-2 rounded-md bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900 p-2">
+                              <p className="text-xs font-bold text-sky-900 dark:text-sky-200">
+                                Tillögur að fyrirtækjum <span className="font-normal">(hafa ekki svarað póstinum)</span>
+                              </p>
+                              <div className="grid gap-2 mt-1.5 sm:grid-cols-2 lg:grid-cols-3">
+                                {f.tillogur.fyrirtaeki.map((t) => (
+                                  <div key={t.nafn} className="rounded-md border bg-background p-2 text-[11px] space-y-1">
+                                    <div className="font-semibold text-xs">
+                                      {t.vefur ? (
+                                        <a href={t.vefur} target="_blank" rel="noreferrer" className="hover:underline">{t.nafn}</a>
+                                      ) : t.nafn}
+                                    </div>
+                                    {t.tengilidur && (
+                                      <div title={t.heimild ? `Heimild: ${t.heimild}` : undefined}>
+                                        <span className="font-medium">{t.tengilidur}</span>
+                                        {t.titill && <span className="text-muted-foreground"> · {t.titill}</span>}
+                                      </div>
+                                    )}
+                                    <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                                      {t.simi ? (
+                                        <a href={`tel:${tel(t.simi)}`} className="text-primary font-semibold inline-flex items-center gap-1">
+                                          <Phone className="w-3 h-3" />{t.simi}
+                                        </a>
+                                      ) : <span className="text-muted-foreground">Ekkert símanúmer fannst</span>}
+                                      {t.simi && (
+                                        <span className={cn("text-[10px] font-bold px-1.5 py-px rounded-full",
+                                          t.simaTegund === "beint"
+                                            ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300"
+                                            : "bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300")}>
+                                          {t.simaTegund === "beint" ? "Beint númer" : "Aðalnúmer"}
+                                        </span>
+                                      )}
+                                      {t.netfang && (
+                                        <a href={`mailto:${t.netfang}`} className="text-primary break-all">{t.netfang}</a>
+                                      )}
+                                    </div>
+                                    {t.vara && (
+                                      <a href={t.vara} target="_blank" rel="noreferrer" className="text-primary inline-flex items-center gap-1">
+                                        <ExternalLink className="w-3 h-3" />Varan fyrir flokkinn
+                                      </a>
+                                    )}
+                                    {t.rok && <p className="text-muted-foreground"><span className="font-semibold text-foreground">Af hverju:</span> {t.rok}</p>}
+                                  </div>
+                                ))}
+                              </div>
+                              {f.tillogur.athugasemd && (
+                                <p className="text-[11px] text-muted-foreground mt-1.5"><span className="font-semibold">Athugið:</span> {f.tillogur.athugasemd}</p>
+                              )}
+                            </div>
+                          )}
                           {f.skipting && <p className="text-xs text-muted-foreground mt-1.5"><span className="font-semibold">Má skipta:</span> {f.skipting}</p>}
                           {f.note && <p className="text-xs text-muted-foreground mt-1">{f.note}</p>}
                         </div>
