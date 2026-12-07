@@ -631,13 +631,13 @@ export default function SvifForeldrar() {
                             ))}
                           </div>
                           {synaTillogur && f.tillogur && (
-                            <div className="mt-2 rounded-md bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-900 p-2">
-                              <p className="text-xs font-bold text-sky-900 dark:text-sky-200">
+                            <div className="mt-2 rounded-md bg-yellow-100 dark:bg-yellow-950/40 border-2 border-yellow-400 dark:border-yellow-700 p-2">
+                              <p className="text-xs font-bold text-yellow-900 dark:text-yellow-200">
                                 Tillögur að fyrirtækjum <span className="font-normal">(hafa ekki svarað póstinum)</span>
                               </p>
                               <div className="grid gap-2 mt-1.5 sm:grid-cols-2 lg:grid-cols-3">
                                 {f.tillogur.fyrirtaeki.map((t) => (
-                                  <div key={t.nafn} className="rounded-md border bg-background p-2 text-[11px] space-y-1">
+                                  <div key={t.nafn} className="rounded-md border border-yellow-300 dark:border-yellow-800 bg-yellow-50 dark:bg-yellow-950/20 p-2 text-[11px] space-y-1">
                                     <div className="font-semibold text-xs">
                                       {t.vefur ? (
                                         <a href={t.vefur} target="_blank" rel="noreferrer" className="hover:underline">{t.nafn}</a>
