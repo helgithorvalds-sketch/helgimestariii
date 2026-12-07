@@ -23,6 +23,7 @@ export type Database = {
           notes: string
           outcome: string | null
         }
+        ComputedFields: never
         Insert: {
           called_at?: string
           company_id: string
@@ -58,6 +59,7 @@ export type Database = {
           summary: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           last_comm_at?: string | null
@@ -97,6 +99,7 @@ export type Database = {
           source_ref: string | null
           subject: string | null
         }
+        ComputedFields: never
         Insert: {
           body: string
           channel?: string
@@ -137,10 +140,10 @@ export type Database = {
           amount_paid: number | null
           both_regions: boolean
           category: string | null
-          checklist: Json
+          checklist: NonNullable<Json>
           chosen_v2: boolean
           company_id: string
-          contacts: Json
+          contacts: NonNullable<Json>
           created_at: string
           custom_price: number | null
           email: string | null
@@ -182,15 +185,16 @@ export type Database = {
           updated_at: string
           website_url: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           amount_paid?: number | null
           both_regions?: boolean
           category?: string | null
-          checklist?: Json
+          checklist?: NonNullable<Json>
           chosen_v2?: boolean
           company_id?: string
-          contacts?: Json
+          contacts?: NonNullable<Json>
           created_at?: string
           custom_price?: number | null
           email?: string | null
@@ -237,10 +241,10 @@ export type Database = {
           amount_paid?: number | null
           both_regions?: boolean
           category?: string | null
-          checklist?: Json
+          checklist?: NonNullable<Json>
           chosen_v2?: boolean
           company_id?: string
-          contacts?: Json
+          contacts?: NonNullable<Json>
           created_at?: string
           custom_price?: number | null
           email?: string | null
@@ -298,6 +302,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           block_time: string
           company_id?: string | null
@@ -347,6 +352,7 @@ export type Database = {
           work_end: string
           work_start: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -390,6 +396,7 @@ export type Database = {
           slug: string
           website: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           categories?: string | null
@@ -438,6 +445,7 @@ export type Database = {
           status: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           channel?: string
           company_id: string
@@ -483,6 +491,7 @@ export type Database = {
           tags: string | null
           tel: string | null
         }
+        ComputedFields: never
         Insert: {
           address?: string | null
           email?: string | null
@@ -511,6 +520,7 @@ export type Database = {
           description: string
           id: string
         }
+        ComputedFields: never
         Insert: {
           company_id: string
           completed?: boolean
@@ -555,11 +565,12 @@ export type Database = {
           slug: string | null
           website: string | null
         }
+        ComputedFields: never
         Relationships: []
       }
     }
     Functions: {
-      [_ in never]: never
+      is_app_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
     }
     Enums: {
       [_ in never]: never
