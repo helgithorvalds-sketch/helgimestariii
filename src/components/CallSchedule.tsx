@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { cn } from "@/lib/utils";
 import { Company, CompanyStage, STAGE_LABELS } from "@/types";
 import { format, isToday, isTomorrow, isPast, differenceInCalendarDays } from "date-fns";
@@ -272,14 +273,14 @@ export function CallSchedule({ companies, onCompanyClick, onCompanyUpdate, refre
   return (
     <>
     {/* Finish call full-screen overlay */}
-    {finishingCall && (
-      <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm flex items-center justify-center p-6">
-        <div className="max-w-lg w-full rounded-2xl border-2 border-primary bg-card p-8 shadow-2xl space-y-6">
+    {finishingCall && createPortal(
+      <div className="fixed inset-0 z-50 bg-background/95 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+        <div role="dialog" aria-modal="true" aria-labelledby="scheduled-call-title" className="max-w-lg w-full max-h-[90dvh] overflow-y-auto rounded-lg border-2 border-primary bg-card p-4 sm:p-8 shadow-2xl space-y-6">
           <div className="text-center">
             <div className="w-16 h-16 rounded-full bg-primary/10 flex items-center justify-center mx-auto mb-4">
               <CheckCircle className="w-8 h-8 text-primary" />
             </div>
-            <h2 className="text-xl font-bold text-foreground">Símtali lokið</h2>
+            <h2 id="scheduled-call-title" className="text-xl font-bold text-foreground">Nýtt símtal</h2>
             <p className="text-muted-foreground mt-1">
               <span className="font-semibold text-foreground">{finishingCall.name}</span>
               {finishingCall.phone && <span className="ml-2">· 📞 {finishingCall.phone}</span>}
@@ -318,8 +319,8 @@ export function CallSchedule({ companies, onCompanyClick, onCompanyUpdate, refre
           )}
 
           <div className="space-y-2">
-            <div className="flex items-center justify-between">
-              <label className="text-sm font-medium text-foreground">Hvað fjallaði símtalið um?</label>
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <label htmlFor="scheduled-call-notes" className="text-base font-bold text-foreground">Glósur um símtalið</label>
               <div className="flex items-center gap-1.5 flex-wrap justify-end">
                 {originalNotes !== null && (
                   <Button
@@ -355,6 +356,7 @@ export function CallSchedule({ companies, onCompanyClick, onCompanyUpdate, refre
             </div>
             <div className="relative">
               <Textarea
+                id="scheduled-call-notes"
                 value={finishNotes}
                 onChange={(e) => { setFinishNotes(e.target.value); setOriginalNotes(null); }}
                 placeholder="Skrifaðu athugasemdir frá símtalinu eða notaðu hljóðnemann..."
@@ -472,7 +474,7 @@ export function CallSchedule({ companies, onCompanyClick, onCompanyUpdate, refre
           </div>
         </div>
       </div>
-    )}
+    , document.body)}
 
     <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
       {/* Schedule - 2/3 */}
