@@ -3,7 +3,7 @@ import { Flokkur, SvarStada, SvifSvar, normName, verdFor } from "@/data/svifFyri
 
 /**
  * Svörin við foreldrabæklingnum („afsláttarbók fyrir verðandi foreldra“), póstar sendir 2.–3. des. 2026.
- * Um 1.000 fyrirtæki fengu póst og 61 svaraði. Síðan „Svif foreldrar“ (/svif-foreldrar) sýnir þessi svör
+ * Um 1.000 fyrirtæki fengu póst og 70 svöruðu. Síðan „Svif foreldrar“ (/svif-foreldrar) sýnir þessi svör
  * eins og „Flokkar og verð“ á /svif-listi: flokkana, hverjir sækja um hvern, hvað þeir sögðu og verðið.
  *
  * Flokkarnir eru þeir sömu og í foreldraplássunum (`companies` með lead_source = "foreldrabok"),
@@ -34,10 +34,12 @@ export const FORELDRA_GEIRA_ROD = [
   "G7 · Heilsa barna",
   "G8 · Heilsa og vellíðan foreldra",
   "G10 · Heimilið og heimilistæki",
+  "G11 · Fjármál og tryggingar",
   "G14 · Dagvistun og umönnun",
   "G15 · Leikur, þroski og afþreying",
   "G17 · Myndir, minningar og gjafir",
   "G18 · Skírn og veislur",
+  "G19 · Matur og tímasparnaður",
 ];
 
 /** Heiti flokkanna sem birtast, eins og `category` í gagnagrunninum án númersins. */
@@ -68,6 +70,7 @@ const HEITI: Record<string, string> = {
   "G3-14": "Barnavöruverslanir",
   "G4-01": "Svefnráðgjöf fyrir ungbörn og smábörn",
   "G4-02": "Barnarúm, vöggur og ferðarúm",
+  "G4-03": "Barnadýnur, sængur og rúmföt",
   "G4-04": "Svefnpokar og reifar",
   "G4-06": "Myrkvunargardínur og rúllugardínur",
   "G4-07": "Barnaherbergishúsgögn",
@@ -99,6 +102,7 @@ const HEITI: Record<string, string> = {
   "G10-05": "Heimilisþrif og ræstingaþjónusta",
   "G10-07": "Heimilishjálp fyrir foreldra",
   "G10-08": "Garðleikföng, trampólín og útileiksvæði",
+  "G11-04": "Barnasparnaður og barnareikningar",
   "G14-01": "Dagforeldrar",
   "G14-04": "Barnapíur og kvöldpössun",
   "G14-05": "Au pair og barnfóstrur",
@@ -121,6 +125,7 @@ const HEITI: Record<string, string> = {
   "G18-02": "Skírnargjafir",
   "G18-05": "Kökur og bakarí",
   "G18-08": "Blöðrur, partývörur og skreytingar",
+  "G19-05": "Matvöruverslanir",
 };
 
 /** „G7-09“ → „G7-09 · Barnatannlæknar“, eins og `category` í gagnagrunninum. */
@@ -175,6 +180,7 @@ export const FORELDRA_FLOKKAR: Flokkur[] = [
   // G4 Svefn og barnaherbergi
   f("G4-01", { skipting: "Sofa Borða Elska: svefnnámskeið á netinu (4 mán.–2 ára). Mín líðan sækir um sálfræðiþjónustu (G8-06) en býður líka svefnráðgjöf 0–7 ára." }),
   f("G4-02"),
+  f("G4-03"),
   f("G4-04"),
   f("G4-06"),
   f("G4-07"),
@@ -208,6 +214,8 @@ export const FORELDRA_FLOKKAR: Flokkur[] = [
   // G10 Heimilið
   f("G10-05"),
   f("G10-07"),
+  // G11 Fjármál og tryggingar
+  f("G11-04"),
   // G14 Dagvistun og umönnun
   f("G14-01"),
   f("G14-04"),
@@ -232,6 +240,8 @@ export const FORELDRA_FLOKKAR: Flokkur[] = [
   f("G18-02"),
   f("G18-05"),
   f("G18-08", { note: "By Beta S vill auglýsa kökutoppa fyrir nafna- og skírnarveislur, án einkaréttar." }),
+  // G19 Matur og tímasparnaður
+  f("G19-05"),
 ];
 
 const s = (
@@ -245,7 +255,7 @@ const s = (
   einnig: rest.einnig?.map(flokkLabel),
 });
 
-/** Svörin 61, nýjustu og áhugasömustu fyrst innan hvers flokks á síðunni. */
+/** Svörin 70, nýjustu og áhugasömustu fyrst innan hvers flokks á síðunni. */
 export const FORELDRA_SVOR: ForeldriSvar[] = [
   // Já
   s("G7-09", { name: "Tannprýði", web: "tannprydi.is", person: "Anna Þórdís Rafnsdóttir", title: "framkvæmdastjóri", phone: "626 1778", alt: { name: "Skiptiborð", phone: "555 7575" }, email: "anna@tannprydi.is", status: "ja", date: "3.12.2026", thread: "1a2384288a440680", quote: "Áhugasöm um að skoða þetta. Spyr um útgáfutíma, dreifingu, persónuvernd og aðrar tannlæknastofur.", thjonusta: "Tannlæknastofa með barnatannlækningar" }),
@@ -275,7 +285,7 @@ export const FORELDRA_SVOR: ForeldriSvar[] = [
 
   // Spyr
   s("G4-07", { name: "Húsgagnaheimilið", web: "husgogn.is", person: "Ólafur H. Hákonarson", title: "markaðsráðgjafi (Black Flamingo)", phone: "699 5900", alt: { name: "Magnús Magnússon, verslunin", phone: "586 1000" }, email: "olafur@blackflamingo.is", status: "spurning", date: "6.12.2026", thread: "1a2372db2532619e", quote: "Magnús hafnaði 3.12 („hentar ekki að þessu sinni“), en markaðsráðgjafi þeirra Ólafur (Black Flamingo) spurði 6.12 um dreifingu og verð auglýsinga.", thjonusta: "Fjölskyldurekin barnavöruverslun: barnaherbergishúsgögn, barnarúm, systkina- og hlaupakerrur", einnig: ["G3-14", "G3-03", "G3-04"], warn: "Eigandinn sagði nei en markaðsráðgjafinn spyr. Tala við Ólaf." }),
-  s("G2-01", { name: "Von í brjósti", aliases: ["Von brjósti"], web: "vonibrjosti.is", person: "Hulda Sigurlína (Lína) Þórðardóttir", title: "brjóstagjafaráðgjafi", phoneNote: "ekkert númer fannst, bara netfang", email: "linathordar@gmail.com", status: "spurning", date: "4.12.2026", thread: "1a23730cff35fa75", quote: "Ekki viss um að þetta henti að svo stöddu, spyr hvað þetta myndi kosta.", thjonusta: "Brjóstagjafaráðgjöf í Reykjavík og Hveragerði og í myndsímtali" }),
+  s("G2-01", { name: "Von í brjósti", aliases: ["Von brjósti"], web: "vonibrjosti.is", person: "Hulda Sigurlína (Lína) Þórðardóttir", title: "brjóstagjafaráðgjafi", phoneNote: "ekkert númer fannst, bara netfang", email: "linathordar@gmail.com", status: "ja", date: "7.12.2026", thread: "1a23730cff35fa75", quote: "Var jákvæð í samtali 7.12. Helgi heyrir í henni í lok næstu viku (um 18.12). Spurði fyrst 4.12 hvað þetta kostaði.", thjonusta: "Brjóstagjafaráðgjöf í Reykjavík og Hveragerði og í myndsímtali" }),
   s("G15-01", { name: "Þjálfun í vatni", web: "thjalfunivatni.is", person: "Jóhanna", phone: "693 2288", email: "thjalfunivatni@gmail.com", status: "spurning", date: "3.12.2026", thread: "1a237329c1f048d1", quote: "Spyr hvort bæklingurinn fari til foreldra í Reykjanesbæ.", thjonusta: "Ungbarnasund og meðgöngusund í Akurskóla, Reykjanesbæ" }),
 
   // Bíður
@@ -289,7 +299,17 @@ export const FORELDRA_SVOR: ForeldriSvar[] = [
   s("G7-09", { name: "Tanntorg", web: "tanntorg.is", person: "", title: "Garðatorgi", phone: "588 8191", phoneNote: "stofan", email: "tanntorg@tanntorg.is", status: "bidur", date: "3.12.2026", thread: "1a2372a14313f136", quote: "Sent á rétta aðila sem eiga eftir að skoða málið.", thjonusta: "Tannlæknastofa á Garðatorgi, Garðabæ" }),
   s("G15-09", { name: "Hulan.is", web: "hulan.is", person: "Elva", title: "Skjaldbaka heildverslun", phoneNote: "ekkert númer fannst, bara netfang", email: "skjaldbaka@skjaldbaka.is", status: "bidur", date: "3.12.2026", thread: "1a23841a0260a31a", quote: "Til í að skoða þetta eftir áramót, biður Helga að heyra í sér þá (Elva).", thjonusta: "Vefverslun með viðarleikföng, þroskakassa og Jellycat", einnig: ["G15-07", "G15-08"] }),
 
+  s("G11-04", { name: "Arion banki", aliases: ["Arion banki hf."], web: "arionbanki.is", person: "Örvar Freyr", title: "þjónustuver", phone: "444 7000", phoneNote: "aðalnúmer", email: "arionbanki@arionbanki.is", status: "bidur", date: "3.12.2026", thread: "1a237295e9c52925", quote: "Pósturinn móttekinn og sendur á aðra deild innan bankans sem fer yfir hann.", thjonusta: "Banki: barnasparnaður, tryggingar og fjármálaráðgjöf fyrir fjölskyldur" }),
+
   // Nei
+  s("G19-05", { name: "Nettó", aliases: ["Nettó (Samkaup)"], web: "netto.is", person: "Katrín Aagestad Gunnarsdóttir", title: "markaðsstjóri Nettó og Kjörbúða", phone: "421 5400", email: "katrin@netto.is", status: "nei", date: "8.12.2026", thread: "1a25494077ae4460", quote: "Áhugaverð hugmynd, en taka ekki þátt að svo stöddu.", thjonusta: "Matvöruverslanakeðja (Samkaup)" }),
+  s("G7-05", { name: "Lyfja", web: "lyfja.is", person: "Sigríður Antonsdóttir", title: "markaðsmál", phoneNote: "ekkert beint númer", email: "markadsmal@lyfja.is", status: "nei", date: "7.12.2026", thread: "1a2373304b915505", quote: "Sjá sér ekki fært að taka þátt að þessu sinni.", thjonusta: "Apótekakeðja" }),
+  s("G7-05", { name: "Akureyrarapótek", web: "akap.is", person: "Gauti Einarsson", phoneNote: "ekkert númer fannst", email: "gauti@akap.is", status: "nei", date: "3.12.2026", thread: "1a23728a3d85a271", quote: "Nei takk.", thjonusta: "Apótek á Akureyri" }),
+  s("G4-03", { name: "Lín Design", web: "lindesign.is", person: "Ágústa Gísladóttir", phone: "533 2220", email: "agusta@lindesign.is", status: "nei", date: "3.12.2026", thread: "1a237282652735ca", quote: "Nei, hentar ekki að þessu sinni.", thjonusta: "Rúmföt, sængur og barnavörur úr lífrænni bómull" }),
+  s("G5-03", { name: "Hans og Gréta", aliases: ["Hans og Grétu"], web: "hansoggreta.is", person: "Hrefna Björnsdóttir", phoneNote: "ekkert númer fannst", email: "hansoggreta@hansoggreta.is", status: "nei", date: "3.12.2026", thread: "1a23728e3d72173f", quote: "Nei takk.", thjonusta: "Barnafataverslun" }),
+  s("G17-01", { name: "Rutenberg ljósmyndastofa", web: "rutenberg.is", person: "Gabriel Rutenberg", title: "ljósmyndari", phoneNote: "ekkert númer fannst", email: "gabrielrutenberg@gmail.com", status: "nei", date: "3.12.2026", thread: "1a237315031e36b7", quote: "Hef ekki áhuga.", thjonusta: "Ljósmyndastofa" }),
+  s("G15-02", { name: "Dharma Heilsa", web: "dharmaheilsa.is", person: "Gunna Húnfjörð", phone: "852 7733", email: "gunna@dharmaheilsa.is", status: "nei", date: "3.12.2026", thread: "1a23731aaed0020b", quote: "Nei takk.", thjonusta: "Heilsa og ungbarnanudd" }),
+  s("G7-13", { name: "Lífsbrunnur", aliases: ["Lífsbrunnur ehf."], web: "lifsbrunnur.is", person: "Guðrún Jóhanna Benediktsdóttir", title: "iðjuþjálfi", phone: "822 0910", email: "gudrun@lifsbrunnur.is", status: "nei", date: "3.12.2026", thread: "1a237340524de225", quote: "Ekki núna takk.", thjonusta: "Iðjuþjálfun, félagsfærni og lesblinduráðgjöf" }),
   s("G2-09", { name: "Lindsay", web: "lindsay.is", person: "Alda Björk Larsen", title: "markaðsmál", phone: "533 2600", phoneNote: "aðalnúmer", email: "marketing@lindsay.is", status: "nei", date: "4.12.2026", thread: "1a23732841f5e71f", quote: "Sjáum ekki að þetta henti okkur að svo stöddu.", thjonusta: "Heildsala: barnamatur og Huggies bleyjur" }),
   s("G8-01", { name: "Efling sjúkraþjálfun", web: "eflingehf.is", person: "Ásta Þorsteinsdóttir", title: "framkvæmdastjóri", phone: "461 2223", email: "asta@eflingehf.is", status: "nei", date: "4.12.2026", thread: "1a237329eedb8476", quote: "Geta ekki veitt afslátt af vinnu sjálfstæðra sjúkraþjálfara sem SÍ niðurgreiðir.", thjonusta: "Sjúkraþjálfun á Akureyri" }),
   s("G7-05", { name: "Bæjarapótek", web: "baejarapotek.is", person: "Þórður Hermannsson", title: "lyfsali", phone: "561 5561", email: "apotek@baejarapotek.is", status: "nei", date: "3.12.2026", thread: "1a23bc066f81fb8f", quote: "Flott framtak, gætu haft áhuga í framtíðinni en ekki núna.", thjonusta: "Apótek á Seltjarnarnesi" }),
