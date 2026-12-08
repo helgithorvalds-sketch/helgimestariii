@@ -151,6 +151,19 @@ export default function SvifForeldrar() {
     return n;
   }, [companies]);
 
+  const [synaNei, setSynaNei] = useState(false);
+  /** Öll svör, flokkuð eftir stöðu og síuð með leitinni. */
+  const ollSvor = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const g: Record<Stada, Company[]> = { ja: [], spyr: [], bidur: [], nei: [] };
+    for (const c of companies) {
+      if (q && ![c.name, c.owner, c.phone, c.email, c.category].some((v) => (v || "").toLowerCase().includes(q))) continue;
+      g[stadaOf(c)].push(c);
+    }
+    for (const k of Object.keys(g) as Stada[]) g[k].sort((a, b) => a.name.localeCompare(b.name, "is"));
+    return g;
+  }, [companies, search]);
+
   /** Fyrirtæki í hverjum flokki, eftir flokksnúmeri („G7-09“). */
   const byFlokkur = useMemo(() => {
     const map = new Map<string, Company[]>();
@@ -461,6 +474,7 @@ export default function SvifForeldrar() {
       {flipi === "svor" && (
         <main className="max-w-5xl mx-auto px-4 py-6 space-y-4">
           <div className="flex flex-wrap items-center gap-2 text-sm font-semibold">
+            <span className="px-3 py-1 rounded-full font-bold bg-foreground text-background">{counts.ja + counts.spyr + counts.bidur} hafa ekki sagt nei</span>
             <span className={cn("px-3 py-1 rounded-full", STADA_PILL.ja.cls)}>{counts.ja} já</span>
             <span className={cn("px-3 py-1 rounded-full", STADA_PILL.spyr.cls)}>{counts.spyr} spyrja</span>
             <span className={cn("px-3 py-1 rounded-full", STADA_PILL.bidur.cls)}>{counts.bidur} bíða</span>
@@ -479,6 +493,41 @@ export default function SvifForeldrar() {
               (hringt, off, svar, glósa eða símtal), eða öll í einu með „Flytja inn“.
             </p>
           )}
+
+          <section className="rounded-2xl border-2 border-border bg-card p-4 space-y-3">
+            <p className="font-bold">Öll svör</p>
+            {(["ja", "spyr", "bidur", "nei"] as Stada[]).map((st) => {
+              const listi = ollSvor[st];
+              const opid = st !== "nei" || synaNei;
+              return (
+                <div key={st} className="space-y-1.5">
+                  {st === "nei" ? (
+                    <button onClick={() => setSynaNei((v) => !v)} className="text-sm font-semibold hover:underline">
+                      {synaNei ? `Fela nei (${listi.length})` : `Sýna nei (${listi.length})`}
+                    </button>
+                  ) : (
+                    <p className="text-sm font-semibold">{STADA_PILL[st].label} ({listi.length})</p>
+                  )}
+                  {opid && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {listi.length === 0 && <span className="text-xs text-muted-foreground">Ekkert</span>}
+                      {listi.map((c) => {
+                        const sv = foreldriSvarFor(c);
+                        return (
+                          <button key={c.id} onClick={() => openInfo(c, c.category || "")} className="text-xs px-2 py-1 rounded-md border hover:bg-muted text-left">
+                            <span className={cn("font-semibold", st === "nei" && "line-through text-muted-foreground")}>{c.name}</span>
+                            <span className={cn("ml-1.5 text-[10px] font-bold px-1.5 py-px rounded-full", STADA_PILL[st].cls)}>
+                              {STADA_PILL[st].label}{sv?.date && ` · ${sv.date.replace(/\.\d{4}$/, "")}`}
+                            </span>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </section>
 
           <div className="relative">
             <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />

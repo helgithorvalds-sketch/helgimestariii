@@ -161,7 +161,7 @@ export const FORELDRA_FLOKKAR: Flokkur[] = [
   f("G1-09"),
   f("G1-N1", { note: "Hentar apótekunum (Lyfjaval, Reykjanesapótek, Garðs Apótek) ef þau vilja annað pláss en G7-05." }),
   // G2 Brjóstagjöf, pelagjöf og matur
-  f("G2-01", { note: "Von í brjósti spyr um verð. Lucina sagði nei (í námi)." }),
+  f("G2-01", { note: "Von í brjósti (Hulda Lína) var jákvæð 7.12. Lucina sagði nei (í námi)." }),
   f("G2-02"),
   f("G2-06", { note: "Icepharma sagði nei en má heyra í þeim síðar (Ósar)." }),
   f("G2-07"),
