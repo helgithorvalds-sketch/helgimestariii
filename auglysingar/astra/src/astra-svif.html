@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="is">
+<head>
+<meta charset="utf-8">
+<title>ASTRA – SVIF auglýsing</title>
+<style>
+  :root{
+    --red:#a92930; --red-dark:#7a1a20; --ink:#16161a; --muted:#55555e; --line:#e7e3e1;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{width:1000px;height:1000px;background:#fff}
+  body{font-family:"Inter","Inter Display",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+  .page{position:relative;width:1000px;height:1000px;overflow:hidden;display:flex;flex-direction:column}
+
+  /* HERO */
+  .hero{position:relative;height:580px;background:url(heroB.png) center 72%/cover no-repeat}
+  .hero::after{content:"";position:absolute;inset:0;
+    background:linear-gradient(100deg,rgba(255,255,255,.88) 0%,rgba(255,255,255,.62) 40%,rgba(255,255,255,0) 64%)}
+  .hero-copy{position:absolute;z-index:2;left:56px;top:50px;width:600px}
+  .tag{display:inline-block;background:var(--red);color:#fff;font-weight:800;font-size:15px;letter-spacing:.14em;
+       text-transform:uppercase;padding:9px 16px 8px;border-radius:3px}
+  h1{font-family:"Inter Display","Inter",sans-serif;font-weight:900;font-size:66px;line-height:1.0;letter-spacing:-.025em;margin-top:22px}
+  h1 .q{color:var(--red)}
+  .lead{margin-top:18px;font-size:21px;line-height:1.4;font-weight:500;color:#2b2b31;width:470px}
+
+  /* BODY */
+  .body{flex:1;display:grid;grid-template-columns:1fr 330px;gap:36px;padding:30px 56px 26px}
+  .label{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--red)}
+  .solution{margin-top:8px;font-family:"Inter Display","Inter",sans-serif;font-size:30px;line-height:1.12;font-weight:850;letter-spacing:-.015em}
+  .solution-sub{margin-top:10px;font-size:17px;line-height:1.45;color:var(--muted)}
+  ul{list-style:none;margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px 22px}
+  li{position:relative;padding-left:28px;font-size:16.5px;font-weight:600;line-height:1.3}
+  li::before{content:"";position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;background:var(--red)}
+  li::after{content:"";position:absolute;left:5.5px;top:5px;width:5px;height:9px;border:solid #fff;border-width:0 2.4px 2.4px 0;transform:rotate(45deg)}
+
+  /* OFFER */
+  .offer{position:relative;margin-top:-150px;z-index:3;background:#fff;border-radius:14px;
+         box-shadow:0 18px 40px rgba(60,10,14,.22);overflow:hidden;display:flex;flex-direction:column;align-self:start}
+  .offer-top{background:linear-gradient(135deg,var(--red) 0%,var(--red-dark) 100%);color:#fff;padding:22px 24px 20px}
+  .offer-kicker{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;opacity:.9}
+  .offer-big{font-family:"Inter Display","Inter",sans-serif;font-weight:900;font-size:52px;line-height:.95;letter-spacing:-.02em;margin-top:8px}
+  .offer-what{font-size:22px;font-weight:800;margin-top:6px;line-height:1.15}
+  .offer-bottom{padding:18px 24px 20px;display:flex;gap:16px;align-items:center}
+  .offer-bottom p{font-size:14.5px;line-height:1.42;color:#33333a}
+  .offer-bottom b{color:var(--ink)}
+  .qr{flex:0 0 96px;width:96px;height:96px}
+  .qr img{width:100%;height:100%;display:block}
+  .svif{margin:0 24px 18px;padding-top:12px;border-top:1px dashed var(--line);font-size:13.5px;color:var(--muted)}
+  .svif b{color:var(--red)}
+
+  /* FOOTER */
+  .foot{height:96px;background:#1d1517;color:#fff;
+        display:flex;align-items:center;padding:0 56px;gap:30px}
+  .foot img{height:62px;display:block}
+  .foot .contact{flex:1;display:flex;justify-content:flex-end;gap:28px;font-size:19px;font-weight:700;letter-spacing:.01em}
+  .foot .contact span{white-space:nowrap}
+  .foot .addr{font-size:13.5px;font-weight:500;opacity:.85;text-align:right;line-height:1.35}
+  .sep{width:1px;height:46px;background:rgba(255,255,255,.35)}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <section class="hero">
+    <div class="hero-copy">
+      <span class="tag">Tilboð fyrir ný fyrirtæki</span>
+      <h1>Nýtt fyrirtæki.<br>Hver sér um<br>tölvumálin<span class="q">?</span></h1>
+      <p class="lead">Tölvur, tölvupóstur, afritun og netöryggi lenda oftast á eigandanum sjálfum, þangað til eitthvað bilar.</p>
+    </div>
+  </section>
+
+  <section class="body">
+    <div>
+      <div class="label">Lausnin</div>
+      <p class="solution">ASTRA er tölvudeildin þín,<br>bara utan hússins.</p>
+      <p class="solution-sub">Fast mánaðargjald og þinn eigin tæknimaður sem þekkir kerfið.<br>Óháð ráðgjöf síðan 2006.</p>
+      <ul>
+        <li>Tölvuþjónusta og rekstur</li>
+        <li>Netöryggi og vírusvörn</li>
+        <li>Afritun og Microsoft 365</li>
+        <li>Tölvur, prentarar og netbúnaður</li>
+      </ul>
+    </div>
+
+    <aside class="offer">
+      <div class="offer-top">
+        <div class="offer-kicker">Fyrsta skrefið</div>
+        <div class="offer-big">Ókeypis</div>
+        <div class="offer-what">öryggisúttekt<br>í 15 mínútur</div>
+      </div>
+      <div class="offer-bottom">
+        <div class="qr"><img src="qr.svg" alt="QR kóði á astra.is/uttekt"></div>
+        <p>Við förum yfir stöðuna og bendum á það sem skiptir mestu að laga fyrst. <b>Gátlisti með 10 lykilatriðum fylgir.</b> Engin skuldbinding.</p>
+      </div>
+      <div class="svif">Bókaðu á <b>astra.is/uttekt</b> og nefndu SVIF.</div>
+    </aside>
+  </section>
+
+  <footer class="foot">
+    <img src="logo-white.svg" alt="ASTRA">
+    <div class="contact"><span>414 3100</span><span>astra@astra.is</span><span>astra.is</span></div>
+    <div class="sep"></div>
+    <div class="addr">Fákafen 9<br>108 Reykjavík</div>
+  </footer>
+
+</div>
+</body>
+</html>
