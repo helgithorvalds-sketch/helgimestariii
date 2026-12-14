@@ -1,0 +1,5 @@
+node_modules/
+out/
+frames/
+*.blend1
+fyrirtaeki-2d/public/plates-3d.mp4
