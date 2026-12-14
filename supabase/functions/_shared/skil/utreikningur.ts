@@ -35,7 +35,9 @@ export type Fravik = {
     | "utskattur_stemmir_ekki"
     | "vantar_laun"
     | "innskattur_ostadfestur"
-    | "enginn_innskattur";
+    | "enginn_innskattur"
+    | "breytt_eftir_skil"
+    | "arsskil_yfir_morkum";
   lysing: string;
 };
 

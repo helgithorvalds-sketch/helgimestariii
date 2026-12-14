@@ -82,4 +82,7 @@ describe("textar", () => {
     expect(html).toContain("Enginn &lt;b&gt;kostnaður&lt;/b&gt; skráður");
     expect(html).toContain("samþykk");
   });
+  it("sleppir hlekknum þegar engin slóð er stillt", () => {
+    expect(aminningarTexti({ skil: rod(), tegund: 7 }, "").html).not.toContain("<a ");
+  });
 });

@@ -5,8 +5,9 @@ describe("eindagiEftirTimabil", () => {
   it("færir vsk-gjalddaga yfir páska", () => {
     expect(eindagiEftirTimabil("2026-02-28", { dagur: 5, manudir_eftir: 2 })).toBe("2026-04-07");
   });
-  it("passar við dæmi Skattsins frá 2012", () => {
-    expect(eindagiEftirTimabil("2012-06-30", { dagur: 5, manudir_eftir: 2 })).toBe("2012-08-06");
+  it("færir gjalddaga af frídegi verslunarmanna, eins og skattadagatöl 2019 og 2024 sýna", () => {
+    expect(eindagiEftirTimabil("2024-06-30", { dagur: 5, manudir_eftir: 2 })).toBe("2024-08-06");
+    expect(eindagiEftirTimabil("2019-06-30", { dagur: 5, manudir_eftir: 2 })).toBe("2019-08-06");
   });
   it("færir laugardag yfir á mánudag", () => {
     expect(eindagiEftirTimabil("2026-10-31", { dagur: 5, manudir_eftir: 2 })).toBe("2026-12-07");
@@ -23,6 +24,7 @@ describe("eindagiEftirTimabil", () => {
 describe("erFridagur", () => {
   it("þekkir fasta og hreyfanlega frídaga", () => {
     expect(erFridagur("2026-06-17")).toBe(true);
+    expect(erFridagur("2026-08-03")).toBe(true); // frídagur verslunarmanna
     expect(erFridagur("2026-05-14")).toBe(true);
 
     expect(erFridagur("2026-04-23")).toBe(true); // sumardagurinn fyrsti
@@ -30,7 +32,7 @@ describe("erFridagur", () => {
   });
   it("telur aðfangadag og venjulega virka daga ekki frídaga", () => {
     expect(erFridagur("2026-12-24")).toBe(false);
-    expect(erFridagur("2026-08-03")).toBe(false); // frídagur verslunarmanna er ekki lögbundinn; dæmi Skattsins 2012 staðfestir
+
     expect(erFridagur("2026-12-14")).toBe(false);
   });
 });

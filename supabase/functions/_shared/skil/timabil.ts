@@ -30,8 +30,8 @@ export function finnaReglu(reglur: Regla[], lykill: string, dags: string): any |
 const dagur = (ar: number, man: number, d: number) => iStreng(new Date(Date.UTC(ar, man - 1, d)));
 const sidastiDagur = (ar: number, man: number) => iStreng(new Date(Date.UTC(ar, man, 0)));
 
-export function skilFramundan(idag: string, stillingar: Stillingar, reglur: Regla[], manudirFram = 4): SkilDrog[] {
-  const fra = baetaVidDogum(idag, -60);
+export function skilFramundan(idag: string, stillingar: Stillingar, reglur: Regla[], manudirFram = 4, dagarAftur = 60): SkilDrog[] {
+  const fra = baetaVidDogum(idag, -dagarAftur);
   const t = fraStreng(idag);
   const til = iStreng(new Date(Date.UTC(t.getUTCFullYear(), t.getUTCMonth() + manudirFram, t.getUTCDate())));
   const ut: SkilDrog[] = [];
@@ -39,7 +39,7 @@ export function skilFramundan(idag: string, stillingar: Stillingar, reglur: Regl
     if (eindagi >= fra && eindagi <= til) ut.push({ tegund, timabil_fra, timabil_til, eindagi });
   };
 
-  for (let ar = t.getUTCFullYear() - 1; ar <= t.getUTCFullYear() + 1; ar++) {
+  for (let ar = t.getUTCFullYear() - 2; ar <= t.getUTCFullYear() + 1; ar++) {
     const arslok = dagur(ar, 12, 31);
 
     if (stillingar.vsk_tidni === "arsskil") {

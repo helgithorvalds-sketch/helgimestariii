@@ -36,7 +36,7 @@ function fyrstiVikudagurFra(d: string, vikudagur: number): string {
   return x;
 }
 
-// Aðeins lögbundnir frídagar. Frídagur verslunarmanna færir ekki gjalddaga (dæmi Skattsins: 6. ágúst 2012).
+// Frídagur verslunarmanna færir gjalddaga: skattadagatöl 2019 og 2024 sýna 6. ágúst þegar 5. ágúst var sá mánudagur.
 function fridagarArs(ar: number): Set<string> {
   const p = paskadagur(ar);
   return new Set([
@@ -50,6 +50,7 @@ function fridagarArs(ar: number): Set<string> {
     baetaVidDogum(p, 39), // uppstigningardagur
     baetaVidDogum(p, 50), // annar í hvítasunnu
     `${ar}-06-17`,
+    fyrstiVikudagurFra(`${ar}-08-01`, 1), // frídagur verslunarmanna
     `${ar}-12-25`,
     `${ar}-12-26`,
   ]);

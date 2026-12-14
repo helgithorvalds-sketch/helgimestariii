@@ -30,7 +30,7 @@ export function SkilSpjald({ skil, idag, onOpna }: { skil: SkilRod; idag: string
           <span className={cn("rounded-full px-2 py-0.5 text-xs font-medium", LITUR_STODU[skil.stada])}>
             {HEITI_STODU[skil.stada] ?? skil.stada}
           </span>
-          {skil.fravik.length > 0 && skil.stada !== "skilad" && (
+          {skil.fravik.length > 0 && (
             <span className="text-xs text-amber-700">{skil.fravik.length} {skil.fravik.length === 1 ? "ábending" : "ábendingar"}</span>
           )}
         </div>

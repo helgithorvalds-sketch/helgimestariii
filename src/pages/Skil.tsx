@@ -8,7 +8,7 @@ import logo from "@/assets/logo.png";
 import { SkilSpjald } from "@/components/skil/SkilSpjald";
 import { SkilSmaatridi } from "@/components/skil/SkilSmaatridi";
 import {
-  afturkalla, merkjaSkilad, saekjaSkil, saekjaStillingar, samthykkja, sidastaRegluar, vistaAthugasemd, vistaStillingar,
+  afturkalla, heilsa, merkjaSkilad, saekjaSkil, saekjaStillingar, samthykkja, sidastaRegluar, vistaAthugasemd, vistaStillingar,
   type SkilRod, type SkilStillingar,
 } from "@/services/skilService";
 import { baetaVidDogum } from "../../supabase/functions/_shared/skil/dagar.ts";
@@ -95,6 +95,9 @@ export default function Skil() {
             Ekki tókst að sækja skil: {villa}
           </p>
         )}
+        {!hled && !villa && heilsa(skil, stillingar, new Date().toISOString()).map((v) => (
+          <p key={v} className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">{v}</p>
+        ))}
         {reglurVantar && (
           <p className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
             Reglur og prósentur ná aðeins til {regluLok!.slice(0, 4)}. Skil fyrir næsta ár birtast ekki fyrr en nýjum reglum frá Skattinum hefur verið bætt við.
@@ -132,7 +135,7 @@ export default function Skil() {
           skil={valid}
           idag={idag}
           onLoka={() => setOpid(null)}
-          onSamthykkja={() => framkvaema(() => samthykkja(valid.id), "Samþykkt")}
+          onSamthykkja={(tolur) => framkvaema(() => samthykkja(valid.id, tolur), "Samþykkt")}
           onSkilad={() => framkvaema(() => merkjaSkilad(valid.id), "Merkt sem skilað")}
           onAfturkalla={() => framkvaema(() => afturkalla(valid.id), "Samþykki afturkallað")}
           onAthugasemd={(t) => framkvaema(() => vistaAthugasemd(valid.id, t), "Athugasemd vistuð")}

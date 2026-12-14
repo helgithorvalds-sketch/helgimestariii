@@ -10,6 +10,7 @@ import { HEITI_STODU, HEITI_TALNA, heitiSkila, kronur } from "../../../supabase/
 
 // Frávik sem benda til rangra talna: fara þarf yfir þau áður en hægt er að samþykkja.
 const ALVARLEG = new Set(["utskattur_stemmir_ekki", "breytt_eftir_samthykki", "innskattur_ostadfestur"]);
+const ARLEG = new Set(["launamidar", "skattframtal", "arsreikningur"]);
 const FEITLETRAD = new Set(["til_greidslu", "samtals_til_skattsins"]);
 
 const LEIDBEINING: Record<string, string> = {
@@ -23,7 +24,8 @@ const LEIDBEINING: Record<string, string> = {
 type Props = {
   skil: SkilRod;
   idag: string;
-  onSamthykkja: () => void;
+  /** Fær tölurnar sem voru á skjánum, svo ekkert sé samþykkt óséð. */
+  onSamthykkja: (syndarTolur: Record<string, number>) => void;
   onSkilad: () => void;
   onAfturkalla: () => void;
   onAthugasemd: (texti: string) => void;
@@ -78,6 +80,7 @@ export function SkilSmaatridi({ skil, idag, onSamthykkja, onSkilad, onAfturkalla
             {skil.stada === "samthykkt" && (
               <p className="mb-2 text-sm font-medium text-foreground">Þessar tölur eiga að standa í skýrslunni</p>
             )}
+            {skil.stada === "skilad" && <p className="mb-2 text-sm font-medium text-foreground">Tölurnar sem var skilað</p>}
             <table className="w-full text-sm">
               <tbody>
                 {tolur.map(([k, v]) => (
@@ -113,7 +116,10 @@ export function SkilSmaatridi({ skil, idag, onSamthykkja, onSkilad, onAfturkalla
           </div>
         )}
 
-        <p className="text-sm text-muted-foreground">{LEIDBEINING[skil.tegund]}</p>
+        <p className="text-sm text-muted-foreground">
+          {LEIDBEINING[skil.tegund]}
+          {ARLEG.has(skil.tegund) && " Dagsetningin er áætluð út frá skattadagatali síðasta árs; staðfestu hana hjá bókaranum."}
+        </p>
 
         <div className="space-y-1.5">
           <label htmlFor="skil-athugasemd" className="text-sm font-medium text-foreground">Athugasemd</label>
@@ -132,7 +138,7 @@ export function SkilSmaatridi({ skil, idag, onSamthykkja, onSkilad, onAfturkalla
             <p className="text-sm text-muted-foreground">Hægt verður að samþykkja þegar tölurnar eru tilbúnar.</p>
           )}
           {skil.stada === "tilbuid" && (
-            <Button onClick={onSamthykkja} disabled={tharfYfirferd && !yfirfarid}>Samþykkja</Button>
+            <Button onClick={() => onSamthykkja(skil.tolur)} disabled={tharfYfirferd && !yfirfarid}>Samþykkja</Button>
           )}
           {skil.stada === "samthykkt" && (
             <>

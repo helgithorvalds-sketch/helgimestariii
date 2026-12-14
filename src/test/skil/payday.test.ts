@@ -88,4 +88,11 @@ describe("Payday-biðlari", () => {
   it("kastar PaydayVilla á 500 í stað þess að skila tómu", async () => {
     await expect(paydayAllt("t", "/invoices/", {}, "invoices", async () => svar(500, {}))).rejects.toBeInstanceOf(PaydayVilla);
   });
+  it("hættir ef endapunktur hunsar blaðsíðunúmer og skilar sömu síðu aftur", async () => {
+    let kall = 0;
+    const sida = Array.from({ length: 100 }, (_, i) => ({ id: `k${i}` }));
+    const r = await paydayAllt<{ id: string }>("t", "/expenses", {}, null, async () => { kall++; return svar(200, sida); });
+    expect(r.length).toBe(100);
+    expect(kall).toBe(2);
+  });
 });

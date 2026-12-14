@@ -4,6 +4,12 @@ import type { Faersla } from "./utreikningur.ts";
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Hlutur = any;
 
+/**
+ * Vörpun kostnaðar er byggð á skjölun Payday, ekki raunverulegu svari (enginn kostnaður var skráður við smíði).
+ * Þar til hún hefur verið borin saman við raunverulegan kostnað fá vsk-skil með innskatti viðvörun.
+ */
+export const KOSTNADARVORPUN_STADFEST = false;
+
 const dags = (x: unknown): string => String(x).slice(0, 10);
 
 function flokkurFyrirThrep(prosenta: number): Faersla["flokkur"] {

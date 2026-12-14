@@ -57,7 +57,7 @@ export function aminningarTexti(a: Aminning, slod: string): { subject: string; h
 <p>Staða: ${esc(HEITI_STODU[s.stada] ?? s.stada)}. ${naesta}</p>
 ${linur ? `<table style="border-collapse:collapse">${linur}</table>` : ""}
 ${fravik}
-<p><a href="${esc(slod)}">Opna Skil</a></p>
+${slod ? `<p><a href="${esc(slod)}">Opna Skil</a></p>` : "<p>Opnaðu síðuna Skil í appinu til að fara yfir og samþykkja.</p>"}
 <p style="color:#666;font-size:13px">Ekkert er sent til Skattsins nema þú skilir því sjálfur.</p>
 </div>`;
   return { subject, html };

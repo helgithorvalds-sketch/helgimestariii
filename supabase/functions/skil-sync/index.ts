@@ -32,9 +32,21 @@ serve(async (req) => {
         if (error) throw error;
         return data as SkilRod[];
       },
-      vistaSkil: async (rodir) => {
-        if (rodir.length === 0) return;
-        const { error } = await supabase.from("skil").upsert(rodir, { onConflict: "tegund,timabil_fra,timabil_til" });
+      setjaInn: async (rodir) => {
+        // Engin röð ber id, svo gagnagrunnurinn úthlutar því. Röð sem þegar er til er látin ósnert.
+        const { error } = await supabase.from("skil").upsert(rodir, { onConflict: "tegund,timabil_fra,timabil_til", ignoreDuplicates: true });
+        if (error) throw error;
+      },
+      uppfaera: async (id, breyting) => {
+        const { error } = await supabase.from("skil").update(breyting).eq("id", id);
+        if (error) throw error;
+      },
+      breytaStodu: async (id, ur, i) => {
+        const { error } = await supabase.from("skil").update({ stada: i, samthykkt_at: null }).eq("id", id).eq("stada", ur);
+        if (error) throw error;
+      },
+      eyda: async (ids) => {
+        const { error } = await supabase.from("skil").delete().in("id", ids).in("stada", ["oklarad", "tilbuid"]);
         if (error) throw error;
       },
       saekjaFaerslur: async (fra, til) => {

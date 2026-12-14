@@ -33,6 +33,7 @@ export async function paydayAllt<T>(
   fetchFn: FetchFn = fetch,
 ): Promise<T[]> {
   const ut: T[] = [];
+  let fyrriSida = "";
   for (let page = 1; page <= 500; page++) {
     const url = new URL(GRUNNUR + path);
     for (const [k, v] of Object.entries(query)) url.searchParams.set(k, v);
@@ -43,6 +44,10 @@ export async function paydayAllt<T>(
     const body = await svar.json();
     const listi: T[] = listKey ? body[listKey] : body;
     if (!Array.isArray(listi)) throw new PaydayVilla(svar.status, path);
+    // Vörn gegn endapunkti sem hunsar blaðsíðunúmer: sama síða aftur myndi margfalda upphæðir.
+    const thessiSida = JSON.stringify(listi);
+    if (listi.length > 0 && thessiSida === fyrriSida) break;
+    fyrriSida = thessiSida;
     ut.push(...listi);
     const sidur = listKey ? Number(body.pages) : NaN;
     if (Number.isFinite(sidur) ? page >= sidur : listi.length < A_SIDU) break;

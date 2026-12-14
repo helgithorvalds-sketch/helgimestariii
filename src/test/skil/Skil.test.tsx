@@ -29,6 +29,10 @@ describe("SkilSpjald", () => {
     render(<SkilSpjald skil={rod({ stada: "skilad", samthykkt_at: "x", skilad_at: "2026-04-01T10:00:00Z" })} idag="2026-04-09" onOpna={() => {}} />);
     expect(screen.queryByText(/Komið fram yfir eindaga/)).not.toBeInTheDocument();
   });
+  it("sýnir ábendingu á skilum sem búið er að skila ef tölur breyttust eftir skil", () => {
+    render(<SkilSpjald skil={rod({ stada: "skilad", samthykkt_at: "x", skilad_at: "2026-04-01T10:00:00Z", fravik: [{ kodi: "breytt_eftir_skil", lysing: "Tölur breyttust" }] })} idag="2026-04-09" onOpna={() => {}} />);
+    expect(screen.getByText("1 ábending")).toBeInTheDocument();
+  });
   it("opnar smáatriði þegar smellt er", () => {
     const onOpna = vi.fn();
     render(<SkilSpjald skil={rod()} idag="2026-03-20" onOpna={onOpna} />);
@@ -82,5 +86,15 @@ describe("SkilSmaatridi", () => {
     expect(document.body.contains(gluggi)).toBe(true);
     expect(gluggi.className).toMatch(/max-h-\[90dvh\]/);
     expect(gluggi.className).toMatch(/overflow-y-auto/);
+  });
+  it("merkir dagsetningu árlegra skila sem áætlaða", () => {
+    smaatridi(rod({ tegund: "skattframtal", timabil_fra: "2026-01-01", timabil_til: "2026-12-31", eindagi: "2027-05-31", tolur: {}, stada: "oklarad" }));
+    expect(screen.getByText(/áætluð út frá skattadagatali/)).toBeInTheDocument();
+  });
+  it("sendir tölurnar sem voru á skjánum með samþykkinu", () => {
+    const onSamthykkja = vi.fn();
+    smaatridi(rod(), { onSamthykkja });
+    fireEvent.click(screen.getByRole("button", { name: "Samþykkja" }));
+    expect(onSamthykkja).toHaveBeenCalledWith(rod().tolur);
   });
 });
