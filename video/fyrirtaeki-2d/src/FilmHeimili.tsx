@@ -25,7 +25,7 @@ export const FilmHeimili: React.FC = () => {
 			<Caption f={f} {...cap(S.offers, S.category)} kicker="03 · Bæklingurinn" lines={['Sérkjör frá þeim', '*sem nýtt heimili þarf.*']} />
 			<Caption f={f} {...cap(S.category, S.system)} kicker="04 · Flokkarnir" lines={['Eitt fyrirtæki *í hverjum flokki.*']} />
 			<Caption f={f} {...cap(S.system, S.send)} kicker="05 · Kerfið" lines={['Kerfið finnur *nýja húseigendur.*']} />
-			<Caption f={f} {...cap(S.send, S.outro - 8)} kicker="06 · Dreifingin" lines={['Við *sendum* bæklinginn', 'heim til nýrra húseigenda.']} sub={{text: '350–500 á mánuði, á höfuðborgarsvæðinu.', at: S.send + B(2) - B(0)}} />
+			<Caption f={f} {...cap(S.send, S.outro - 8)} kicker="06 · Dreifingin" lines={['Við *sendum* bæklinginn', 'heim til nýrra húseigenda.']} />
 
 			{f > S.system && f < S.send + 4 ? (
 				<div
@@ -39,7 +39,7 @@ export const FilmHeimili: React.FC = () => {
 				</div>
 			) : null}
 			{f > S.send ? (
-				<div style={{position: 'absolute', right: 120, top: 120, textAlign: 'right', opacity: tw(f, S.send + 22, S.send + 34) * tw(f, S.outro - 16, S.outro - 4, 1, 0)}}>
+				<div style={{position: 'absolute', right: 120, bottom: 96, textAlign: 'right', opacity: tw(f, S.send + 22, S.send + 34) * tw(f, S.outro - 16, S.outro - 4, 1, 0)}}>
 					<div style={{fontFamily: SERIF, fontSize: 96, lineHeight: 0.9, color: C.roseDeep, whiteSpace: 'nowrap'}}>
 						350–{Math.round(tw(f, S.send + 22, S.send + B(5) - B(0), 350, 500, glide))}
 					</div>
