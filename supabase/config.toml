@@ -5,3 +5,9 @@ verify_jwt = false
 
 [functions.parse-company]
 verify_jwt = false
+
+[functions.skil-sync]
+verify_jwt = false
+
+[functions.skil-aminning]
+verify_jwt = false
