@@ -21,3 +21,14 @@ Ferköntuð síða (1:1), sama snið og síðurnar í fyrri bæklingnum.
 
 ## Opið
 - Henry hefur ekki staðfest afslátt eða tilboð. Ef þau bæta við afslætti fer hann í rauða tilboðsreitinn.
+
+## Útgáfur 2 (`utgafur/`)
+Eftir athugasemd: ljósmyndastíllinn þótti ekki nógu góður. Fjórar nýjar útgáfur í þema Astra (Montserrat-letur eins og á astra.is, rauður #a92930, dökkur #1d1517):
+
+- **A – vefþema** (`astra-a-vefthema`): rauðlituð Vestrahornsmynd Astra af forsíðu astra.is, bylgja eins og á vefnum. „Þú stofnaðir fyrirtæki. Ekki tölvudeild.“
+- **B – 2D skrifstofa** (`astra-b-2d-skrifstofa`): flöt teikning (YouMind #12631 Flat UI/Startup). „Þú sérð um reksturinn. Við sjáum um tölvumálin.“
+- **C – 2D án/með** (`astra-c-2d-an-med`): vandamál → lausn hlið við hlið. „Nýtt fyrirtæki? Veldu hægri hliðina.“
+- **D – 2D skjöldur** (`astra-d-2d-skjoldur`): (YouMind #11736 Dynamic Flat Vector). „Of lítil til að vera skotmark?“ (rök úr sölukynningu Astra).
+
+Allar: ókeypis 15 mín öryggisúttekt, 0 kr., engin skuldbinding, gátlisti með 10 atriðum, QR á astra.is/uttekt, „nefndu SVIF“.
+Endurgera úr `utgafur/src/`: `node render.js <skrá>.html 3 out.png out.pdf` (þarf playwright og netið fyrir Montserrat).

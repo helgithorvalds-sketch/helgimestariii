@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>ASTRA – skjöldur</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .page{background:#f6f1ea}
+  .ill{position:absolute;inset:0;background:url(ill-shield.png) center 70%/cover}
+  .ill::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#f6f1ea 0%,rgba(246,241,234,.92) 30%,rgba(246,241,234,0) 46%)}
+  .head{position:absolute;left:56px;right:56px;top:44px;display:flex;justify-content:space-between;align-items:center;z-index:2}
+  .head img{height:58px}
+  .tag{font-weight:800;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:var(--red);padding:9px 16px}
+  .copy{position:absolute;left:56px;top:136px;width:640px;z-index:2}
+  h1{font-weight:900;font-size:60px;line-height:1.0;text-transform:uppercase;letter-spacing:-.01em}
+  h1 em{font-style:normal;color:var(--red)}
+  .sub{margin-top:16px;font-size:20px;font-weight:600;line-height:1.4;color:#3a3336}
+  .sub b{color:var(--ink)}
+  .card{position:absolute;left:56px;bottom:56px;width:430px;background:var(--ink);color:#fff;border-radius:10px;padding:22px 24px;z-index:2;box-shadow:0 20px 45px rgba(0,0,0,.3)}
+  .card .k{font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#ff8a8f}
+  .card .big{font-weight:900;font-size:31px;line-height:1.04;text-transform:uppercase;margin-top:6px}
+  .card .meta{margin-top:8px;font-size:15px;font-weight:600;opacity:.9}
+  .card .row{display:flex;gap:16px;align-items:center;margin-top:16px;padding-top:16px;border-top:1px solid rgba(255,255,255,.18)}
+  .card .qr{width:96px;height:96px;flex:0 0 96px;padding:6px}
+  .card p{font-size:15px;line-height:1.5;font-weight:500}
+  .card p b{font-size:21px;font-weight:900;display:block}
+</style></head>
+<body><div class="page">
+  <div class="ill"></div>
+  <div class="head"><img src="logo-black.svg" alt="ASTRA"><span class="tag">Fyrir ný fyrirtæki</span></div>
+  <div class="copy">
+    <h1>Of lítil til að vera <em>skotmark?</em></h1>
+    <p class="sub">Einmitt þess vegna. Lítil fyrirtæki verða oft fyrir árásum af því að varnirnar eru minni. <b>ASTRA ver tölvurnar, póstinn og gögnin þín.</b></p>
+  </div>
+  <div class="card">
+    <div class="k">Tilboð til þín</div>
+    <div class="big">Ókeypis öryggisúttekt</div>
+    <div class="meta">15 mín · 0 kr. · engin skuldbinding · gátlisti með 10 atriðum</div>
+    <div class="row">
+      <div class="qr"><img src="qr.svg" alt="QR"></div>
+      <p><b>414 3100</b>astra.is/uttekt<br>Nefndu SVIF</p>
+    </div>
+  </div>
+</div></body></html>

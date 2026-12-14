@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>ASTRA – án / með</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  .page{background:var(--grey)}
+  .head{position:absolute;left:56px;right:56px;top:40px;display:flex;justify-content:space-between;align-items:flex-start}
+  .head img{height:60px}
+  h1{font-weight:900;font-size:50px;line-height:1.02;text-transform:uppercase;letter-spacing:-.005em}
+  h1 em{font-style:normal;color:var(--red)}
+  .ill{position:absolute;left:56px;right:56px;top:170px;height:446px;border-radius:12px;overflow:hidden;background:url(ill-split.png) center/cover}
+  .lbl{position:absolute;top:186px;z-index:2;font-weight:900;font-size:19px;letter-spacing:.1em;text-transform:uppercase;color:#fff;padding:8px 18px}
+  .lbl.no{left:72px;background:#55505a}
+  .lbl.yes{left:516px;background:var(--red)}
+  .cols{position:absolute;left:56px;right:56px;top:636px;display:grid;grid-template-columns:1fr 1fr;gap:30px}
+  .cols ul{list-style:none;display:grid;gap:9px}
+  .cols li{position:relative;padding-left:30px;font-size:16.5px;font-weight:600;line-height:1.3}
+  .no-list li{color:#5d575b}
+  .no-list li::before{content:"✕";position:absolute;left:0;top:0;width:21px;height:21px;border-radius:50%;background:#8c8487;color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+  .yes-list li::before{content:"";position:absolute;left:0;top:1px;width:21px;height:21px;border-radius:50%;background:var(--red)}
+  .yes-list li::after{content:"";position:absolute;left:7px;top:5px;width:5px;height:10px;border:solid #fff;border-width:0 2.6px 2.6px 0;transform:rotate(45deg)}
+  .offer{position:absolute;left:0;right:0;bottom:0;height:186px;background:var(--red);color:#fff;display:flex;align-items:center;padding:0 56px;gap:28px}
+  .offer .main{flex:1}
+  .offer .k{font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;opacity:.85}
+  .offer .big{font-weight:900;font-size:36px;line-height:1.02;text-transform:uppercase;margin-top:6px}
+  .offer .meta{margin-top:8px;font-size:16px;font-weight:600;opacity:.95}
+  .offer .meta b{font-weight:800}
+  .offer .contact{font-size:15px;font-weight:600;text-align:right;line-height:1.55;opacity:.95}
+  .offer .contact b{font-size:22px;font-weight:900;display:block}
+  .offer .qr{width:126px;height:126px;flex:0 0 126px}
+</style></head>
+<body><div class="page">
+  <div class="head">
+    <h1>Nýtt fyrirtæki?<br><em>Veldu hægri hliðina.</em></h1>
+    <img src="logo-black.svg" alt="ASTRA">
+  </div>
+  <div class="ill"></div>
+  <div class="lbl no">Án ASTRA</div>
+  <div class="lbl yes">Með ASTRA</div>
+  <div class="cols">
+    <ul class="no-list">
+      <li>Eigandinn er tölvumaðurinn</li>
+      <li>Enginn veit hvort gögnin eru afrituð</li>
+      <li>Bilun eða gagnagíslataka stöðvar reksturinn</li>
+    </ul>
+    <ul class="yes-list">
+      <li>Þinn eigin tæknimaður, fast mánaðargjald</li>
+      <li>Sjálfvirk afritun og Microsoft 365</li>
+      <li>Vöktun og vírusvörn allan sólarhringinn</li>
+    </ul>
+  </div>
+  <div class="offer">
+    <div class="qr"><img src="qr.svg" alt="QR"></div>
+    <div class="main">
+      <div class="k">Tilboð fyrir ný fyrirtæki</div>
+      <div class="big">Ókeypis öryggisúttekt</div>
+      <div class="meta"><b>15 mín · 0 kr.</b> · engin skuldbinding · gátlisti með 10 atriðum fylgir</div>
+    </div>
+    <div class="contact"><b>414 3100</b>astra.is/uttekt<br>Nefndu SVIF</div>
+  </div>
+</div></body></html>
