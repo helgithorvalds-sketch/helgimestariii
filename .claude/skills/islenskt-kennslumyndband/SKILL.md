@@ -15,9 +15,19 @@ Fullbúið dæmi: `myndbond/afleida/` („Hvað er afleiða?“). Afritaðu þá
      texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-fonts-recommended dvisvgm cm-super
    python3 -m venv /opt/manimenv && /opt/manimenv/bin/pip install -U pip setuptools wheel manim
    ```
-2. **Handrit** (`handrit.py`): listi af `(lykill, texti)` bútum, einn bútur ≈ ein hugmynd (15–35 sek).
-   - Skrifaðu fyrir manneskju sem veit **ekkert**: eitt skref í einu, raunverulegt dæmi fyrst
-     (t.d. hraðamælir í bíl), svo graf, svo tölur, svo algebra, og loks samantekt.
+2. **Handrit** (`handrit.py`): listi af `(lykill, texti)` bútum, einn bútur ≈ ein hugmynd (10–35 sek).
+   - **Byrjaðu ekki á „Halló“.** Byrjaðu á krók: hversdagslegri spurningu sem vekur forvitni
+     (t.d. „Hvernig veit hraðamælirinn hraðann?“).
+   - **Dæmastigi, ekki fyrirlestur.** Mörg dæmi (10+ í 10 mín), hvert byggir á því síðasta:
+     auðvelt dæmi → sama hugmynd í nýju samhengi → áhorfandinn reynir sjálfur → næsta skref.
+     Útskýrðu aldrei allt í einu; notaðu fyrri dæmi til að skilja þau seinni
+     („Notum það sem við lærðum af hjólreiðamanninum …“).
+   - **Láttu áhorfandann hugsa.** Skiptu spurningum í `<lykill>_spurn` og `<lykill>_svar`. Eftir
+     spurninguna kemur þögn með `self.hugsa()` (klukka + „Hugsaðu þig um…“), svo svarið.
+     Láttu hann líka finna mynstur sjálfur (tafla → „Sérðu regluna?“) áður en reglan er sögð.
+   - Endaðu á raunverulegu dæmi sem tengist króknum, og stuttri samantekt.
+   - Skrifaðu fyrir manneskju sem veit **ekkert**: eitt skref í einu, raunverulegt dæmi fyrst,
+     svo graf, svo tölur, svo algebra (með mynd, t.d. ferning fyrir (t+h)²).
    - Skrifaðu **tölur og tákn sem orð** í talaða textanum („tveir komma fimm“, „há“ fyrir h,
      „té“ fyrir t, „í öðru veldi“). Annars ber röddin þau rangt fram.
    - Stuttar setningar, íslensk fagorð (sniðill, snertill, halli, afleiða) útskýrð um leið og þau koma.
@@ -35,17 +45,26 @@ Fullbúið dæmi: `myndbond/afleida/` („Hvað er afleiða?“). Afritaðu þá
    Íslenskur texti með `Text(..., font="DejaVu Sans")`; formúlur með `MathTex` og TexTemplate sem hefur
    `\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}` (annars bila ð/þ í `\text{}`).
    Haltu efni fyrir ofan y ≈ −2.9 svo skjátexti skarist ekki.
-   Prentaðu „SEINKANIR“ ef hreyfing dregst > 0,4 sek aftur úr talinu og styttu þá `run_time`.
+   Prentaðu „SEINKANIR“ ef hreyfing dregst > 0,4 sek aftur úr talinu og styttu þá `run_time`,
+   eða hreinsaðu skjáinn *áður* en `self.butur()` er kallað (þögn í stað seinkunar).
+   **Skörun:** `athuga_skorun()` keyrir við hvert `bida`/`ljuka` og prentar „SKÖRUN“ ef textar
+   skarast, lenda á skjátextasvæðinu eða fara út fyrir ramma. Hún sér ekki línur/ferla, svo
+   klipptu línur við grafið og skoðaðu alltaf rammayfirlit (sjá 7).
 6. **Skjátexti** (`smida_skjatexta.py`) → `texti.srt`, og brenna inn:
    ```bash
    manim -qh --disable_caching myndband.py Afleida
    python smida_skjatexta.py
    ffmpeg -i media/videos/myndband/1080p60/Afleida.mp4 -vf "subtitles=texti.srt:force_style='FontName=DejaVu Sans,FontSize=15,Outline=1.2,MarginV=12'" -c:v libx264 -crf 20 -c:a aac lokaskra.mp4
    ```
-7. **Yfirferð**: dragðu út ramma (`ffmpeg -ss <t> -frames:v 1`) á nokkrum stöðum og skoðaðu
-   skörun, texta sem lendir ofan á öðrum og línur sem hverfa.
+7. **Yfirferð**: búðu til rammayfirlit á 20 sek fresti með skjátexta og skoðaðu hvert einasta:
+   ```bash
+   ffmpeg -i lagt.mp4 -vf "subtitles=texti.srt,fps=1/20,scale=640:-1,tile=4x4" -frames:v 3 yfirlit_%d.png
+   ```
 
 ## Gátlisti
+- [ ] Byrjar á krók, ekki „Halló“
+- [ ] 10+ dæmi sem byggja hvert á öðru, a.m.k. helmingur „þú reynir“ með hugsunarþögn
+- [ ] `SKÖRUN: engin` og `SEINKANIR: engar`
 - [ ] Talgreining skilar handritinu nánast orðrétt
 - [ ] Engar SEINKANIR, ekkert hljóð skarast
 - [ ] Ekkert skarast á skjánum, skjátexti læsilegur
