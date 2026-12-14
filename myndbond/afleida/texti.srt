@@ -1,0 +1,375 @@
+1
+00:00:00,000 --> 00:00:01,980
+Halló og velkomin!
+
+2
+00:00:02,000 --> 00:00:04,380
+Í þessu myndbandi ætlum við að læra um eitt
+
+3
+00:00:04,400 --> 00:00:08,180
+mikilvægasta hugtak stærðfræðinnar, afleiðuna.
+
+4
+00:00:08,200 --> 00:00:11,700
+Þetta hljómar kannski flókið, en ekki hafa áhyggjur.
+
+5
+00:00:11,720 --> 00:00:15,660
+Við byrjum alveg frá grunni og tökum eitt skref í einu.
+
+6
+00:00:15,680 --> 00:00:18,350
+Þú þarft ekki að kunna neitt fyrir fram.
+
+7
+00:00:19,383 --> 00:00:22,083
+Byrjum á einfaldri spurningu.
+
+8
+00:00:22,103 --> 00:00:27,443
+Þú situr í bíl og hraðamælirinn sýnir sextíu kílómetra á klukkustund.
+
+9
+00:00:27,463 --> 00:00:30,243
+En hvað þýðir það eiginlega?
+
+10
+00:00:30,263 --> 00:00:33,443
+Þú hefur ekki keyrt í heila klukkustund.
+
+11
+00:00:33,463 --> 00:00:39,496
+Mælirinn segir þér hversu hratt þú ferð einmitt núna, á þessu augnabliki.
+
+12
+00:00:39,516 --> 00:00:43,683
+Hvernig er hægt að mæla hraða á einu augnabliki?
+
+13
+00:00:43,703 --> 00:00:47,653
+Afleiðan svarar nákvæmlega þessari spurningu.
+
+14
+00:00:48,700 --> 00:00:52,440
+Fyrst skulum við rifja upp hvað hraði er.
+
+15
+00:00:52,460 --> 00:00:56,120
+Hraði er vegalengd deilt með tíma.
+
+16
+00:00:56,140 --> 00:01:00,520
+Ef þú keyrir hundrað og tuttugu kílómetra á tveimur klukkustundum,
+
+17
+00:01:00,540 --> 00:01:04,360
+þá er hraðinn hundrað og tuttugu deilt með tveimur.
+
+18
+00:01:04,380 --> 00:01:08,490
+Það gerir sextíu kílómetra á klukkustund.
+
+19
+00:01:09,533 --> 00:01:12,633
+Nú teiknum við þetta upp á graf.
+
+20
+00:01:12,653 --> 00:01:15,193
+Lárétti ásinn sýnir tímann,
+
+21
+00:01:15,213 --> 00:01:19,553
+og lóðrétti ásinn sýnir hversu langt bíllinn er kominn.
+
+22
+00:01:19,573 --> 00:01:22,153
+Hver punktur á grafinu segir okkur:
+
+23
+00:01:22,173 --> 00:01:26,280
+á þessum tíma var bíllinn kominn svona langt.
+
+24
+00:01:26,300 --> 00:01:31,240
+Ef bíllinn fer alltaf jafn hratt, verður grafið bein lína.
+
+25
+00:01:31,260 --> 00:01:34,440
+Hallinn á línunni segir okkur hraðann.
+
+26
+00:01:34,460 --> 00:01:36,000
+Hallinn er einfaldlega:
+
+27
+00:01:36,020 --> 00:01:41,640
+hversu mikið línan fer upp, deilt með því hversu mikið hún fer til hliðar.
+
+28
+00:01:41,660 --> 00:01:44,680
+Brött lína þýðir mikill hraði.
+
+29
+00:01:44,700 --> 00:01:48,170
+Flöt lína þýðir lítill hraði.
+
+30
+00:01:49,417 --> 00:01:53,677
+En í raunveruleikanum fer bíll ekki alltaf jafn hratt.
+
+31
+00:01:53,697 --> 00:01:55,877
+Hugsum okkur bíl sem leggur af stað frá
+
+32
+00:01:55,897 --> 00:02:00,037
+umferðarljósi og eykur hraðann jafnt og þétt.
+
+33
+00:02:00,057 --> 00:02:04,677
+Þá verður grafið ekki bein lína, heldur sveigður ferill.
+
+34
+00:02:04,697 --> 00:02:08,837
+Í okkar dæmi er vegalengdin t í öðru veldi.
+
+35
+00:02:08,857 --> 00:02:12,570
+Það þýðir tíminn margfaldaður með sjálfum sér.
+
+36
+00:02:12,590 --> 00:02:16,437
+Eftir eina sekúndu er bíllinn kominn einn metra.
+
+37
+00:02:16,457 --> 00:02:19,237
+Eftir tvær sekúndur fjóra metra.
+
+38
+00:02:19,257 --> 00:02:22,567
+Og eftir þrjár sekúndur níu metra.
+
+39
+00:02:22,800 --> 00:02:24,700
+Nú kemur vandinn.
+
+40
+00:02:24,720 --> 00:02:27,820
+Ferillinn er alltaf að breyta um halla.
+
+41
+00:02:27,840 --> 00:02:31,940
+Hann er flatur í byrjun og verður brattari og brattari.
+
+42
+00:02:31,960 --> 00:02:36,660
+Hver er þá hraðinn nákvæmlega þegar tvær sekúndur eru liðnar?
+
+43
+00:02:36,680 --> 00:02:40,750
+Það er engin ein bein lína sem við getum mælt.
+
+44
+00:02:40,983 --> 00:02:43,403
+Hér kemur snjallt bragð.
+
+45
+00:02:43,423 --> 00:02:46,163
+Við veljum annan punkt á ferlinum og drögum
+
+46
+00:02:46,183 --> 00:02:49,123
+beina línu á milli punktanna tveggja.
+
+47
+00:02:49,143 --> 00:02:51,843
+Slík lína kallast sniðill.
+
+48
+00:02:51,863 --> 00:02:55,603
+Hallinn á henni er meðalhraðinn á milli punktanna.
+
+49
+00:02:55,623 --> 00:02:58,203
+Frá tveimur sekúndum upp í þrjár sekúndur
+
+50
+00:02:58,223 --> 00:03:01,683
+fór bíllinn úr fjórum metrum upp í níu metra.
+
+51
+00:03:01,703 --> 00:03:04,723
+Það eru fimm metrar á einni sekúndu.
+
+52
+00:03:04,743 --> 00:03:08,447
+Meðalhraðinn er því fimm metrar á sekúndu.
+
+53
+00:03:08,467 --> 00:03:14,567
+En þetta er meðalhraði yfir heila sekúndu, ekki hraðinn á augnablikinu sjálfu.
+
+54
+00:03:14,587 --> 00:03:18,057
+Hvað gerist ef við færum seinni punktinn nær?
+
+55
+00:03:18,227 --> 00:03:23,407
+Frá tveimur upp í tvo komma fimm verður meðalhraðinn fjórir komma fimm.
+
+56
+00:03:23,427 --> 00:03:27,607
+Frá tveimur upp í tvo komma einn verður hann fjórir komma einn.
+
+57
+00:03:27,627 --> 00:03:32,767
+Og frá tveimur upp í tvo komma núll einn verður hann fjórir komma núll einn.
+
+58
+00:03:32,787 --> 00:03:34,167
+Sérðu mynstrið?
+
+59
+00:03:34,187 --> 00:03:37,130
+Talan nálgast alltaf fjóra.
+
+60
+00:03:37,150 --> 00:03:40,370
+Þegar punktarnir tveir renna nánast saman,
+
+61
+00:03:40,390 --> 00:03:45,290
+hættir línan að skera ferilinn og snertir hann bara í einum punkti.
+
+62
+00:03:45,310 --> 00:03:48,250
+Þessi lína kallast snertill.
+
+63
+00:03:48,270 --> 00:03:52,810
+Hallinn á snertlinum er hraðinn á nákvæmlega þessu augnabliki.
+
+64
+00:03:52,830 --> 00:03:58,090
+Bíllinn fer því fjóra metra á sekúndu þegar tvær sekúndur eru liðnar.
+
+65
+00:03:58,110 --> 00:04:04,140
+Þessi tala, hallinn á snertlinum, er einmitt það sem við köllum afleiðu.
+
+66
+00:04:05,183 --> 00:04:07,963
+Getum við sýnt þetta án þess að giska?
+
+67
+00:04:07,983 --> 00:04:08,963
+Já!
+
+68
+00:04:08,983 --> 00:04:11,323
+Köllum litla bilið h.
+
+69
+00:04:11,343 --> 00:04:15,043
+Seinni punkturinn er þá í tveimur plús h.
+
+70
+00:04:15,063 --> 00:04:19,243
+Þar er vegalengdin tveir plús h, í öðru veldi.
+
+71
+00:04:19,263 --> 00:04:22,363
+Ef við margföldum það út fáum við fjóra,
+
+72
+00:04:22,383 --> 00:04:26,483
+plús fjórum sinnum h, plús h í öðru veldi.
+
+73
+00:04:26,503 --> 00:04:30,003
+Við drögum fjóra frá, og deilum með h.
+
+74
+00:04:30,023 --> 00:04:33,403
+Þá stendur eftir fjórir plús h.
+
+75
+00:04:33,423 --> 00:04:40,013
+Ef h verður agnarsmátt, nánast núll, þá verður svarið nákvæmlega fjórir.
+
+76
+00:04:41,050 --> 00:04:45,070
+Það besta er að þetta virkar í hvaða punkti sem er.
+
+77
+00:04:45,090 --> 00:04:48,870
+Ef við gerum sama útreikning fyrir hvaða tíma t sem er,
+
+78
+00:04:48,890 --> 00:04:51,870
+fáum við að hraðinn er tveir sinnum t.
+
+79
+00:04:51,890 --> 00:04:54,910
+Eftir eina sekúndu er hraðinn tveir.
+
+80
+00:04:54,930 --> 00:04:57,510
+Eftir tvær sekúndur fjórir.
+
+81
+00:04:57,530 --> 00:05:00,190
+Eftir þrjár sekúndur sex.
+
+82
+00:05:00,210 --> 00:05:04,760
+Við segjum að afleiðan af t í öðru veldi sé tveir t.
+
+83
+00:05:05,800 --> 00:05:07,380
+Tökum þetta saman.
+
+84
+00:05:07,400 --> 00:05:08,420
+Eitt:
+
+85
+00:05:08,440 --> 00:05:12,100
+hallinn á beinni línu er hversu mikið hún fer upp,
+
+86
+00:05:12,120 --> 00:05:15,380
+deilt með því hversu mikið hún fer til hliðar.
+
+87
+00:05:15,400 --> 00:05:16,260
+Tvö:
+
+88
+00:05:16,280 --> 00:05:21,860
+á sveigðum ferli tökum við tvo punkta og færum þá sífellt nær hvor öðrum.
+
+89
+00:05:21,880 --> 00:05:22,820
+Þrjú:
+
+90
+00:05:22,840 --> 00:05:25,500
+hallinn sem við nálgumst er afleiðan.
+
+91
+00:05:25,520 --> 00:05:29,980
+Hún segir okkur hversu hratt eitthvað breytist á einu augnabliki.
+
+92
+00:05:30,000 --> 00:05:33,620
+Afleiður eru notaðar alls staðar, í eðlisfræði,
+
+93
+00:05:33,640 --> 00:05:37,820
+hagfræði, læknisfræði og jafnvel í gervigreind.
+
+94
+00:05:37,840 --> 00:05:39,430
+Takk fyrir að horfa!
