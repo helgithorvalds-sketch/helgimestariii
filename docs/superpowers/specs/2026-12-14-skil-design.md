@@ -55,8 +55,7 @@ Kerfið fylgist með, reiknar, lætur vita og hefur allt tilbúið. Helgi samþy
 
 ## Ákvarðanir Claude (ekki staðfestar af Helga)
 - Tölvupóstur sendur með Resend; krefst lykils.
-- Launatölur: Payday-API sýnir ekki launakeyrslur, svo upphæðir launaskila eru lesnar úr fjárhagslyklum
-  í Payday. Ef það dugar ekki eru föst mánaðarlaun skráð í stillingum og reiknað út frá reglum.
+- Launatölur: Payday hafnar aðgangi að bókhaldshlutanum (staðfest 14.12.2026), svo vsk er reiknaður úr sölureikningum og skráðum kostnaði og launaskil út frá mánaðarlaunum sem skráð eru í stillingum.
 - Rekstrarform er stilling; sjálfgefið ehf.
 
 ## Það sem Helgi þarf að útvega
