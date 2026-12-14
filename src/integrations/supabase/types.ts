@@ -510,6 +510,126 @@ export type Database = {
         }
         Relationships: []
       }
+      skil: {
+        Row: {
+          aminning_2_send_at: string | null
+          aminning_7_send_at: string | null
+          aminning_yfir_send_dags: string | null
+          athugasemd: string | null
+          eindagi: string
+          fravik: Json
+          id: string
+          samthykkt_at: string | null
+          samthykktar_tolur: Json | null
+          sidast_uppfaert: string | null
+          skilad_at: string | null
+          stada: string
+          sync_villa: string | null
+          tegund: string
+          timabil_fra: string
+          timabil_til: string
+          tolur: Json
+        }
+        ComputedFields: never
+        Insert: {
+          aminning_2_send_at?: string | null
+          aminning_7_send_at?: string | null
+          aminning_yfir_send_dags?: string | null
+          athugasemd?: string | null
+          eindagi: string
+          fravik?: Json
+          id?: string
+          samthykkt_at?: string | null
+          samthykktar_tolur?: Json | null
+          sidast_uppfaert?: string | null
+          skilad_at?: string | null
+          stada?: string
+          sync_villa?: string | null
+          tegund: string
+          timabil_fra: string
+          timabil_til: string
+          tolur?: Json
+        }
+        Update: {
+          aminning_2_send_at?: string | null
+          aminning_7_send_at?: string | null
+          aminning_yfir_send_dags?: string | null
+          athugasemd?: string | null
+          eindagi?: string
+          fravik?: Json
+          id?: string
+          samthykkt_at?: string | null
+          samthykktar_tolur?: Json | null
+          sidast_uppfaert?: string | null
+          skilad_at?: string | null
+          stada?: string
+          sync_villa?: string | null
+          tegund?: string
+          timabil_fra?: string
+          timabil_til?: string
+          tolur?: Json
+        }
+        Relationships: []
+      }
+      skil_reglur: {
+        Row: {
+          gildi: Json
+          gildir_fra: string
+          gildir_til: string | null
+          heimild: string
+          id: string
+          lykill: string
+          tegund: string
+        }
+        ComputedFields: never
+        Insert: {
+          gildi: Json
+          gildir_fra: string
+          gildir_til?: string | null
+          heimild: string
+          id?: string
+          lykill: string
+          tegund: string
+        }
+        Update: {
+          gildi?: Json
+          gildir_fra?: string
+          gildir_til?: string | null
+          heimild?: string
+          id?: string
+          lykill?: string
+          tegund?: string
+        }
+        Relationships: []
+      }
+      skil_stillingar: {
+        Row: {
+          greidir_laun: boolean
+          id: number
+          manadarlaun: number | null
+          netfang: string | null
+          rekstrarform: string
+          vsk_tidni: string
+        }
+        ComputedFields: never
+        Insert: {
+          greidir_laun?: boolean
+          id?: number
+          manadarlaun?: number | null
+          netfang?: string | null
+          rekstrarform?: string
+          vsk_tidni?: string
+        }
+        Update: {
+          greidir_laun?: boolean
+          id?: number
+          manadarlaun?: number | null
+          netfang?: string | null
+          rekstrarform?: string
+          vsk_tidni?: string
+        }
+        Relationships: []
+      }
       tasks: {
         Row: {
           company_id: string
