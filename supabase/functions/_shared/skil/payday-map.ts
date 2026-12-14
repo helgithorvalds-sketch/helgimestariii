@@ -1,6 +1,7 @@
 import type { Faersla } from "./utreikningur.ts";
 
 // deno-lint-ignore no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Hlutur = any;
 
 const dags = (x: unknown): string => String(x).slice(0, 10);

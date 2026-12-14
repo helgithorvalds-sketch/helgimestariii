@@ -13,6 +13,7 @@ import SvifListi from "./pages/SvifListi";
 import SvifAkureyri from "./pages/SvifAkureyri";
 import Fyrirtaekjabok from "./pages/Fyrirtaekjabok";
 import SvifForeldrar from "./pages/SvifForeldrar";
+import Skil from "./pages/Skil";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -35,6 +36,7 @@ const App = () => (
           <Route path="/svif-akureyri" element={<SvifAkureyri />} />
           <Route path="/fyrirtaekjabok" element={<Fyrirtaekjabok />} />
           <Route path="/svif-foreldrar" element={<SvifForeldrar />} />
+          <Route path="/skil" element={<Skil />} />
 
 
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}

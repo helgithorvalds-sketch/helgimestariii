@@ -4,6 +4,7 @@ export type Regla = {
   tegund: string;
   lykill: string;
   // deno-lint-ignore no-explicit-any
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
   gildi: any;
   gildir_fra: string;
   gildir_til: string | null;
@@ -20,6 +21,7 @@ export type SkilDrog = { tegund: string; timabil_fra: string; timabil_til: strin
 
 /** Reglan sem gildir á tilteknum degi, eða null. Aldrei er gripið til reglu frá öðru ári. */
 // deno-lint-ignore no-explicit-any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function finnaReglu(reglur: Regla[], lykill: string, dags: string): any | null {
   const r = reglur.find((x) => x.lykill === lykill && x.gildir_fra <= dags && (x.gildir_til === null || dags <= x.gildir_til));
   return r ? r.gildi : null;
