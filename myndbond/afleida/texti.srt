@@ -1,375 +1,583 @@
 1
-00:00:00,000 --> 00:00:01,980
-Halló og velkomin!
+00:00:00,000 --> 00:00:04,460
+Hraðamælirinn í bílnum sýnir sextíu kílómetra á klukkustund.
 
 2
-00:00:02,000 --> 00:00:04,380
-Í þessu myndbandi ætlum við að læra um eitt
+00:00:04,480 --> 00:00:06,300
+En bíddu nú við.
 
 3
-00:00:04,400 --> 00:00:08,180
-mikilvægasta hugtak stærðfræðinnar, afleiðuna.
+00:00:06,320 --> 00:00:11,180
+Þú hefur ekki keyrt í heila klukkustund, kannski bara í nokkrar sekúndur.
 
 4
-00:00:08,200 --> 00:00:11,700
-Þetta hljómar kannski flókið, en ekki hafa áhyggjur.
+00:00:11,200 --> 00:00:14,310
+Hvernig getur mælirinn þá vitað hraðann?
 
 5
-00:00:11,720 --> 00:00:15,660
-Við byrjum alveg frá grunni og tökum eitt skref í einu.
+00:00:14,480 --> 00:00:19,470
+Svarið felst í einu öflugasta verkfæri stærðfræðinnar, afleiðunni.
 
 6
-00:00:15,680 --> 00:00:18,350
-Þú þarft ekki að kunna neitt fyrir fram.
+00:00:20,300 --> 00:00:25,533
+Í þessu myndbandi byggjum við afleiðuna upp saman, alveg frá grunni.
 
 7
-00:00:19,383 --> 00:00:22,083
-Byrjum á einfaldri spurningu.
+00:00:25,553 --> 00:00:31,080
+Við tökum eitt dæmi í einu, og hvert dæmi hjálpar okkur að skilja það næsta.
 
 8
-00:00:22,103 --> 00:00:27,443
-Þú situr í bíl og hraðamælirinn sýnir sextíu kílómetra á klukkustund.
+00:00:31,100 --> 00:00:33,640
+Inn á milli færðu spurningar.
 
 9
-00:00:27,463 --> 00:00:30,243
-En hvað þýðir það eiginlega?
+00:00:33,660 --> 00:00:38,360
+Reyndu þá að svara sjálf eða sjálfur, áður en svarið birtist.
 
 10
-00:00:30,263 --> 00:00:33,443
-Þú hefur ekki keyrt í heila klukkustund.
+00:00:38,380 --> 00:00:42,410
+Ef þú þarft meiri tíma, stöðvaðu bara myndbandið.
 
 11
-00:00:33,463 --> 00:00:39,496
-Mælirinn segir þér hversu hratt þú ferð einmitt núna, á þessu augnabliki.
+00:00:43,233 --> 00:00:45,533
+Byrjum á því sem við þekkjum öll:
 
 12
-00:00:39,516 --> 00:00:43,683
-Hvernig er hægt að mæla hraða á einu augnabliki?
+00:00:45,553 --> 00:00:46,853
+hraða.
 
 13
-00:00:43,703 --> 00:00:47,653
-Afleiðan svarar nákvæmlega þessari spurningu.
+00:00:46,873 --> 00:00:51,893
+Bíll keyrir hundrað og tuttugu kílómetra á tveimur klukkustundum.
 
 14
-00:00:48,700 --> 00:00:52,440
-Fyrst skulum við rifja upp hvað hraði er.
+00:00:51,913 --> 00:00:56,253
+Til að finna hraðann deilum við vegalengdinni með tímanum.
 
 15
-00:00:52,460 --> 00:00:56,120
-Hraði er vegalengd deilt með tíma.
+00:00:56,273 --> 00:01:00,453
+Hundrað og tuttugu deilt með tveimur eru sextíu.
 
 16
-00:00:56,140 --> 00:01:00,520
-Ef þú keyrir hundrað og tuttugu kílómetra á tveimur klukkustundum,
+00:01:00,473 --> 00:01:04,547
+Hraðinn er sextíu kílómetrar á klukkustund.
 
 17
-00:01:00,540 --> 00:01:04,360
-þá er hraðinn hundrað og tuttugu deilt með tveimur.
+00:01:04,567 --> 00:01:06,907
+Nú er komið að þér.
 
 18
-00:01:04,380 --> 00:01:08,490
-Það gerir sextíu kílómetra á klukkustund.
+00:01:06,927 --> 00:01:11,987
+Hjólreiðamaður hjólar þrjátíu kílómetra á þremur klukkustundum.
 
 19
-00:01:09,533 --> 00:01:12,633
-Nú teiknum við þetta upp á graf.
+00:01:12,007 --> 00:01:13,957
+Hver er hraðinn hans?
 
 20
-00:01:12,653 --> 00:01:15,193
-Lárétti ásinn sýnir tímann,
+00:01:19,000 --> 00:01:22,780
+Við deilum þrjátíu með þremur og fáum tíu.
 
 21
-00:01:15,213 --> 00:01:19,553
-og lóðrétti ásinn sýnir hversu langt bíllinn er kominn.
+00:01:22,800 --> 00:01:26,340
+Hann hjólar því tíu kílómetra á klukkustund.
 
 22
-00:01:19,573 --> 00:01:22,153
-Hver punktur á grafinu segir okkur:
+00:01:26,360 --> 00:01:27,900
+En taktu eftir einu:
 
 23
-00:01:22,173 --> 00:01:26,280
-á þessum tíma var bíllinn kominn svona langt.
+00:01:27,920 --> 00:01:30,020
+þetta er meðalhraði.
 
 24
-00:01:26,300 --> 00:01:31,240
-Ef bíllinn fer alltaf jafn hratt, verður grafið bein lína.
+00:01:30,040 --> 00:01:34,100
+Kannski fór hann hratt niður brekkur og hægt upp þær.
 
 25
-00:01:31,260 --> 00:01:34,440
-Hallinn á línunni segir okkur hraðann.
+00:01:34,120 --> 00:01:38,870
+Meðalhraðinn segir bara hvernig ferðin gekk að jafnaði.
 
 26
-00:01:34,460 --> 00:01:36,000
-Hallinn er einfaldlega:
+00:01:39,700 --> 00:01:43,200
+Næst teiknum við ferðalag á graf.
 
 27
-00:01:36,020 --> 00:01:41,640
-hversu mikið línan fer upp, deilt með því hversu mikið hún fer til hliðar.
+00:01:43,220 --> 00:01:46,880
+Lárétti ásinn sýnir tímann í sekúndum.
 
 28
-00:01:41,660 --> 00:01:44,680
-Brött lína þýðir mikill hraði.
+00:01:46,900 --> 00:01:51,440
+Lóðrétti ásinn sýnir hversu marga metra við erum komin.
 
 29
-00:01:44,700 --> 00:01:48,170
-Flöt lína þýðir lítill hraði.
+00:01:51,460 --> 00:01:53,120
+Hér er hlaupari.
 
 30
-00:01:49,417 --> 00:01:53,677
-En í raunveruleikanum fer bíll ekki alltaf jafn hratt.
+00:01:53,140 --> 00:01:56,560
+Eftir eina sekúndu er hann kominn tvo metra,
 
 31
-00:01:53,697 --> 00:01:55,877
-Hugsum okkur bíl sem leggur af stað frá
+00:01:56,580 --> 00:02:02,080
+eftir tvær sekúndur fjóra metra og eftir þrjár sekúndur sex metra.
 
 32
-00:01:55,897 --> 00:02:00,037
-umferðarljósi og eykur hraðann jafnt og þétt.
+00:02:02,100 --> 00:02:05,080
+Punktarnir liggja á beinni línu.
 
 33
-00:02:00,057 --> 00:02:04,677
-Þá verður grafið ekki bein lína, heldur sveigður ferill.
+00:02:05,100 --> 00:02:07,320
+Hversu hratt hleypur hann?
 
 34
-00:02:04,697 --> 00:02:08,837
-Í okkar dæmi er vegalengdin t í öðru veldi.
+00:02:07,340 --> 00:02:11,000
+Á hverri sekúndu fer línan tvo metra upp.
 
 35
-00:02:08,857 --> 00:02:12,570
-Það þýðir tíminn margfaldaður með sjálfum sér.
+00:02:11,020 --> 00:02:14,560
+Þessi tala kallast hallatala línunnar.
 
 36
-00:02:12,590 --> 00:02:16,437
-Eftir eina sekúndu er bíllinn kominn einn metra.
+00:02:14,580 --> 00:02:16,320
+Hún er reiknuð svona:
 
 37
-00:02:16,457 --> 00:02:19,237
-Eftir tvær sekúndur fjóra metra.
+00:02:16,340 --> 00:02:21,920
+hversu mikið línan fer upp, deilt með því hversu mikið hún fer til hliðar.
 
 38
-00:02:19,257 --> 00:02:22,567
-Og eftir þrjár sekúndur níu metra.
+00:02:21,940 --> 00:02:25,040
+Tveir deilt með einum eru tveir.
 
 39
-00:02:22,800 --> 00:02:24,700
-Nú kemur vandinn.
+00:02:25,060 --> 00:02:27,280
+Hallatalan er einmitt hraðinn:
 
 40
-00:02:24,720 --> 00:02:27,820
-Ferillinn er alltaf að breyta um halla.
+00:02:27,300 --> 00:02:29,530
+tveir metrar á sekúndu.
 
 41
-00:02:27,840 --> 00:02:31,940
-Hann er flatur í byrjun og verður brattari og brattari.
+00:02:30,467 --> 00:02:35,007
+Annar hlaupari er kominn níu metra eftir þrjár sekúndur.
 
 42
-00:02:31,960 --> 00:02:36,660
-Hver er þá hraðinn nákvæmlega þegar tvær sekúndur eru liðnar?
+00:02:35,027 --> 00:02:37,807
+Hver er hallatalan á línunni hans?
 
 43
-00:02:36,680 --> 00:02:40,750
-Það er engin ein bein lína sem við getum mælt.
+00:02:37,827 --> 00:02:40,577
+Og hvor hleypur hraðar?
 
 44
-00:02:40,983 --> 00:02:43,403
-Hér kemur snjallt bragð.
+00:02:45,600 --> 00:02:48,620
+Níu deilt með þremur eru þrír.
 
 45
-00:02:43,423 --> 00:02:46,163
-Við veljum annan punkt á ferlinum og drögum
+00:02:48,640 --> 00:02:52,780
+Hann hleypur þrjá metra á sekúndu og er því fljótari.
 
 46
-00:02:46,183 --> 00:02:49,123
-beina línu á milli punktanna tveggja.
+00:02:52,800 --> 00:02:55,700
+Sérðu að línan hans er líka brattari?
 
 47
-00:02:49,143 --> 00:02:51,843
-Slík lína kallast sniðill.
+00:02:55,720 --> 00:03:00,030
+Því brattari sem línan er, því meiri er hraðinn.
 
 48
-00:02:51,863 --> 00:02:55,603
-Hallinn á henni er meðalhraðinn á milli punktanna.
+00:03:01,167 --> 00:03:04,107
+En bílar fara ekki alltaf jafn hratt.
 
 49
-00:02:55,623 --> 00:02:58,203
-Frá tveimur sekúndum upp í þrjár sekúndur
+00:03:04,127 --> 00:03:10,307
+Hugsum okkur bíl sem tekur af stað á grænu ljósi og eykur hraðann jafnt og þétt.
 
 50
-00:02:58,223 --> 00:03:01,683
-fór bíllinn úr fjórum metrum upp í níu metra.
+00:03:10,327 --> 00:03:16,187
+Vegalengdin er t í öðru veldi, það er tíminn margfaldaður með sjálfum sér.
 
 51
-00:03:01,703 --> 00:03:04,723
-Það eru fimm metrar á einni sekúndu.
+00:03:16,207 --> 00:03:19,734
+Eftir eina sekúndu er bíllinn kominn einn metra,
 
 52
-00:03:04,743 --> 00:03:08,447
-Meðalhraðinn er því fimm metrar á sekúndu.
+00:03:19,754 --> 00:03:25,267
+eftir tvær sekúndur fjóra metra og eftir þrjár sekúndur níu metra.
 
 53
-00:03:08,467 --> 00:03:14,567
-En þetta er meðalhraði yfir heila sekúndu, ekki hraðinn á augnablikinu sjálfu.
+00:03:25,287 --> 00:03:30,380
+Nú liggja punktarnir ekki á beinni línu, heldur á sveigðum ferli.
 
 54
-00:03:14,587 --> 00:03:18,057
-Hvað gerist ef við færum seinni punktinn nær?
+00:03:30,400 --> 00:03:33,820
+Notum það sem við lærðum af hjólreiðamanninum.
 
 55
-00:03:18,227 --> 00:03:23,407
-Frá tveimur upp í tvo komma fimm verður meðalhraðinn fjórir komma fimm.
+00:03:33,840 --> 00:03:37,460
+Hver er meðalhraði bílsins á fyrstu sekúndunni?
 
 56
-00:03:23,427 --> 00:03:27,607
-Frá tveimur upp í tvo komma einn verður hann fjórir komma einn.
+00:03:37,480 --> 00:03:42,110
+Og hver er hann frá sekúndu eitt til sekúndu tvö?
 
 57
-00:03:27,627 --> 00:03:32,767
-Og frá tveimur upp í tvo komma núll einn verður hann fjórir komma núll einn.
+00:03:47,633 --> 00:03:50,733
+Á fyrstu sekúndunni fer bíllinn einn metra,
 
 58
-00:03:32,787 --> 00:03:34,167
-Sérðu mynstrið?
+00:03:50,753 --> 00:03:54,293
+svo meðalhraðinn er einn metri á sekúndu.
 
 59
-00:03:34,187 --> 00:03:37,130
-Talan nálgast alltaf fjóra.
+00:03:54,313 --> 00:03:58,946
+Frá sekúndu eitt til tvö fer hann úr einum metra í fjóra.
 
 60
-00:03:37,150 --> 00:03:40,370
-Þegar punktarnir tveir renna nánast saman,
+00:03:58,966 --> 00:04:01,986
+Það eru þrír metrar á einni sekúndu.
 
 61
-00:03:40,390 --> 00:03:45,290
-hættir línan að skera ferilinn og snertir hann bara í einum punkti.
+00:04:02,006 --> 00:04:04,613
+Og frá sekúndu tvö til þrjú fer hann úr
 
 62
-00:03:45,310 --> 00:03:48,250
-Þessi lína kallast snertill.
+00:04:04,633 --> 00:04:08,613
+fjórum metrum í níu, það eru fimm metrar.
 
 63
-00:03:48,270 --> 00:03:52,810
-Hallinn á snertlinum er hraðinn á nákvæmlega þessu augnabliki.
+00:04:08,633 --> 00:04:11,773
+Hraðinn eykst sem sagt með hverri sekúndu.
 
 64
-00:03:52,830 --> 00:03:58,090
-Bíllinn fer því fjóra metra á sekúndu þegar tvær sekúndur eru liðnar.
+00:04:11,793 --> 00:04:15,663
+Þess vegna verður ferillinn sífellt brattari.
 
 65
-00:03:58,110 --> 00:04:04,140
-Þessi tala, hallinn á snertlinum, er einmitt það sem við köllum afleiðu.
+00:04:16,800 --> 00:04:19,380
+Þá kemur stóra spurningin.
 
 66
-00:04:05,183 --> 00:04:07,963
-Getum við sýnt þetta án þess að giska?
+00:04:19,400 --> 00:04:24,380
+Hver er hraðinn nákvæmlega þegar tvær sekúndur eru liðnar?
 
 67
-00:04:07,983 --> 00:04:08,963
-Já!
+00:04:24,400 --> 00:04:30,380
+Ekki meðalhraði yfir heila sekúndu, heldur hraðinn á þessu eina augnabliki.
 
 68
-00:04:08,983 --> 00:04:11,323
-Köllum litla bilið h.
+00:04:30,400 --> 00:04:33,180
+Hann köllum við augnablikshraða.
 
 69
-00:04:11,343 --> 00:04:15,043
-Seinni punkturinn er þá í tveimur plús h.
+00:04:33,200 --> 00:04:37,150
+Það er einmitt talan sem hraðamælirinn sýnir.
 
 70
-00:04:15,063 --> 00:04:19,243
-Þar er vegalengdin tveir plús h, í öðru veldi.
+00:04:38,267 --> 00:04:40,367
+Hér kemur bragðið.
 
 71
-00:04:19,263 --> 00:04:22,363
-Ef við margföldum það út fáum við fjóra,
+00:04:40,387 --> 00:04:42,887
+Við drögum línu í gegnum punktinn við tvær
 
 72
-00:04:22,383 --> 00:04:26,483
-plús fjórum sinnum h, plús h í öðru veldi.
+00:04:42,907 --> 00:04:46,327
+sekúndur og annan punkt aðeins seinna.
 
 73
-00:04:26,503 --> 00:04:30,003
-Við drögum fjóra frá, og deilum með h.
+00:04:46,347 --> 00:04:52,727
+Slík lína kallast sniðill, og hallatala hans er meðalhraðinn á milli punktanna.
 
 74
-00:04:30,023 --> 00:04:33,403
-Þá stendur eftir fjórir plús h.
+00:04:52,747 --> 00:04:57,887
+Frá tveimur sekúndum upp í þrjár er hann fimm, eins og við sáum áðan.
 
 75
-00:04:33,423 --> 00:04:40,013
-Ef h verður agnarsmátt, nánast núll, þá verður svarið nákvæmlega fjórir.
+00:04:57,907 --> 00:05:00,567
+Færum nú seinni punktinn nær.
 
 76
-00:04:41,050 --> 00:04:45,070
-Það besta er að þetta virkar í hvaða punkti sem er.
+00:05:00,587 --> 00:05:04,647
+Upp í tvo komma fimm er meðalhraðinn fjórir komma fimm.
 
 77
-00:04:45,090 --> 00:04:48,870
-Ef við gerum sama útreikning fyrir hvaða tíma t sem er,
+00:05:04,667 --> 00:05:08,007
+Upp í tvo komma einn er hann fjórir komma einn.
 
 78
-00:04:48,890 --> 00:04:51,870
-fáum við að hraðinn er tveir sinnum t.
+00:05:08,027 --> 00:05:12,747
+Og upp í tvo komma núll einn er hann fjórir komma núll einn.
 
 79
-00:04:51,890 --> 00:04:54,910
-Eftir eina sekúndu er hraðinn tveir.
+00:05:12,767 --> 00:05:19,037
+Hvað heldurðu að komi út ef við förum alla leið upp í tvo komma núll núll einn?
 
 80
-00:04:54,930 --> 00:04:57,510
-Eftir tvær sekúndur fjórir.
+00:05:24,067 --> 00:05:27,567
+Svarið er fjórir komma núll núll einn.
 
 81
-00:04:57,530 --> 00:05:00,190
-Eftir þrjár sekúndur sex.
+00:05:27,587 --> 00:05:30,847
+Talan kemst sífellt nær fjórum.
 
 82
-00:05:00,210 --> 00:05:04,760
-Við segjum að afleiðan af t í öðru veldi sé tveir t.
+00:05:30,867 --> 00:05:36,767
+Þegar punktarnir renna loks saman snertir línan ferilinn aðeins í einum punkti.
 
 83
-00:05:05,800 --> 00:05:07,380
-Tökum þetta saman.
+00:05:36,787 --> 00:05:39,247
+Hún kallast þá snertill.
 
 84
-00:05:07,400 --> 00:05:08,420
-Eitt:
+00:05:39,267 --> 00:05:44,687
+Hallatala snertilsins er augnablikshraðinn, fjórir metrar á sekúndu.
 
 85
-00:05:08,440 --> 00:05:12,100
-hallinn á beinni línu er hversu mikið hún fer upp,
+00:05:44,707 --> 00:05:47,617
+Og þessi tala er afleiðan.
 
 86
-00:05:12,120 --> 00:05:15,380
-deilt með því hversu mikið hún fer til hliðar.
+00:05:48,733 --> 00:05:52,953
+Nú skaltu beita sömu aðferð sjálf eða sjálfur.
 
 87
-00:05:15,400 --> 00:05:16,260
-Tvö:
+00:05:52,973 --> 00:05:57,113
+Hver er hraðinn þegar þrjár sekúndur eru liðnar?
 
 88
-00:05:16,280 --> 00:05:21,860
-á sveigðum ferli tökum við tvo punkta og færum þá sífellt nær hvor öðrum.
+00:05:57,133 --> 00:05:59,673
+Hér eru meðalhraðarnir.
 
 89
-00:05:21,880 --> 00:05:22,820
-Þrjú:
+00:05:59,693 --> 00:06:03,113
+Frá þremur upp í fjóra er hann sjö.
 
 90
-00:05:22,840 --> 00:05:25,500
-hallinn sem við nálgumst er afleiðan.
+00:06:03,133 --> 00:06:06,633
+Upp í þrjá komma einn er hann sex komma einn.
 
 91
-00:05:25,520 --> 00:05:29,980
-Hún segir okkur hversu hratt eitthvað breytist á einu augnabliki.
+00:06:06,653 --> 00:06:11,153
+Og upp í þrjá komma núll einn er hann sex komma núll einn.
 
 92
-00:05:30,000 --> 00:05:33,620
-Afleiður eru notaðar alls staðar, í eðlisfræði,
+00:06:11,173 --> 00:06:13,563
+Hvert stefnir talan?
 
 93
-00:05:33,640 --> 00:05:37,820
-hagfræði, læknisfræði og jafnvel í gervigreind.
+00:06:18,600 --> 00:06:20,780
+Hún stefnir á sex.
 
 94
-00:05:37,840 --> 00:05:39,430
-Takk fyrir að horfa!
+00:06:20,800 --> 00:06:25,740
+Þegar þrjár sekúndur eru liðnar fer bíllinn sex metra á sekúndu.
+
+95
+00:06:25,760 --> 00:06:30,347
+Og ef við gerum það sama við eina sekúndu, fáum við tvo.
+
+96
+00:06:30,367 --> 00:06:32,587
+Skoðaðu nú töfluna.
+
+97
+00:06:32,607 --> 00:06:35,827
+Eftir eina sekúndu er hraðinn tveir.
+
+98
+00:06:35,847 --> 00:06:38,347
+Eftir tvær er hann fjórir.
+
+99
+00:06:38,367 --> 00:06:40,987
+Eftir þrjár er hann sex.
+
+100
+00:06:41,007 --> 00:06:42,717
+Sérðu regluna?
+
+101
+00:06:47,733 --> 00:06:52,460
+Hraðinn er alltaf tvöfaldur tíminn, það er tvö t.
+
+102
+00:06:52,480 --> 00:06:57,763
+Við segjum því að afleiðan af t í öðru veldi sé tvö t.
+
+103
+00:06:58,600 --> 00:07:01,900
+En getum við verið viss um að reglan gildi alltaf?
+
+104
+00:07:01,920 --> 00:07:04,620
+Við höfum bara prófað þrjár tölur.
+
+105
+00:07:04,640 --> 00:07:08,140
+Köllum tímann t og litla bilið h.
+
+106
+00:07:08,160 --> 00:07:12,260
+Þá þurfum við vegalengdina eftir t plús h sekúndur,
+
+107
+00:07:12,280 --> 00:07:15,580
+sem er t plús h í öðru veldi.
+
+108
+00:07:15,600 --> 00:07:19,913
+Hugsum okkur ferning þar sem hver hlið er t plús h.
+
+109
+00:07:19,933 --> 00:07:22,180
+Hann skiptist í fjóra hluta:
+
+110
+00:07:22,200 --> 00:07:27,460
+stóran ferning, t í öðru veldi, tvo mjóa rétthyrninga,
+
+111
+00:07:27,480 --> 00:07:33,180
+t sinnum h hvorn, og pínulítinn ferning, h í öðru veldi.
+
+112
+00:07:33,200 --> 00:07:36,780
+Gamla vegalengdin var bara stóri ferningurinn.
+
+113
+00:07:36,800 --> 00:07:39,900
+Breytingin er því nýju hlutarnir þrír:
+
+114
+00:07:39,920 --> 00:07:43,700
+tvö t h, plús h í öðru veldi.
+
+115
+00:07:43,720 --> 00:07:49,460
+Til að fá meðalhraðann deilum við með h, og fáum tvö t plús h.
+
+116
+00:07:49,480 --> 00:07:54,700
+Þegar h verður agnarsmátt hverfur það, og eftir stendur tvö t.
+
+117
+00:07:54,720 --> 00:07:57,180
+Reglan gildir því alltaf.
+
+118
+00:07:57,200 --> 00:07:58,300
+Prófum:
+
+119
+00:07:58,320 --> 00:08:03,150
+ef t er tveir fáum við fjóra, alveg eins og áðan.
+
+120
+00:08:03,967 --> 00:08:06,187
+Nú getum við notað regluna.
+
+121
+00:08:06,207 --> 00:08:09,427
+Hver er hraði bílsins eftir fimm sekúndur?
+
+122
+00:08:09,447 --> 00:08:12,957
+Og hvenær nær hann átta metrum á sekúndu?
+
+123
+00:08:18,000 --> 00:08:23,820
+Eftir fimm sekúndur er hraðinn tvisvar sinnum fimm, eða tíu metrar á sekúndu.
+
+124
+00:08:23,840 --> 00:08:28,033
+Og ef tvö t eru átta, þá er t fjórir.
+
+125
+00:08:28,053 --> 00:08:32,460
+Bíllinn nær átta metrum á sekúndu eftir fjórar sekúndur.
+
+126
+00:08:32,480 --> 00:08:33,420
+Sérðu?
+
+127
+00:08:33,440 --> 00:08:36,340
+Ein lítil regla svarar spurningum sem annars
+
+128
+00:08:36,360 --> 00:08:40,030
+hefðu kallað á heila töflu af útreikningum.
+
+129
+00:08:40,867 --> 00:08:43,927
+Eitt dæmi enn, úr raunveruleikanum.
+
+130
+00:08:43,947 --> 00:08:49,847
+Þegar þú missir bolta fellur hann um það bil fimm sinnum t í öðru veldi metra.
+
+131
+00:08:49,867 --> 00:08:52,687
+Það er fimm sinnum meira en hjá bílnum okkar,
+
+132
+00:08:52,707 --> 00:08:55,527
+svo hraðinn er líka fimm sinnum meiri:
+
+133
+00:08:55,547 --> 00:08:59,087
+fimm sinnum tvö t, eða tíu t.
+
+134
+00:08:59,107 --> 00:09:04,247
+Eftir tvær sekúndur er hraði boltans því tuttugu metrar á sekúndu.
+
+135
+00:09:04,267 --> 00:09:06,927
+Það eru um það bil sjötíu og tveir kílómetrar
+
+136
+00:09:06,947 --> 00:09:10,257
+á klukkustund, eins og bíll á þjóðvegi.
+
+137
+00:09:11,100 --> 00:09:13,800
+Tökum saman það sem við byggðum upp.
+
+138
+00:09:13,820 --> 00:09:17,400
+Meðalhraði er vegalengd deilt með tíma.
+
+139
+00:09:17,420 --> 00:09:20,440
+Á grafi er hann hallatala línu.
+
+140
+00:09:20,460 --> 00:09:23,080
+Ef við færum punktana nær og nær fáum við
+
+141
+00:09:23,100 --> 00:09:26,440
+augnablikshraðann, hallatölu snertilsins.
+
+142
+00:09:26,460 --> 00:09:28,200
+Það er afleiðan.
+
+143
+00:09:28,220 --> 00:09:32,467
+Hún segir okkur hversu hratt eitthvað breytist á einu augnabliki,
+
+144
+00:09:32,487 --> 00:09:35,080
+og þess vegna er hún notuð alls staðar:
+
+145
+00:09:35,100 --> 00:09:39,720
+í eðlisfræði, hagfræði, læknisfræði og gervigreind.
+
+146
+00:09:39,740 --> 00:09:44,410
+Næst þegar þú lítur á hraðamælinn veistu hvað hann er í raun að reikna.
