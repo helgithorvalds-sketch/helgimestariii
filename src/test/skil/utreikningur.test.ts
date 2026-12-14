@@ -72,7 +72,7 @@ describe("finnaFravik", () => {
       .not.toContain("utskattur_stemmir_ekki");
   });
   it("bendir á að enginn innskattur sé skráður þegar velta er til staðar", () => {
-    expect(kodar(finnaFravik({ velta_24: 1210000, velta_11: 0, utskattur: 290400, innskattur: 0, til_greidslu: 290400 }, null, [], null, threp)))
+    expect(kodar(finnaFravik({ velta_24: 500000, velta_11: 0, utskattur: 120000, innskattur: 0, til_greidslu: 120000 }, null, [], null, threp)))
       .toEqual(["enginn_innskattur"]);
   });
   it("skilar engu fyrir núllskýrslu", () => {

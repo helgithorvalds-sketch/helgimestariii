@@ -1,0 +1,92 @@
+{
+ "_athugid": "Tilbúin gögn með sömu lögun og svar Payday (GET /invoices/?include=lines). Engar raunverulegar upphæðir.",
+ "invoices": [
+  {
+   "invoiceDate": "2026-12-01T00:00:00Z",
+   "status": "PAID",
+   "cancelledDate": null,
+   "creditDate": null,
+   "refundDate": null,
+   "amountExcludingVat": 40000.0,
+   "amountVat": 9600.0,
+   "amountIncludingVat": 49600.0,
+   "currencyCode": "ISK",
+   "currencyRate": 1.0,
+   "lines": [
+    {
+     "quantity": 1.0,
+     "unitPriceExcludingVat": 40000.0,
+     "unitPriceIncludingVat": 49600.0,
+     "vatPercentage": 24.0,
+     "discountPercentage": 0.0
+    }
+   ]
+  },
+  {
+   "invoiceDate": "2026-12-03T00:00:00Z",
+   "status": "SENT",
+   "cancelledDate": null,
+   "creditDate": null,
+   "refundDate": null,
+   "amountExcludingVat": 60000.0,
+   "amountVat": 14400.0,
+   "amountIncludingVat": 74400.0,
+   "currencyCode": "ISK",
+   "currencyRate": 1.0,
+   "lines": [
+    {
+     "quantity": 1.0,
+     "unitPriceExcludingVat": 60000.0,
+     "unitPriceIncludingVat": 74400.0,
+     "vatPercentage": 24.0,
+     "discountPercentage": 0.0
+    }
+   ]
+  },
+  {
+   "invoiceDate": "2026-12-14T00:00:00Z",
+   "status": "SENT",
+   "cancelledDate": null,
+   "creditDate": null,
+   "refundDate": null,
+   "amountExcludingVat": 100000.0,
+   "amountVat": 24000.0,
+   "amountIncludingVat": 124000.0,
+   "currencyCode": "ISK",
+   "currencyRate": 1.0,
+   "lines": [
+    {
+     "quantity": 1.0,
+     "unitPriceExcludingVat": 100000.0,
+     "unitPriceIncludingVat": 124000.0,
+     "vatPercentage": 24.0,
+     "discountPercentage": 0.0
+    }
+   ]
+  },
+  {
+   "invoiceDate": "2026-10-30T00:00:00Z",
+   "status": "SENT",
+   "cancelledDate": null,
+   "creditDate": null,
+   "refundDate": null,
+   "amountExcludingVat": 50000.0,
+   "amountVat": 12000.0,
+   "amountIncludingVat": 62000.0,
+   "currencyCode": "ISK",
+   "currencyRate": 1.0,
+   "lines": [
+    {
+     "quantity": 1.0,
+     "unitPriceExcludingVat": 50000.0,
+     "unitPriceIncludingVat": 62000.0,
+     "vatPercentage": 24.0,
+     "discountPercentage": 0.0
+    }
+   ]
+  }
+ ],
+ "page": 1,
+ "pages": 1,
+ "total": 4
+}
