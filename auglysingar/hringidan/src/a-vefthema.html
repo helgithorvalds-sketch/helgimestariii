@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>Hringiðan – A vefþema</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Sama uppbygging og forsíða hringidan.is: hvítur grunnur, miðjuð fyrirsögn, hakalisti, lituð spjöld með búnaðinum upp úr. */
+  .head{position:absolute;left:58px;right:58px;top:42px;display:flex;justify-content:space-between;align-items:center}
+  .head img{height:58px;display:block}
+  h1{position:absolute;left:58px;right:58px;top:138px;text-align:center;font-weight:700;font-size:51px;line-height:1.1;letter-spacing:-.005em}
+  h1 em{font-style:normal;color:var(--web)}
+  .row{position:absolute;left:58px;right:58px;top:270px;display:flex;justify-content:center;flex-wrap:wrap;gap:8px 22px;font-size:18px;font-weight:500;color:#4a5560}
+  .row span{position:relative;padding-left:25px}
+  .row span::before{content:"";position:absolute;left:0;top:3px;width:17px;height:17px;border-radius:50%;background:var(--web)}
+  .row span::after{content:"";position:absolute;left:6px;top:6px;width:4px;height:8px;border:solid #fff;border-width:0 2.2px 2.2px 0;transform:rotate(45deg)}
+  .cards{position:absolute;left:58px;right:58px;top:452px;height:420px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:20px}
+  .card{position:relative;border-radius:14px;color:#fff;padding:62px 24px 22px}
+  .net{background:var(--green)}.simi{background:var(--navy)}
+  .card .dev{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(100% - 46px)}
+  .net .dev{width:232px}.simi .dev{width:214px;bottom:calc(100% - 40px)}
+  .card .t{font-family:"Roboto",sans-serif;font-weight:900;font-size:39px;line-height:1;text-align:center;letter-spacing:-.01em}
+  .card .t small{font-size:19px;font-weight:700;letter-spacing:0}
+  .card ul{list-style:none;margin-top:22px;display:grid;gap:13px;font-family:"Roboto",sans-serif;font-size:18.5px;font-weight:500;line-height:1.25}
+  .card li{position:relative;padding-left:26px}
+  .card li::before{content:"";position:absolute;left:2px;top:3px;width:6px;height:11px;border:solid #fff;border-width:0 2.6px 2.6px 0;transform:rotate(45deg)}
+  .card .pr{position:absolute;left:24px;right:24px;bottom:22px;font-family:"Roboto",sans-serif;font-weight:900;font-size:27px;border-top:1px solid rgba(255,255,255,.35);padding-top:13px}
+  .card .pr small{font-size:15px;font-weight:500;margin-left:6px}
+  .offer{background:#fff;color:var(--navy);border:3px solid var(--web);padding:28px 21px 18px;text-align:center}
+  .offer .k{font-size:12.5px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:var(--web)}
+  .offer .big{font-size:42px;font-weight:800;line-height:1;margin-top:9px;letter-spacing:-.01em}
+  .offer .meta{font-size:16px;font-weight:600;line-height:1.35;margin-top:9px}
+  .offer .qr{width:150px;height:150px;margin:18px auto 0;padding:0;border-radius:0}
+  .offer .go{font-size:14.5px;font-weight:600;line-height:1.45;margin-top:12px;color:#3d4d5a}
+  .offer .go b{display:block;font-size:16.5px;font-weight:800;color:var(--navy)}
+  .foot{position:absolute;left:58px;right:58px;bottom:40px;display:flex;justify-content:space-between;align-items:baseline;font-size:17px;font-weight:600;color:#4a5560;border-top:2px solid var(--grey);padding-top:20px}
+  .foot b{color:var(--navy);font-weight:800;font-size:25px;font-family:"Roboto",sans-serif;margin-right:10px}
+</style></head>
+<body><div class="page">
+  <div class="head"><img src="logo.png" alt="Hringiðan Internetþjónusta"><span class="tag">Fyrir ný fyrirtæki</span></div>
+  <h1>Nýtt fyrirtæki?<br><em>Net, sími og lén á einum stað.</em></h1>
+  <div class="row"><span>Ljósleiðari 1–10 Gíg</span><span>Hýst símkerfi</span><span>Farsímar</span><span>Lén og netföng</span><span>Microsoft 365</span></div>
+  <div class="cards">
+    <div class="card net"><img class="dev" src="router.png" alt="WiFi 7 router">
+      <div class="t">1 Gíg <small>ljósleiðari</small></div>
+      <ul><li>Föst IP tala</li><li>Ótakmarkað gagnamagn</li><li>WiFi 7 router fylgir</li><li>Allt að 10 Gíg í boði</li><li>Þráðlaust net sett upp</li></ul>
+      <div class="pr">12.990 kr.<small>/mán</small></div></div>
+    <div class="card simi"><img class="dev" src="simkerfi.png" alt="Hýst 3CX símkerfi">
+      <div class="t">Sími <small>og lén</small></div>
+      <ul><li>Hýst 3CX símkerfi í síma, farsíma eða tölvu</li><li>Farsími, ótakmörkuð<br>símtöl og SMS</li><li>Lén, netföng og<br>Microsoft 365</li></ul>
+      <div class="pr" style="font-size:19px;font-weight:700">DNS hýsing 998 kr.<small>/mán</small></div></div>
+    <div class="card offer">
+      <div class="k">Tilboðið okkar</div>
+      <div class="big">Frí ráðgjöf</div>
+      <div class="meta">um net og síma<br>fyrir nýja fyrirtækið</div>
+      <div class="qr"><img src="qr.svg" alt="QR á hringidan.is/fyrirtaeki"></div>
+      <div class="go"><b>Skannaðu kóðann</b>hringidan.is/fyrirtaeki<br>Nefndu SVIF</div>
+    </div>
+  </div>
+  <div class="foot"><span><b>525 2400</b>hringidan@hringidan.is</span><span>Elsta internetþjónusta á Íslandi, stofnuð 1995</span></div>
+</div></body></html>

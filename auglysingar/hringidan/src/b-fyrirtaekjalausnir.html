@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>Hringiðan – B fyrirtækjalausnir</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Fyrirtækjasíðan á hringidan.is: ljósmyndin efst, „Hringiðan fyrirtækjalausnir“ með sex táknum, „Allt í einum pakka“. */
+  .hero{position:absolute;left:0;right:0;top:0;height:452px;background:url(mynd-fundur.jpg) 50% 62%/cover no-repeat}
+  .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(95deg,rgba(0,40,70,.93) 0%,rgba(0,48,80,.82) 45%,rgba(0,60,98,.35) 100%)}
+  .hero>*{position:relative;z-index:1}
+  .head{position:absolute!important;left:58px;right:58px;top:42px;display:flex;justify-content:space-between;align-items:center}
+  .head img{height:58px;display:block}
+  .tag{background:#fff;color:var(--web)}
+  h1{position:absolute!important;left:58px;top:162px;width:780px;color:#fff;font-weight:800;font-size:62px;line-height:1.05;letter-spacing:-.01em}
+  h1 em{font-style:normal;color:#7fd6ff}
+  .sub{position:absolute!important;left:58px;top:318px;width:640px;color:#e2eef6;font-size:21.5px;line-height:1.42;font-weight:500}
+  .mid{position:absolute;left:58px;right:58px;top:486px}
+  .mid h2{font-size:27px;font-weight:700;color:var(--web);text-align:center}
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px 20px;margin-top:26px}
+  .it{display:flex;align-items:center;gap:15px;background:var(--light);border-radius:14px;padding:15px 18px}
+  .it svg{width:38px;height:38px;flex:0 0 38px;fill:none;stroke:var(--web);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+  .it b{display:block;font-size:17px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--web);line-height:1.15}
+  .it span{display:block;font-size:14.5px;font-weight:500;color:#40505c;margin-top:3px;line-height:1.25}
+  .pk{margin-top:26px;text-align:center;font-size:25px;font-weight:700;color:var(--navy)}
+  .pk b{font-family:"Roboto",sans-serif;font-weight:900;color:var(--web)}
+  .bar{position:absolute;left:0;right:0;bottom:0;height:186px;background:var(--navy);color:#fff;display:flex;align-items:center;gap:26px;padding:0 58px}
+  .bar .qr{width:126px;height:126px;flex:0 0 126px}
+  .bar .mt{flex:1}
+  .bar .k{font-size:12.5px;font-weight:800;letter-spacing:.17em;text-transform:uppercase;color:#7fd6ff}
+  .bar .big{font-size:44px;font-weight:800;line-height:1;margin-top:7px}
+  .bar .meta{font-size:16.5px;font-weight:500;margin-top:9px;line-height:1.35;color:#d5e6f1}
+  .bar .call{text-align:right;line-height:1.5;border-left:1px solid rgba(255,255,255,.25);padding-left:26px}
+  .bar .call b{display:block;font-family:"Roboto",sans-serif;font-size:29px;font-weight:900}.bar .call span{font-size:15.5px;font-weight:600;color:#d5e6f1}
+</style></head>
+<body><div class="page">
+  <div class="hero" role="img" aria-label="Ljósmynd af fyrirtækjasíðu hringidan.is">
+    <div class="head"><img src="logo-hvitt.png" alt="Hringiðan Internetþjónusta"><span class="tag">Fyrir ný fyrirtæki</span></div>
+    <h1>Fyrsti vinnudagurinn.<br><em>Netið á að virka.</em></h1>
+    <p class="sub">Hringiðan tengir nýja fyrirtækið: ljósleiðari, router, þráðlaust net, sími og lén. Við setjum upp og þjónustum.</p>
+  </div>
+  <div class="mid">
+    <h2>Hringiðan fyrirtækjalausnir</h2>
+    <div class="grid">
+      <div class="it"><svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="18"/><path d="M6 24h36M24 6c7 6 7 30 0 36M24 6c-7 6-7 30 0 36"/></svg><div><b>Internet</b><span>Ljósleiðari, 1 til 10 Gíg</span></div></div>
+      <div class="it"><svg viewBox="0 0 48 48"><rect x="7" y="8" width="34" height="13" rx="3"/><rect x="7" y="27" width="34" height="13" rx="3"/><path d="M14 14.5h.1M14 33.5h.1M22 14.5h12M22 33.5h12"/></svg><div><b>Lénhýsing</b><span>Lén, netföng og vefur</span></div></div>
+      <div class="it"><svg viewBox="0 0 48 48"><path d="M7 11l15-2v14H7zM26 8.5L41 6v17H26zM7 27h15v14L7 39zM26 27h15v15l-15-2.5z"/></svg><div><b>Microsoft 365</b><span>Póstur og Office í skýinu</span></div></div>
+      <div class="it"><svg viewBox="0 0 48 48"><rect x="6" y="27" width="36" height="12" rx="3"/><path d="M13 33h.1M20 33h.1M14 27V13M34 27V13M24 20c-3-3-3-7 0-10M24 20c3-3 3-7 0-10"/></svg><div><b>Fyrirtækja router</b><span>WiFi 7 og föst IP tala</span></div></div>
+      <div class="it"><svg viewBox="0 0 48 48"><path d="M6 19c10-9 26-9 36 0"/><path d="M12 26c7-6 17-6 24 0"/><path d="M18 33c3.5-3 8.5-3 12 0"/><path d="M24 39h.1"/></svg><div><b>WiFi lausnir</b><span>Meraki og UniFi kerfi</span></div></div>
+      <div class="it"><svg viewBox="0 0 48 48"><path d="M20 28a9 9 0 0 0 13 1l7-7a9 9 0 0 0-13-13l-3 3"/><path d="M28 20a9 9 0 0 0-13-1l-7 7a9 9 0 0 0 13 13l3-3"/></svg><div><b>Varasamband</b><span>Varatenging ef eitthvað bilar</span></div></div>
+    </div>
+    <p class="pk">Allt í einum pakka. Verð frá <b>19.990 kr. + VSK.</b></p>
+  </div>
+  <div class="bar">
+    <div class="qr"><img src="qr.svg" alt="QR á hringidan.is/fyrirtaeki"></div>
+    <div class="mt"><div class="k">Tilboð til nýrra fyrirtækja</div><div class="big">Frí ráðgjöf</div>
+      <div class="meta">um net og síma fyrir nýja fyrirtækið. Skannaðu kóðann eða hringdu.</div></div>
+    <div class="call"><b>525 2400</b><span>hringidan.is/fyrirtaeki<br>Nefndu SVIF</span></div>
+  </div>
+</div></body></html>

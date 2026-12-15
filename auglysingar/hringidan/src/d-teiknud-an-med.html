@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>Hringiðan – D án/með (teiknuð)</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Vandamál vinstra megin, lausn hægra megin. Eina teiknaða útgáfan. */
+  .page{background:#f6fafd}
+  .head{position:absolute;left:56px;right:56px;top:40px;display:flex;justify-content:space-between;align-items:flex-start}
+  h1{font-weight:800;font-size:43px;line-height:1.08;letter-spacing:-.012em}
+  h1 em{font-style:normal;color:var(--web)}
+  .head .lg{background:#fff;border-radius:12px;padding:12px 14px;margin-top:2px}
+  .head img{height:46px;display:block}
+  .cols{position:absolute;left:56px;right:56px;top:206px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .pic{position:relative;height:424px;border-radius:16px;background-size:cover;background-position:center}
+  .an .pic{background-image:url(ill-an.png);background-position:center 30%}.med .pic{background-image:url(ill-med.png)}
+  .lab{position:absolute;left:14px;top:14px;font-size:14px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#fff;padding:8px 15px;border-radius:999px;background:#5b6368}
+  .med .lab{background:var(--navy)}
+  .ticks{display:grid;gap:11px;margin-top:20px}
+  .ticks li{font-size:17.5px;font-weight:600}
+  .ticks li::before{background:var(--green)}
+  .an .ticks li{color:#5b6368}.an .ticks li::before{background:#9aa3a8}
+  .bar{position:absolute;left:0;right:0;bottom:0;height:176px;background:var(--navy);color:#fff;display:flex;align-items:center;gap:26px;padding:0 56px}
+  .bar .qr{width:122px;height:122px;flex:0 0 122px}
+  .bar .mt{flex:1}
+  .bar .k{font-size:12.5px;font-weight:800;letter-spacing:.17em;text-transform:uppercase;color:#7fd6ff}
+  .bar .big{font-size:44px;font-weight:800;line-height:1;margin-top:7px}
+  .bar .meta{font-size:16.5px;font-weight:600;margin-top:9px;line-height:1.35;color:#d5e6f1}
+  .bar .call{text-align:right;line-height:1.5;border-left:1px solid rgba(255,255,255,.25);padding-left:26px}
+  .bar .call b{display:block;font-family:"Roboto",sans-serif;font-size:29px;font-weight:900}.bar .call span{font-size:15.5px;font-weight:600;color:#d5e6f1}
+</style></head>
+<body><div class="page">
+  <div class="head"><h1>Net hér, sími þar,<br>lén annars staðar?<br><em>Eitt símtal dugar.</em></h1><div class="lg"><img src="logo.png" alt="Hringiðan Internetþjónusta"></div></div>
+  <div class="cols">
+    <div class="an"><div class="pic" role="img" aria-label="Eigandi flæktur í snúrum frá þremur þjónustuaðilum"><span class="lab">Þrír þjónustuaðilar</span></div>
+      <ul class="ticks xs"><li>Þrjú þjónustuver að hringja í</li><li>Enginn ber ábyrgð þegar netið dettur út</li><li>Tíminn fer í snúrur, ekki reksturinn</li></ul></div>
+    <div class="med"><div class="pic" role="img" aria-label="Eigandi með allt tengt hjá einum aðila"><span class="lab">Með Hringiðunni</span></div>
+      <ul class="ticks"><li>Ljósleiðari með fastri IP tölu og router</li><li>Hýst símkerfi og farsímar</li><li>Lén, netföng og Microsoft 365</li></ul></div>
+  </div>
+  <div class="bar">
+    <div class="qr"><img src="qr.svg" alt="QR á hringidan.is/fyrirtaeki"></div>
+    <div class="mt"><div class="k">Tilboð til nýrra fyrirtækja</div><div class="big">Frí ráðgjöf</div>
+      <div class="meta">um net og síma fyrir nýja fyrirtækið</div></div>
+    <div class="call"><b>525 2400</b><span>hringidan.is/fyrirtaeki<br>Nefndu SVIF</span></div>
+  </div>
+</div></body></html>
