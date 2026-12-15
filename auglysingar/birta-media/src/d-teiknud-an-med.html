@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>Birta Media – D án/með (teiknuð)</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Vandamál vinstra megin, lausn hægra megin. Gylltur tilboðsfótur. */
+  .page{background:#fff}
+  .head{position:absolute;left:56px;right:56px;top:40px;display:flex;justify-content:space-between;align-items:flex-start}
+  h1{font-weight:800;font-size:54px;line-height:1.06;letter-spacing:-.025em;color:var(--green-d)}
+  h1 em{font-style:normal;color:var(--green)}
+  .head img{height:74px;display:block;margin-top:2px}
+  .cols{position:absolute;left:56px;right:56px;top:176px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .pic{position:relative;height:492px;border-radius:16px;background-size:cover;background-position:center 25%}
+  .an .pic{background-image:url(ill-an.png)}.med .pic{background-image:url(ill-med.png);box-shadow:inset 0 0 0 2px var(--rose)}
+  .lab{position:absolute;left:14px;bottom:14px;font-family:"Poppins";font-size:14px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;color:#fff;padding:8px 15px;border-radius:999px;background:#6b6270}
+  .med .lab{background:var(--green)}
+  .ticks{display:grid;gap:11px;margin-top:18px}
+  .ticks li{font-size:17px;font-weight:600}
+  .an .ticks li{color:#6b6270}
+  .bar{position:absolute;left:0;right:0;bottom:0;height:176px;background:var(--gold);color:var(--green-d);display:flex;align-items:center;gap:26px;padding:0 56px}
+  .bar .qr{width:122px;height:122px;flex:0 0 122px}
+  .bar .mt{flex:1}
+  .bar .k{font-family:"Poppins";font-size:12.5px;font-weight:700;letter-spacing:.17em;text-transform:uppercase}
+  .bar .big{font-family:"Poppins";font-size:42px;font-weight:800;line-height:1;letter-spacing:-.02em;margin-top:7px}
+  .bar .meta{font-size:15.5px;font-weight:600;margin-top:10px;line-height:1.35}
+  .bar .call{text-align:right;line-height:1.5;font-family:"Poppins"}
+  .bar .call b{display:block;font-size:26px;font-weight:800}.bar .call span{font-size:15px;font-weight:600}
+</style></head>
+<body><div class="page">
+  <div class="head"><h1>Þögn á miðlunum?<br><em>Við sjáum um efnið.</em></h1><img src="logo.png" alt="Birta Media"></div>
+  <div class="cols">
+    <div class="an"><div class="pic" role="img" aria-label="Eigandi einn á kvöldin með tóman samfélagsmiðil"><span class="lab">Án Birtu</span></div>
+      <ul class="ticks xs"><li>Síðan er til en enginn fylgir henni</li><li>Ekkert efni til að birta</li><li>Enginn tími til að pósta</li></ul></div>
+    <div class="med"><div class="pic" role="img" aria-label="Sami eigandi að afgreiða á meðan efnið birtist"><span class="lab">Með Birtu</span></div>
+      <ul class="ticks"><li>Við sjáum um samfélagsmiðlana</li><li>Efni og myndbönd, tilbúin til birtingar</li><li>Þú sinnir viðskiptavinunum á meðan</li></ul></div>
+  </div>
+  <div class="bar">
+    <div class="qr"><img src="qr.svg" alt="QR á birtamedia.is/pantadu-fria-radgjof"></div>
+    <div class="mt"><div class="k">Fyrir ný fyrirtæki</div><div class="big">Frí ráðgjöf</div>
+      <div class="meta">Pantaðu tíma og við förum yfir samfélagsmiðlana með þér.</div></div>
+    <div class="call"><b>663 7089</b><span>birtamedia.is<br>Nefndu SVIF</span></div>
+  </div>
+</div></body></html>

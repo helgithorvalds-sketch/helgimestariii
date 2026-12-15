@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>Birta Media – A vefþema</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Eins og forsíða birtamedia.is: hvítur toppur, myndaklippan úr forsíðunni, svört hástafafyrirsögn yfir, grænblár borði. */
+  .head{position:absolute;left:58px;right:58px;top:40px;display:flex;justify-content:space-between;align-items:center}
+  .head img{height:74px;display:block}
+  .p{position:absolute;background-size:cover;background-position:center}
+  .p1{left:58px;top:150px;width:356px;height:258px;background-image:url(fuglar-gra.png)}
+  .p2{left:434px;top:150px;width:330px;height:158px;background-image:url(fuglar-bleikt.png)}
+  .p3{left:58px;top:428px;width:500px;height:150px;background-image:url(sky.png)}
+  .p4{left:590px;top:296px;width:352px;height:316px;background-image:url(blek.png);background-size:contain;background-repeat:no-repeat;background-position:center bottom;mix-blend-mode:multiply}
+  h1{position:absolute;left:104px;top:246px;font-weight:800;font-size:60px;line-height:1.12;letter-spacing:-.01em;text-transform:uppercase;color:#090909}
+  .band{position:absolute;left:0;right:0;bottom:0;height:398px;background:var(--teal);color:#fff}
+  .feat{position:absolute;left:58px;top:40px;width:440px}
+  .feat .k{font-family:"Poppins";font-size:25px;font-weight:800;text-transform:uppercase;line-height:1.15}
+  .feat p{font-size:17px;font-weight:600;line-height:1.45;margin-top:10px;color:var(--green-d)}
+  .ticks{margin-top:18px;display:grid;gap:12px}
+  .ticks li{font-size:19px}.ticks li::before{background:#fff}.ticks li::after{border-color:var(--green)}
+  .offer{position:absolute;right:58px;top:-34px;width:360px;background:#fff;color:var(--ink);box-shadow:0 22px 48px rgba(11,43,40,.3);padding:26px 26px 24px}
+  .offer .k{font-family:"Poppins";font-size:12.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--green)}
+  .offer .big{font-family:"Poppins";font-size:44px;font-weight:800;line-height:1;letter-spacing:-.02em;margin-top:9px;text-transform:uppercase}
+  .offer .meta{font-size:15.5px;font-weight:500;line-height:1.45;margin-top:11px;color:#313131}
+  .offer .go{display:flex;gap:16px;align-items:center;margin-top:18px;padding-top:18px;border-top:2px solid #eaeaea}
+  .offer .qr{width:112px;height:112px;flex:0 0 112px;padding:0;border-radius:0}
+  .offer .go p{font-size:14.5px;font-weight:500;line-height:1.45}.offer .go b{display:block;font-size:17px;font-weight:800}
+  .foot{position:absolute;left:58px;right:58px;bottom:26px;display:flex;justify-content:space-between;font-family:"Poppins";font-size:16px;font-weight:600;color:var(--green-d);border-top:1.5px solid rgba(255,255,255,.55);padding-top:15px}
+  .foot b{color:#fff;font-weight:800}
+</style></head>
+<body><div class="page">
+  <div class="head"><img src="logo.png" alt="Birta Media"><span class="tag">Fyrir ný fyrirtæki</span></div>
+  <div class="p p1"></div><div class="p p2"></div><div class="p p3"></div><div class="p p4"></div>
+  <h1>Fyrirtækið er komið.<br>Hvar eru<br>fylgjendurnir?</h1>
+  <div class="band">
+    <div class="feat">
+      <div class="k">Áskrift að markaðsdeild</div>
+      <p>Við sjáum um samfélagsmiðlana fyrir þig, allt frá efnissköpun til birtinga.</p>
+      <ul class="ticks">
+        <li>Umsjón samfélagsmiðla</li>
+        <li>Efni: myndir, grafík og texti</li>
+        <li>Myndbönd fyrir Instagram og TikTok</li>
+        <li>Sniðið að þínum þörfum</li>
+      </ul>
+    </div>
+    <div class="offer">
+      <div class="k">Fyrir ný fyrirtæki</div>
+      <div class="big">Frí ráðgjöf</div>
+      <div class="meta">Við förum yfir samfélagsmiðla fyrirtækisins með þér og hvar þú þarft helst hjálp.</div>
+      <div class="go"><div class="qr"><img src="qr.svg" alt="QR á birtamedia.is/pantadu-fria-radgjof"></div>
+        <p><b>Pantaðu tíma</b>Skannaðu kóðann eða farðu á birtamedia.is.<br>Nefndu SVIF.</p></div>
+    </div>
+    <div class="foot"><span><b>663 7089</b> · birta@birtamedia.is</span><span><b>birtamedia.is</b></span></div>
+  </div>
+</div></body></html>
