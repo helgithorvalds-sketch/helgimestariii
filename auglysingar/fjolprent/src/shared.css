@@ -1,0 +1,26 @@
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&family=Lato:wght@400;700;900&display=swap');
+/* Litir og letur af fjolprent.is (Heebo í fyrirsögnum, Lato í meginmáli). Grænn er úr merkinu. */
+:root{--navy:#0F172A;--ink:#070614;--royal:#173280;--blue:#0274be;--sky:#8fd0ff;--green:#0a8a4a;--mist:#D1DAE5;--light:#f5f5f5;--muted:#566173}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1000px;height:1000px;background:#fff}
+body{font-family:"Lato",sans-serif;color:var(--navy);-webkit-font-smoothing:antialiased}
+h1,.big,.hb{font-family:"Heebo",sans-serif}
+.page{position:relative;width:1000px;height:1000px;overflow:hidden}
+.tag{display:inline-block;font-weight:900;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:#fff;background:var(--green);padding:10px 16px}
+.k{font-size:12.5px;font-weight:900;letter-spacing:.18em;text-transform:uppercase}
+.qr{background:#fff;padding:9px}.qr img{display:block;width:100%;height:100%}
+.ticks{list-style:none}
+.ticks li{position:relative;padding-left:34px;font-weight:700;line-height:1.25}
+.ticks li::before{content:"";position:absolute;left:0;top:1px;width:22px;height:22px;border-radius:50%;background:var(--green)}
+.ticks li::after{content:"";position:absolute;left:8px;top:5px;width:5px;height:10px;border:solid #fff;border-width:0 2.6px 2.6px 0;transform:rotate(45deg)}
+.ticks li small{display:block;font-size:.8em;font-weight:400;color:var(--muted);margin-top:2px;line-height:1.35}
+.xs li::before{background:#9aa3a8}
+.xs li::after{left:5.5px;top:10.5px;width:11px;height:0;border-width:2.6px 0 0 0;transform:none}
+/* tilboðsfótur, sameiginlegur í B, C og D */
+.bar{position:absolute;left:0;right:0;bottom:0;height:184px;display:flex;align-items:center;gap:26px;padding:0 58px}
+.bar .qr{width:124px;height:124px;flex:0 0 124px}
+.bar .mt{flex:1}
+.bar .big{font-size:35px;font-weight:700;line-height:1.05;letter-spacing:-.015em;margin-top:7px}
+.bar .meta{font-size:16px;font-weight:700;margin-top:9px;line-height:1.35}
+.bar .call{text-align:right;line-height:1.5;padding-left:24px;white-space:nowrap}
+.bar .call b{display:block;font-family:"Heebo",sans-serif;font-size:29px;font-weight:700}.bar .call span{font-size:15px;font-weight:700}

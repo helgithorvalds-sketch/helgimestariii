@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>Fjölprent – A vefþema</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Sama uppbygging og forsíða fjolprent.is: dökkur toppur með mynd vinstra megin og texta hægra megin, blár flokkareitur fyrir neðan. */
+  .page{background:#232532;color:#fff}
+  .photo{position:absolute;left:0;top:0;width:440px;height:600px;background:url(mynd-fanar.jpg) 38% 50%/cover no-repeat}
+  .photo::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(35,37,50,0) 62%,#232532 100%)}
+  .head{position:absolute;left:58px;right:58px;top:44px;display:flex;justify-content:space-between;align-items:center}
+  .head img{height:78px;display:block;filter:drop-shadow(0 2px 10px rgba(0,0,0,.35))}
+  .hero{position:absolute;left:478px;right:58px;top:176px}
+  .hero .k{color:#fff}
+  h1{font-weight:500;font-size:62px;line-height:1.04;letter-spacing:-.02em;margin-top:18px}
+  h1 em{font-style:normal;color:var(--sky)}
+  .sub{margin-top:20px;font-size:20.5px;line-height:1.45;color:#dfe4ee}
+  .btns{margin-top:26px;display:flex;gap:12px}
+  .btns span{background:var(--royal);font-weight:900;font-size:13px;letter-spacing:.16em;text-transform:uppercase;padding:13px 18px}
+  .band{position:absolute;left:0;right:0;bottom:0;height:400px;background:var(--royal)}
+  .feat{position:absolute;left:58px;top:46px;width:440px}
+  .feat .hb{font-size:19px;font-weight:500;letter-spacing:.14em;text-transform:uppercase}
+  .cats{margin-top:24px;display:grid;grid-template-columns:1fr 1fr;gap:22px 18px}
+  .cat{display:flex;gap:13px;align-items:flex-start}
+  .cat svg{width:40px;height:40px;flex:0 0 40px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .cat b{display:block;font-family:"Heebo",sans-serif;font-size:17.5px;font-weight:700;letter-spacing:.03em;text-transform:uppercase}
+  .cat span{display:block;font-size:14.5px;line-height:1.35;color:#d3dcf3;margin-top:3px}
+  .offer{position:absolute;right:58px;top:-52px;width:380px;background:#fff;color:var(--navy);box-shadow:0 22px 48px rgba(7,6,20,.4);padding:26px 26px 24px}
+  .offer .k{color:var(--green)}
+  .offer .big{font-size:35px;font-weight:700;line-height:1.06;letter-spacing:-.02em;margin-top:9px}
+  .offer .plus{font-family:"Heebo",sans-serif;font-size:24px;font-weight:700;color:var(--royal);margin-top:6px}
+  .offer .go{display:flex;gap:16px;align-items:center;margin-top:18px;padding-top:18px;border-top:2px solid var(--mist)}
+  .offer .qr{width:116px;height:116px;flex:0 0 116px;padding:0}
+  .offer .go p{font-size:15px;line-height:1.42}.offer .go b{display:block;font-family:"Heebo",sans-serif;font-size:27px;font-weight:700;line-height:1.1;margin-bottom:4px}
+  .foot{position:absolute;left:58px;right:58px;bottom:26px;display:flex;justify-content:space-between;font-size:15.5px;font-weight:700;color:#d3dcf3;border-top:1px solid rgba(255,255,255,.25);padding-top:15px}
+  .foot b{color:#fff;font-weight:900}
+</style></head>
+<body><div class="page">
+  <div class="photo" role="img" aria-label="Fánar Fjölprents, mynd af fjolprent.is"></div>
+  <div class="head"><img src="logo-hvitt.png" alt="Fjölprent"><span class="tag">Tilboð fyrir ný fyrirtæki</span></div>
+  <div class="hero">
+    <div class="k">Síðan 1955</div>
+    <h1>Nýtt fyrirtæki?<br><em>Flaggaðu því.</em></h1>
+    <p class="sub">Enginn veit enn að fyrirtækið þitt er til. Við komum nafninu á fánann, bílinn, gluggann og vegginn.</p>
+    <div class="btns"><span>Fánar</span><span>Merkingar</span><span>Skilti</span></div>
+  </div>
+  <div class="band">
+    <div class="feat">
+      <div class="hb">Þjónustu- og vöruflokkar</div>
+      <div class="cats">
+        <div class="cat"><svg viewBox="0 0 40 40"><path d="M9 36V5M9 7c7-4 11 4 22 0v15c-11 4-15-4-22 0"/></svg><div><b>Fánar</b><span>Útifánar, strandflögg og borðfánar</span></div></div>
+        <div class="cat"><svg viewBox="0 0 40 40"><path d="M3 27V13l5-6h15l5 8h7a2 2 0 0 1 2 2v10h-4M14 27h10M3 27h3"/><circle cx="10" cy="28" r="4"/><circle cx="28" cy="28" r="4"/></svg><div><b>Bílamerkingar</b><span>Útskorin merki, hálf- og heilmerking</span></div></div>
+        <div class="cat"><svg viewBox="0 0 40 40"><rect x="5" y="5" width="30" height="19" rx="1.5"/><path d="M14 24v12M26 24v12M10 36h20"/></svg><div><b>Skilti</b><span>Ljósaskilti, fræst skilti og álskilti</span></div></div>
+        <div class="cat"><svg viewBox="0 0 40 40"><rect x="5" y="5" width="30" height="30" rx="1.5"/><path d="M20 5v30M10 16l5-5M25 29l5-5"/></svg><div><b>Merkingar</b><span>Glugga-, vegg- og gólfmerkingar</span></div></div>
+      </div>
+    </div>
+    <div class="offer">
+      <div class="k">Fyrir ný fyrirtæki</div>
+      <div class="big">Inneign upp í fyrstu pöntun</div>
+      <div class="plus">+ frí ráðgjöf</div>
+      <div class="go"><div class="qr"><img src="qr.svg" alt="QR á fjolprent.is/hafdu-samband"></div>
+        <p><b>581 4141</b>Hringdu eða skannaðu kóðann.<br>Nefndu SVIF.</p></div>
+    </div>
+    <div class="foot"><span><b>fjolprent.is</b> · fjolprent@fjolprent.is</span><span>Norðlingabraut 14, Reykjavík · Opið 8–16 virka daga</span></div>
+  </div>
+</div></body></html>

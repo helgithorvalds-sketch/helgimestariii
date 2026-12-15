@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>Fjölprent – D ómerkt/merkt (teiknuð)</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Vandamál vinstra megin, lausn hægra megin. Eina teiknaða útgáfan. */
+  .page{background:#fff}
+  .head{position:absolute;left:56px;right:56px;top:42px;display:flex;justify-content:space-between;align-items:flex-start}
+  h1{font-weight:700;font-size:52px;line-height:1.05;letter-spacing:-.02em}
+  h1 em{font-style:normal;color:var(--royal)}
+  .head img{height:78px;display:block;margin-top:2px}
+  .cols{position:absolute;left:56px;right:56px;top:180px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .pic{position:relative;height:476px;background-size:cover;background-position:center}
+  .an .pic{background-image:url(ill-split-an.png)}.med .pic{background-image:url(ill-split-med.png)}
+  .lab{position:absolute;left:0;top:0;font-family:"Heebo",sans-serif;font-size:15px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#fff;padding:9px 15px;background:#5b6368}
+  .med .lab{background:var(--green)}
+  .ticks{display:grid;gap:11px;margin-top:20px}
+  .ticks li{font-size:17.5px}
+  .an .ticks li{color:#5b6368}
+  .bar{background:var(--royal);color:#fff;height:172px}
+  .bar .k{color:var(--sky)}
+  .bar .call{border-left:1px solid rgba(255,255,255,.3)}.bar .call span{color:var(--sky)}
+</style></head>
+<body><div class="page">
+  <div class="head"><h1>Enginn sér ómerkt fyrirtæki.<br><em>Við merkjum það.</em></h1><img src="logo.png" alt="Fjölprent, merkir fyrirtæki"></div>
+  <div class="cols">
+    <div class="an"><div class="pic" role="img" aria-label="Ómerkt húsnæði og hvítur bíll sem enginn tekur eftir"><span class="lab">Ómerkt</span></div>
+      <ul class="ticks xs"><li>Fólk gengur fram hjá án þess að líta upp</li><li>Hvítur bíll sem segir ekki neitt</li><li>Enginn veit hvað þú gerir</li></ul></div>
+    <div class="med"><div class="pic" role="img" aria-label="Sama fyrirtæki með skilti, gluggamerkingu, merktan bíl og fána"><span class="lab">Merkt af Fjölprenti</span></div>
+      <ul class="ticks"><li>Skilti og gluggamerking sem sjást frá götunni</li><li>Bíllinn auglýsir þig í hverri ferð</li><li>Fáni með merkinu þínu við dyrnar</li></ul></div>
+  </div>
+  <div class="bar">
+    <div class="qr"><img src="qr.svg" alt="QR á fjolprent.is/hafdu-samband"></div>
+    <div class="mt"><div class="k">Tilboð fyrir ný fyrirtæki</div><div class="big">Inneign upp í fyrstu pöntun<br>+ frí ráðgjöf</div></div>
+    <div class="call"><b>581 4141</b><span>fjolprent.is<br>Nefndu SVIF</span></div>
+  </div>
+</div></body></html>
