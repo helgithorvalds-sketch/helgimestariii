@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>ECIT – C fólkið</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Traust og fólk: ljósmynd af „Um okkur“, fastur tengiliður og tölur um ECIT á Íslandi. */
+  .page{background:#fff}
+  .head{position:absolute;left:60px;right:60px;top:44px;display:flex;justify-content:space-between;align-items:center}
+  .head img{height:56px;display:block}
+  .txt{position:absolute;left:60px;top:150px;width:480px}
+  h1{font-weight:800;font-size:51px;line-height:1.06;letter-spacing:-.025em}
+  h1 em{font-style:normal;color:var(--blue)}
+  .lead{margin-top:22px;width:440px;font-size:20.5px;line-height:1.45;font-weight:500;color:#2a4763}
+  .txt .ticks{margin-top:20px;display:grid;gap:11px}.txt .ticks li{font-size:18.5px}
+  .photo{position:absolute;right:60px;top:150px;width:372px;height:376px;background:url(mynd-samtal.jpg) 62% 50%/cover no-repeat}
+  .stats{position:absolute;left:60px;right:60px;top:566px;display:grid;grid-template-columns:repeat(3,1fr);gap:3px}
+  .stats div{background:var(--light);padding:24px 22px 23px}
+  .stats b{display:block;font-size:38px;font-weight:800;letter-spacing:-.02em;line-height:1;color:var(--navy)}
+  .stats span{display:block;font-size:15.5px;line-height:1.35;font-weight:600;margin-top:8px;color:#2a4763}
+  .offer{position:absolute;left:60px;right:60px;bottom:56px;background:var(--navy);color:#fff;padding:24px 26px;gap:26px}
+  .offer .qr{width:140px;height:140px;flex:0 0 140px;border-radius:10px;padding:8px}
+  .offer .mid{flex:1}
+  .offer .lbl{color:var(--sky)}
+  .offer .big{font-size:36px;margin-top:6px}
+  .offer .sub2{font-size:15.5px;font-weight:500;line-height:1.4;margin-top:8px;color:#cfdbe6}
+  .offer .side{flex:0 0 200px;border-left:1px solid rgba(255,255,255,.3);padding-left:24px;font-size:15.5px;line-height:1.4;font-weight:600;color:#cfdbe6}
+  .offer .side b{display:block;font-size:32px;font-weight:800;color:#fff;line-height:1.1}
+  .offer .side i{font-style:normal;display:inline-block;margin-top:8px;background:var(--sky);color:var(--navy-d);font-weight:800;padding:6px 12px;border-radius:999px;font-size:14.5px}
+</style></head>
+<body><div class="page">
+  <div class="head"><img src="logo.svg" alt="ecit"><span class="tag">Tilboð fyrir ný fyrirtæki</span></div>
+  <div class="txt">
+    <h1>Nýtt fyrirtæki?<br>Fáðu <em>fastan<br>tengilið</em> frá byrjun.</h1>
+    <p class="lead">Hjá ECIT talar þú við manneskju sem þekkir reksturinn þinn og sér um bókhaldið og launin með þér.</p>
+    <ul class="ticks"><li>Bókhald, laun, VSK og ársuppgjör</li><li>Þjónusta sem lagar sig að þínum rekstri</li></ul>
+  </div>
+  <div class="photo" role="img" aria-label="Ljósmynd af ecit.com/is/um-okkur"></div>
+  <div class="stats">
+    <div><b>100+</b><span>sérfræðingar í bókhaldi, launum og fjármálum á Íslandi</span></div>
+    <div><b>Þúsundir</b><span>viðskiptavina fá stuðning við reksturinn á hverjum degi</span></div>
+    <div><b>Frá stofnun</b><span>ráðgjöf um stofnun fyrirtækis, skipulag rekstrar og skattamál</span></div>
+  </div>
+  <div class="offer">
+    <div class="qr"><img src="qr.svg" alt="QR á ecit.com/is/hafdu-samband"></div>
+    <div class="mid">
+      <div class="lbl">Fyrir ný fyrirtæki</div>
+      <div class="big">30.000 kr. inneign<br>+ frír ráðgjafarfundur</div>
+      <div class="sub2">Inneign upp í þjónustu ECIT og einn fundur um bókhaldið og hvað hentar best í byrjun.</div>
+    </div>
+    <div class="side">Skannaðu kóðann eða hringdu<b>419 7100</b>ecit.is<br><i>Nefndu SVIF</i></div>
+  </div>
+</div></body></html>

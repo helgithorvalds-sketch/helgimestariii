@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>LOCAL lögmenn – A vefþema</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Sama uppbygging og forsíða locallogmenn.is: hvítur haus, forsíðumyndin með rjómarönd vinstra megin, þjónustulisti, dökkblár fótur. */
+  .page{background:var(--cream)}
+  .head{position:absolute;left:0;right:0;top:0;height:92px;background:#fff;display:flex;justify-content:space-between;align-items:center;padding:0 58px}
+  .head img{height:36px;display:block}
+  .hero{position:absolute;left:30px;right:0;top:92px;height:500px;background:linear-gradient(90deg,rgba(0,22,34,.74) 0%,rgba(0,22,34,.55) 42%,rgba(0,22,34,.08) 72%,rgba(0,22,34,0) 100%),url(forsidumynd.jpg) 62% 30%/cover}
+  .hero .in{position:absolute;left:58px;top:58px;width:600px;color:#fff}
+  h1{font-weight:400;font-size:58px;line-height:1.08;letter-spacing:-.012em}
+  .sub{margin-top:20px;font-size:21px;line-height:1.45;font-weight:400;max-width:520px}
+  .btns{margin-top:28px;display:flex;gap:14px}.btn{font-size:17px}
+  .list{position:absolute;left:58px;top:640px;width:438px}
+  .plus{margin-top:16px;display:grid;gap:12px}.plus li{font-size:18.5px}
+  .offer{position:absolute;right:58px;top:548px;width:366px;background:#fff;box-shadow:0 18px 44px rgba(0,44,67,.22);padding:26px 26px 22px;border-top:4px solid var(--gold)}
+  .offer .big{font-size:36px;font-weight:700;line-height:1.05;letter-spacing:-.015em;margin-top:8px}
+  .offer .meta{font-size:15.5px;line-height:1.42;margin-top:10px;color:var(--muted)}
+  .offer .go{display:flex;gap:16px;align-items:center;margin-top:16px;padding-top:16px;border-top:1.5px solid var(--cream)}
+  .offer .qr{width:108px;height:108px;flex:0 0 108px;padding:0}
+  .offer .go p{font-size:13.5px;line-height:1.45;white-space:nowrap}.offer .go b{display:block;font-size:17px;font-weight:800}
+  .foot{position:absolute;left:0;right:0;bottom:0;height:64px;background:var(--navy);color:#cfdbe1;display:flex;justify-content:space-between;align-items:center;padding:0 58px;font-size:15.5px;font-weight:500}
+  .foot b{color:#fff;font-weight:800;font-size:18px}
+</style></head>
+<body><div class="page">
+  <div class="head"><img src="logo-navy.svg" alt="LOCAL lögmenn"><span class="tag">Fyrir ný fyrirtæki</span></div>
+  <div class="hero" role="img" aria-label="Forsíðumynd locallogmenn.is"><div class="in">
+    <h1>Nýtt félag.<br>Fyrstu samningarnir skipta mestu.</h1>
+    <p class="sub">Það sem þú skrifar undir fyrstu mánuðina fylgir félaginu lengi. Láttu lögmann lesa það yfir fyrst.</p>
+    <div class="btns"><span class="btn">Bóka viðtal</span><span class="btn n">527 9700</span></div>
+  </div></div>
+  <div class="list">
+    <div class="k">Félagaréttur og vinnuréttur</div>
+    <ul class="plus">
+      <li>Stofnun félags og val á félagaformi</li>
+      <li>Hluthafasamkomulag milli eigenda</li>
+      <li>Ráðningarsamningar og kaupréttarsamningar</li>
+      <li>Gerð og yfirferð samninga</li>
+    </ul>
+  </div>
+  <div class="offer">
+    <div class="k">Tilboð fyrir ný fyrirtæki</div>
+    <div class="big">Frítt 30 mínútna viðtal</div>
+    <div class="meta">Við förum yfir hvaða skjöl félagið þitt þarf að huga að fyrst.</div>
+    <div class="go"><div class="qr"><img src="qr.svg" alt="QR á locallogmenn.is/hafa-samband"></div>
+      <p><b>Skannaðu kóðann</b>locallogmenn.is/hafa-samband<br>Nefndu SVIF þegar þú bókar.</p></div>
+  </div>
+  <div class="foot"><span><b>527 9700</b> · local@locallogmenn.is</span><span>Hús verslunarinnar, 12. hæð · Kringlunni 7, Reykjavík</span></div>
+</div></body></html>

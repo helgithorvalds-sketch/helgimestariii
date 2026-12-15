@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>ECIT – A vefþema</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Eins og forsíða ecit.com/is: dökkblár vatnsflötur, ljóst hástafaletur, lína, þjónustuflísar. 60px spássíur. */
+  .page{background:var(--navy-d) url(bg-forsida.jpg) center/cover no-repeat;color:var(--light)}
+  .page::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(3,34,63,.05) 0%,rgba(3,34,63,.5) 100%)}
+  .head{position:absolute;left:60px;right:60px;top:42px;display:flex;justify-content:space-between;align-items:center;padding-bottom:22px;border-bottom:1px solid rgba(245,245,244,.45)}
+  .head img{height:58px;display:block}
+  h1{position:absolute;left:60px;top:158px;font-weight:800;font-size:89px;line-height:1.0;letter-spacing:-.015em;text-transform:uppercase}
+  .sub{position:absolute;left:60px;top:452px;width:880px;padding-top:24px;border-top:1px solid rgba(245,245,244,.45);font-size:22.5px;line-height:1.45;font-weight:500}
+  .tiles{position:absolute;left:60px;right:60px;top:588px;display:grid;grid-template-columns:repeat(4,1fr);gap:3px}
+  .tiles div{background:rgba(245,245,244,.13);padding:18px 18px 17px;min-height:104px}
+  .tiles b{display:block;font-size:20px;font-weight:700}
+  .tiles span{display:block;font-size:14.5px;line-height:1.35;font-weight:500;margin-top:6px;color:#cfdbe6}
+  .offer{position:absolute;left:60px;right:60px;bottom:56px;background:#fff;color:var(--navy);padding:22px 26px;gap:26px}
+  .offer .qr{width:140px;height:140px;flex:0 0 140px;padding:0;border-radius:0}
+  .offer .mid{flex:1}
+  .offer .lbl{color:var(--blue)}
+  .offer .big{font-size:37px;margin-top:6px}
+  .offer .sub2{font-size:16px;font-weight:500;line-height:1.4;margin-top:8px;color:#2a4763}
+  .offer .side{flex:0 0 214px;border-left:2px solid var(--light);padding-left:24px;font-size:15.5px;line-height:1.4;font-weight:600}
+  .offer .side b{display:block;font-size:32px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
+  .offer .side i{font-style:normal;display:inline-block;margin-top:8px;background:var(--navy);color:#fff;font-weight:800;padding:6px 12px;border-radius:999px;font-size:14.5px}
+</style></head>
+<body><div class="page">
+  <div class="head"><img src="logo-ljost.svg" alt="ecit"><span class="tag">Tilboð fyrir ný fyrirtæki</span></div>
+  <h1>Bókhaldið<br>í lagi frá<br>fyrsta degi</h1>
+  <p class="sub">Hjá ECIT sjá sérfræðingar um bókhaldið, launin og skattskilin fyrir þig. Þú færð fastan tengilið sem þekkir fyrirtækið þitt.</p>
+  <div class="tiles">
+    <div><b>Bókhald</b><span>Fært fyrir þig, frá fyrsta reikningi</span></div>
+    <div><b>Launaþjónusta</b><span>Útreikningar og skil á gjöldum</span></div>
+    <div><b>VSK og skattar</b><span>Rétt skil á réttum tíma</span></div>
+    <div><b>Ráðgjöf</b><span>Við stofnun og skipulag rekstrar</span></div>
+  </div>
+  <div class="offer">
+    <div class="qr"><img src="qr.svg" alt="QR á ecit.com/is/hafdu-samband"></div>
+    <div class="mid">
+      <div class="lbl">Fyrir ný fyrirtæki</div>
+      <div class="big">30.000 kr. inneign<br>+ frír ráðgjafarfundur</div>
+      <div class="sub2">Inneign upp í þjónustu ECIT og einn fundur um bókhaldið og hvað hentar best í byrjun.</div>
+    </div>
+    <div class="side">Skannaðu kóðann eða hringdu<b>419 7100</b>ecit.is<br><i>Nefndu SVIF</i></div>
+  </div>
+</div></body></html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>LOCAL lögmenn – D teiknuð</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Vandamál vinstra megin, lausn hægra megin. Eina teiknaða útgáfan. */
+  .page{background:var(--cream-l)}
+  .head{position:absolute;left:56px;right:56px;top:44px;display:flex;justify-content:space-between;align-items:flex-start}
+  h1{font-weight:400;font-size:53px;line-height:1.07;letter-spacing:-.012em}
+  h1 b{font-weight:700}
+  .head img{height:34px;display:block;margin-top:10px}
+  .cols{position:absolute;left:56px;right:56px;top:186px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .pic{position:relative;height:420px;background-size:cover;background-position:center}
+  .an .pic{background-image:url(ill-an.png)}.med .pic{background-image:url(ill-med.png)}
+  .lab{position:absolute;left:0;top:0;font-size:13.5px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#fff;padding:9px 16px;background:#6a7880}
+  .med .lab{background:var(--teal)}
+  .plus{display:grid;gap:10px;margin-top:20px}
+  .plus li{font-size:17px;padding-bottom:10px}
+  .an .plus li{color:#56666f;border-color:rgba(86,102,111,.35)}
+  .bar{position:absolute;left:0;right:0;bottom:0;height:184px;background:var(--navy);color:#fff;display:flex;align-items:center;gap:26px;padding:0 56px}
+  .bar .qr{width:122px;height:122px;flex:0 0 122px}
+  .bar .mt{flex:1}
+  .bar .k{color:#e0b050}
+  .bar .big{font-size:39px;font-weight:700;line-height:1;letter-spacing:-.015em;margin-top:8px}
+  .bar .meta{font-size:15.5px;margin-top:10px;line-height:1.4;color:#cfdbe1}
+  .bar .call{text-align:right;line-height:1.5;padding-left:24px;border-left:1px solid rgba(255,255,255,.28)}
+  .bar .call b{display:block;font-size:27px;font-weight:800}.bar .call span{font-size:14.5px;font-weight:600;color:#e0b050}
+</style></head>
+<body><div class="page">
+  <div class="head"><h1>Handaband er góð byrjun.<br><b>Samningur er betri.</b></h1><img src="logo-navy.svg" alt="LOCAL lögmenn"></div>
+  <div class="cols">
+    <div class="an"><div class="pic" role="img" aria-label="Tveir eigendur ósammála um munnlegt samkomulag"><span class="lab">Munnlegt</span></div>
+      <ul class="plus minus"><li>Hvor man hvað var ákveðið?</li><li>Enginn veit hvað gerist ef einhver hættir</li><li>Óvissan kemur fram þegar á reynir</li></ul></div>
+    <div class="med"><div class="pic" role="img" aria-label="Sömu eigendur með skriflegan samning og lögmann"><span class="lab">Skriflegt og yfirfarið</span></div>
+      <ul class="plus"><li>Hluthafasamkomulag milli eigenda</li><li>Ráðningarsamningar frá fyrsta starfsmanni</li><li>Samningar lesnir yfir fyrir undirritun</li></ul></div>
+  </div>
+  <div class="bar">
+    <div class="qr"><img src="qr.svg" alt="QR á locallogmenn.is/hafa-samband"></div>
+    <div class="mt"><div class="k">Tilboð fyrir ný fyrirtæki</div><div class="big">Frítt 30 mínútna viðtal</div>
+      <div class="meta">Félagaréttur og vinnuréttur hjá LOCAL lögmönnum.</div></div>
+    <div class="call"><b>527 9700</b><span>locallogmenn.is<br>Nefndu SVIF</span></div>
+  </div>
+</div></body></html>
