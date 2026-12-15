@@ -1,0 +1,15 @@
+@import url('https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap');
+/* Umferð 2: gjafabréf. Litir og letur af ecit.com/is */
+:root{--navy:#002c55;--navy-d:#03223f;--blue:#2377ba;--sky:#39b1e5;--light:#f5f5f4;--muted:#56677a;--soft:#cfdbe6}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1000px;height:1000px;background:#fff}
+body{font-family:"Manrope",sans-serif;color:var(--navy);-webkit-font-smoothing:antialiased}
+.page{position:relative;width:1000px;height:1000px;overflow:hidden}
+.kicker{font-weight:800;font-size:14px;letter-spacing:.3em;text-transform:uppercase}
+.num{font-weight:800;letter-spacing:-.045em;line-height:.9;white-space:nowrap}
+.num small{font-size:.42em;letter-spacing:-.02em;margin-left:.12em}
+.qr{background:#fff}.qr img{display:block;width:100%;height:100%}
+.svif{display:inline-block;background:var(--sky);color:var(--navy-d);font-weight:800;border-radius:999px;padding:8px 16px;white-space:nowrap}
+.pts{list-style:none;display:flex;flex-wrap:wrap}
+.pts li{position:relative;padding-left:22px;font-weight:700;white-space:nowrap}
+.pts li::before{content:"";position:absolute;left:0;top:.42em;width:10px;height:10px;border-radius:50%;background:var(--sky)}

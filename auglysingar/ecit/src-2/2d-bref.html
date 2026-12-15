@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>ECIT 2D – bréf og gjafakort</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Stílhreint „bréf + gjafakort“: hamingjuóskir til nýja fyrirtækisins og dökkblátt gjafakort sem fylgir bréfinu. */
+  .page{background:var(--light)}
+  .logo{position:absolute;left:64px;top:52px;height:56px}
+  .kick{position:absolute;right:64px;top:70px;color:var(--blue)}
+  .rule{position:absolute;left:64px;right:64px;top:132px;border-top:2px solid var(--navy)}
+  h1{position:absolute;left:64px;top:172px;width:560px;font-weight:800;font-size:64px;line-height:1.02;letter-spacing:-.03em}
+  .letter{position:absolute;left:64px;top:392px;width:520px;font-size:21px;line-height:1.5;font-weight:500;color:#1f3d5c}
+  .letter b{font-weight:800;color:var(--navy)}
+  .sign{position:absolute;left:64px;top:560px;font-size:18px;font-weight:800}
+  .photo{position:absolute;right:64px;top:172px;width:270px;height:340px;background:url(mynd-fundur.jpg) 42% 50%/cover no-repeat;border-radius:4px}
+  .card{position:absolute;left:64px;right:64px;bottom:60px;height:330px;border-radius:24px;background:var(--navy) url(bg-forsida.jpg) center/cover;color:#fff;box-shadow:0 30px 50px rgba(0,44,85,.28);overflow:hidden}
+  .card::after{content:"";position:absolute;left:0;right:0;top:0;height:8px;background:linear-gradient(90deg,var(--sky),var(--blue))}
+  .card .kicker{position:absolute;left:40px;top:42px;color:var(--sky)}
+  .card .num{position:absolute;left:33px;top:82px;font-size:140px}
+  .card .what{position:absolute;left:40px;bottom:38px;font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1.2}
+  .card .what em{font-style:normal;color:var(--sky)}
+  .card .right{position:absolute;right:36px;top:36px;bottom:36px;width:190px;text-align:center}
+  .card .qr{width:150px;height:150px;margin:0 auto;padding:9px;border-radius:10px}
+  .card .right b{display:block;font-size:31px;font-weight:800;letter-spacing:-.02em;margin-top:14px;line-height:1}
+  .card .right i{display:block;font-style:normal;font-size:17px;font-weight:700;margin:6px 0 10px;color:var(--soft)}
+  .svif{font-size:15.5px}
+</style></head>
+<body><div class="page">
+  <img class="logo" src="logo.svg" alt="ecit"><div class="kicker kick">Til nýrra fyrirtækja</div>
+  <div class="rule"></div>
+  <h1>Til hamingju með nýja fyrirtækið.</h1>
+  <p class="letter">Nú taka við bókhald, laun, VSK-skil og ársuppgjör. <b>Við getum séð um það allt fyrir þig</b>, og þú færð fastan tengilið sem þekkir fyrirtækið þitt. Hér er gjafabréf til að byrja.</p>
+  <div class="sign">ECIT á Íslandi</div>
+  <div class="photo" role="img" aria-label="Ljósmynd af forsíðu ecit.com/is"></div>
+  <div class="card">
+    <div class="kicker">Gjafabréf · gildir fyrir ný fyrirtæki</div>
+    <div class="num">30.000<small>kr.</small></div>
+    <div class="what">inneign upp í þjónustu ECIT <em>+ frír ráðgjafarfundur</em></div>
+    <div class="right"><div class="qr"><img src="qr.svg" alt="QR á ecit.com/is/hafdu-samband"></div><b>419 7100</b><i>ecit.is</i><span class="svif">Nefndu SVIF</span></div>
+  </div>
+</div></body></html>

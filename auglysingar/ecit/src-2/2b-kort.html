@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>ECIT 2B – kort á dökkum fleti</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Gjafakort sem liggur skáhallt á dökkbláum fleti, stutt kynning fyrir ofan og innlausn fyrir neðan. */
+  .page{background:radial-gradient(900px 700px at 70% 48%,#0a4179 0%,var(--navy) 45%,var(--navy-d) 100%);color:var(--light)}
+  .logo{position:absolute;left:60px;top:48px;height:56px}
+  .kick{position:absolute;right:60px;top:66px;color:var(--sky)}
+  h1{position:absolute;left:60px;top:150px;width:880px;font-weight:800;font-size:68px;line-height:1.02;letter-spacing:-.03em}
+  h1 em{font-style:normal;color:var(--sky)}
+  .card{position:absolute;left:150px;top:372px;width:700px;height:372px;border-radius:26px;transform:rotate(-5deg);
+    background:linear-gradient(120deg,#39b1e5 0%,#2377ba 46%,#0d4f8f 100%);box-shadow:0 46px 70px rgba(0,10,25,.55),0 8px 16px rgba(0,10,25,.3);color:#fff;overflow:hidden}
+  .card::before{content:"";position:absolute;right:-90px;top:-40px;width:330px;height:520px;background:rgba(255,255,255,.1);transform:skewX(-14deg)}
+  .card img{position:absolute;left:40px;top:34px;height:46px}
+  .card .kicker{position:absolute;right:40px;top:48px;font-size:14px}
+  .card .num{position:absolute;left:34px;top:112px;font-size:150px}
+  .card .l{position:absolute;left:40px;bottom:36px;font-size:27px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+  .card .r{position:absolute;right:40px;bottom:38px;font-size:14px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;text-align:right;line-height:1.5}
+  .bot{position:absolute;left:60px;right:60px;bottom:56px;display:flex;align-items:center;gap:28px}
+  .bot .qr{width:150px;height:150px;flex:0 0 150px;padding:10px;border-radius:12px}
+  .bot .mid{flex:1}
+  .bot .mid p{font-size:22px;font-weight:700;line-height:1.3;letter-spacing:-.01em}
+  .pts{gap:6px 24px;font-size:17px;margin-top:12px;color:var(--soft)}
+  .bot .tel{text-align:right}
+  .bot .tel b{display:block;font-size:44px;font-weight:800;letter-spacing:-.03em;line-height:1}
+  .bot .tel i{display:block;font-style:normal;font-size:21px;font-weight:700;margin:8px 0 12px}
+  .svif{font-size:16.5px}
+</style></head>
+<body><div class="page">
+  <img class="logo" src="logo-ljost.svg" alt="ecit"><div class="kicker kick">Fyrir ný fyrirtæki</div>
+  <h1>Nýtt fyrirtæki?<br>Þú átt <em>gjafabréf</em> hjá okkur.</h1>
+  <div class="card">
+    <img src="logo-ljost.svg" alt=""><div class="kicker">Gjafabréf</div>
+    <div class="num">30.000<small>kr.</small></div>
+    <div class="l">inneign + frír ráðgjafarfundur</div>
+    <div class="r">Gildir fyrir<br>ný fyrirtæki</div>
+  </div>
+  <div class="bot">
+    <div class="qr"><img src="qr.svg" alt="QR á ecit.com/is/hafdu-samband"></div>
+    <div class="mid"><p>Við sjáum um bókhaldið fyrir þig. Skannaðu kóðann til að nýta gjafabréfið.</p>
+      <ul class="pts"><li>Bókhald</li><li>Laun</li><li>VSK</li><li>Ársuppgjör</li><li>Fastur tengiliður</li></ul></div>
+    <div class="tel"><b>419 7100</b><i>ecit.is</i><span class="svif">Nefndu SVIF</span></div>
+  </div>
+</div></body></html>
