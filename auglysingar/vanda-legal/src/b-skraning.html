@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>Vanda Legal – B skráningin</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Þjónustan sjálf: dökkur flötur, jökulmyndin sem borði, þrjú skref, ljós tilboðsfótur. 58px spássíur. */
+  .page{background:var(--ink);color:var(--bg)}
+  .head{position:absolute;left:58px;right:58px;top:50px;display:flex;justify-content:space-between;align-items:center}
+  .head img{height:40px;display:block}
+  .head .k{color:var(--rule);border:1px solid #5a6170;padding:9px 15px}
+  h1{position:absolute;left:58px;top:132px;font-size:74px;line-height:1;color:var(--bg)}
+  h1 em{color:var(--rule)}
+  .sub{position:absolute;left:58px;top:300px;width:700px;font-size:20px;line-height:1.45;color:#d9d0c1}
+  .band{position:absolute;left:0;right:0;top:384px;height:218px;background:url(mynd-jokull.jpg) center 88%/cover no-repeat}
+  .steps{position:absolute;left:58px;right:58px;top:634px;display:grid;grid-template-columns:repeat(3,1fr);gap:30px}
+  .steps div{border-top:1px solid #5a6170;padding-top:14px}
+  .steps i{font-style:normal;font-size:12.5px;letter-spacing:.14em;color:var(--rule)}
+  .steps b{display:block;font-family:var(--serif);font-weight:600;font-size:26px;line-height:1.08;margin-top:6px}
+  .steps p{font-size:15px;line-height:1.4;color:#c9c1b4;margin-top:7px}
+  .bar{position:absolute;left:0;right:0;bottom:0;height:186px;background:var(--bg);color:var(--ink);display:flex;align-items:center;gap:26px;padding:0 58px}
+  .bar .qr{width:124px;height:124px;flex:0 0 124px;border:1px solid var(--rule)}
+  .bar .mt{flex:1}
+  .bar .k{color:var(--tan-d)}
+  .bar .big{font-family:var(--serif);font-weight:600;font-size:39px;line-height:1.02;margin-top:6px;color:var(--ink-d)}
+  .bar .meta{font-size:15.5px;margin-top:9px;color:var(--slate)}
+  .bar .call{text-align:right;line-height:1.5;border-left:1px solid var(--rule);padding-left:26px}
+  .bar .call b{display:block;font-size:27px;font-weight:600;color:var(--ink-d)}.bar .call span{font-size:15px;color:var(--slate)}
+</style></head>
+<body><div class="page">
+  <div class="head"><img src="logo-ljost.svg" alt="VANDA"><span class="k">Vörumerki og hugverk</span></div>
+  <h1>Fyrirtækið er skráð.<br><em>En vörumerkið?</em></h1>
+  <p class="sub">Nafnið og merkið eru það sem viðskiptavinir muna. Við hjálpum þér að skrá vörumerkið, svo það sé þitt frá fyrsta degi.</p>
+  <div class="band" role="img" aria-label="Jökulmyndin af forsíðu vandalegal.is"></div>
+  <div class="steps">
+    <div><i>01</i><b>Þú sendir nafnið eða merkið</b><p>Í síma, tölvupósti eða á vandalegal.is.</p></div>
+    <div><i>02</i><b>Við metum stöðuna</b><p>Þú færð bráðabirgðamat á vörumerkinu, þér að kostnaðarlausu.</p></div>
+    <div><i>03</i><b>Við sjáum um skráninguna</b><p>Umsóknin og samskipti við skráningaryfirvöld, á Íslandi og erlendis.</p></div>
+  </div>
+  <div class="bar">
+    <div class="qr"><img src="qr.svg" alt="QR á vandalegal.is"></div>
+    <div class="mt"><div class="k">Tilboð fyrir ný fyrirtæki</div><div class="big">Ókeypis bráðabirgðamat<br>á vörumerki</div>
+      <div class="meta">Einnig höfundaréttur, hugverkastefna og samningagerð.</div></div>
+    <div class="call"><b>865 6364</b><span>vandalegal.is<br>Nefndu SVIF</span></div>
+  </div>
+</div></body></html>

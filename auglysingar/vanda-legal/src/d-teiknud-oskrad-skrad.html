@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>Vanda Legal – D óskráð/skráð (teiknuð)</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Vandamál vinstra megin, lausn hægra megin. Dökkur tilboðsfótur. 56px spássíur. */
+  .page{background:var(--field)}
+  .head{position:absolute;left:56px;right:56px;top:46px;display:flex;justify-content:space-between;align-items:flex-start}
+  h1{font-size:62px;line-height:1}
+  .head img{height:34px;display:block;margin-top:12px}
+  .cols{position:absolute;left:56px;right:56px;top:192px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .pic{position:relative;height:468px;background-size:cover;background-position:center;border:1px solid var(--rule-soft)}
+  .an .pic{background-image:url(ill-oskrad.png)}.med .pic{background-image:url(ill-skrad.png)}
+  .lab{position:absolute;left:14px;top:14px;font-size:12.5px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--bg);padding:8px 14px;background:var(--tan-d)}
+  .med .lab{background:var(--ink)}
+  .ticks{display:grid;gap:11px;margin-top:22px}
+  .ticks li{font-size:17.5px;font-weight:500}
+  .an .ticks li{color:var(--slate)}
+  .bar{position:absolute;left:0;right:0;bottom:0;height:176px;background:var(--ink);color:var(--bg);display:flex;align-items:center;gap:26px;padding:0 56px}
+  .bar .qr{width:122px;height:122px;flex:0 0 122px}
+  .bar .mt{flex:1}
+  .bar .k{color:var(--rule)}
+  .bar .big{font-family:var(--serif);font-weight:500;font-size:39px;line-height:1.02;margin-top:6px}
+  .bar .meta{font-size:15.5px;margin-top:9px;color:#d9d0c1}
+  .bar .call{text-align:right;line-height:1.5}
+  .bar .call b{display:block;font-size:27px;font-weight:600}.bar .call span{font-size:15px;color:#d9d0c1}
+</style></head>
+<body><div class="page">
+  <div class="head"><h1>Sama merki á næsta horni?<br><em>Skráðu þitt fyrst.</em></h1><img src="logo.svg" alt="VANDA"></div>
+  <div class="cols">
+    <div class="an"><div class="pic" role="img" aria-label="Tvær búðir með sama merkið"><span class="lab">Óskráð merki</span></div>
+      <ul class="ticks xs"><li>Nafnið er valið en merkið er óskráð</li><li>Annar tekur upp sama eða líkt merki</li><li>Óvissa um hver á réttinn</li></ul></div>
+    <div class="med"><div class="pic" role="img" aria-label="Búð með skráð og verndað merki"><span class="lab">Skráð vörumerki</span></div>
+      <ul class="ticks"><li>Þú veist hvort merkið er laust</li><li>Vörumerkið er skráð á fyrirtækið</li><li>Vanda Legal sér um umsóknina</li></ul></div>
+  </div>
+  <div class="bar">
+    <div class="qr"><img src="qr.svg" alt="QR á vandalegal.is"></div>
+    <div class="mt"><div class="k">Tilboð fyrir ný fyrirtæki</div><div class="big">Ókeypis bráðabirgðamat á vörumerki</div>
+      <div class="meta">Vörumerki, hugverkaréttur og samningar</div></div>
+    <div class="call"><b>865 6364</b><span>vandalegal.is<br>Nefndu SVIF</span></div>
+  </div>
+</div></body></html>
