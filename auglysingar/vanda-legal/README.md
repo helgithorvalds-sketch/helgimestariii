@@ -4,7 +4,7 @@ Ferköntuð síða (1:1), flokkur „Vörumerki og hugverk“. Fjórar útgáfur
 
 | Útgáfa | Skrá | Nálgun | Mynd |
 |---|---|---|---|
-| A – vefþema | `utgafur/vanda-legal-a-vefthema` | „Þú valdir nafn og merki. Er það örugglega þitt?“ | Jökulmyndin af forsíðu vandalegal.is, með sömu rjómalituðu slæðu og á vefnum |
+| A – vefþema | `utgafur/vanda-legal-a-vefthema` | „Fyrirtækið er skráð. En vörumerkið?“ (fyrirsögnin færð af B að ósk Helga) | Jökulmyndin af forsíðu vandalegal.is, með sömu rjómalituðu slæðu og á vefnum |
 | B – skráningin | `utgafur/vanda-legal-b-skraning` | „Fyrirtækið er skráð. En vörumerkið?“ Þrjú skref að skráðu vörumerki | Sama jökulmynd sem borði, óbreytt (svarthvít) |
 | C – reynslan | `utgafur/vanda-legal-c-reynsla` | „Er nafnið laust? Fáðu svar frá sérfræðingi.“ | Ljósmyndin af Dagnýju og ferillinn af síðunni „Um stofuna“ |
 | D – teiknuð | `utgafur/vanda-legal-d-teiknud-oskrad-skrad` | Vandamál → lausn: „Sama merki á næsta horni? Skráðu þitt fyrst.“ | Tvær teikningar úr Higgsfield (eina teiknaða útgáfan) |
