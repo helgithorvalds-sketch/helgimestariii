@@ -41,3 +41,26 @@ Aðrar myndir eru í lagi fyrir prentun: fánamyndin (1866 px), bílamyndirnar �
 ## Endurgera
 Úr `src/`: `node render.cjs <skrá>.html 3 út.png út.pdf` (þarf playwright og netið fyrir Heebo og Lato).
 QR: `qr.svg` vísar á https://fjolprent.is/hafdu-samband/ (svarar 200, allar fjórar PNG-skrár lesast rétt).
+
+## Umferð 2 – myndirnar selja
+Ný hönnun eftir endurgjöf: ljósmyndir af raunverulegum verkum af fjolprent.is eru aðalatriðið, allir vöruflokkar nefndir, engar teikningar.
+Umferð 1 er óbreytt í `src/` og `utgafur/`. Yfirlit: `fjolprent-yfirlit-2.jpg`. Frumskrár í `src-2/`, útgáfur í `utgafur-2/` (PNG 3000×3000 + PDF).
+
+| Útgáfa | Skrá | Fyrirsögn | Uppbygging |
+|---|---|---|---|
+| 2A – mósaík | `utgafur-2/fjolprent-2a-mosaik` | „Fánar, bílar, skilti, gluggar. Við merkjum allt.“ | Þétt mósaík, 12 myndir með 12 flokksheitum, 7 flokkar til viðbótar í textalínu |
+| 2B – hetjumynd | `utgafur-2/fjolprent-2b-hetja` | „Nýtt fyrirtæki? Láttu bæinn sjá það.“ | Ein stór bílamerking (Hreint) og ræma af 6 flokkamyndum, öll þjónustan talin upp fyrir neðan |
+| 2C – vörulisti | `utgafur-2/fjolprent-2c-vorulisti` | „Níu leiðir til að láta sjá sig. Allar á einum stað.“ | 9 reitir, mynd við hvern vöruflokk af vefnum og undirflokkar taldir upp |
+| 2D – klippimynd | `utgafur-2/fjolprent-2d-klippimynd` | „Nýtt fyrirtæki? Flaggaðu því.“ | Skáskorin klippimynd, 9 myndir í tveimur röðum, fyrirsögn og merki í bláum borða á milli |
+
+Tilboð, sími, QR og „Nefndu SVIF“ eru eins og í umferð 1 (engin upphæð, sjá „Opið“ lið 1).
+
+**Opið í umferð 2**
+- Myndirnar eru allar af fjolprent.is (Verkin, vöruflokkasíður, forsíða) en sýna vörumerki viðskiptavina, hvert með litlum myndatexta:
+  Hreint, Besta deildin, Go Campers, Kids Coolshop, Brandr, Collab (Ölgerðin), Elko, Blæti, Garðlist, Górilla vöruhús, Agla gosgerð, H verslun, Óransín, Tuborg, Pepsi.
+  Fjölprent þarf að staðfesta að nota megi þær í prentaðri auglýsingu. Veggmyndin með logunum (2A) og ljósaveggurinn (2B, 2D) eru án myndatexta því eigandi sést ekki.
+- Undir prentupplausn: gluggafilmumyndin (716 px, sýnd um 900 px breið í 2C; sleppur í 2A) og merkin (sjá lið 5 að ofan).
+  Aðrar myndir eru 1024–3000 px og nægja í þeirri stærð sem þær eru sýndar. Frumrit í fullri upplausn (allt að 4000 px) eru til á vefnum ef stækka þarf.
+- Engin mynd fannst á vefnum af þeirra eigin límmiðum, LED neon eða strandflöggum í notkun (aðeins litlar vörumyndir, 600 px); þeir flokkar eru því nefndir í texta.
+- Í 2D nær klippimyndin viljandi út fyrir síðuna (skáskurður), svo `render.cjs` skráir „outside page“ þar; ekkert efni tapast.
+- Sýningarbásar og vörustandar með andlitsmyndum í auglýsingaefni (Garnier, Mist, Júlevenner) voru ekki notaðir.

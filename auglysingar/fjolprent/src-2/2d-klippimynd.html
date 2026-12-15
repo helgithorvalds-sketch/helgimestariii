@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>Fjölprent 2D – klippimynd</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Skáskorin klippimynd: átta verk, fyrirsögnin skorin inn í miðjuna. */
+  .page{background:var(--royal);color:#fff}
+  .row{position:absolute;left:-60px;right:-60px;display:flex;gap:7px;transform:skewX(-9deg)}
+  .r1{top:0;height:330px}.r2{top:520px;height:296px}
+  .s{flex:1;position:relative;overflow:hidden}
+  .s .im{position:absolute;inset:0 -34px;background:var(--i) var(--p,50% 50%)/cover no-repeat;transform:skewX(9deg)}
+  .s span{position:absolute;left:0;bottom:0;background:var(--navy);color:#fff;font-family:"Heebo",sans-serif;font-weight:700;font-size:14px;letter-spacing:.09em;text-transform:uppercase;padding:8px 14px 8px 18px;line-height:1.1}
+  .r1 .s:first-child span{padding-left:74px}.r2 .s:first-child span{padding-left:104px}
+  .r1 .s:last-child i{padding-right:52px}.r2 .s:last-child i{padding-right:96px}
+  .s i{position:absolute;right:0;top:0;font-style:normal;font-size:10.5px;font-weight:700;color:#fff;background:rgba(7,6,20,.6);padding:4px 10px}
+  .r1 .s i{top:auto;bottom:0}.r1 .s span{bottom:auto;top:0}
+  .mid{position:absolute;left:44px;right:44px;top:346px;height:160px;display:flex;align-items:center;gap:30px}
+  .mid img{height:104px;display:block}
+  h1{font-weight:900;font-size:58px;line-height:1;letter-spacing:-.025em;flex:1}
+  h1 em{font-style:normal;color:var(--sky)}
+  .bar{background:var(--navy);height:176px}
+</style></head>
+<body><div class="page">
+  <div class="row r1">
+    <div class="s"><div class="im" style="--i:url(fanar-besta.jpg);--p:38% 40%"></div><span>Fánar</span><i>Besta deildin</i></div>
+    <div class="s"><div class="im" style="--i:url(bill-hverslun.jpg);--p:45% 60%"></div><span>Bílamerkingar</span><i>H verslun</i></div>
+    <div class="s"><div class="im" style="--i:url(skilti-gocampers.jpg);--p:80% 30%"></div><span>Skilti</span><i>Go Campers</i></div>
+    <div class="s"><div class="im" style="--i:url(gluggi-kids.jpg);--p:45% 50%"></div><span>Gluggar</span><i>Kids Coolshop</i></div>
+  </div>
+  <div class="mid"><img src="logo-hvitt.png" alt="Fjölprent"><h1>Nýtt fyrirtæki?<br><em>Flaggaðu því.</em></h1></div>
+  <div class="row r2">
+    <div class="s"><div class="im" style="--i:url(vegg-oransin.jpg);--p:50% 45%"></div><span>Veggir</span><i>Óransín</i></div>
+    <div class="s"><div class="im" style="--i:url(ljosaskilti-brandr.jpg);--p:50% 40%"></div><span>Ljósaskilti</span><i>Brandr</i></div>
+    <div class="s"><div class="im" style="--i:url(ljosaveggur.jpg);--p:45% 45%"></div><span>Sýningar</span></div>
+    <div class="s"><div class="im" style="--i:url(vorustandur-blaeti.jpg);--p:80% 45%"></div><span>Standar</span><i>Blæti</i></div>
+    <div class="s"><div class="im" style="--i:url(banner-tuborg.jpg);--p:55% 55%"></div><span>Bannerar</span><i>Tuborg</i></div>
+  </div>
+  <div class="bar">
+    <div class="qr"><img src="qr.svg" alt="QR á fjolprent.is/hafdu-samband"></div>
+    <div class="mt"><div class="k">Tilboð fyrir ný fyrirtæki</div><div class="big">Inneign upp í fyrstu pöntun<br><em>+ frí ráðgjöf</em></div></div>
+    <div class="call"><b>581 4141</b><span>fjolprent.is<br>Nefndu SVIF</span></div>
+  </div>
+</div></body></html>
