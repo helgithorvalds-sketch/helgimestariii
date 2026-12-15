@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>Netbókhald – C umsagnir</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Traust: ljósmynd og þrjár umsagnir notenda, allt tekið af netbokhald.is. */
+  .page{background:var(--cream)}
+  .head{position:absolute;left:60px;right:60px;top:44px;display:flex;justify-content:space-between;align-items:center}
+  .head img{height:52px;display:block}
+  .txt{position:absolute;left:60px;top:146px;width:520px}
+  h1{font-weight:800;font-size:55px;line-height:1.04;letter-spacing:-.025em;margin-top:22px}
+  h1 em{font-style:normal;color:var(--orange)}
+  .sub{margin-top:16px;font-size:20.5px;font-weight:500;line-height:1.45;color:#2c5873}
+  .photo{position:absolute;right:40px;top:120px;width:372px;height:390px;background:url(mynd-kona.png) center/contain no-repeat}
+  .quotes{position:absolute;left:60px;right:60px;top:528px;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+  .q{background:#fff;border-radius:18px;padding:22px 20px 18px;display:flex;flex-direction:column;justify-content:space-between;height:226px;box-shadow:0 10px 26px rgba(9,65,98,.09)}
+  .q p{font-size:16.5px;font-weight:500;line-height:1.42}
+  .q p::before{content:"„";color:var(--orange);font-weight:800}.q p::after{content:"“";color:var(--orange);font-weight:800}
+  .who{display:flex;align-items:center;gap:11px}
+  .who img{width:44px;height:44px;border-radius:50%}
+  .who b{display:block;font-size:14.5px;font-weight:800;line-height:1.2}.who span{font-size:12.5px;font-weight:500;color:var(--muted)}
+  .bar{position:absolute;left:0;right:0;bottom:0;height:192px;background:var(--navy);color:#fff;display:flex;align-items:center;gap:26px;padding:0 60px}
+  .bar .qr{width:122px;height:122px;flex:0 0 122px}
+  .bar .mt{flex:1}
+  .bar .k{font-size:12.5px;font-weight:800;letter-spacing:.17em;text-transform:uppercase;color:#ffb497}
+  .bar .big{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.025em;margin-top:6px}
+  .bar .meta{font-size:15.5px;font-weight:500;margin-top:9px;line-height:1.35;color:#d6e3ea}
+  .bar .call{text-align:right;line-height:1.5;padding-left:24px;border-left:1px solid rgba(255,255,255,.28)}
+  .bar .call b{display:block;font-size:27px;font-weight:800}.bar .call span{font-size:15px;font-weight:600;color:#ffb497}
+</style></head>
+<body><div class="page">
+  <div class="head"><img src="logo.png" alt="netbókhald.is"><span class="tag">Tilboð fyrir ný fyrirtæki</span></div>
+  <div class="txt">
+    <div class="dots"><i></i><i></i><i></i></div>
+    <h1>Einfalt kerfi.<br><em>Fólk sem svarar.</em></h1>
+    <p class="sub">Íslenskt bókhaldskerfi fyrir lítil fyrirtæki, með persónulegri þjónustu þegar þú þarft á henni að halda.</p>
+  </div>
+  <div class="photo" role="img" aria-label="Mynd af netbokhald.is"></div>
+  <div class="quotes">
+    <div class="q"><p>Netbókhald er einfalt í notkun og þar er persónuleg þjónusta, sem er alveg frábær.</p>
+      <div class="who"><img src="umsogn-benni.png" alt=""><div><b>Benjamín Friðriksson</b><span>Gluggahreinsun Benna</span></div></div></div>
+    <div class="q"><p>Ég valdi Netbókhald vegna þess hversu einfalt það er í notkun og þjónustan er skjót og skilvirk.</p>
+      <div class="who"><img src="umsogn-dodo.png" alt=""><div><b>Dódó Berndsen</b><span>Skrifstofustjóri, IET</span></div></div></div>
+    <div class="q"><p>Helstu kostir eru einfalt kerfi, sanngjarnt verð og góð þjónusta.</p>
+      <div class="who"><img src="umsogn-eliana.png" alt=""><div><b>Eliana Cabrera Rodriguez</b><span>Eigandi, Prisma</span></div></div></div>
+  </div>
+  <div class="bar">
+    <div class="qr"><img src="qr.svg" alt="QR á netbokhald.is/skraning"></div>
+    <div class="mt"><div class="k">Prófaðu sjálf(ur)</div><div class="big">3 mánuðir fríir</div>
+      <div class="meta">Inneignin gildir í heilt ár · Frá 5.900 kr. + vsk. eftir það</div></div>
+    <div class="call"><b>533 2090</b><span>netbokhald.is/skraning<br>Nefndu SVIF</span></div>
+  </div>
+</div></body></html>

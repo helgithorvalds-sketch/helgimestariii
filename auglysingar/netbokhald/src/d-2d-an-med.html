@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>Netbókhald – D án/með (teiknuð)</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Vandamál vinstra megin, lausn hægra megin. Appelsínugulur tilboðsfótur. */
+  .page{background:var(--cream-l)}
+  .head{position:absolute;left:56px;right:56px;top:44px;display:flex;justify-content:space-between;align-items:flex-start}
+  h1{font-weight:800;font-size:54px;line-height:1.04;letter-spacing:-.025em}
+  h1 em{font-style:normal;color:var(--orange)}
+  .head img{height:50px;display:block;margin-top:6px}
+  .cols{position:absolute;left:56px;right:56px;top:186px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .pic{position:relative;height:440px;border-radius:16px;background-size:cover;background-position:center}
+  .an .pic{background-image:url(ill-split-an.png)}.med .pic{background-image:url(ill-split-med.png)}
+  .lab{position:absolute;left:14px;top:14px;font-size:14px;font-weight:800;letter-spacing:.13em;text-transform:uppercase;color:#fff;padding:8px 15px;border-radius:999px;background:#5b6368}
+  .med .lab{background:var(--navy)}
+  .ticks{display:grid;gap:11px;margin-top:20px}
+  .ticks li{font-size:17.5px;font-weight:600}
+  .an .ticks li{color:#5b6368}
+  .bar{position:absolute;left:0;right:0;bottom:0;height:176px;background:var(--orange);color:#fff;display:flex;align-items:center;gap:26px;padding:0 56px}
+  .bar .qr{width:122px;height:122px;flex:0 0 122px}
+  .bar .mt{flex:1}
+  .bar .k{font-size:12.5px;font-weight:800;letter-spacing:.17em;text-transform:uppercase}
+  .bar .big{font-size:43px;font-weight:800;line-height:1;letter-spacing:-.025em;margin-top:6px}
+  .bar .meta{font-size:15.5px;font-weight:600;margin-top:9px;line-height:1.35}
+  .bar .call{text-align:right;line-height:1.5}
+  .bar .call b{display:block;font-size:26px;font-weight:800}.bar .call span{font-size:15px;font-weight:600}
+</style></head>
+<body><div class="page">
+  <div class="head"><h1>Kvittanir í skókassa?<br><em>Það er til betri leið.</em></h1><img src="logo.png" alt="netbókhald.is"></div>
+  <div class="cols">
+    <div class="an"><div class="pic" role="img" aria-label="Eigandi á kafi í kvittunum seint um kvöld"><span class="lab">Án kerfis</span></div>
+      <ul class="ticks xs"><li>Kvöldin fara í að leita að kvittunum</li><li>VSK-skilin koma alltaf á óvart</li><li>Enginn veit hvernig reksturinn stendur</li></ul></div>
+    <div class="med"><div class="pic" role="img" aria-label="Sami eigandi með bókhaldið í lagi"><span class="lab">Með Netbókhaldi</span></div>
+      <ul class="ticks"><li>Reikningar, laun og VSK í einu kerfi</li><li>Rafræn skil beint úr kerfinu</li><li>Staðan á rekstrinum sést strax</li></ul></div>
+  </div>
+  <div class="bar">
+    <div class="qr"><img src="qr.svg" alt="QR á netbokhald.is/skraning"></div>
+    <div class="mt"><div class="k">Tilboð fyrir ný fyrirtæki</div><div class="big">3 mánuðir fríir</div>
+      <div class="meta">Inneignin gildir í heilt ár · Frá 5.900 kr. + vsk. eftir það</div></div>
+    <div class="call"><b>533 2090</b><span>netbokhald.is/skraning<br>Nefndu SVIF</span></div>
+  </div>
+</div></body></html>
