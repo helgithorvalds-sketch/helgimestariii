@@ -39,3 +39,19 @@ Hver útgáfa er til sem PNG (3000×3000 px) og PDF (vektor-texti).
 
 ## Endurgera
 Úr `src/`: `node render.cjs <skrá>.html 3 út.png út.pdf` (þarf playwright og netið fyrir Nunito Sans).
+
+## Umferð 2 (endurhönnun á A)
+Eigandinn valdi forsíðumyndina úr A og bað um fjórar nýjar uppsetningar utan um hana. Engar teikningar. Umferð 1 er óbreytt.
+Yfirlit í `local-logmenn-yfirlit-2.jpg`, frumskrár í `src-2/`, úttak í `utgafur-2/` (PNG 3000×3000 og PDF).
+
+| Útgáfa | Skrá | Fyrirsögn | Uppsetning |
+|---|---|---|---|
+| 2A – heilmynd | `utgafur-2/local-logmenn-2a-heilmynd` | „Nýtt félag. Fyrstu samningarnir skipta mestu.“ | Myndin fyllir efri hlutann og rennur niður í dökkbláan flöt með fyrirsögn og tilboði |
+| 2B – ritstjórnarútlit | `utgafur-2/local-logmenn-2b-ritstjorn` | sama | Hvít síða, myndin efst með spássíu, stór fyrirsögn undir og tilboðið sem dálkur |
+| 2C – hliðarmynd | `utgafur-2/local-logmenn-2c-hlidarmynd` | „Vandaðu fyrstu samningana. Þeir fylgja félaginu lengi.“ | Myndin sem há súla hægra megin, texti á rjómalit vinstra megin |
+| 2D – breiðmynd | `utgafur-2/local-logmenn-2d-breidmynd` | „Nýtt félag. Fyrstu samningarnir skipta mestu.“ | Dökkblár flötur, miðjusett fyrirsögn, myndin sem breið ræma, tilboðið í þremur dálkum |
+
+- Tilboðið er enn **TILLAGA**: „Frítt 30 mínútna viðtal“. QR, sími 527 9700 og „Nefndu SVIF“ eins og áður.
+- Texti liggur hvergi yfir andlitum. Í 2A liggur fyrirsögnin yfir neðsta hluta myndarinnar (gólf og sófi).
+- Upplausn: myndin er 3189×2127 px. Hún dugar í 2A, 2B og 2D, en í 2C er hún sýnd í fullri hæð (um 2,1 px á móti 3 sem þarf), svo frumskrá í hærri upplausn væri betri þar.
+- Sömu atriði eru opin og áður (tilboðið, yfirlestur lögmanns, leyfi fyrir myndinni af starfsfólkinu).
