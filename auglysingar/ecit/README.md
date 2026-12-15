@@ -49,3 +49,21 @@ Byggt á símaglósu 14.12 (Kristinn og Þorkell: inneign upp í þjónustu og e
 
 ## Endurgera
 Úr `src/`: `node render.cjs <skrá>.html 3 út.png út.pdf` (þarf playwright og netið fyrir Manrope).
+
+## Umferð 2 – gjafabréf (ný hönnun frá grunni)
+Eigandinn vildi fulla endurhönnun: tilboðið í aðalhlutverki með gjafabréfsbrag, engar teikningar, mynd má vera en skiptir minna máli.
+Umferð 1 er óbreytt í `src/` og `utgafur/`. Nýju útgáfurnar eru í `src-2/` og `utgafur-2/`, yfirlit í `ecit-yfirlit-2.jpg`.
+
+| Útgáfa | Skrá | Fyrirsögn | Hugmynd og mynd |
+|---|---|---|---|
+| 2A – gjafabréf | `utgafur-2/ecit-2a-gjafabref` | „Til nýja fyrirtækisins þíns“ | Öll síðan er gjafabréf: ljós miði með rifgötun á vatnsfletinum af forsíðunni. Engin ljósmynd |
+| 2B – kort | `utgafur-2/ecit-2b-kort` | „Nýtt fyrirtæki? Þú átt gjafabréf hjá okkur.“ | Blátt gjafakort sem liggur skáhallt á dökkbláum fleti. Engin ljósmynd |
+| 2C – afrifa | `utgafur-2/ecit-2c-afrifa` | „Fyrstu 30.000 krónurnar eru á okkur.“ | Blátónuð ljósmynd af síðunni „Ráðgjöf“ á ecit.com/is og stór klippimiði neðst |
+| 2D – bréf | `utgafur-2/ecit-2d-bref` | „Til hamingju með nýja fyrirtækið.“ | Stutt bréf frá ECIT á Íslandi, ljósmynd af „Um okkur“ og dökkblátt gjafakort |
+
+- Tilboðið er eins og áður: „30.000 kr. inneign + frír ráðgjafarfundur“, „Gildir fyrir ný fyrirtæki“, QR á ecit.com/is/hafdu-samband/, 419 7100, ecit.is, „Nefndu SVIF“.
+  **Upphæðin er enn óstaðfest.** Enginn gildistími eða skilmálar eru settir á gjafabréfið því ekkert slíkt liggur fyrir.
+- Orðið „gjafabréf“ er nýtt í umferð 2 og þarf samþykki ECIT eins og upphæðin (sjá „Opið“, liðir 1, 2 og 4).
+- Myndir undir prentupplausn: `bg-forsida.jpg` (2A og kortið í 2D, mjúk áferð), `mynd-fundur-bla.jpg` í 2C (1920 px, sýnd um 1140 px breið, þyrfti um 3400 px)
+  og `mynd-samtal.jpg` í 2D (1000×610, skorin í 290×368 reit, þyrfti um 1800 px á breidd). Starfsfólk sést í 2C og 2D, sjá „Opið“, lið 6.
+- Endurgera: úr `src-2/`: `node render.cjs <skrá>.html 3 út.png út.pdf`.
