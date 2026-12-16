@@ -67,3 +67,20 @@ Umferð 1 er óbreytt í `src/` og `utgafur/`. Nýju útgáfurnar eru í `src-2/
 - Myndir undir prentupplausn: `bg-forsida.jpg` (2A og kortið í 2D, mjúk áferð), `mynd-fundur-bla.jpg` í 2C (1920 px, sýnd um 1140 px breið, þyrfti um 3400 px)
   og `mynd-samtal.jpg` í 2D (1000×610, skorin í 290×368 reit, þyrfti um 1800 px á breidd). Starfsfólk sést í 2C og 2D, sjá „Opið“, lið 6.
 - Endurgera: úr `src-2/`: `node render.cjs <skrá>.html 3 út.png út.pdf`.
+
+## Umferð 3 – sama uppbygging og Hringiðan A
+Eigandinn vildi enn aðra hönnun, í anda Hringiðu-auglýsingarinnar (útgáfa A): hvítur grunnur, miðjuð fyrirsögn, hakaröð,
+þrjú spjöld (tvö þjónustuspjöld og tilboðsspjald með QR) og fótur með síma. Engar teikningar, ekkert gjafabréf.
+Umferðir 1 og 2 eru óbreyttar. Nýju útgáfurnar eru í `src-3/` og `utgafur-3/`, yfirlit í `ecit-yfirlit-3.jpg`.
+Orðalag og myndir Hringiðunnar eru ekki notuð, aðeins uppbyggingin; lógó, litir, Manrope og ljósmyndir eru frá ECIT.
+
+| Útgáfa | Skrá | Fyrirsögn | Uppsetning og myndir |
+|---|---|---|---|
+| 3A – spjöld | `utgafur-3/ecit-3a-spjold` | „Byrjaðu rétt í bókhaldinu. Við sjáum um það fyrir þig.“ | Næst Hringiðan A: blátt og dökkblátt þjónustuspjald með ljósmynd efst (af „Um okkur“), hvítt tilboðsspjald |
+| 3B – breið mynd | `utgafur-3/ecit-3b-breid-mynd` | „Bókari, launafulltrúi og ráðgjafi. Allt hjá ECIT.“ | Eitt breitt dökkblátt spjald með blátónaðri ljósmynd af síðunni „Ráðgjöf“, tilboðsspjald til hægri |
+| 3C – ljós spjöld | `utgafur-3/ecit-3c-ljos` | „Minni pappírsvinna. Meiri tími í reksturinn.“ | Ljós þjónustuspjöld með ljósmyndum (af „Bókhald og laun“ og „Um okkur“), dökkblátt tilboðsspjald í miðjunni |
+
+- Tilboðið: „15.000 kr. inneign fyrir ný fyrirtæki“, innleyst með því að nefna SVIF. QR á ecit.com/is/hafdu-samband/, 419 7100, ecit.is, „Nefndu SVIF“.
+  **15.000 kr. er tala eiganda bæklingsins og ECIT á eftir að staðfesta hana.** Frír ráðgjafarfundur og 30.000 kr. eru ekki lengur í auglýsingunni.
+- Ljósmyndirnar eru allar í prentupplausn í þeirri stærð sem þær birtast í þessari umferð (litlir myndreitir). Starfsfólk sést á þeim, sjá „Opið“, lið 6.
+- Endurgera: úr `src-3/`: `node render.cjs <skrá>.html 3 út.png út.pdf`.
