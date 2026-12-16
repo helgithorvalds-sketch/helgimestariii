@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>ECIT 3C – ljós spjöld</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Tilbrigði: ljós þjónustuspjöld með ljósmynd efst og dökkblátt tilboðsspjald í miðjunni. */
+  .p1{background-image:url(mynd-fartolva.jpg);background-position:50% 12%}
+  .p2{background-image:url(mynd-samtal.jpg);background-position:62% 20%}
+  .c-light{background:var(--light);color:var(--navy)}
+  .c-light .t small{color:var(--blue)}
+  .c-light li::before{border-color:var(--blue)}
+  .c-light .pr{border-top-color:#cfd6dd;color:var(--blue)}
+  .offer{background:var(--navy);border-color:var(--navy);color:#fff}
+  .offer .k{color:var(--sky)}
+  .offer .qr{background:#fff;padding:9px;border-radius:10px;width:186px;height:186px;margin-top:22px}
+  .offer .go{color:#cfdbe6}.offer .go b{color:#fff}
+  .offer .svif{background:var(--sky);color:var(--navy-d)}
+</style></head>
+<body><div class="page">
+  <div class="head"><img src="logo.svg" alt="ecit"><span class="tag">Fyrir ný fyrirtæki</span></div>
+  <h1>Minni pappírsvinna.<br><em>Meiri tími í reksturinn.</em></h1>
+  <div class="row"><span>Bókhald</span><span>Laun</span><span>VSK og skattskil</span><span>Ársuppgjör</span><span>Ráðgjöf</span></div>
+  <div class="cards">
+    <div class="card c-light"><div class="ph p1" role="img" aria-label="Ljósmynd af ecit.com/is"></div><div class="in">
+      <div class="t">Bókhald <small>og laun</small></div>
+      <ul><li>Bókhaldið fært fyrir þig</li><li>Launaútreikningar og skil á gjöldum</li><li>VSK-skil og ársuppgjör</li></ul></div>
+      <div class="pr">Sérfræðingar ECIT</div></div>
+    <div class="card offer">
+      <div class="k">Tilboðið okkar</div>
+      <div class="big">15.000<small>kr.</small></div>
+      <div class="meta">inneign fyrir<br>ný fyrirtæki</div>
+      <div class="qr"><img src="qr.svg" alt="QR á ecit.com/is/hafdu-samband"></div>
+      <div class="go"><b>Skannaðu kóðann</b>eða hringdu í 419 7100</div>
+      <span class="svif">Nefndu SVIF</span>
+    </div>
+    <div class="card c-light"><div class="ph p2" role="img" aria-label="Ljósmynd af ecit.com/is"></div><div class="in">
+      <div class="t">Ráðgjöf <small>frá byrjun</small></div>
+      <ul><li>Ráðgjöf við stofnun fyrirtækis</li><li>Skipulag rekstrar og skattamál</li><li>Þjónusta sem lagar sig að þínum rekstri</li></ul></div>
+      <div class="pr">Fastur tengiliður hjá ECIT</div></div>
+  </div>
+  <div class="foot"><span><b>419 7100</b>ecit.is</span><span>Meira en 100 sérfræðingar í bókhaldi og launum á Íslandi</span></div>
+</div></body></html>

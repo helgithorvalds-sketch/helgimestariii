@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="is"><head><meta charset="utf-8"><title>ECIT 3B – breið mynd</title>
+<link rel="stylesheet" href="shared.css">
+<style>
+  /* Tilbrigði: eitt breitt dökkblátt spjald með blátónaðri ljósmynd af ráðgjafarsíðunni og tveimur dálkum, tilboðsspjaldið til hægri. */
+  .cards{grid-template-columns:2fr 1fr}
+  .wide{background:var(--navy)}
+  .wide .ph{height:296px;background-image:url(mynd-fundur-bla.jpg);background-position:50% 22%}
+  .wide .cols{display:grid;grid-template-columns:1fr 1fr;gap:26px;padding:24px 26px 0}
+  .wide .t{font-size:32px}
+  .wide ul{margin-top:16px;gap:11px;font-size:17.5px}
+  .wide .pr{left:26px;right:26px}
+  .cards{gap:20px}
+  .offer{padding-left:14px;padding-right:14px}
+</style></head>
+<body><div class="page">
+  <div class="head"><img src="logo.svg" alt="ecit"><span class="tag">Fyrir ný fyrirtæki</span></div>
+  <h1>Bókari, launafulltrúi og ráðgjafi.<br><em>Allt hjá ECIT.</em></h1>
+  <div class="row"><span>Bókhald</span><span>Laun</span><span>VSK og skattskil</span><span>Ársuppgjör</span><span>Ráðgjöf</span></div>
+  <div class="cards">
+    <div class="card wide"><div class="ph" role="img" aria-label="Ljósmynd af ecit.com/is"></div>
+      <div class="cols">
+        <div><div class="t">Bókhald</div><ul><li>Fært fyrir þig</li><li>VSK-skil á réttum tíma</li><li>Ársuppgjör</li></ul></div>
+        <div><div class="t">Laun</div><ul><li>Launaútreikningar</li><li>Skil á opinberum gjöldum</li><li>Ráðgjöf við stofnun</li></ul></div>
+      </div>
+      <div class="pr">Fastur tengiliður sem þekkir fyrirtækið þitt</div></div>
+    <div class="card offer">
+      <div class="k">Tilboðið okkar</div>
+      <div class="big">15.000<small>kr.</small></div>
+      <div class="meta">inneign fyrir<br>ný fyrirtæki</div>
+      <div class="qr"><img src="qr.svg" alt="QR á ecit.com/is/hafdu-samband"></div>
+      <div class="go"><b>Skannaðu kóðann</b>eða hringdu í 419 7100</div>
+      <span class="svif">Nefndu SVIF</span>
+    </div>
+  </div>
+  <div class="foot"><span><b>419 7100</b>ecit.is</span><span>Meira en 100 sérfræðingar í bókhaldi og launum á Íslandi</span></div>
+</div></body></html>
