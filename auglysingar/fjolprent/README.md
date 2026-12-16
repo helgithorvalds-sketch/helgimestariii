@@ -53,7 +53,10 @@ Umferð 1 er óbreytt í `src/` og `utgafur/`. Yfirlit: `fjolprent-yfirlit-2.jpg
 | 2C – vörulisti | `utgafur-2/fjolprent-2c-vorulisti` | „Níu leiðir til að láta sjá sig. Allar á einum stað.“ | 9 reitir, mynd við hvern vöruflokk af vefnum og undirflokkar taldir upp |
 | 2D – klippimynd | `utgafur-2/fjolprent-2d-klippimynd` | „Nýtt fyrirtæki? Flaggaðu því.“ | Skáskorin klippimynd, 9 myndir í tveimur röðum, fyrirsögn og merki í bláum borða á milli |
 
-Tilboð, sími, QR og „Nefndu SVIF“ eru eins og í umferð 1 (engin upphæð, sjá „Opið“ lið 1).
+**Valin útgáfa: 2A (mósaík).** Eigandi bæklingsins valdi 2A og breytti tilboðinu þar í
+„15.000 kr. gjafabréf upp í fyrstu pöntun. Nefndu SVIF.“, sett upp sem gjafabréfsmiði með QR, 581 4141 og fjolprent.is.
+Upphæðin (15.000 kr.) er tala eiganda bæklingsins og **Fjölprent (Ragnar) þarf að staðfesta hana**, ásamt skilyrðum ef einhver eru.
+„Frí ráðgjöf“ er ekki lengur í 2A. 2B–2D eru óbreyttar með eldra orðalagi („Inneign upp í fyrstu pöntun + frí ráðgjöf“, engin upphæð).
 
 **Opið í umferð 2**
 - Myndirnar eru allar af fjolprent.is (Verkin, vöruflokkasíður, forsíða) en sýna vörumerki viðskiptavina, hvert með litlum myndatexta:

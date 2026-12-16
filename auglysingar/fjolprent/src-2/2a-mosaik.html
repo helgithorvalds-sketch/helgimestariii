@@ -11,7 +11,18 @@
   .mos{position:absolute;left:30px;right:30px;top:156px;height:606px;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(4,1fr);gap:6px}
   .more{position:absolute;left:30px;right:30px;top:774px;font-size:14.5px;font-weight:700;color:#cdd6ea;text-align:center;letter-spacing:.01em}
   .more b{color:#fff;font-weight:900}
-  .bar{height:190px;padding-top:26px}
+  /* tilboðið sem gjafabréf: hvítur miði með rifgötun og hökum */
+  .bar{height:190px;padding:0 30px;gap:22px}
+  .gb{position:relative;flex:1;height:138px;background:#fff;color:var(--navy);display:flex;align-items:center;gap:0}
+  .gb::before,.gb::after{content:"";position:absolute;left:138px;width:22px;height:22px;border-radius:50%;background:var(--royal);margin-left:-11px}
+  .gb::before{top:-11px}.gb::after{bottom:-11px}
+  .gb .qr{width:138px;height:138px;flex:0 0 138px;padding:14px;background:none}
+  .gb .mt{flex:1;height:100%;border-left:2px dashed #9fb0d6;padding:0 0 0 24px;display:flex;flex-direction:column;justify-content:center}
+  .gb .k{color:var(--green)}
+  .gb .amt{font-family:"Heebo",sans-serif;font-weight:900;font-size:50px;line-height:1;letter-spacing:-.03em;color:var(--royal);margin-top:6px;white-space:nowrap}
+  .gb .amt em{font-style:normal;font-weight:800;font-size:38px;color:var(--navy);letter-spacing:-.02em}
+  .gb .meta{font-size:17.5px;font-weight:700;margin-top:8px;color:#2e3a4f}.gb .meta b{font-weight:900;color:var(--green)}
+  .bar .call{border-left:0;padding-left:0}
 </style></head>
 <body><div class="page">
   <div class="head"><img src="logo-hvitt.png" alt="Fjölprent"><h1>Fánar, bílar, skilti, gluggar.<br><em>Við merkjum allt.</em></h1></div>
@@ -31,8 +42,11 @@
   </div>
   <p class="more"><b>Líka:</b> strandflögg · roll up · bannerar · límmiðar · fánastangir · plexí, PVC og ál · uppsetning</p>
   <div class="bar">
-    <div class="qr"><img src="qr.svg" alt="QR á fjolprent.is/hafdu-samband"></div>
-    <div class="mt"><div class="k">Tilboð fyrir ný fyrirtæki</div><div class="big">Inneign upp í fyrstu pöntun<br><em>+ frí ráðgjöf</em></div></div>
-    <div class="call"><b>581 4141</b><span>fjolprent.is<br>Nefndu SVIF</span></div>
+    <div class="gb">
+      <div class="qr"><img src="qr.svg" alt="QR á fjolprent.is/hafdu-samband"></div>
+      <div class="mt"><div class="k">Tilboð fyrir ný fyrirtæki</div><div class="amt">15.000 kr. <em>gjafabréf</em></div>
+        <div class="meta">upp í fyrstu pöntun. <b>Nefndu SVIF.</b></div></div>
+    </div>
+    <div class="call"><b>581 4141</b><span>fjolprent.is</span></div>
   </div>
 </div></body></html>
