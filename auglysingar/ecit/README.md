@@ -70,7 +70,7 @@ Umferð 1 er óbreytt í `src/` og `utgafur/`. Nýju útgáfurnar eru í `src-2/
 
 ## Umferð 3 – sama uppbygging og Hringiðan A
 Eigandinn vildi enn aðra hönnun, í anda Hringiðu-auglýsingarinnar (útgáfa A): hvítur grunnur, miðjuð fyrirsögn, hakaröð,
-þrjú spjöld (tvö þjónustuspjöld og tilboðsspjald með QR) og fótur með síma. Engar teikningar, ekkert gjafabréf.
+þrjú spjöld (tvö þjónustuspjöld og tilboðsspjald með QR) og fótur með síma. Engar teikningar. Tilboðið var fyrst „inneign“ en er nú „15.000 kr. gjafabréf frá ECIT“ að ósk Helga (18.12).
 Umferðir 1 og 2 eru óbreyttar. Nýju útgáfurnar eru í `src-3/` og `utgafur-3/`, yfirlit í `ecit-yfirlit-3.jpg`.
 Orðalag og myndir Hringiðunnar eru ekki notuð, aðeins uppbyggingin; lógó, litir, Manrope og ljósmyndir eru frá ECIT.
 
