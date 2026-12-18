@@ -84,3 +84,7 @@ Orðalag og myndir Hringiðunnar eru ekki notuð, aðeins uppbyggingin; lógó, 
   **15.000 kr. er tala eiganda bæklingsins og ECIT á eftir að staðfesta hana.** Frír ráðgjafarfundur og 30.000 kr. eru ekki lengur í auglýsingunni.
 - Ljósmyndirnar eru allar í prentupplausn í þeirri stærð sem þær birtast í þessari umferð (litlir myndreitir). Starfsfólk sést á þeim, sjá „Opið“, lið 6.
 - Endurgera: úr `src-3/`: `node render.cjs <skrá>.html 3 út.png út.pdf`.
+
+### Breyting 18.12 (valin útgáfa)
+Helgi valdi 3C. Fyrirsögnin „Minni pappírsvinna. Meiri tími í reksturinn.“ var tekin út og í staðinn kom „Láttu okkur sjá um bókhaldið. Þú sérð um reksturinn.“
+Tilboðið á 3C er nú „30.000 kr. inneign hjá ECIT“ (tala Helga, óstaðfest af ECIT). 3A og 3B segja enn „15.000 kr. gjafabréf frá ECIT“.
