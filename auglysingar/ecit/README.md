@@ -80,7 +80,7 @@ Orðalag og myndir Hringiðunnar eru ekki notuð, aðeins uppbyggingin; lógó, 
 | 3B – breið mynd | `utgafur-3/ecit-3b-breid-mynd` | „Bókari, launafulltrúi og ráðgjafi. Allt hjá ECIT.“ | Eitt breitt dökkblátt spjald með blátónaðri ljósmynd af síðunni „Ráðgjöf“, tilboðsspjald til hægri |
 | 3C – ljós spjöld | `utgafur-3/ecit-3c-ljos` | „Minni pappírsvinna. Meiri tími í reksturinn.“ | Ljós þjónustuspjöld með ljósmyndum (af „Bókhald og laun“ og „Um okkur“), dökkblátt tilboðsspjald í miðjunni |
 
-- Tilboðið: „15.000 kr. inneign fyrir ný fyrirtæki“, innleyst með því að nefna SVIF. QR á ecit.com/is/hafdu-samband/, 419 7100, ecit.is, „Nefndu SVIF“.
+- Tilboðið: „15.000 kr. gjafabréf fyrir ný fyrirtæki“, innleyst með því að nefna SVIF. QR á ecit.com/is/hafdu-samband/, 419 7100, ecit.is, „Nefndu SVIF“.
   **15.000 kr. er tala eiganda bæklingsins og ECIT á eftir að staðfesta hana.** Frír ráðgjafarfundur og 30.000 kr. eru ekki lengur í auglýsingunni.
 - Ljósmyndirnar eru allar í prentupplausn í þeirri stærð sem þær birtast í þessari umferð (litlir myndreitir). Starfsfólk sést á þeim, sjá „Opið“, lið 6.
 - Endurgera: úr `src-3/`: `node render.cjs <skrá>.html 3 út.png út.pdf`.
